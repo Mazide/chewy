@@ -1,0 +1,3 @@
+gemini-3-pro-image
+camp-png-final/tent/03-assembled.png
+Draw one fully assembled covered camping wagon as a mobile game sprite in the exact drawing language of the attached Chewy tent. Low and long ochre rounded canvas cover with a rolled flap over the entrance, simple chunky honey wood wheels. Three quarter side view, opening at right. Simple readable silhouette at 80px. Rebuildable as SVG: broad warm flat fills, dark warm outlines, limited shadow shapes, cleanly separated canvas, wagon box and wheels. Square image, pure white background, all of wagon visible, same ground baseline. No horse, human, scenery, writing or cast shadow.

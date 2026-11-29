@@ -1,3 +1,4 @@
+import { createId } from './create-id.js';
 import { CAPTURE_STORAGE_KEY, applyCaptureReply, cancelCapture, completeDueCaptures, deleteCapture, localDayKey, validateCaptureJobs } from './capture-session.js';
 import { awardPhotoEntry } from './demo-rewards.js';
 import { DEMO_REWARDS, HERO_DEMO_TIMING } from './demo-config.js';
@@ -285,7 +286,7 @@ export function createDemoSessionStore({ storage, storageKey = DEMO_STORAGE_KEY,
     },
     startEntry: id => {
       if (blocked || !writable) return false;
-      id ??= crypto.randomUUID();
+      id ??= createId();
       const existing = snapshot.session.entries.find(entry => entry.id === id);
       if (existing) return existing;
       const firstPhotoAt = currentTime();

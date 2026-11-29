@@ -57,7 +57,7 @@ try {
     assert.ok(await page.locator('button,select').evaluateAll(elements=>elements.filter(element=>element.getClientRects().length).every(element=>element.getBoundingClientRect().height>=44)));
     await page.screenshot({path:`${output}/${device}.png`,fullPage:true});
   }
-  const failRoute='**/exports/lamp.riv';await page.route(failRoute,route=>route.fulfill({status:404,body:'test'}));
+  const failRoute='**/camp-idles/lantern.riv';await page.route(failRoute,route=>route.fulfill({status:404,body:'test'}));
   await page.reload();await page.getByRole('button',{name:'Загрузить предметы снова'}).waitFor();
   assert.equal(await page.locator('.meal-camp-add').isDisabled(),true);
   await page.unroute(failRoute);await page.getByRole('button',{name:'Загрузить предметы снова'}).click();await ready();

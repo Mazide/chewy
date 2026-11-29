@@ -1,0 +1,20 @@
+{
+  "id": "lettuce-bed",
+  "revision": "6810b0be5c4d5e37c152e4ca9a818d5e0b110129d8dec41a49bdb9f3977e15c0",
+  "at": "2026-11-29T13:12:07.593534Z",
+  "destination": "camp-png-final/lettuce-bed",
+  "cards": {
+    "01-seedlings.png": {
+      "decision": "approve",
+      "note": ""
+    },
+    "02-young.png": {
+      "decision": "approve",
+      "note": ""
+    },
+    "03-mature.png": {
+      "decision": "approve",
+      "note": ""
+    }
+  }
+}

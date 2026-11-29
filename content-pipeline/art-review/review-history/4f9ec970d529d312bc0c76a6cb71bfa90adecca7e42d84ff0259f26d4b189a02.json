@@ -1,0 +1,20 @@
+{
+  "id": "vegetable-spit",
+  "revision": "4f9ec970d529d312bc0c76a6cb71bfa90adecca7e42d84ff0259f26d4b189a02",
+  "at": "2026-11-29T17:41:50.063377Z",
+  "destination": "camp-png-final/vegetable-spit",
+  "cards": {
+    "01-embers.png": {
+      "decision": "approve",
+      "note": ""
+    },
+    "02-warming.png": {
+      "decision": "approve",
+      "note": ""
+    },
+    "03-ready.png": {
+      "decision": "approve",
+      "note": ""
+    }
+  }
+}

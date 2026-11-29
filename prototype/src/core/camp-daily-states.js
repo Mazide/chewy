@@ -2,10 +2,10 @@ import { nutritionSupplies } from './food-assessment.js';
 import { DEMO_CAMP_STAGE_BOUNDARIES } from './demo-config.js';
 
 export const CAMP_DAILY_OBJECTS = [
-  { id: 'tent', metric: 'protein', zone: 'workshop', board: 'TentStates', name: 'Палатка', mapping: 'Белок', widthFactor: 1.05, ratio: 1460 / 780, ground: .935, states: ['Полусложенная', 'Расправляется', 'Собрана'] },
-  { id: 'campfire', metric: 'carbs', zone: 'fuel', board: 'CampfireStates', name: 'Костёр', mapping: 'Углеводы', widthFactor: .54, ratio: 950 / 1140, ground: .965, states: ['Маленький огонь', 'Разгорается', 'Ярко горит'] },
-  { id: 'plants', metric: 'plants', zone: 'garden', board: 'PlantStates', name: 'Растения', mapping: 'Овощи и фрукты', widthFactor: .92, ratio: 480 / 465, ground: .935, states: ['Росток', 'Подрастают', 'Пышно цветут'] },
-  { id: 'lamp', metric: 'fats', zone: 'provisions', board: 'LampStates', name: 'Лампа', mapping: 'Жиры', widthFactor: 1.05, ratio: 420 / 480, ground: .94, states: ['Тихий огонёк', 'Больше масла и света', 'Наполнена и светит'] },
+  { id: 'tent', metric: 'protein', zone: 'workshop', board: 'Tent', name: 'Палатка', mapping: 'Белок', widthFactor: 1.05, ratio: 689 / 391, ground: .955, states: ['Разложена', 'Поднят вход', 'Собрана'], poses: ['01-laid-out', '02-front-raised', '03-assembled'] },
+  { id: 'campfire', metric: 'carbs', zone: 'fuel', board: 'Campfire', name: 'Костёр', mapping: 'Углеводы', widthFactor: .54, ratio: 212 / 237, ground: .945, states: ['Тлеющие угли', 'Первое пламя', 'Разгорелся'], poses: ['01-embers', '02-kindling', '03-burning'] },
+  { id: 'plants', metric: 'plants', zone: 'garden', board: 'Daisies', name: 'Ромашки', mapping: 'Овощи и фрукты', widthFactor: .92, ratio: 270 / 274, ground: .967, states: ['Листья', 'Бутоны', 'Цветы'], poses: ['01-leaves', '02-buds', '03-flowers'] },
+  { id: 'lamp', metric: 'fats', zone: 'provisions', board: 'Lantern', name: 'Фонарь', mapping: 'Жиры', widthFactor: .61, ratio: 148 / 292, ground: .975, states: ['Погашен', 'Малый огонь', 'Яркий огонь'], poses: ['01-unlit', '02-low', '03-bright'] },
 ];
 
 // Derived exclusively from saved results for the selected day. No new rewards

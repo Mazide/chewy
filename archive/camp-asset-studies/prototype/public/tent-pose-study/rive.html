@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Палатка Чуви</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#f7efd9;color:#493a29;font:16px system-ui}main{width:min(100%,680px);padding:20px}h1{margin:0;font-size:26px}canvas{display:block;width:100%;aspect-ratio:500/320}nav{display:flex;gap:8px;flex-wrap:wrap}button{font:inherit;padding:10px 14px;border:1px solid #837453;border-radius:8px;color:inherit;background:transparent;cursor:pointer}button[aria-pressed=true]{background:#405641;color:white}
+</style>
+<main><h1>Палатка</h1><canvas aria-label="Три положения палатки"></canvas>
+<nav aria-label="Стадия палатки"><button disabled>Разложена</button><button disabled>Поднят вход</button><button disabled>Собрана</button></nav><p role="alert" hidden></p></main>
+<script src="/hero-actions/vendor/rive.js"></script>
+<script>
+const canvas = document.querySelector('canvas');
+const buttons = [...document.querySelectorAll('button')];
+rive.RuntimeLoader.setWasmUrl('/hero-actions/vendor/rive.wasm');
+rive.RuntimeLoader.setWasmFallbackUrl('/hero-actions/vendor/rive_fallback.wasm');
+const player = new rive.Rive({
+  src:'./tent.riv', canvas, artboard:'TentStates', stateMachines:'TentStates', autoBind:true, autoplay:true,
+  onLoad() {
+    const stage = player.viewModelInstance.number('stage');
+    function select(index) {
+      stage.value = index;
+      buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+    }
+    buttons.forEach((button, i) => { button.disabled = false; button.onclick = () => select(i); });
+    select(0);
+    new ResizeObserver(() => player.resizeDrawingSurfaceToCanvas()).observe(canvas);
+  },
+  onLoadError() {
+    const message = document.querySelector('[role=alert]');
+    message.hidden = false;
+    message.textContent = 'Не удалось открыть палатку. Обнови страницу.';
+  }
+});
+</script>
+</html>

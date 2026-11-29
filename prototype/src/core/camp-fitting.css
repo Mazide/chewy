@@ -1,0 +1,95 @@
+.camp-fitting {
+  box-sizing: border-box;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, min(390px, 42svh)) minmax(320px, 392px);
+  justify-content: center;
+  align-content: center;
+  align-items: center;
+  gap: clamp(24px, 5vw, 72px);
+  padding: 24px;
+  background: #f6f4ec;
+  color: #343c32;
+  font: 15px/1.4 system-ui, sans-serif;
+}
+.camp-fitting * { box-sizing: border-box; }
+.camp-fitting-preview {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  outline: 1px solid #3546322b;
+  background: #d1dcc1;
+}
+.camp-fitting-shadows {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  mask-size: 100% 100%; mask-repeat: no-repeat; mix-blend-mode: multiply;
+}
+.camp-fitting-object canvas { clip-path: var(--camp-floor-cutout, none); }
+.camp-fitting-object { position: absolute; pointer-events: none; }
+.camp-fitting [data-phase="evening"] .camp-fitting-object { filter: brightness(.89) sepia(.09); }
+.camp-fitting [data-phase="night"] .camp-fitting-object { filter: brightness(.60) saturate(.74); }
+.camp-fitting [data-phase="night"] [data-lit="true"] { filter: brightness(.96); }
+.camp-fitting-places {
+  position: absolute;
+  left: 6%; right: 6%; bottom: 4%;
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center;
+  border: 1px solid #595d4852; border-radius: 12px;
+  background: #fcf9efef;
+}
+.camp-fitting button, .camp-fitting select { font: inherit; color: inherit; cursor: pointer; }
+.camp-fitting-places button, .camp-fitting-places select {
+  border: 0; min-height: 44px; background: transparent; border-radius: 10px;
+}
+.camp-fitting-places select { width: 100%; text-align: center; font-weight: 600; }
+.camp-fitting-places button { font-size: 21px; }
+.camp-fitting-panel h1 { margin: 0 0 22px; font-size: clamp(24px, 3vw, 33px); line-height: 1.12; }
+.camp-fitting-panel .camp-atmosphere-controls { gap: 8px; margin-bottom: 26px; }
+.camp-fitting-panel .camp-atmosphere-controls label { flex: 1; font-size: 13px; }
+.camp-fitting-panel select, .camp-fitting-panel button {
+  min-width: 0; min-height: 42px; border-radius: 8px; border: 1px solid #c3c8b8;
+  color: #344236; background: #fffdf6; padding: 7px 9px;
+}
+.camp-fitting-panel .camp-atmosphere-controls button { background: #e5eadc; }
+.camp-fitting-panel fieldset {
+  margin: 0 0 14px; padding: 6px 0 0; border: 0; min-width: 0;
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 8px;
+}
+.camp-fitting-panel legend { padding: 0; font-size: 14px; font-weight: 650; }
+.camp-fitting-panel fieldset select { width: 100%; font-size: 14px; }
+.camp-fitting :is(button, select):focus-visible { outline: 3px solid #47765a; outline-offset: 2px; }
+@media (max-width: 680px) {
+  .camp-fitting { grid-template-columns: minmax(0, 390px); align-content: start; gap: 24px; padding: 14px 14px 28px; }
+  .camp-fitting-preview { width: min(100%, max(240px, 33svh)); justify-self: center; }
+  .camp-fitting-panel h1 { margin-bottom: 14px; }
+}
+.camp-fitting-inhabitants { position: absolute; inset: 0; isolation: isolate; }
+.camp-fitting-object .camp-fitting-grab {
+  position: absolute; inset: 0; width: 100%; height: 100%; padding: 0;
+  background: transparent; border: 0; border-radius: 4px; pointer-events: auto;
+  touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent;
+}
+.camp-fitting-grab:active { cursor: grabbing; }
+.camp-fitting-object .meal-camp-object-error { z-index: 1; }
+.camp-fitting-selection {
+  position: absolute; z-index: 20000; pointer-events: none;
+  border: 1px dashed #fcf8e7; outline: 1px solid #324a36aa; border-radius: 3px;
+}
+.camp-fitting-selection .camp-fitting-resize {
+  position: absolute; top: 0; right: 0; transform: translate(50%, -50%);
+  width: 38px; height: 38px; display: grid; place-items: center; padding: 0;
+  background: transparent; border: 0; cursor: nesw-resize; touch-action: none; pointer-events: auto;
+}
+.camp-fitting-resize span {
+  width: 23px; height: 23px; line-height: 19px; border-radius: 50%;
+  border: 1px solid #405640; background: #fffcf3; color: #304634; font-size: 17px;
+}
+.camp-fitting-placement {
+  margin: 0 0 18px; padding: 12px; background: #e9ecdf; border-radius: 10px;
+  display: grid; grid-template-columns: 1fr auto; gap: 8px 10px; align-items: end;
+}
+.camp-fitting-placement > label:first-child { grid-column: 1/-1; display: flex; align-items: center; gap: 12px; font-weight: 600; }
+.camp-fitting-placement select { flex: 1; width: 0; font-size: 14px; }
+.camp-fitting-placement p { margin: 0; grid-column: 1/-1; font-size: 13px; color: #535e51; }
+.camp-fitting-scale { display: grid; grid-template-columns: 1fr auto; font-size: 13px; }
+.camp-fitting-scale input { width: 100%; min-height: 30px; margin: 0; grid-column: 1/-1; accent-color: #4b6b4c; }
+.camp-fitting-placement button { font-size: 13px; }

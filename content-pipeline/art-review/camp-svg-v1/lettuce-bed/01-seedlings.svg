@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 384" width="1024" height="1024" stroke="#594b2e">
+  <title>Салат — всходы</title>
+  <g id="soil">
+    <path d="M51 344 Q60 335 82 336 Q129 332 172 336 Q213 337 254 334 Q318 331 350 341 Q371 346 348 353 L331 356 Q330 361 314 362 L221 362 L213 364 L210 360 L199 360 L197 364 L112 367 L95 365 Q87 363 94 358 L85 358 L81 363 L63 360 Q59 359 66 355 L52 351 L61 350Z" fill="#a1845a" />
+    <path d="M35 357 Q42 350 52 352 L55 357 Q49 361 35 359Z M337 360 Q348 353 356 358 Q362 364 341 363Z" fill="#a1845a" />
+    <path d="M69 347 Q88 344 113 346 M166 348 Q197 347 222 345 M241 340 Q247 338 251 341 M265 353 L272 352 M116 358 Q119 352 126 357 Q127 360 116 358Z" fill="none" stroke="#735837" stroke-width="1" />
+  </g>
+  <g id="left-sprout" transform="translate(140 347) scale(1)">
+    <g id="large-left">
+      <path d="M-2 0 Q-4 -22 -40 -33 Q-76 -49 -71 -64 Q-63 -85 -36 -78 Q-12 -71 -2 -31 Q1 -19 2 0Z" fill="#8c9e47" />
+      <path d="M-1 -7 Q-13 -43 -48 -62" fill="none" stroke="#667036" stroke-width="1" />
+    </g>
+    <g id="large-right">
+      <path d="M0 0 Q-3 -30 1 -55 Q6 -89 36 -94 Q62 -99 60 -74 Q59 -54 32 -40 Q6 -28 4 0Z" fill="#91a347" />
+      <path d="M2 -8 Q2 -52 42 -81" fill="none" stroke="#667036" stroke-width="1" />
+    </g>
+  </g>
+  <g id="right-sprout" transform="translate(293 347) scale(0.66)">
+    <g id="small-left">
+      <path d="M-2 0 Q-4 -22 -40 -33 Q-76 -49 -71 -64 Q-63 -85 -36 -78 Q-12 -71 -2 -31 Q1 -19 2 0Z" fill="#8c9e47" />
+      <path d="M-1 -7 Q-13 -43 -48 -62" fill="none" stroke="#667036" stroke-width="1" />
+    </g>
+    <g id="small-right">
+      <path d="M0 0 Q-3 -30 1 -55 Q6 -89 36 -94 Q62 -99 60 -74 Q59 -54 32 -40 Q6 -28 4 0Z" fill="#91a347" />
+      <path d="M2 -8 Q2 -52 42 -81" fill="none" stroke="#667036" stroke-width="1" />
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,16 @@
+{
+  "id": "lettuce-bed",
+  "revision": "0e85ee642f9ef6bde49d8dbccd797e727e2b34e0606c744c44e692f718a50885",
+  "at": "2026-11-29T13:03:38.418534Z",
+  "destination": "in-progress/lettuce-bed",
+  "cards": {
+    "2.png": {
+      "decision": "revise",
+      "note": "более звено он серый какой то"
+    },
+    "3.png": {
+      "decision": "revise",
+      "note": "менее симметрично можно кустики\n"
+    }
+  }
+}

@@ -64,3 +64,68 @@ html.chewy-mobile,
   .chewy-mobile .study-phone .study-top h1::before { width: 24px; height: 30px; }
   .chewy-mobile .study-phone .study-top .reward-wallet-button { padding: 5px 6px; }
 }
+
+/* mobile.html already fits the iframe inside the physical safe area. */
+.chewy-mobile .study-phone {
+  --study-safe-top: 12px !important;
+  --study-safe-bottom: 12px !important;
+}
+
+.chewy-mobile .capture-phone {
+  --capture-safe-top: 8px !important;
+  --capture-safe-bottom: 4px !important;
+}
+
+.chewy-mobile .sandbox-camp-header {
+  inset: 12px 16px auto !important;
+  width: auto !important;
+  height: 48px !important;
+}
+
+.chewy-mobile .sandbox-phone nav {
+  position: absolute;
+  top: 70px;
+  right: 16px;
+  display: grid;
+  gap: 8px;
+}
+
+.chewy-mobile .sandbox-nav-control {
+  position: static;
+  width: 56px !important;
+  height: 54px !important;
+}
+
+.chewy-mobile :is(.food-journal-summary, .sandbox-add-food) {
+  top: auto !important;
+  bottom: 16px;
+  height: 48px !important;
+}
+
+.chewy-mobile .food-journal-summary {
+  left: 16px !important;
+  width: min(164px, 48%) !important;
+}
+
+.chewy-mobile .sandbox-add-food {
+  left: auto !important;
+  right: 16px;
+  min-width: 76px;
+}
+
+@media (max-height: 650px) {
+  .chewy-mobile .study-phone .study-top { min-height: 48px; margin-bottom: 4px; }
+  .chewy-mobile .hero-mirror .hero-mirror-room { min-height: 100px; }
+}
+
+@media (max-height: 650px) {
+  .chewy-mobile .backpack-item-card {
+    min-height: 130px;
+    padding: 12px;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .chewy-mobile .backpack-item-card > .garden-appearance { height: 104px; }
+  .chewy-mobile .backpack-item-card h2 { font-size: 18px; }
+  .chewy-mobile .backpack-notice { min-height: 18px; }
+}

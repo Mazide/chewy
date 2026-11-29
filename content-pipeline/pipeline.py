@@ -550,11 +550,115 @@ class Pipeline:
         raise PipelineError("Файл не найден.", 404)
 
 
+class CampReviews:
+    """The directory is the batch; a durable receipt records every card decision."""
+
+    def __init__(self, root):
+        self.root = root
+        self.inbox = root / "for-review"
+        self.history = root / "review-history"
+        self.lock = threading.RLock()
+
+    def batch(self, folder):
+        if not folder.is_dir() or folder.is_symlink() or not ID_PATTERN.fullmatch(folder.name):
+            return None
+        images = sorted(p for p in folder.glob("*.png") if p.is_file() and not p.is_symlink())
+        if not images:
+            return None
+        version = hashlib.sha256()
+        for p in images:
+            version.update(json_bytes([p.name, digest(p.read_bytes())]))
+        # A resubmission of identical artwork can still be a new round of review.
+        version.update(str(folder.stat().st_ctime_ns).encode())
+        stages = [p.name[:3] for p in images] == ["01-", "02-", "03-"]
+        return {"id": folder.name, "revision": version.hexdigest(), "stages": stages,
+                "images": [p.name for p in images], "scene": self.sheet(folder.name).is_file()}
+
+    def sheet(self, name):
+        return self.inbox / (name + ".png")
+
+    def media(self, name, filename=None):
+        folder = self.inbox / identifier(name)
+        if filename is not None and (Path(filename).name != filename or not filename.endswith(".png")):
+            raise PipelineError("Неизвестное изображение.", 404)
+        file = folder / filename if filename else self.sheet(name)
+        if folder.is_symlink() or file.is_symlink() or not file.is_file():
+            raise PipelineError("Изображение уже снято с ревью.", 404)
+        return file.read_bytes()
+
+    def _finish(self, record):
+        source = self.inbox / record["id"]
+        dest = self.root / record["destination"]
+        if not dest.exists():
+            batch = self.batch(source)
+            if not batch or batch["revision"] != record["revision"]:
+                raise PipelineError("Состав партии изменился. Обновите страницу.", 409)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            source.rename(dest)
+        elif source.exists():
+            raise PipelineError("Папка назначения уже занята.", 409)
+        preview = self.sheet(record["id"])
+        saved = self.history / (record["revision"] + ".png")
+        if preview.is_file() and not saved.exists():
+            preview.rename(saved)
+        (self.history / (record["revision"] + ".pending")).rename(self.history / (record["revision"] + ".json"))
+
+    def _recover(self):
+        for file in sorted(self.history.glob("*.pending")):
+            self._finish(read_json(file))
+
+    def state(self):
+        with self.lock:
+            self._recover()
+            batches = [self.batch(p) for p in sorted(self.inbox.iterdir())] if self.inbox.is_dir() else []
+            records = sorted((read_json(p) for p in self.history.glob("*.json")), key=lambda r: r["at"], reverse=True)
+            return {"batches": [b for b in batches if b], "history": records}
+
+    def submit(self, body):
+        name = identifier(body.get("id"))
+        revision = identifier(body.get("revision"))
+        with self.lock:
+            self._recover()
+            receipt = self.history / (revision + ".json")
+            if receipt.is_file():
+                record = read_json(receipt)
+                if record["id"] == name and record["cards"] == body.get("cards"):
+                    return record
+                raise PipelineError("Эту версию уже разобрали.", 409)
+            batch = self.batch(self.inbox / name)
+            if not batch or batch["revision"] != revision:
+                raise PipelineError("Партия обновилась. Перезагрузите страницу.", 409)
+            cards = body.get("cards")
+            if not isinstance(cards, dict) or set(cards) != set(batch["images"]):
+                raise PipelineError("Нужно решение по каждому изображению.")
+            allowed = {"approve", "revise"} if batch["stages"] else {"select", "revise", "drop"}
+            for item in cards.values():
+                if not isinstance(item, dict) or item.get("decision") not in allowed:
+                    raise PipelineError("Выберите решение для каждой карточки.")
+                string(item.get("note"), "комментарий", 4000, empty=item["decision"] != "revise")
+            choices = [item["decision"] for item in cards.values()]
+            if choices.count("select") > 1:
+                raise PipelineError("Выберите один дизайн за основу.")
+            if all(c == "approve" for c in choices):
+                destination = Path("camp-png-final") / name
+            elif all(c == "drop" for c in choices):
+                destination = Path("review-history") / (name + "-" + revision[:10])
+            else:
+                destination = Path("in-progress") / name
+            if (self.root / destination).exists():
+                raise PipelineError("Папка назначения уже занята. Сохраните предыдущую версию в архиве.", 409)
+            record = dict(id=name, revision=revision, at=now(), destination=str(destination), cards=cards)
+            create_file(self.history / (revision + ".pending"), json_bytes(record))
+            self._finish(record)
+            return record
+
+
 class PipelineServer(ThreadingHTTPServer):
     daemon_threads = True
 
     def __init__(self, pipeline: Pipeline, port: int = 8766):
         self.pipeline = pipeline
+        self.camp_reviews = CampReviews(HERE / "art-review")
         super().__init__(("127.0.0.1", port), PipelineHandler)
 
 
@@ -612,6 +716,13 @@ class PipelineHandler(BaseHTTPRequestHandler):
     def _get(self) -> None:
         path = self._route()
         pipeline = self.server.pipeline
+        if path == "/api/camp-reviews":
+            return self._json(self.server.camp_reviews.state())
+        if path.startswith("/camp-review-image/"):
+            parts = path.split("/")[2:]
+            if len(parts) not in (1, 2):
+                raise PipelineError("Неизвестное изображение.", 404)
+            return self._send(200, self.server.camp_reviews.media(*parts), "image/png")
         if path == "/api/state":
             return self._json(pipeline.state())
         if path == "/api/runway/status":
@@ -697,6 +808,8 @@ class PipelineHandler(BaseHTTPRequestHandler):
         if not isinstance(body, dict):
             raise PipelineError("Ожидался JSON-объект.")
         pipeline = self.server.pipeline
+        if path == "/api/camp-reviews":
+            return self._json(self.server.camp_reviews.submit(body))
         if path == "/api/runway/key":
             result = pipeline.runway.save_key(body.get("apiKey"))
         elif path == "/api/runway/generate":

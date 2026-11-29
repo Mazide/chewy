@@ -1,0 +1,12 @@
+gemini-3-pro-image
+/Users/looseconfetti/Dev/chewy/content-pipeline/prompts/camp-scene.png
+/Users/looseconfetti/Dev/chewy/content-pipeline/art-review/camp-png-final/campfire/03-burning.png
+Draw one Chewy campsite asset. Image 1 is the camp where it will appear. Match the viewing angle, apparent pen weight and amount of detail of the objects beside its intended spot. Image 2 is an approved asset: use it as the guide for contours, color fills and shading.
+
+Use a clean, slightly irregular warm dark outline. Describe volume through overlapping shapes and a few broad, matte color areas. Use an interior line only where it explains a fold, joint or change of plane. Give the feature that identifies this object one clear color accent; keep supporting details quieter. At 80 px wide, the silhouette and the feature that distinguishes this stage should still read against the camp grass.
+
+Keep the asset grounded in the scene’s low three-quarter view. Show the surface that meets the ground at a shallow angle, with the weight resting on visible contact points. Preserve the natural asymmetry of living things and the construction of built objects. Draw movable parts as distinct, simple shapes that can later be rebuilt in SVG and animated in Rive.
+
+Deliver one complete sprite, centered horizontally on a square canvas, with clear margins. Leave the background uniformly white for removal, including gaps between parts. Keep grass, characters, scenery and interface from the scene reference outside the sprite. Include a base only when it belongs to the object.
+
+Asset and stage: a low outdoor cooking tripod with a single kettle hanging above a fully burning campfire. Defining detail: the compact dark pot is suspended visibly above orange flames, all three sturdy legs planted on ground, pot and flame both readable at 80px. Construction: squat triangular silhouette, slim supports, short hanging hook and broad pot rim; a couple of thick logs, just two or three clear curved flame shapes like the approved hearth. Low three-quarter view. Keep negative space around pot, no extra cookware or details. One isolated sprite, pure white background. Variation: Three slim wrought-iron legs joined at a small top ring; squat wide copper cooking pot tapering at bottom, deep red-brown body, dark upper rim. A broad low flame underneath.

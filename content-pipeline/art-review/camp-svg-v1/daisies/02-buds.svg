@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 300 300">
+  <title>Daisies</title>
+  <g id="left-stem">
+    <path d="M133 245 Q125 198 91 159 L95 155 Q126 181 138 241 Z" fill="#7f8646" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+    <g id="left-bud" transform="translate(92 151) rotate(-30)">
+      <path d="M-7 22 Q-14 19 -13 10 C-25 -6 -17 -25 -8 -27 Q0 -33 7 -26 C20 -22 20 3 14 13 Q10 23 3 25 Z" fill="#747f3d" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M-10 -17 Q-9 -29 -1 -29 Q6 -29 8 -21 L4 -12 Z" fill="#f6c665" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M-2 18 Q-21 12 -19 -5 Q-18 -21 -11 -24 Q-4 -27 2 -14 Q9 4 4 16 Z" fill="#a19c49" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M-1 18 C7 9 9 -7 3 -17 Q7 -31 13 -21 Q20 -10 16 6 Q13 18 -1 21 Z" fill="#959748" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+    </g>
+  </g>
+  <g id="middle-stem">
+    <path d="M151 238 Q145 160 164 108 L169 106 Q153 161 158 239 Z" fill="#88934e" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+    <g id="middle-bud" transform="translate(166 100) rotate(9)">
+      <path d="M-7 22 Q-14 19 -13 10 C-25 -6 -17 -25 -8 -27 Q0 -33 7 -26 C20 -22 20 3 14 13 Q10 23 3 25 Z" fill="#747f3d" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M-10 -17 Q-9 -29 -1 -29 Q6 -29 8 -21 L4 -12 Z" fill="#f6c665" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M-2 18 Q-21 12 -19 -5 Q-18 -21 -11 -24 Q-4 -27 2 -14 Q9 4 4 16 Z" fill="#a19c49" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M-1 18 C7 9 9 -7 3 -17 Q7 -31 13 -21 Q20 -10 16 6 Q13 18 -1 21 Z" fill="#959748" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+    </g>
+  </g>
+  <g id="right-stem">
+    <path d="M178 246 Q178 209 209 170 L215 168 Q190 206 184 246 Z" fill="#7c8946" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+    <g id="right-bud" transform="translate(212 163) rotate(27)">
+      <path d="M-7 22 Q-14 19 -13 10 C-25 -6 -17 -25 -8 -27 Q0 -33 7 -26 C20 -22 20 3 14 13 Q10 23 3 25 Z" fill="#747f3d" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M-10 -17 Q-9 -29 -1 -29 Q6 -29 8 -21 L4 -12 Z" fill="#f6c665" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M-2 18 Q-21 12 -19 -5 Q-18 -21 -11 -24 Q-4 -27 2 -14 Q9 4 4 16 Z" fill="#a19c49" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M-1 18 C7 9 9 -7 3 -17 Q7 -31 13 -21 Q20 -10 16 6 Q13 18 -1 21 Z" fill="#959748" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+    </g>
+  </g>
+  <g id="leaf-rosette">
+    <path d="M149 264 Q102 278 64 245 Q111 231 149 257 Z" fill="#939348" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M152 260 Q193 233 242 245 Q208 276 153 266 Z" fill="#949447" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M149 258 Q93 250 78 202 Q119 208 149 247 Z" fill="#829157" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M151 251 Q147 199 176 177 Q190 221 161 254 Z" fill="#92a574" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M150 257 Q110 221 130 174 Q157 200 158 249 Z" fill="#9f994c" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M151 263 Q174 215 224 207 Q211 251 160 266 Z" fill="#85975a" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M94 252 Q119 259 137 260 M95 218 Q116 241 139 254 M134 192 L147 244 M169 196 L156 240 M168 252 L207 219 M175 259 L220 249" fill="none" stroke="#473d25" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M126 267 Q119 262 125 258 Q128 256 133 260 Q129 251 134 249 Q140 247 145 255 Q142 244 148 244 Q155 243 157 255 Q159 246 165 248 Q171 249 168 259 Q177 254 178 261 Q179 272 158 274 Q139 275 126 267 Z" fill="#9baa7b" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+</svg>

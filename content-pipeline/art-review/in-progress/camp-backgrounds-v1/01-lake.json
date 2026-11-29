@@ -1,0 +1,21 @@
+{
+  "name": "Тихое озеро",
+  "model": "gemini-3-pro-image",
+  "reference": "prototype/public/assets/sandbox/camp-v3-flat/background.png",
+  "generation": {
+    "responseModalities": [
+      "IMAGE"
+    ],
+    "imageConfig": {
+      "aspectRatio": "9:16",
+      "imageSize": "1K"
+    }
+  },
+  "prompt": "Produce one finished full-bleed 2D portrait background plate for the same Chewy illustrated camp game. The supplied image is the exact layout, camera and drawing-style reference. Trace its composition mentally before painting the new biome. Preserve the reference's proportions in this portrait canvas: sky opening in the middle of top third, framing silhouettes intruding from top left and top right; slender supports clipped by outer edges, touching the ground at y=40%; hedge dips in the middle; a nearly horizontal start of the clearing exactly y=35% from top edge. From 40% to 100% of canvas keep a single expansive quiet unbroken near-flat ground color to place separately drawn characters, tent, garden and fire later. Match original warm simple vintage cartoon, gently irregular thin dark warm contours, broad matte restrained spot colors, clear silhouettes, very sparse corner grass. Daylight. Suitable for conversion to a handful of editable SVG layers later. No objects, characters, furniture, campsites, structures, paths, lettering, UI, border, white margins, sun disk, light shafts, hard shadows across lawn, decorative texture or foreground framing along bottom. Each biome must have a readable distinguishing silhouette and hue at phone thumbnail size. Biome: Blue-green still lake: low round willows frame the clearing; a very slim horizontal glimpse of still water and one cluster of reeds BEHIND the lawn only, around y=32%. Olive grassy camping ground.",
+  "framing": {
+    "top_trim_px": 37,
+    "ground_start_px": 922,
+    "ground_end_px": 1719,
+    "reference_ground_fraction": 0.35
+  }
+}

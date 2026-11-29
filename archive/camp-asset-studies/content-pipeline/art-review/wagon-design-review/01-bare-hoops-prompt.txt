@@ -1,0 +1,3 @@
+gemini-3-pro-image
+reference: 1.png
+Edit this exact Chewy wagon sprite in place. Keep all wood body panels, wheel positions, axles, view, linework, scale, framing and canvas size EXACTLY as drawn. Only modify the ochre cloth and reveal the simple curved wood hoops underneath it. The entire canopy is taken down. Bare skeletal curved hoops, completely open spaces showing white background through the upper wagon. The folded ochre fabric bundle sits LOW inside the cart. Keep canvas square, isolated on white background. Strong readable silhouette at 80px, broad enclosed vector-ready flat shapes. No people, tools, scenery or text.

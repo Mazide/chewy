@@ -1,0 +1,12 @@
+{
+  "id": "paper-lantern",
+  "revision": "904bb0eaf770a6e6742dff3f8ca2c4c9fe395c8023393db806e4aa986a20fae6",
+  "at": "2026-11-29T13:49:40.835271Z",
+  "destination": "in-progress/paper-lantern",
+  "cards": {
+    "1.png": {
+      "decision": "revise",
+      "note": "еще меньше фонарь процентов на 40"
+    }
+  }
+}

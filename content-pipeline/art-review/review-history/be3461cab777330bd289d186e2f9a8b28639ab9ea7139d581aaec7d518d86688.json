@@ -1,0 +1,16 @@
+{
+  "id": "lettuce-bed",
+  "revision": "be3461cab777330bd289d186e2f9a8b28639ab9ea7139d581aaec7d518d86688",
+  "at": "2026-11-29T13:10:04.205492Z",
+  "destination": "in-progress/lettuce-bed",
+  "cards": {
+    "2.png": {
+      "decision": "select",
+      "note": ""
+    },
+    "3.png": {
+      "decision": "drop",
+      "note": ""
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "tomato-bed",
+  "revision": "4ba8d30a5cd2efd46d694cd3c23790edc64fe3fde27be139b686195c7181e37f",
+  "at": "2026-11-29T12:54:34.740249Z",
+  "destination": "in-progress/tomato-bed",
+  "cards": {
+    "01-seedlings.png": {
+      "decision": "revise",
+      "note": "чутка слишком ярко"
+    },
+    "02-blossoms.png": {
+      "decision": "revise",
+      "note": "чутка слишком ярко"
+    },
+    "03-ripe.png": {
+      "decision": "revise",
+      "note": "чутка слишком ярко"
+    }
+  }
+}

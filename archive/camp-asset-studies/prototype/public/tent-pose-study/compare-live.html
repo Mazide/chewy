@@ -1,0 +1,22 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Палатка · три стадии</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f7efd9;color:#453626;font:16px system-ui}main{max-width:1000px;margin:auto;padding:16px}header,section{display:grid;grid-template-columns:1fr 1fr}header{font-weight:700;text-align:center;padding:8px}section{border-top:1px solid #dccfb4}h2{grid-column:span 2;font-size:16px;margin:8px 0 0}img,canvas{width:100%;display:block;aspect-ratio:500/320}</style>
+<main><header><span>Исходный растр</span><span>Rive · в движении</span></header></main>
+<script src="/hero-actions/vendor/rive.js"></script><script>
+rive.RuntimeLoader.setWasmUrl('/hero-actions/vendor/rive.wasm');
+rive.RuntimeLoader.setWasmFallbackUrl('/hero-actions/vendor/rive_fallback.wasm');
+const stages=[['Разложена','01-laid-out'],['Поднят вход','02-half-raised'],['Собрана','03-assembled']];
+const asset=fetch('./tent.riv').then(r=>r.arrayBuffer());
+stages.forEach(async ([title,file],i)=>{
+  const row=document.createElement('section');
+  row.innerHTML='<h2></h2><img><canvas></canvas>';
+  row.querySelector('h2').textContent=title;
+  const image=row.querySelector('img');
+  image.src=file+'.png';image.alt=title;
+  document.querySelector('main').append(row);
+  const canvas=row.querySelector('canvas');
+  const player=new rive.Rive({buffer:await asset,canvas,artboard:'TentStates',stateMachines:'TentStates',autoplay:true,autoBind:true,onLoad(){
+    player.viewModelInstance.number('stage').value=i;
+    new ResizeObserver(()=>player.resizeDrawingSurfaceToCanvas()).observe(canvas);
+  }});
+});
+</script></html>

@@ -1,0 +1,20 @@
+{
+  "id": "tomato-bed",
+  "revision": "751f5d8bfa44d66dce1f1ad3bee2de0610cd2e7ecefd0d517e73b1a2b5fd4483",
+  "at": "2026-11-29T12:52:18.125125Z",
+  "destination": "in-progress/tomato-bed",
+  "cards": {
+    "01-seedlings.png": {
+      "decision": "revise",
+      "note": "только вот нужна база какая то чтобы не торчало из земли"
+    },
+    "02-blossoms.png": {
+      "decision": "revise",
+      "note": "только вот нужна база какая то чтобы не торчало"
+    },
+    "03-ripe.png": {
+      "decision": "revise",
+      "note": "только вот нужна база какая то чтобы не торчало"
+    }
+  }
+}

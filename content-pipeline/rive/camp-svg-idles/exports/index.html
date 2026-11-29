@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Предметы лагеря · Rive</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4eddf;color:#412f23;font:16px system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:18px}header{display:flex;align-items:center;justify-content:space-between}h1{font-size:22px}h2{font-size:18px;margin:4px 0}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}section{padding:14px;background:#fcf6eb;border-radius:14px}canvas{width:100%;height:210px;display:block}nav{display:flex;gap:6px;flex-wrap:wrap}button{background:#f4eddf;border:1px solid #cdbda6;color:inherit;border-radius:8px;padding:7px 10px;font:inherit;cursor:pointer}button[aria-pressed=true]{color:white;background:#575e3e}button:disabled{opacity:.6}
+.stage-row #cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.stage-row section{padding:6px}.stage-row canvas{height:auto;aspect-ratio:233/208}.stage-row h2{font-size:clamp(12px,2vw,18px)}
+</style><main><header><h1>Предметы лагеря</h1><button id="play" type="button">Пауза</button></header><div id="cards"></div></main>
+<script src="/hero-actions/vendor/rive.js"></script><script src="gallery.js"></script></html>

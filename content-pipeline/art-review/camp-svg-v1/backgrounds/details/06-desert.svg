@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="853" height="1844" viewBox="0 0 600 1297.07" stroke-linecap="round" stroke-linejoin="round">
+  <title>Перекати-поле и песчинки на краю пустыни</title>
+  <g id="sand-marks" fill="none" stroke="#d4a067" stroke-width="1.5">
+    <path d="M82 481 Q94 477 105 478 M143 483 l12 -1 M247 474 q9 -2 16 -2 M323 478 q13 -3 24 -2 M430 484 q10 -3 22 -2"/>
+  </g>
+  <g id="sand-drift" transform="translate(108 473)" fill="#d29b60">
+    <path d="M-19 3 q9 -3 16 -1 q-7 2 -16 1Z M6 0 q8 -3 13 -2 q-6 3 -13 2Z"/>
+    <ellipse cx="-10" cy="-2" rx="2.3" ry="1.2"/><ellipse cx="2" cy="-5" rx="1.65" ry="1"/><ellipse cx="18" cy="-7" rx="1.45" ry=".9"/>
+  </g>
+  <g id="weed-shadow" transform="translate(111 474)">
+    <path d="M-18 0 Q-11 -3 3 -3 Q16 -3 21 -1 Q18 2 0 2 Q-13 2 -18 0Z" fill="#ce9a65"/>
+  </g>
+  <g id="tumbleweed" transform="translate(111 456)" fill="none" stroke="#846443" stroke-width="2.2">
+    <path d="M-15 12 Q-4 8 1 0 Q5 -9 4 -17 M-9 15 Q-3 9 5 7 Q13 4 18 -2 M1 0 Q-7 -1 -12 -7 L-16 -14 M0 0 Q0 -7 -5 -13 L-10 -16 M4 5 Q10 -1 10 -11 L13 -16 M-14 5 Q-8 2 -6 -2 M-4 6 Q-1 11 7 16 M7 6 Q14 10 18 7"/>
+    <path d="M-12 -6 L-18 -7 L-20 -12 M-8 -3 Q-13 -1 -18 -3 M-1 -6 L-4 -13 L-3 -18 M4 -12 L0 -16 M8 -4 Q13 -7 16 -11 M13 3 L19 3 M2 10 L3 17 M-6 10 L-7 17 M-12 10 L-19 9"/>
+    <path d="M-17 8 Q-21 2 -18 -4 Q-21 -7 -19 -10 M-14 -13 Q-10 -16 -7 -15 M-2 -17 Q4 -20 7 -16 Q11 -16 13 -12 M17 -8 Q21 -4 18 1 M18 8 Q17 13 12 14 Q9 18 4 17 M-3 17 Q-10 19 -14 13" stroke="#aa7d4c" stroke-width="1.5"/>
+    <path d="M-13 5 Q-8 4 -5 1 L-8 -7 M-3 10 Q0 5 5 3 L7 -4 M4 -7 L6 -13" stroke="#c39861" stroke-width="1.6"/>
+  </g>
+  <g id="saltbush" stroke="#8e8057" stroke-width="1.5" fill="#b9ac74">
+    <path d="M67 472 Q66 464 60 459 Q62 458 68 462 L67 453 Q69 450 72 459 Q75 451 78 451 Q79 453 76 461 Q82 454 85 456 Q85 458 80 463 Q85 462 88 464 Q84 466 77 469Z"/>
+    <path d="M453 475 Q452 469 447 466 Q449 464 455 467 Q452 458 455 455 Q459 456 461 465 Q463 453 466 452 Q469 454 466 464 Q473 456 477 458 Q478 461 472 465 Q478 463 480 466 Q478 469 470 471 Q477 471 478 473Z"/>
+  </g>
+</svg>

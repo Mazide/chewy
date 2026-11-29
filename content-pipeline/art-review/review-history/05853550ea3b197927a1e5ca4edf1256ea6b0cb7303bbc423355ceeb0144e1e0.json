@@ -1,0 +1,20 @@
+{
+  "id": "clay-oven",
+  "revision": "05853550ea3b197927a1e5ca4edf1256ea6b0cb7303bbc423355ceeb0144e1e0",
+  "at": "2026-11-29T17:29:57.318470Z",
+  "destination": "review-history/clay-oven-05853550ea",
+  "cards": {
+    "1.png": {
+      "decision": "drop",
+      "note": ""
+    },
+    "2.png": {
+      "decision": "drop",
+      "note": ""
+    },
+    "3.png": {
+      "decision": "drop",
+      "note": ""
+    }
+  }
+}

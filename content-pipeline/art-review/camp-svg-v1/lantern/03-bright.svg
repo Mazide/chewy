@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 300 300">
+  <title>Oil lantern</title>
+  <g id="handle">
+    <path d="M96 113 Q99 79 103 56 C107 27 119 16 146 14 Q163 12 179 21 Q194 29 198 59 L205 113" fill="none" stroke="#2a2118" stroke-width="5.2" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M96 113 Q99 79 103 56 C107 27 119 16 146 14 Q163 12 179 21 Q194 29 198 59 L205 113" fill="none" stroke="#85754e" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <g id="reservoir">
+    <path d="M99 266 Q99 246 104 235 Q109 229 126 224 L172 224 Q191 225 197 237 Q202 250 201 265 C210 273 205 278 197 281 C169 292 125 290 101 281 Q90 277 99 266 Z" fill="#616b40" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M99 265 C109 280 183 282 201 265 M109 244 Q139 257 178 249" fill="none" stroke="#393c25" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <g id="frame">
+    <path d="M94 108 Q98 106 100 108 Q106 99 118 99 L126 98 L126 108 Q113 108 113 120 L102 211 Q101 224 119 230 Q117 238 108 241 Q88 235 87 218 L98 120 Q91 119 91 114 Q91 110 94 108 Z" fill="#657447" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M176 99 Q192 98 199 108 Q209 104 209 114 Q209 119 203 121 L213 214 Q215 232 193 242 Q184 241 180 232 Q198 225 199 216 L189 124 Q188 111 176 109 Z" fill="#657447" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <g id="glass">
+    <path d="M126 134 C119 145 113 169 114 190 Q115 205 122 216 Q145 225 178 215 Q188 201 185 176 Q183 152 174 136 Z" fill="#efaa31" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M128 145 Q134 141 137 146 C133 165 129 187 135 203 Q135 208 130 208 Q121 207 121 190 Q121 164 128 145 Z" fill="#ffd16a" stroke="none" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <g id="flame">
+    <path d="M149 204 Q132 200 135 182 Q136 174 143 164 Q149 156 149 148 Q168 168 169 186 Q171 200 154 204 Z" fill="#ffcf50" stroke="none" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M150 203 Q137 198 142 187 Q147 180 151 172 Q155 181 158 188 Q162 199 152 203 Z" fill="#fff4c5" stroke="none" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <g id="burner-and-wick">
+    <path d="M131 218 L168 217 L169 229 Q157 235 132 229 Z" fill="#606541" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+    <ellipse cx="149.6" cy="215" rx="28" ry="6.4" fill="#957a44" stroke="#2a2118" stroke-width="1.35" />
+    <path d="M138 214 Q139 202 145 202 L155 202 Q160 204 161 214 Q152 218 138 214 Z" fill="#ae9051" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M146 202 L145 195 Q150 192 154 195 L152 205 Z" fill="#1c1914" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+    <ellipse cx="150" cy="244" rx="10" ry="6.8" fill="#617043" stroke="#2a2118" stroke-width="1.35" />
+    <ellipse cx="150" cy="238" rx="11.2" ry="6.5" fill="#707a4d" stroke="#2a2118" stroke-width="1.35" />
+  </g>
+  <g id="cap">
+    <path d="M125 121 L175 121 L175 137 Q151 145 124 137 Z" fill="#6b7349" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+    <ellipse cx="132" cy="130" rx="1.2" ry="2.7" fill="#29271a" stroke="#2a2118" stroke-width="0.7" />
+    <ellipse cx="140" cy="130" rx="1.2" ry="2.7" fill="#29271a" stroke="#2a2118" stroke-width="0.7" />
+    <ellipse cx="150" cy="130" rx="1.2" ry="2.7" fill="#29271a" stroke="#2a2118" stroke-width="0.7" />
+    <ellipse cx="160" cy="130" rx="1.2" ry="2.7" fill="#29271a" stroke="#2a2118" stroke-width="0.7" />
+    <ellipse cx="168" cy="130" rx="1.2" ry="2.7" fill="#29271a" stroke="#2a2118" stroke-width="0.7" />
+    <path d="M125 94 L175 94 L177 116 Q183 117 181 121 Q160 127 119 122 Q115 120 122 117 Z" fill="#667348" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M127 81 L174 81 L173 93 Q145 97 126 93 Z" fill="#566139" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M132 84 h13 v5 q-6 4 -13 0 Z" fill="#474c31" stroke="#2a2118" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M154 84 h13 v5 q-6 4 -13 0 Z" fill="#474c31" stroke="#2a2118" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M123 80 Q148 68 176 80 Q180 84 175 85 Q150 86 123 84 Q120 82 123 80 Z" fill="#74814d" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M126 117 Q147 121 174 117" fill="none" stroke="#3f4529" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+</svg>

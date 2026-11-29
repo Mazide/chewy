@@ -46,10 +46,10 @@ export function CampSprite({ kind, className = '', paused = false, flightRef }) 
     };
     const still = new Image();
     still.onload = () => { if (!disposed) { poster = still; if (!atlas) draw(0); } };
-    still.src = `/assets/camp-life/${kind}/poster.png`;
+    if (clip.poster !== false) still.src = `/assets/camp-life/${kind}/poster.png`;
     const sheet = new Image();
     sheet.onload = () => { if (!disposed) { atlas = sheet; draw(0); sync(); } };
-    sheet.src = `/assets/camp-life/${kind}/${clip.file ?? 'preview-atlas.webp'}`;
+    sheet.src = clip.sheet ?? `/assets/camp-life/${kind}/${clip.file ?? 'preview-atlas.webp'}`;
     const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
     // The flight starts outside the viewport: observe the scene, not the bird.
     observer.observe(flightRef ? canvas.closest('.camp-life') : canvas);

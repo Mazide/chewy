@@ -1,0 +1,56 @@
+<svg stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 320" width="500" height="320" stroke="#35251d">
+  <defs>
+    <linearGradient id="canvas" gradientUnits="userSpaceOnUse" x1="170" y1="108" x2="265" y2="247">
+      <stop stop-color="#f58e36" offset="0" />
+      <stop stop-color="#ef812c" offset=".56" />
+      <stop stop-color="#ea7e29" offset="1" />
+    </linearGradient>
+    <linearGradient id="linen" gradientUnits="userSpaceOnUse" x1="288" y1="139" x2="314" y2="235">
+      <stop stop-color="#e9b57b" offset="0" />
+      <stop stop-color="#f1c58d" offset=".56" />
+      <stop stop-color="#dfaa6c" offset="1" />
+    </linearGradient>
+    <linearGradient id="inside" gradientUnits="userSpaceOnUse" x1="322" y1="146" x2="366" y2="247">
+      <stop stop-color="#463025" offset="0" />
+      <stop stop-color="#513829" offset=".56" />
+      <stop stop-color="#60422e" offset="1" />
+    </linearGradient>
+  </defs>
+  <g id="anchors">
+    <path stroke-width="1.4" stroke="#35251d" d="M 38 241 L 106 205 M 418 207 L 466 230" fill="none" />
+  </g>
+  <g id="interior">
+    <path stroke-width="1.4" stroke="#35251d" d="M 261 252 Q 277 180 322 85 Q 365 159 405 233 Q 336 246 261 252 Z" fill="url(#inside)" />
+  </g>
+  <g id="front-panel">
+    <path stroke-width="1.4" stroke="#35251d" d="M 209 256 Q 263 151 325 56 Q 341 90 368 122 Q 404 182 446 229 Q 427 232 409 236 Q 396 245 383 232 Q 364 210 347 144 Q 329 137 308 146 Q 297 213 284 244 Q 279 258 251 254 Z" fill="url(#linen)" />
+    <path stroke-width="1.4" stroke="#35251d" d="M 325 56 Q 346 96 371 128 Q 401 180 446 229 Q 428 231 410 236 Q 383 210 358 144 L 297 145 Q 306 101 325 56 Z" fill="url(#canvas)" />
+    <path stroke-width="0" stroke="none" d="M 328 69 Q 336 89 340 107 Q 332 85 328 69 Z M 381 192 Q 391 212 402 222 Q 390 205 381 192 Z M 398 187 Q 403 199 414 210 Q 406 198 398 187 Z" fill="#703819" />
+    <path stroke-width="0" stroke="none" d="M 253 250 Q 273 224 283 208 Q 273 231 257 251 Z" fill="#97602e" />
+  </g>
+  <g id="side-canvas">
+    <path stroke-width="1.4" stroke="#35251d" d="M 69 232 Q 98 206 124 172 Q 160 124 189 78 Q 226 81 265 73 Q 302 66 325 55 Q 310 89 289 132 Q 270 172 249 210 Q 234 238 216 256 Q 207 258 197 254 Q 145 242 103 237 Q 80 235 69 232 Z" fill="url(#canvas)" />
+    <path stroke-width="0" stroke="none" d="M 85 229 Q 111 216 130 204 Q 109 221 85 229 Z" fill="#643318" />
+    <path stroke-width="0" stroke="none" d="M 142 185 Q 168 147 185 108 Q 171 148 142 185 Z" fill="#643318" />
+    <path stroke-width="0" stroke="none" d="M 244 153 Q 265 119 279 94 Q 267 124 244 153 Z" fill="#643318" />
+    <path stroke-width="0" stroke="none" d="M 247 237 Q 253 220 257 204 Q 257 221 247 237 Z" fill="#643318" />
+  </g>
+  <g id="door-roll">
+    <path stroke-width="1.4" stroke="#35251d" d="M 295 125 Q 321 127 347 122 Q 356 121 362 124 Q 370 123 369 136 Q 368 145 360 143 Q 328 148 297 148 Q 291 147 291 137 Q 290 128 295 125 Z" fill="url(#linen)" />
+    <path stroke-width="0" stroke="none" d="M 297 126 Q 319 128 349 124 Q 331 131 304 131 Z" fill="#f2c794" />
+    <path stroke-width="1.4" stroke="#35251d" d="M 293 127 Q 300 120 304 132 Q 307 147 299 148 Q 292 149 291 137 Q 290 131 293 127 Z" fill="#dbaa71" />
+    <path stroke-width="1.4" stroke="#35251d" d="M 350 122 Q 353 117 357 122 Q 363 130 358 143 Q 356 147 352 144 Q 356 132 350 122 Z" fill="#dbaa71" />
+    <path stroke-width="1" stroke="#35251d" d="M 295 130 Q 300 126 300 138 Q 300 146 296 143 Q 293 141 295 134 Q 298 132 297 138" fill="none" />
+  </g>
+  <g id="pegs">
+    <path stroke-width="1.4" stroke="#35251d" d="M 31 230 L 38 227 L 45 251 L 37 254 Z" fill="#976d46" />
+    <path stroke-width="0" stroke="none" d="M 33 232 L 38 229 L 40 235 L 34 237 Z" fill="#b18659" />
+    <path stroke-width="1" stroke="#35251d" d="M 32 240 Q 37 243 43 238" fill="none" />
+    <path stroke-width="1.4" stroke="#35251d" d="M 201 248 L 208 245 L 215 269 L 207 272 Z" fill="#976d46" />
+    <path stroke-width="0" stroke="none" d="M 203 250 L 208 247 L 210 253 L 204 255 Z" fill="#b18659" />
+    <path stroke-width="1" stroke="#35251d" d="M 202 258 Q 207 261 213 256" fill="none" />
+    <path stroke-width="1.4" stroke="#35251d" d="M 460 220 L 467 217 L 474 241 L 466 244 Z" fill="#976d46" />
+    <path stroke-width="0" stroke="none" d="M 462 222 L 467 219 L 469 225 L 463 227 Z" fill="#b18659" />
+    <path stroke-width="1" stroke="#35251d" d="M 461 230 Q 466 233 472 228" fill="none" />
+  </g>
+</svg>

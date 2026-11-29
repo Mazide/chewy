@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="853" height="1844" viewBox="0 0 600 1297.07" stroke-linecap="round" stroke-linejoin="round">
+  <title>Одуванчики у левого края поляны и три летящих семечка</title>
+  <g id="tall-stem">
+    <path d="M147 492 C147 468 143 435 143.5 416 Q145 413 146.5 416 C145.3 444 151 474 149.5 492Z" fill="#a4ae72" stroke="#6f7751" stroke-width="1.45"/>
+  </g>
+  <g id="short-stem">
+    <path d="M150 491 Q159 465 178 448 L180 449 Q159 472 152 491Z" fill="#a2ac67" stroke="#747b4c" stroke-width="1.4"/>
+  </g>
+  <g id="golden-flower" transform="translate(179 448)" stroke="#8c784c" stroke-width="1.55">
+    <path d="M-7 1 Q-11 -1 -13 -5 Q-13 -8 -7 -6 L-10 -11 Q-8 -14 -2 -8 Q-4 -16 0 -16 L4 -9 Q7 -17 10 -14 L9 -7 Q16 -11 17 -7 Q15 -2 8 2 Q3 7 -7 1Z" fill="#edcd77"/>
+    <path d="M-7 -2 Q-3 -2 -4 -6 Q0 -5 1 -2 L4 -7 L5 -3 L9 -5" fill="none" stroke="#c39756" stroke-width="1.6"/>
+    <path d="M-9 -1 Q-3 2 0 1 L1 4 L7 0 Q7 5 3 7 Q-3 8 -7 4Z" fill="#929e5d" stroke="#758050"/>
+  </g>
+  <g id="puff" transform="translate(145 417)">
+    <path d="M-7 11 L-5 8 L1 10 L9 6 Q6 15 0 15 Q-5 15 -7 11Z" fill="#98a66a" stroke="#727c53" stroke-width="1.5"/>
+    <path d="M-18 -3 Q-22 -10 -14 -13 Q-14 -19 -7 -18 Q-3 -23 3 -18 Q10 -21 13 -15 Q20 -15 17 -8 Q22 -5 18 0 Q21 6 15 8 Q14 15 8 13 Q3 18 -2 14 Q-8 17 -12 11 Q-19 11 -18 4 Q-23 1 -18 -3Z" fill="#ede9cc" stroke="#858967" stroke-width="1.8"/>
+    <path d="M-1 1 Q-4 -5 -6 -11 M-1 1 Q-9 0 -13 -4 M0 2 Q-5 4 -8 9 M2 1 L7 9 M3 1 L12 2" fill="none" stroke="#c7c5a4" stroke-width="1.3"/>
+    <path d="M-2 1 L-12 -7 M-12 -7 l-3 -5 M-12 -7 l-5 -2 M-12 -7 l-1 -6 M0 2 L-12 4 M-12 4 l-5 -3 M-12 4 l-6 1 M-12 4 l-3 4 M1 2 L-3 11 M-3 11 l-4 2 M-3 11 l1 4 M-3 11 l3 2" fill="none" stroke="#d2ccb1" stroke-width="1.15"/>
+    <path d="M-12 -8 l-4 -6 M-13 -7 l-7 -2 M-10 -9 l-1 -7 M-13 4 l-6 -3 M-13 5 l-6 2 M-11 6 l-3 5 M-3 12 l-3 4 M-2 12 l1 5" fill="none" stroke="#f8f2da" stroke-width="1.45"/>
+    <path d="M-3 1 Q-1 -2 2 -1 Q5 1 2.5 3 Q-1 5 -3 1Z" fill="#b9ac83"/>
+    <path d="M-17 -6 Q-16 -12 -11 -11 M-7 -14 Q-4 -18 -1 -16 M-16 5 Q-14 9 -11 8" fill="none" stroke="#fff5d9" stroke-width="2.2"/>
+  </g>
+  <g id="seed-high" transform="translate(142 402)">
+    <g transform="rotate(-12)">
+      <path d="M0 0 Q-1 5 0 9" fill="none" stroke="#a3a084" stroke-width="1.2"/>
+      <path d="M0 7 Q2 10 1 14 Q0 16 -1 14 Q-2 10 0 7Z" fill="#a68b61"/>
+      <path d="M0 0 Q-6 -1 -10 -5 M0 0 Q-5 -3 -6 -8 M0 0 L-1 -9 M0 0 Q3 -4 5 -8 M0 0 Q6 -1 9 -5" fill="none" stroke="#878c77" stroke-width="2"/>
+      <path d="M0 -1 Q-6 -2 -10 -6 M0 -1 L-6 -8 M0 -1 L-1 -9 M0 -1 L5 -8 M0 -1 L9 -5" fill="none" stroke="#f3efd7" stroke-width="1.45"/>
+    </g>
+  </g>
+  <g id="seed-east" transform="translate(161 415)">
+    <g transform="rotate(78)">
+      <path d="M0 0 Q-1 4 0 9" fill="none" stroke="#a3a084" stroke-width="1.2"/>
+      <path d="M0 7 Q2 10 1 14 Q0 16 -1 14 Q-2 10 0 7Z" fill="#a68b61"/>
+      <path d="M0 0 Q-6 -1 -9 -5 M0 0 L-5 -8 M0 0 L0 -9 M0 0 Q3 -5 5 -8 M0 0 Q7 -1 9 -5" fill="none" stroke="#878c77" stroke-width="2"/>
+      <path d="M0 -1 Q-6 -2 -9 -6 M0 -1 L-5 -8 M0 -1 L0 -9 M0 -1 L5 -8 M0 -1 L9 -5" fill="none" stroke="#f4efd7" stroke-width="1.45"/>
+    </g>
+  </g>
+  <g id="seed-near" transform="translate(154 405)">
+    <g transform="rotate(35)">
+      <path d="M0 0 Q1 5 0 10" fill="none" stroke="#99977a" stroke-width="1.3"/>
+      <path d="M0 8 Q2.5 11 1 15 Q-1 17 -1.5 14 Q-2 11 0 8Z" fill="#a58a60"/>
+      <path d="M0 0 Q-7 -1 -11 -6 M0 0 Q-5 -4 -6 -9 M0 0 L0 -10 M0 0 Q4 -4 6 -9 M0 0 Q8 -2 11 -6" fill="none" stroke="#818772" stroke-width="2.15"/>
+      <path d="M0 -1 Q-7 -2 -11 -6 M0 -1 L-6 -9 M0 -1 L0 -10 M0 -1 L6 -9 M0 -1 L11 -6" fill="none" stroke="#f8f1da" stroke-width="1.55"/>
+    </g>
+  </g>
+  <g id="rosette" stroke="#727c51" stroke-width="1.6">
+    <path d="M148 492 Q136 486 129 476 L132 475 Q122 472 117 464 Q130 465 136 471 L136 466 Q146 474 149 487Z" fill="#8fa461"/>
+    <path d="M151 491 Q155 481 164 475 L161 475 Q171 466 184 467 Q178 475 173 479 L177 478 Q168 488 154 491Z" fill="#9aaa65"/>
+    <path d="M148 491 Q140 482 140 474 L143 476 Q141 467 146 461 Q149 465 150 477 L152 473 Q155 484 151 491Z" fill="#adb676"/>
+    <path d="M141 484 L130 473 M159 486 L171 477" fill="none" stroke="#b8c187" stroke-width="1.2"/>
+  </g>
+</svg>

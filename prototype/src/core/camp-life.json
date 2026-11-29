@@ -1,4 +1,14 @@
 {
+  "hero": {
+    "fps": 24,
+    "count": 121,
+    "columns": 11,
+    "width": 152,
+    "height": 318,
+    "crop": [4, 5, 149, 308],
+    "sheet": "/assets/sandbox/archive-reference/hero_idle_sheet.png",
+    "poster": false
+  },
   "flowers": {
     "fps": 24,
     "count": 121,

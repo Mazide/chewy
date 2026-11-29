@@ -1,0 +1,20 @@
+{
+  "id": "paper-lantern",
+  "revision": "def307965d7f9f70228279b157062010b1f6c106d10577a718f880bd7b9c47ce",
+  "at": "2026-11-29T13:51:32.038360Z",
+  "destination": "camp-png-final/paper-lantern",
+  "cards": {
+    "01-unlit.png": {
+      "decision": "approve",
+      "note": ""
+    },
+    "02-low.png": {
+      "decision": "approve",
+      "note": ""
+    },
+    "03-bright.png": {
+      "decision": "approve",
+      "note": ""
+    }
+  }
+}

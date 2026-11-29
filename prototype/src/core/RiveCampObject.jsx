@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import './rive-camp-object.css';
 
-const POSES = ['Morning', 'Growing', 'Full'];
 let runtimePromise;
 const buffers = new Map();
 const ignoreStatus = () => {};
@@ -26,13 +25,14 @@ function loadRuntime() {
 }
 
 function loadAsset(id) {
-  if (!buffers.has(id)) buffers.set(id, fetch(`/camp-states/exports/${id}.riv`)
+  if (!buffers.has(id)) buffers.set(id, fetch(`/camp-idles/${id}.riv`)
     .then(response => { if (!response.ok) throw new Error('Не загрузился предмет.'); return response.arrayBuffer(); })
     .catch(error => { buffers.delete(id); throw error; }));
   return buffers.get(id);
 }
 
-export function RiveCampObject({ id, board, label, stage, paused = false, retry = 0, onStatus = ignoreStatus }) {
+export function RiveCampObject({ component, label, stage, paused = false, retry = 0, onStatus = ignoreStatus }) {
+  const { id, board, poses, file = board.toLowerCase() } = component;
   const canvas = useRef(null);
   const controller = useRef(null);
   const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -61,10 +61,10 @@ export function RiveCampObject({ id, board, label, stage, paused = false, retry 
           player.pause(); player.stopRendering();
           // A standalone named pose flushes geometry while the state machine
           // is paused; this matches the verified three-state workshop.
-          player.reset({ artboard: board, animations: POSES[next], autoBind: true, autoplay: false });
+          player.reset({ artboard: board, animations: poses[next], autoBind: true, autoplay: false });
           player.viewModelInstance.number('stage').value = next;
           staticPose = true; freezeNext = true;
-          player.scrub(POSES[next], 0); player.startRendering();
+          player.scrub(poses[next], 0); player.startRendering();
         }
       } else {
         freezeNext = false;
@@ -72,7 +72,7 @@ export function RiveCampObject({ id, board, label, stage, paused = false, retry 
           player.reset({ artboard: board, stateMachines: board, autoBind: true, autoplay: false });
           player.viewModelInstance.number('stage').value = next;
           staticPose = false; player.play(board);
-          player.advanceAndReportChanges(0); player.advanceAndReportChanges(.65); player.advanceAndReportChanges(.65);
+          player.advanceAndReportChanges(0); player.advanceAndReportChanges(1 / 60);
         } else {
           player.viewModelInstance.number('stage').value = next;
           player.play(board);
@@ -85,7 +85,7 @@ export function RiveCampObject({ id, board, label, stage, paused = false, retry 
       if (disposed) return;
       loaded = false; setError(message); latest.current.onStatus(id, 'error');
     }
-    Promise.all([loadRuntime(), loadAsset(id)]).then(([rive, buffer]) => {
+    Promise.all([loadRuntime(), loadAsset(file)]).then(([rive, buffer]) => {
       if (disposed) return;
       player = new rive.Rive({ buffer: buffer.slice(0), canvas: canvas.current, artboard: board,
         stateMachines: board, autoBind: true, autoplay: false,
@@ -114,7 +114,7 @@ export function RiveCampObject({ id, board, label, stage, paused = false, retry 
       disposed = true; loaded = false; controller.current = null;
       resize.disconnect(); document.removeEventListener('visibilitychange', visibility); player?.cleanup();
     };
-  }, [id, board, retry, localRetry]);
+  }, [id, board, poses, file, retry, localRetry]);
 
   useEffect(() => { controller.current?.apply(); }, [stage, paused, reduced]);
   return <div className="meal-camp-rive" data-rive-asset={id} data-rive-stage={stage}>

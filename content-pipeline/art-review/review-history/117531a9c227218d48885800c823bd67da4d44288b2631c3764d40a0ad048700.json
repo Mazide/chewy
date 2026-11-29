@@ -1,0 +1,20 @@
+{
+  "id": "tripod-pot",
+  "revision": "117531a9c227218d48885800c823bd67da4d44288b2631c3764d40a0ad048700",
+  "at": "2026-11-29T13:56:43.117919Z",
+  "destination": "in-progress/tripod-pot",
+  "cards": {
+    "01-embers.png": {
+      "decision": "revise",
+      "note": "норм только угольки добавить"
+    },
+    "02-kindling.png": {
+      "decision": "revise",
+      "note": "и тут угольки добоавить и что нибудь пускай вкусное бурлит в котелке?"
+    },
+    "03-burning.png": {
+      "decision": "revise",
+      "note": "и тут угольки добоавить и что нибудь пускай вкусное бурлит в котелке?"
+    }
+  }
+}

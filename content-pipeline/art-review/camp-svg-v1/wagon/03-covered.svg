@@ -1,0 +1,99 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="1024" height="1024" stroke="#39291b">
+  <title>Кибитка — тент натянут</title>
+  <g id="far-wheels">
+    <g id="far-left">
+      <path d="M111.6 180.0 l16.67 5.07 l0.78 -3.92 L112.4 176.0Z" fill="#ca9242" />
+      <path d="M110.3 179.1 l9.44 21.62 l3.33 -2.22 L113.7 176.9Z" fill="#ca9242" />
+      <path d="M110.0 177.6 l-3.32 25.50 l3.92 0.78 L114.0 178.4Z" fill="#ca9242" />
+      <path d="M110.9 176.3 l-14.13 14.44 l2.22 3.33 L113.1 179.7Z" fill="#ca9242" />
+      <path d="M112.4 176.0 l-16.67 -5.07 l-0.78 3.92 L111.6 180.0Z" fill="#ca9242" />
+      <path d="M113.7 176.9 l-9.44 -21.62 l-3.33 2.22 L110.3 179.1Z" fill="#ca9242" />
+      <path d="M114.0 178.4 l3.32 -25.50 l-3.92 -0.78 L110.0 177.6Z" fill="#ca9242" />
+      <path d="M113.1 179.7 l14.13 -14.44 l-2.22 -3.33 L110.9 176.3Z" fill="#ca9242" />
+      <path d="M98 178a17 26 0 1 0 34 0a17 26 0 1 0 -34 0Z M103 178a12 20 0 1 1 24 0a12 20 0 1 1 -24 0Z" fill="#87591e" fill-rule="evenodd" />
+      <path d="M95 178a17 26 0 1 0 34 0a17 26 0 1 0 -34 0Z M100 178a12 20 0 1 1 24 0a12 20 0 1 1 -24 0Z" fill="#d19b45" fill-rule="evenodd" />
+      <ellipse cx="112" cy="178" rx="5" ry="7" fill="#ab732b" />
+      <ellipse cx="112" cy="178" rx="2" ry="2.8" fill="#e4ae58" />
+    </g>
+    <g id="far-right">
+      <path d="M204.6 184.0 l20.60 5.85 l0.78 -3.92 L205.4 180.0Z" fill="#ca9242" />
+      <path d="M203.3 183.1 l11.67 24.94 l3.33 -2.22 L206.7 180.9Z" fill="#ca9242" />
+      <path d="M203.0 181.6 l-4.10 29.42 l3.92 0.78 L207.0 182.4Z" fill="#ca9242" />
+      <path d="M203.9 180.3 l-17.46 16.67 l2.22 3.33 L206.1 183.7Z" fill="#ca9242" />
+      <path d="M205.4 180.0 l-20.60 -5.85 l-0.78 3.92 L204.6 184.0Z" fill="#ca9242" />
+      <path d="M206.7 180.9 l-11.67 -24.94 l-3.33 2.22 L203.3 183.1Z" fill="#ca9242" />
+      <path d="M207.0 182.4 l4.10 -29.42 l-3.92 -0.78 L203.0 181.6Z" fill="#ca9242" />
+      <path d="M206.1 183.7 l17.46 -16.67 l-2.22 -3.33 L203.9 180.3Z" fill="#ca9242" />
+      <path d="M187 182a21 30 0 1 0 42 0a21 30 0 1 0 -42 0Z M192 182a16 24 0 1 1 32 0a16 24 0 1 1 -32 0Z" fill="#87591e" fill-rule="evenodd" />
+      <path d="M184 182a21 30 0 1 0 42 0a21 30 0 1 0 -42 0Z M189 182a16 24 0 1 1 32 0a16 24 0 1 1 -32 0Z" fill="#d19b45" fill-rule="evenodd" />
+      <ellipse cx="205" cy="182" rx="5" ry="7" fill="#ab732b" />
+      <ellipse cx="205" cy="182" rx="2" ry="2.8" fill="#e4ae58" />
+    </g>
+  </g>
+  <g id="wagon-frame">
+    <path d="M32 139 L74 133 L222 139 L212 181 L139 193 L42 178Z" fill="#8e5f34" />
+    <path d="M34 140 L164 142 L167 183 L43 178Z" fill="#986637" />
+    <path d="M164 142 L220 140 L215 179 L168 184Z" fill="#624026" />
+    <path d="M40 177 Q88 183 164 183 L215 177 L212 184 L165 191 L41 182Z" fill="#714b2b" />
+    <path d="M37 151 L93 154 M127 154 L163 154" fill="none" stroke-width=".65" />
+    <path d="M41 165 L74 166 M103 167 L162 169" fill="none" stroke-width=".65" />
+    <path d="M172 161 L207 162 M177 174 L213 174" fill="none" stroke-width=".65" />
+    <path d="M33 139 L164 141 L164 146 L34 145Z" fill="#946438" />
+    <path d="M161 141 L169 140 L172 181 L165 182Z" fill="#946438" />
+    <path d="M209 141 L217 140 L212 178 L205 179Z" fill="#946438" />
+  </g>
+  <g id="wooden-hoops">
+    <path d="M38 140 C-1 46 105 12 90 136" fill="none" stroke-width="7" stroke="#39291b" />
+    <path d="M38 140 C-1 46 105 12 90 136" fill="none" stroke-width="4.6" stroke="#a77846" />
+    <path d="M38 140 C-1 46 105 12 90 136" fill="none" stroke-width="1" stroke="#d29858" />
+    <path d="M68 141 C39 36 143 5 126 137" fill="none" stroke-width="7" stroke="#39291b" />
+    <path d="M68 141 C39 36 143 5 126 137" fill="none" stroke-width="4.6" stroke="#a77846" />
+    <path d="M68 141 C39 36 143 5 126 137" fill="none" stroke-width="1" stroke="#d29858" />
+    <path d="M111 141 C88 23 195 6 174 139" fill="none" stroke-width="7" stroke="#39291b" />
+    <path d="M111 141 C88 23 195 6 174 139" fill="none" stroke-width="4.6" stroke="#a77846" />
+    <path d="M111 141 C88 23 195 6 174 139" fill="none" stroke-width="1" stroke="#d29858" />
+    <path d="M161 142 C139 6 263 -6 216 140" fill="none" stroke-width="7" stroke="#39291b" />
+    <path d="M161 142 C139 6 263 -6 216 140" fill="none" stroke-width="4.6" stroke="#a77846" />
+    <path d="M161 142 C139 6 263 -6 216 140" fill="none" stroke-width="1" stroke="#d29858" />
+  </g>
+  <g id="canopy">
+    <path d="M31 142 Q28 124 24 105 Q20 72 39 57 Q48 50 57 53 Q69 54 80 48 Q88 45 96 48 Q110 49 127 43 Q136 38 146 41 Q159 44 180 35 C198 28 214 36 222 51 Q232 71 229 96 L224 142 L212 144 L213 87 L175 85 L176 145 Q170 150 159 145 Q133 140 112 147 Q81 139 66 145 Q51 140 31 142Z" fill="#d79d46" />
+    <path d="M33 140 Q40 138 42 134 M66 142 Q62 109 62 98 M62 91 Q61 59 81 48" fill="none" stroke-width=".65" />
+    <path d="M101 138 L105 140" fill="none" stroke-width=".65" />
+    <path d="M175 84 L215 82 L211 139 L176 140Z" fill="#52341d" />
+    <path d="M183 138 Q186 121 208 102 L209 138Z" fill="#875824" />
+    <path d="M175 70 Q193 62 214 68 Q227 64 233 68 Q241 87 232 90 Q225 92 215 86 Q198 91 179 87 Q170 90 169 80 Q167 72 175 70Z" fill="#d8a04b" />
+    <path d="M175 71 C181 74 179 86 174 85 C170 85 170 75 174 74 Q178 74 175 81 M187 68 Q193 75 188 87 M215 68 Q222 74 217 85" fill="none" />
+  </g>
+  <g id="near-wheels">
+    <g id="near-left">
+      <path d="M44.6 183.0 l20.60 6.05 l0.78 -3.92 L45.4 179.0Z" fill="#ca9242" />
+      <path d="M43.3 182.1 l11.67 25.78 l3.33 -2.22 L46.7 179.9Z" fill="#ca9242" />
+      <path d="M43.0 180.6 l-4.10 30.40 l3.92 0.78 L47.0 181.4Z" fill="#ca9242" />
+      <path d="M43.9 179.3 l-17.46 17.22 l2.22 3.33 L46.1 182.7Z" fill="#ca9242" />
+      <path d="M45.4 179.0 l-20.60 -6.05 l-0.78 3.92 L44.6 183.0Z" fill="#ca9242" />
+      <path d="M46.7 179.9 l-11.67 -25.78 l-3.33 2.22 L43.3 182.1Z" fill="#ca9242" />
+      <path d="M47.0 181.4 l4.10 -30.40 l-3.92 -0.78 L43.0 180.6Z" fill="#ca9242" />
+      <path d="M46.1 182.7 l17.46 -17.22 l-2.22 -3.33 L43.9 179.3Z" fill="#ca9242" />
+      <path d="M27 181a21 31 0 1 0 42 0a21 31 0 1 0 -42 0Z M32 181a16 25 0 1 1 32 0a16 25 0 1 1 -32 0Z" fill="#87591e" fill-rule="evenodd" />
+      <path d="M24 181a21 31 0 1 0 42 0a21 31 0 1 0 -42 0Z M29 181a16 25 0 1 1 32 0a16 25 0 1 1 -32 0Z" fill="#d19b45" fill-rule="evenodd" />
+      <ellipse cx="45" cy="181" rx="5" ry="7" fill="#ab732b" />
+      <ellipse cx="45" cy="181" rx="2" ry="2.8" fill="#e4ae58" />
+    </g>
+    <g id="near-right">
+      <path d="M130.6 194.0 l20.60 5.85 l0.78 -3.92 L131.4 190.0Z" fill="#ca9242" />
+      <path d="M129.3 193.1 l11.67 24.94 l3.33 -2.22 L132.7 190.9Z" fill="#ca9242" />
+      <path d="M129.0 191.6 l-4.10 29.42 l3.92 0.78 L133.0 192.4Z" fill="#ca9242" />
+      <path d="M129.9 190.3 l-17.46 16.67 l2.22 3.33 L132.1 193.7Z" fill="#ca9242" />
+      <path d="M131.4 190.0 l-20.60 -5.85 l-0.78 3.92 L130.6 194.0Z" fill="#ca9242" />
+      <path d="M132.7 190.9 l-11.67 -24.94 l-3.33 2.22 L129.3 193.1Z" fill="#ca9242" />
+      <path d="M133.0 192.4 l4.10 -29.42 l-3.92 -0.78 L129.0 191.6Z" fill="#ca9242" />
+      <path d="M132.1 193.7 l17.46 -16.67 l-2.22 -3.33 L129.9 190.3Z" fill="#ca9242" />
+      <path d="M113 192a21 30 0 1 0 42 0a21 30 0 1 0 -42 0Z M118 192a16 24 0 1 1 32 0a16 24 0 1 1 -32 0Z" fill="#87591e" fill-rule="evenodd" />
+      <path d="M110 192a21 30 0 1 0 42 0a21 30 0 1 0 -42 0Z M115 192a16 24 0 1 1 32 0a16 24 0 1 1 -32 0Z" fill="#d19b45" fill-rule="evenodd" />
+      <ellipse cx="131" cy="192" rx="5" ry="7" fill="#ab732b" />
+      <ellipse cx="131" cy="192" rx="2" ry="2.8" fill="#e4ae58" />
+    </g>
+  </g>
+</svg>

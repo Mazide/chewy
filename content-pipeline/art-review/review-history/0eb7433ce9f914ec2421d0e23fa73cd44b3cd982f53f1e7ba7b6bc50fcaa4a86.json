@@ -1,0 +1,20 @@
+{
+  "id": "branch-hut",
+  "revision": "0eb7433ce9f914ec2421d0e23fa73cd44b3cd982f53f1e7ba7b6bc50fcaa4a86",
+  "at": "2026-11-29T13:43:37.204684Z",
+  "destination": "in-progress/branch-hut",
+  "cards": {
+    "01-frame.png": {
+      "decision": "approve",
+      "note": ""
+    },
+    "02-half-roof.png": {
+      "decision": "approve",
+      "note": ""
+    },
+    "03-covered.png": {
+      "decision": "revise",
+      "note": "бури тряпку эту наверное"
+    }
+  }
+}

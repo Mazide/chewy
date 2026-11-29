@@ -83,7 +83,7 @@ export function CampMealDemo() {
         <header className="meal-camp-header"><strong>chewy</strong><span>Лесная стоянка</span></header>
         {layout.map(object => <div key={object.id} className={`meal-camp-object${object.component ? ' meal-camp-component' : ''}`} data-scene-object={object.id} style={viewportFrame(object.frame, device)}>
           {object.component ? <>
-            <RiveCampObject id={object.id} board={object.component.board} label={`${object.component.name}: ${object.component.states[stages[object.component.metric]]}`} stage={stages[object.component.metric]} paused={paused || reduced} retry={retry} onStatus={onStatus} />
+            <RiveCampObject component={object.component} label={`${object.component.name}: ${object.component.states[stages[object.component.metric]]}`} stage={stages[object.component.metric]} paused={paused || reduced} retry={retry} onStatus={onStatus} />
             {pulse > 0 && <span key={`${session.day}-${pulse}`} className={`meal-camp-arrival${changed.includes(object.component.metric) ? ' meal-camp-arrival-strong' : ''}${paused || reduced ? ' meal-camp-arrival-still' : ''}`} aria-hidden="true" />}
           </> : object.id === 'hero' ? <div className="meal-camp-crop"><img src={SANDBOX_LAYERS.find(item => item.id === 'hero').src} alt="Чуви" style={croppedImageStyle('hero')} draggable="false" /></div> : object.id === 'pet' ? <VariantMotion slug={VARIANT_DEFAULTS.pet} paused={paused || reduced} /> : <CampLog />}
         </div>)}
@@ -102,7 +102,7 @@ export function CampMealDemo() {
         <div className="meal-demo-actions"><button onClick={newDay}>Новый день</button><button onClick={() => setPaused(value => !value)} disabled={reduced}>{reduced ? 'Без движения' : paused ? 'Включить движение' : 'Пауза'}</button></div>
         <label className="meal-demo-device">Размер примерки<select value={deviceKey} onChange={event => setDeviceKey(event.target.value)}>{Object.entries(SANDBOX_DEVICES).map(([key, value]) => <option key={key} value={key}>{value.label}</option>)}</select></label>
         <p className="meal-demo-note">Это визуальное демо. Состав случайный, переходы условные. Проба сохраняется в этой вкладке; основной прогресс и оформление не меняются.</p>
-        <a className="meal-demo-link" href="/camp-states/compare.html" target="_top">Все состояния отдельно ↗</a>
+        <a className="meal-demo-link" href="/camp-idles/index.html" target="_top">Все состояния отдельно ↗</a>
       </aside>
     </div>
   </main>;

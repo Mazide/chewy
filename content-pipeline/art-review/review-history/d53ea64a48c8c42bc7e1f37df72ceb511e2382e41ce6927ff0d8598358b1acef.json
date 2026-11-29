@@ -1,0 +1,20 @@
+{
+  "id": "tripod-pot",
+  "revision": "d53ea64a48c8c42bc7e1f37df72ceb511e2382e41ce6927ff0d8598358b1acef",
+  "at": "2026-11-29T13:54:14.921671Z",
+  "destination": "in-progress/tripod-pot",
+  "cards": {
+    "1.png": {
+      "decision": "select",
+      "note": "вот этот отлично "
+    },
+    "2.png": {
+      "decision": "drop",
+      "note": ""
+    },
+    "3.png": {
+      "decision": "drop",
+      "note": ""
+    }
+  }
+}

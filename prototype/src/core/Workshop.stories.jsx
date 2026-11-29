@@ -1,4 +1,3 @@
-import { CampSprite } from './CampLife.jsx';
 import { ScreenStudy } from './ScreenStudy.jsx';
 import { CampCompositionCanvas } from './CampCompositionCanvas.jsx';
 import { CampSandbox } from './CampSandbox.jsx';
@@ -43,42 +42,16 @@ export const Exploration = {
   render: () => <ExplorationStudy />,
 };
 
-export const CampAnimations = {
-  name: 'Лагерь · новые анимации',
-  render: () => <div style={{ maxWidth: 780, color: '#343f30' }}>
-    <h1>Жизнь лагеря</h1>
-    <p>Проба сгенерированных движений. Стыки повторов и финальный арт ещё на ревью.</p>
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 20 }}>
-      {Object.entries({ tent: 'Палатка', fire: 'Огонь', flowers: 'Цветы', lantern: 'Лампа', bird: 'Птица', butterfly: 'Бабочка', clouds: 'Облака' }).map(([kind, label]) => <figure key={kind} style={{ margin: 0 }}>
-        <div style={{ height: 180, padding: 16, background: '#d5e6b5', borderRadius: 16 }}><CampSprite kind={kind} /></div>
-        <figcaption>{label}</figcaption>
-      </figure>)}
-    </div>
-  </div>,
-};
-
 export const HeroActions = {
   name: 'Чуви · управляемые движения',
   parameters: { layout: 'fullscreen' },
   render: () => <iframe title="Чуви: проба движения, одежды и реквизита" src="/hero-actions/index.html" style={{ display: 'block', width: '100%', height: '100vh', minHeight: 720, border: 0 }} />,
 };
 
-export const CampStates = {
-  name: 'Лагерь · три состояния Rive',
-  parameters: { layout: 'fullscreen' },
-  render: () => <iframe title="Лагерь: три состояния предметов в Rive" src="/camp-states/states.html" style={{ display: 'block', width: '100%', height: '100vh', minHeight: 720, border: 0 }} />,
-};
-
 export const CampMeals = {
   name: 'Лагерь · день с едой',
   parameters: { layout: 'fullscreen' },
   render: () => <CampMealDemo />,
-};
-
-export const RiveMotionPilot = {
-  name: 'Rive · до и после движения',
-  parameters: { layout: 'fullscreen' },
-  render: () => <iframe title="Rive: сравнение движения растений" src="/motion-pilot/preview/review.html" style={{ display: 'block', width: '100%', height: '100vh', minHeight: 720, border: 0 }} />,
 };
 
 export const HeroMotionPilot = {

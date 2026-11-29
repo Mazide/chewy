@@ -1,0 +1,12 @@
+Draw one Chewy campsite asset. Image 1 is the camp where it will appear. Match the viewing angle, apparent pen weight and amount of detail of the objects beside its intended spot. Image 2 is an approved asset: use it as the guide for contours, color fills and shading.
+
+Use a clean, slightly irregular warm dark outline. Describe volume through overlapping shapes and a few broad, matte color areas. Use an interior line only where it explains a fold, joint or change of plane. Give the feature that identifies this object one clear color accent; keep supporting details quieter. At 80 px wide, the silhouette and the feature that distinguishes this stage should still read against the camp grass.
+
+Keep the asset grounded in the scene’s low three-quarter view. Show the surface that meets the ground at a shallow angle, with the weight resting on visible contact points. Preserve the natural asymmetry of living things and the construction of built objects. Draw movable parts as distinct, simple shapes that can later be rebuilt in SVG and animated in Rive.
+
+Deliver one complete sprite, centered horizontally on a square canvas, with clear margins. Leave the background uniformly white for removal, including gaps between parts. Keep grass, characters, scenery and interface from the scene reference outside the sprite. Include a base only when it belongs to the object.
+
+Asset and stage: [what to draw, where it sits, what is visibly happening].
+Defining detail: [the one feature that must read at game size].
+Construction: [parts, materials and ground contacts to preserve].
+Variation or edit: [the specific design choice or change for this image].

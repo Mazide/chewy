@@ -11,8 +11,8 @@ try {
   page.on('response', response => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
   await page.goto(`${process.argv[2] ?? 'http://localhost:6006'}/iframe.html?id=core-sandbox--all-screens&viewMode=story`);
   await page.getByRole('button', { name: 'Инструменты пробы', exact: true }).click();
-  assert.equal(await page.locator('[data-variant-motion]').count(), 4);
-  assert.equal(variants.length, 21);
+  assert.equal(await page.locator('[data-variant-motion]').count(), 1);
+  assert.deepEqual(new Set(variants.map(item => item.group)), new Set(['background', 'pet']));
   for (const size of ['compact', 'standard', 'large']) {
     await page.getByLabel('Размер телефона').selectOption(size);
     for (const item of variants) {
@@ -37,5 +37,5 @@ try {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.screenshot({ path: '/tmp/chewy-variant-default.png', fullPage: true });
   assert.deepEqual(errors, []);
-  console.log('PASS: 21 variants × 3 sizes; reduced motion, playback, restore; no browser errors.');
+  console.log('PASS: Surroundings variants × 3 sizes; reduced motion, playback, restore; no browser errors.');
 } finally { await browser.close(); }

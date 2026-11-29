@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1312" height="1199" viewBox="0 0 328 299.75">
+  <title>Campfire</title>
+  <g id="rear-log">
+    <path d="M94 199 Q92 193 96 184 L99 183 Q96 179 103 171 Q108 164 114 166 Q117 159 126 164 L197 194 L225 190 Q229 189 232 195 L223 200 L249 210 Q255 212 257 225 L245 234 L237 237 L235 242 L216 253 Q213 254 207 250 L96 201 Z" fill="#734c2e" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M98 184 L109 189 M111 168 L122 173 M115 177 L139 188 M207 205 L226 213 M221 200 L241 209 M178 225 L212 238 M245 219 Q235 219 229 235" fill="none" stroke="#46301e" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M216 252 Q218 242 215 234 Q220 224 230 217 Q237 211 247 212 Q254 214 257 225 Q251 230 243 235 L237 236 L235 242 Z" fill="#a07249" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M225 244 Q227 234 232 231 M235 229 Q239 224 243 226" fill="none" stroke="#2a2118" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <g id="split-log">
+    <path d="M71 240 Q83 227 98 213 L110 193 L117 190 L119 195 Q133 184 145 166 L150 150 Q155 145 157 150 L157 157 L169 143 Q174 138 178 143 L180 152 L183 160 L195 153 Q200 149 203 156 L210 162 Q214 167 211 174 L211 178 Q188 201 175 215 L138 254 Q124 266 115 275 Q95 270 83 258 Q76 251 71 240 Z" fill="#372e27" stroke="#2a2118" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M73 240 Q92 221 104 205 Q115 200 122 192 Q146 174 154 154 Q154 172 144 187 Q120 212 96 244 Z" fill="#534032" stroke="none" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M111 264 Q127 247 145 231 Q169 210 180 193 L207 164 Q207 177 191 192 L175 216 L119 271 Z" fill="#46443c" stroke="none" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M72 240 Q83 240 93 246 Q98 255 106 259 L114 273 Q88 267 72 242 Z" fill="#9e7048" stroke="#2a2118" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M78 243 L86 256 M97 254 Q98 261 104 262" fill="none" stroke="#2a2118" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <g id="ember-seam">
+    <path d="M90 251 Q98 238 111 224 Q127 209 138 194 Q151 180 157 164 L174 143 Q170 155 176 160 L183 159 Q178 170 166 181 Q154 198 142 210 Q122 222 110 236 L94 258 Z" fill="#b7431e" stroke="none" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M93 250 Q104 236 115 225 L137 204 Q149 187 159 174 Q165 168 173 153 Q172 159 180 162 Q176 170 165 181 Q151 202 139 211 Q125 218 112 234 Z" fill="#ff671d" stroke="none" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M94 254 Q99 244 110 234 L125 217 M137 212 Q148 199 151 192 M155 185 L165 169 L168 157" fill="none" stroke="#462318" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <g id="smoke">
+    <path d="M175 159 C177 147 174 142 179 133 C182 123 160 120 158 107 C155 95 169 88 173 79 Q178 72 172 64 Q183 70 177 83 C173 93 166 98 174 107 C178 113 190 117 188 129 C186 140 177 144 176 159 Z" fill="#b4a899" stroke="#71695b" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+</svg>

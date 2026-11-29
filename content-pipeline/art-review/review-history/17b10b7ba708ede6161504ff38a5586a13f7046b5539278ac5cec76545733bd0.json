@@ -1,0 +1,20 @@
+{
+  "id": "branch-hut",
+  "revision": "17b10b7ba708ede6161504ff38a5586a13f7046b5539278ac5cec76545733bd0",
+  "at": "2026-11-29T13:42:30.092624Z",
+  "destination": "in-progress/branch-hut",
+  "cards": {
+    "1.png": {
+      "decision": "drop",
+      "note": ""
+    },
+    "2.png": {
+      "decision": "select",
+      "note": ""
+    },
+    "3.png": {
+      "decision": "drop",
+      "note": ""
+    }
+  }
+}

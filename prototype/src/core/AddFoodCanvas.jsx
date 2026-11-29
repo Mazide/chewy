@@ -1,3 +1,4 @@
+import { createId } from './create-id.js';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { SANDBOX_DEVICES } from './sandbox-scene-layout.js';
 import { CampSandbox } from './CampSandbox.jsx';
@@ -122,7 +123,7 @@ export function AddFoodCanvas({ compact = false, initialView, initialJobId, devi
       draftEntry.current = entry;
     }
     store.reactToPhoto();
-    const added = samples.map(sample => ({ id:crypto.randomUUID(), imageKey:sample.key, source:sample.source }));
+    const added = samples.map(sample => ({ id:createId(), imageKey:sample.key, source:sample.source }));
     setDraftPhotos(current => retakeId ? current.flatMap(photo => photo.id === retakeId ? added : [photo]) : [...current,...added]);
     setSelectedPhoto(added.at(-1).id); setRetakeId(null); setView('camera');
     setPhotoFlight(content && view === 'camera' ? added.at(-1) : null);

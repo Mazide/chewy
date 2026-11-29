@@ -95,6 +95,8 @@ function Status({ screen, onNavigate }) {
 export function ScreenStudy({ initialScreen = 'backpack', initialPath = 'week', initialCoins = 12, initialInventory, initialEmpty = false, presentation = 'canvas', initialTheme = 'science', reviewMode = 'states', sessionStore, reviewDevice = 'standard', onboardingVersion = 'draft' }) {
   const content = presentation === 'content';
   const persistent = reviewMode === 'prototype' || reviewMode === 'walkthrough';
+  const tabPreview = reviewMode === 'prototype' && !window.isSecureContext
+    && new URLSearchParams(window.location.search).get('mobile') === '1';
   const [motionVariants, setMotionVariants] = useState(() => persistent ? { ...VARIANT_DEFAULTS } : {});
   const [provisionsPreview, setProvisionsPreview] = useState('auto');
   const onboarding = reviewMode === 'onboarding';
@@ -107,8 +109,9 @@ export function ScreenStudy({ initialScreen = 'backpack', initialPath = 'week', 
   const [seed] = useState(() => !persistent && ['offline','notFood','uncertain'].includes(initialScreen) ? sessionWithJobs(createDemoSession(), completeDueCaptures([createCapture({ source:'camera', theme:initialTheme, portion:1, notes:'Соус отдельно', delay:20000, outcome:initialScreen })], Infinity)) : !persistent && initialScreen === 'path' ? journeyExampleSession(initialPath) : ({ ...createDemoSession(), inventory: persistent ? { coins: 0, owned: [], applied: {} } : initialInventory ?? { coins: initialCoins, owned: [], applied: {} } }));
   const { store, session, hero, dayKey: sessionDay, error: sessionError } = useDemoSession({
     store: sessionStore,
-    storage: persistent ? () => window.localStorage : undefined,
-    migrateLegacy: persistent,
+    storage: persistent ? () => tabPreview ? window.sessionStorage : window.localStorage : undefined,
+    tabScoped: tabPreview,
+    migrateLegacy: persistent && !tabPreview,
     initialSession: seed,
   });
   const { jobs, inventory, exploration } = session;

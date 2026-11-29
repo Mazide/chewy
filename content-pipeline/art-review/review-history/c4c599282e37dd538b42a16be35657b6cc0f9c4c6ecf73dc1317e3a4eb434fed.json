@@ -1,0 +1,20 @@
+{
+  "id": "flatbread-hearth",
+  "revision": "c4c599282e37dd538b42a16be35657b6cc0f9c4c6ecf73dc1317e3a4eb434fed",
+  "at": "2026-11-29T17:41:22.505519Z",
+  "destination": "camp-png-final/flatbread-hearth",
+  "cards": {
+    "01-embers.png": {
+      "decision": "approve",
+      "note": ""
+    },
+    "02-warming.png": {
+      "decision": "approve",
+      "note": ""
+    },
+    "03-ready.png": {
+      "decision": "approve",
+      "note": ""
+    }
+  }
+}

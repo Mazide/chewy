@@ -1,0 +1,3 @@
+gemini-3-pro-image
+camp-png-final/lantern/03-bright.png
+One traditional wood-fired samovar boiling in a mobile forest camp. A squat round honey-brass samovar with dark wooden grips and a sturdy low square foot. Match the attached Chewy sprite in outline, warm flat fills, limited shadow shapes and 3/4 view. Distinctive samovar silhouette, two side handles, front faucet with turn key, short flue, soft steam rising from lid, ember glow through bottom vents. Readable at 80px and easy to rebuild in layered SVG; sparse broad shapes. Whole sprite centered, pure white square background, no scenery, floor shadow, lettering, cups or other props.

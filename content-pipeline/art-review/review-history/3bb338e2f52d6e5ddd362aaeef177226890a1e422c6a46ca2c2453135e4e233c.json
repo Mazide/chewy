@@ -1,0 +1,20 @@
+{
+  "id": "branch-hut",
+  "revision": "3bb338e2f52d6e5ddd362aaeef177226890a1e422c6a46ca2c2453135e4e233c",
+  "at": "2026-11-29T13:45:49.565361Z",
+  "destination": "camp-png-final/branch-hut",
+  "cards": {
+    "01-frame.png": {
+      "decision": "approve",
+      "note": ""
+    },
+    "02-half-roof.png": {
+      "decision": "approve",
+      "note": ""
+    },
+    "03-covered.png": {
+      "decision": "approve",
+      "note": ""
+    }
+  }
+}

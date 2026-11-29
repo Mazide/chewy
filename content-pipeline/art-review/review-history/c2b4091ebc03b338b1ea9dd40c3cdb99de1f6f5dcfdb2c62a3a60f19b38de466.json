@@ -1,0 +1,20 @@
+{
+  "id": "tripod-pot",
+  "revision": "c2b4091ebc03b338b1ea9dd40c3cdb99de1f6f5dcfdb2c62a3a60f19b38de466",
+  "at": "2026-11-29T13:58:58.299570Z",
+  "destination": "camp-png-final/tripod-pot",
+  "cards": {
+    "01-embers.png": {
+      "decision": "approve",
+      "note": ""
+    },
+    "02-kindling.png": {
+      "decision": "approve",
+      "note": ""
+    },
+    "03-burning.png": {
+      "decision": "approve",
+      "note": ""
+    }
+  }
+}

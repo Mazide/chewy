@@ -1,0 +1,4 @@
+gemini-3-pro-image
+in-progress/vegetable-bed-designs/1.png
+composition-reference.png
+Make a subtle camera-angle correction to the exact garden bed in reference ONE. Reference TWO shows the actual Chewy camp where the sprite sits to the right of the standing hero. Match that low nearly frontal viewpoint: camera a little above soil level, looking only slightly down. The long front edge of the bed is nearly horizontal across the screen, with a slight rise on the right. Foreshorten the depth of the soil strip, let the foliage overlap naturally. Keep stakes vertical, maintain plant anatomy, the same plants, ripe fruit, materials, colors and dark outlines as reference one. Compact silhouette for a 130 by 80 pixel garden slot. Output only the complete revised bed sprite isolated on pure white. No scene, character, text, floor shadow or UI.

@@ -1,0 +1,3 @@
+gemini-3-pro-image
+reference: 1.png
+Edit this Chewy firefly jar illustration in place. Retain every pixel of lid, wire bail crossing the jar, glass contours, glass reflections and shading, exact crop, position, white background and square canvas. Remove every firefly and all their golden glow; the jar is empty. Restore the same smooth muted teal glass underneath removed insects. No changes outside these tiny areas. Maintain the same simple flat SVG-friendly style.

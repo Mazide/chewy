@@ -1,0 +1,3 @@
+gemini-3-pro-image
+reference: soil-ref.png
+Draw a single isolated narrow strip of tilled soil, viewed from a low nearly frontal slightly elevated angle. Reference is the pair of tomato plants it will sit beneath; output ONLY the empty earth patch for compositing on a separate layer. Flat 2D storybook mobile game art, muted warm medium ochre-brown, soft irregular organic edges, a single very thin warm dark outline, one subtle furrow and 2 small soil clods. Broad and very shallow, almost horizontal, flush to grass, not a floating slab, no vertical sides or wood. No plants, no stick, grass, stones, cast shadow, lettering or framing. Pure uniform white backdrop; whole earth shape centered with clear margins.

@@ -1,0 +1,20 @@
+{
+  "id": "kettle-fire",
+  "revision": "7983252b88ee5a9378aae48922fdc8338037152b2fd00d6a36d8e16d242ae08b",
+  "at": "2026-11-29T17:41:30.296034Z",
+  "destination": "camp-png-final/kettle-fire",
+  "cards": {
+    "01-embers.png": {
+      "decision": "approve",
+      "note": ""
+    },
+    "02-warming.png": {
+      "decision": "approve",
+      "note": ""
+    },
+    "03-ready.png": {
+      "decision": "approve",
+      "note": ""
+    }
+  }
+}

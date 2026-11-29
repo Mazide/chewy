@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import variants from './variant-motion.json';
 import './variant-motion.css';
 
-export const VARIANT_DEFAULTS = { shelter: 'patchwork-tent', pet: 'hedgehog', lamp: 'camping-lantern', hearth: 'stone-campfire' };
-export const VARIANT_SLOTS = { workshop: 'shelter', tent: 'shelter', garden: 'garden', pet: 'pet', light: 'lamp', fuel: 'hearth', fire: 'hearth' };
-const GROUPS = { shelter: 'Жильё', garden: 'Растения', pet: 'Питомец', lamp: 'Свет', hearth: 'Очаг', background: 'Фон' };
+export const VARIANT_DEFAULTS = { pet: 'hedgehog' };
+export const VARIANT_SLOTS = { pet: 'pet' };
+const GROUPS = { pet: 'Питомец', background: 'Фон' };
 
 export function VariantMotion({ slug, paused = false }) {
   const ref = useRef(null);
@@ -26,7 +26,7 @@ export function VariantMotion({ slug, paused = false }) {
 }
 
 export function VariantMotionPicker({ value, onChange }) {
-  return <section className="variant-motion-picker"><h2>Анимации лагеря</h2><p>21 вариант для примерки. Выбор заменяет оформление только в этой пробе; покупки и прогресс сохраняются. Стыки петель — черновые.</p>
+  return <section className="variant-motion-picker"><h2>Анимации лагеря</h2><p>Примерка фона и питомца для этой сцены.</p>
     {Object.entries(GROUPS).map(([group, label]) => <label key={group}>Анимация · {label}<select value={value[group] ?? ''} onChange={event => onChange({ ...value, [group]: event.target.value })}><option value="">Оформление сессии</option>{variants.filter(item => item.group === group).map(item => <option key={item.slug} value={item.slug}>{item.title}</option>)}</select></label>)}
     <button type="button" onClick={() => onChange({})}>Оформление сессии во всех слотах</button>
     <button type="button" onClick={() => onChange({ ...VARIANT_DEFAULTS })}>Пример анимированного лагеря</button>

@@ -1,0 +1,59 @@
+.camp-backdrop {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 853 / 1844;
+  overflow: hidden;
+  isolation: isolate;
+  --cloud: #e2e6db;
+  --cloud-line: #98afa9;
+  --rain: #c5dcdf;
+}
+.camp-backdrop-base, .camp-backdrop-sky, .camp-ground-light, .camp-water-light, .camp-rain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.camp-backdrop-base .camp-terrain {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* Reveal the sky behind every gap in the original painted silhouette. */
+  mask-image: linear-gradient(white, white), var(--sky-mask);
+  mask-composite: exclude;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+.camp-detail-plate { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.camp-water-light { pointer-events: none; }
+.camp-ground-light {
+  pointer-events: none;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  background: radial-gradient(ellipse 46% 19% at 32.5% 37%, #ffe5a930, transparent);
+}
+.camp-backdrop[data-phase=morning] { --cloud: #eddfd2; --cloud-line: #b4a8a1; }
+.camp-backdrop[data-phase=evening] { --cloud: #d9bbbb; --cloud-line: #9e8791; }
+.camp-backdrop[data-phase=night] { --cloud: #546581; --cloud-line: #394c64; --rain: #afc8dd; }
+.camp-backdrop[data-weather=rain] { --cloud: #a5b4bc; --cloud-line: #70818d; }
+.camp-backdrop[data-phase=night][data-weather=rain] { --cloud: #455369; --cloud-line: #354356; }
+.camp-backdrop[data-phase=evening] .camp-backdrop-base { filter: brightness(.87) sepia(.14); }
+.camp-backdrop[data-phase=night] .camp-backdrop-base { filter: brightness(.49) saturate(.66); }
+.camp-cloud{animation:camp-backdrop-cloud-drift 36s ease-in-out infinite alternate}
+.camp-rain{pointer-events:none}.camp-rain path{animation:camp-drop .85s linear infinite}
+@keyframes camp-backdrop-cloud-drift{from{transform:translateX(-30px)}to{transform:translateX(36px)}}
+@keyframes camp-drop{0%{transform:translate(5px,-20px);opacity:0}18%{opacity:.72}83%{opacity:.63}100%{transform:translate(-18px,77px);opacity:0}}
+.camp-backdrop[data-paused=true] .camp-cloud,.camp-backdrop[data-paused=true] .camp-rain path{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.camp-cloud,.camp-rain path{animation:none}.camp-rain path{opacity:.42}}
+.camp-atmosphere-controls{display:flex;gap:14px;align-items:end;flex-wrap:wrap;margin:0 0 16px}
+.camp-atmosphere-controls label{display:grid;gap:4px;font-size:.9rem}
+.camp-atmosphere-controls select,.camp-atmosphere-controls button{font:inherit;color:inherit;background:#fffdf7;border:1px solid #bcb8a9;border-radius:6px;padding:6px 10px}
+
+.camp-background-preview { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.camp-background-preview figure { margin: 0; }
+.camp-background-preview figcaption { margin-bottom: 6px; }
+.camp-background-preview img { display: block; width: 100%; }
+@media (max-width: 550px) {
+  .camp-background-preview { grid-template-columns: 1fr; }
+  .camp-background-animated { order: -1; }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "paper-lantern",
+  "revision": "d594b6e85e7f757c319380d63f07abfa60aeb09bc884c72f87c3e22a7cb7a9ef",
+  "at": "2026-11-29T13:48:06.016471Z",
+  "destination": "in-progress/paper-lantern",
+  "cards": {
+    "1.png": {
+      "decision": "revise",
+      "note": "вот это норм только чутка поменьше как будто можно сделать сам фонарь\n"
+    },
+    "2.png": {
+      "decision": "drop",
+      "note": ""
+    },
+    "3.png": {
+      "decision": "drop",
+      "note": ""
+    }
+  }
+}

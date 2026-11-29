@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="853" height="1844" viewBox="0 0 600 1297.07" stroke-linecap="round" stroke-linejoin="round">
+  <title>Веточка берёзы, листопад и две бабочки в золотой роще</title>
+  <g id="birch-bough" stroke="#654b31" stroke-width="1.6">
+    <path d="M46 174 Q83 176 116 192 Q139 203 161 198 Q139 206 115 195 Q85 181 46 178Z" fill="#87613b"/>
+    <path d="M101 188 Q112 184 120 174 M125 197 Q132 204 135 214 M148 201 Q156 192 165 190" fill="none"/>
+    <g id="low-leaf">
+      <path d="M134 211 Q130 215 130 222 L132 222 L132 227 L135 226 Q138 232 143 237 Q146 228 144 221 L143 222 L142 216 L140 217 Q138 213 134 211Z" fill="#d29b43"/>
+      <path d="M134 212 Q136 222 141 232" fill="none" stroke="#a3743d" stroke-width="1"/>
+    </g>
+    <g id="high-leaf">
+      <path d="M118 177 Q116 169 119 162 L121 163 L122 158 L124 159 Q127 154 132 150 Q133 160 130 167 L128 167 L127 172 Q122 175 118 177Z" fill="#d8ab4e"/>
+      <path d="M119 175 Q125 164 129 156" fill="none" stroke="#aa7c3c" stroke-width="1"/>
+    </g>
+    <g id="tip-leaf">
+      <path d="M161 192 Q162 186 169 182 L171 183 L174 179 L176 180 L183 176 Q180 190 172 193 L172 191 Q167 194 161 192Z" fill="#c2833f"/>
+      <path d="M162 191 L178 181" fill="none" stroke="#936537" stroke-width="1"/>
+    </g>
+  </g>
+  <g id="fallen-leaves" stroke="#805f3b" stroke-width="1.15">
+    <path d="M52 511 Q62 502 76 504 L73 507 L80 506 Q68 516 53 512 L47 515Z" fill="#c48446"/>
+    <path d="M91 520 Q102 515 111 518 Q102 525 91 521 L87 523Z" fill="#c99b53"/>
+    <path d="M445 505 Q454 500 463 502 Q456 509 446 506 L440 508Z" fill="#c8a156"/>
+    <path d="M520 493 Q528 482 544 481 L540 486 L547 484 Q539 494 523 495 L517 498Z" fill="#c18641"/>
+    <path d="M543 498 Q553 494 561 496 Q552 504 543 500Z" fill="#af7041"/>
+  </g>
+  <g id="falling-leaf" transform="translate(160 201)" stroke="#785038" stroke-width="1.45">
+    <path d="M-3 -3 L1 0" fill="none"/>
+    <path d="M0 0 Q6 -5 13 -5 L12 -3 L18 -4 L17 -2 Q23 -2 27 -1 Q21 4 17 5 L17 6 L12 6 L12 7 Q4 7 0 0Z" fill="#cc8542"/>
+    <path d="M1 0 Q10 2 22 -1" fill="none" stroke="#966438" stroke-width="1"/>
+  </g>
+  <g id="cream-butterfly" transform="translate(146 198)" stroke="#594c3d" stroke-width="1.35">
+    <g id="cream-far-wing">
+      <path d="M1 0 C-3 -3 -1 -13 2 -18 Q5 -24 8 -22 Q14 -13 9 -5 Q5 0 1 0Z" fill="#e5bf78"/>
+      <path d="M-1 0 C-7 -1 -13 -4 -13 -10 Q-13 -15 -8 -14 Q-2 -11 1 -6 L2 -1Z" fill="#d5a769"/>
+    </g>
+    <g id="cream-near-wing" transform="scale(1 -.78)">
+      <path d="M0 0 Q-8 2 -14 9 Q-18 15 -13 18 Q-8 22 -3 16 Q2 9 2 3Z" fill="#ecce8b"/>
+      <path d="M0 1 Q-1 13 4 21 Q6 25 9 22 Q15 16 15 8 Q14 3 9 2Z" fill="#f5df9c"/>
+      <path d="M4 21 Q8 21 11 15 Q14 13 15 8 Q16 15 10 22 Q6 26 4 21Z" fill="#705e48" stroke="none"/>
+      <ellipse cx="8" cy="11" rx="1.7" ry="2.2" fill="#8e7854" stroke="none"/>
+    </g>
+    <path d="M-7 1 Q-8 0 -6 -1 L0 -2 Q5 -4 6 -1 Q6 2 1 2Z" fill="#62523f" stroke-width=".8"/>
+    <path d="M4 -1 Q7 -5 11 -5 M5 -1 Q9 -3 12 -2 M0 1 L-2 3" fill="none" stroke-width="1"/>
+  </g>
+  <g id="blue-butterfly" transform="translate(383 281)" stroke="#4d5460" stroke-width="1.25">
+    <g id="blue-far-wing">
+      <path d="M0 0 Q-8 0 -12 -7 Q-15 -13 -9 -13 Q-4 -13 -1 -8 Q-2 -15 4 -19 Q9 -23 10 -16 Q11 -4 2 0Z" fill="#96adb8"/>
+      <path d="M2 -17 Q5 -20 8 -20 L10 -16 Q6 -18 2 -15Z" fill="#636e76" stroke="none"/>
+    </g>
+    <g id="blue-near-wing">
+      <path d="M1 0 C-4 0 -11 2 -14 7 Q-16 11 -12 14 Q-8 17 -3 12 L0 8 Q1 15 6 18 Q10 21 13 16 Q16 10 12 5 Q8 1 1 0Z" fill="#9fbfc3"/>
+      <path d="M-13 7 Q-14 13 -9 13 L-6 12 Q-10 17 -14 13 Q-17 11 -13 7Z M5 17 Q11 18 13 12 L14 11 Q15 18 9 19Z" fill="#626e79" stroke="none"/>
+      <ellipse cx="8.5" cy="11.5" rx="2.1" ry="1.5" fill="#e5d8b3" stroke="none"/>
+    </g>
+    <path d="M-6 1 Q-8 0 -6 -1 L0 -2 Q4 -3 5 -1 Q5 2 1 2Z" fill="#4a5051" stroke-width=".8"/>
+    <path d="M4 -1 Q6 -4 10 -5 M4 -1 Q8 -2 11 -1" fill="none" stroke-width="1"/>
+  </g>
+  <g id="near-leaves" stroke="#7a5736" stroke-width="1.2">
+    <path d="M466 511 Q470 503 481 502 L480 505 L485 504 Q478 512 468 512 L463 515Z" fill="#d2a24d"/>
+    <path d="M508 505 Q518 498 531 500 L528 502 L533 502 Q525 509 511 508 L505 510Z" fill="#b97a40"/>
+    <path d="M534 513 Q539 506 548 506 Q545 513 534 515 L531 517Z" fill="#d3a94f"/>
+  </g>
+</svg>

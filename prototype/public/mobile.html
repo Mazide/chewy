@@ -32,10 +32,7 @@
       const copy = document.getElementById('mobile-status-copy');
       const retry = document.getElementById('mobile-retry');
       retry.addEventListener('click', () => location.reload());
-      if (!window.isSecureContext) {
-        title.textContent = 'Открой защищённую ссылку';
-        copy.textContent = 'На телефоне Чуви нужен адрес, начинающийся с https://. Открой HTTPS-ссылку из запуска мобильного просмотра и включи Tailscale на телефоне. По обычному HTTP браузер не разрешает сохранять прогресс.';
-      } else if (!navigator.locks || !window.crypto?.randomUUID) {
+      if (window.isSecureContext && (!navigator.locks || !window.crypto?.randomUUID)) {
         title.textContent = 'Нужен другой браузер';
         copy.textContent = 'Этот браузер не поддерживает безопасное сохранение Чуви. Открой ту же HTTPS-ссылку в обновлённом Safari или Chrome.';
         retry.hidden = false;

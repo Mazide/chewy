@@ -10,7 +10,7 @@ DEST = ROOT / 'prototype/public/assets/variant-motion'
 def main():
     catalog = []
     for item in json.loads((SOURCE / 'manifest.json').read_text()):
-        if item['review']['status'] == 'needs-redraw':
+        if item['group'] not in {'background', 'pet'} or item['review']['status'] == 'needs-redraw':
             continue
         slug = item['slug']
         folder = SOURCE / 'assets' / slug

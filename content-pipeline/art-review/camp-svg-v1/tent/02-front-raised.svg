@@ -1,0 +1,61 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="1024" viewBox="0 0 768 512">
+  <title>Chewy canvas tent</title>
+  <g id="guy-lines">
+    <path d="M76 417 L113 398 M693 407 Q661 389 625 357" fill="none" stroke="#2c2119" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <g id="tent-interior">
+    <path d="M413 431 L487 158 L606 416 Q516 425 413 434 Z" fill="#453325" stroke="#2c2119" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M453 382 Q508 391 565 395" fill="none" stroke="#271e18" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <g id="right-fly">
+    <path d="M488 159 Q518 216 556 265 L660 404 Q636 409 609 414 Q593 421 582 416 Q520 324 488 159 Z" fill="#eb812d" stroke="#2c2119" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <g id="right-flap-lining">
+    <path d="M488 159 Q516 213 544 281 Q565 348 610 414 Q594 420 582 416 Q519 363 488 159 Z" fill="#efb96b" stroke="#2c2119" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M569 369 Q583 393 590 395 M592 346 Q601 362 613 374" fill="none" stroke="#2c2119" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <g id="lower-canvas">
+    <path d="M152 359 Q145 390 115 398 Q96 403 107 419 Q132 422 164 426 Q212 452 265 439 Q310 428 323 445 L363 370 Z" fill="#eb812d" stroke="#2c2119" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M111 408 Q127 405 137 400 M141 412 Q193 435 234 432 M180 400 Q199 412 263 390 M253 428 Q302 416 317 389" fill="none" stroke="#2c2119" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <g id="side-fly">
+    <path d="M143 383 Q146 359 166 359 L190 356 Q229 321 254 288 Q262 276 274 276 L308 272 Q369 235 477 159 L481 164 Q423 274 361 381 L324 377 Q333 367 321 363 Q348 340 372 324 Q344 350 321 364 Q325 374 320 378 Q297 383 277 376 Q248 366 221 369 Q200 370 181 362 Q165 358 153 369 Z" fill="#eb812d" stroke="#2c2119" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M272 303 C261 329 310 301 340 281 M359 312 Q385 283 406 243 M428 241 L464 187" fill="none" stroke="#2c2119" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <g id="canvas-loops">
+    <path d="M207 361 l5 -10 q2 -1 5 1 l-5 10 q-3 2 -5 -1 Z" fill="#81512c" stroke="#2c2119" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M208 367 l-7 15 q3 4 7 -1 l3 -13 Z" fill="#a65a2b" stroke="#2c2119" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M294 372 l5 -10 q2 -1 5 1 l-5 10 q-3 2 -5 -1 Z" fill="#81512c" stroke="#2c2119" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M295 378 l-7 15 q3 4 7 -1 l3 -13 Z" fill="#a65a2b" stroke="#2c2119" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <g id="front-flap">
+    <path d="M484 157 Q465 207 433 263 L332 443 Q367 436 401 439 Q424 441 433 434 C464 407 481 281 489 168 Z" fill="#eb812d" stroke="#2c2119" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <g id="front-flap-lining">
+    <path d="M487 166 Q473 303 411 412 Q435 408 435 430 Q460 402 473 316 Q482 254 487 166 Z" fill="#efb96b" stroke="#2c2119" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M374 413 L389 373 M336 436 L362 387" fill="none" stroke="#2c2119" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <g id="front-pole">
+    <path d="M473 132 Q473 128 480 127 L489 154 L495 131 Q498 128 501 133 L493 163 L504 433 Q504 440 493 437 L486 170 Z" fill="#855f3f" stroke="#2c2119" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M484 165 L492 162 L494 169 L487 172 Z" fill="#ae7c4f" stroke="#2c2119" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <g id="resting-poles">
+    <path d="M434 466 L674 439 Q680 438 678 447 L436 477 Q430 476 434 466 Z" fill="#855f3f" stroke="#2c2119" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+    <ellipse cx="436" cy="471.4" rx="3.3" ry="5.5" fill="#976e4d" stroke="#2a2118" stroke-width="1.3" transform="rotate(-8 436 471.4)" />
+  </g>
+  <g id="ground-pegs">
+    <g transform="translate(74 420) rotate(-16)">
+      <path d="M-6 -14 Q-7 -17 -3 -17 L6 -17 Q8 -16 7 -12 L4 16 Q2 19 -5 17 L-5 2 Z" fill="#855f3f" stroke="#2c2119" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M-7 -2 Q0 0 7 -3 L6 1 Q0 4 -6 2 Z" fill="#ac8056" stroke="#2c2119" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+    </g>
+    <g transform="translate(319 448) rotate(-15)">
+      <path d="M-6 -14 Q-7 -17 -3 -17 L6 -17 Q8 -16 7 -12 L4 16 Q2 19 -5 17 L-5 2 Z" fill="#855f3f" stroke="#2c2119" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M-7 -2 Q0 0 7 -3 L6 1 Q0 4 -6 2 Z" fill="#ac8056" stroke="#2c2119" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+    </g>
+    <g transform="translate(693 405) rotate(15)">
+      <path d="M-6 -14 Q-7 -17 -3 -17 L6 -17 Q8 -16 7 -12 L4 16 Q2 19 -5 17 L-5 2 Z" fill="#855f3f" stroke="#2c2119" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M-7 -2 Q0 0 7 -3 L6 1 Q0 4 -6 2 Z" fill="#ac8056" stroke="#2c2119" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+    </g>
+  </g>
+</svg>

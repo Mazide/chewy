@@ -1,3 +1,4 @@
+import { createId } from './create-id.js';
 import { demoMealName, mealAssessment, snapshotMealAssessment, snapshotUncertainAssessment, snapshotRandomAssessment, validMealAssessment } from './food-assessment.js';
 
 export const CAPTURE_STORAGE_KEY = 'chewy.capture-study.v1';
@@ -125,7 +126,7 @@ export function writeCaptureSession(storage, jobs) {
 export function createCapture({ source, theme, portion, notes, delay, photos, outcome = 'success' }, now = Date.now()) {
   if (!validPhotos(photos)) throw new Error('Invalid capture photos');
   if (!validOutcome(outcome)) throw new Error('Invalid capture outcome');
-  return { id: crypto.randomUUID(), createdAt: now, readyAt: now + delay, status: 'processing', mockOutcome: outcome, attempt: 1, seen: false, source, theme, portion, notes, dishName: '', result: null,
+  return { id: createId(), createdAt: now, readyAt: now + delay, status: 'processing', mockOutcome: outcome, attempt: 1, seen: false, source, theme, portion, notes, dishName: '', result: null,
     ...(photos ? { photos: photos.map(photo => ({ ...photo })), imageKey: photos[0].imageKey } : {}) };
 }
 
