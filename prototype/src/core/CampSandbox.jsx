@@ -1,3 +1,4 @@
+import { CaptureIcon } from './CaptureInstrument.jsx';
 import { VariantMotion, VARIANT_SLOTS } from './VariantMotion.jsx';
 import { CampGrowthMotion } from './CampGrowthMotion.jsx';
 import { CampLife, CampSprite } from './CampLife.jsx';
@@ -9,7 +10,7 @@ import { SANDBOX_DEVICES, getSandboxLayout, viewportFrame, croppedImageStyle } f
 import imageBounds from './sandbox-image-bounds.js';
 import { CoreSkeleton } from './CoreSkeleton.jsx';
 import { PLACEMENT_STORAGE_KEY, readPlacements, moveSandboxLayout, getMovableFrame, getCurrentPlacement, getResizeLimits } from './sandbox-placement.js';
-import { getOwnerCampPlacements, mergeOwnerCampPlacements } from './camp-owner-layout.js';
+import { compactLanternPlacements, getOwnerCampPlacements, mergeOwnerCampPlacements } from './camp-owner-layout.js';
 import { getOwnerCompositionPlacements } from './sandbox-owner-preset.js';
 import { CAMP_COMPOSITIONS, getCampCompositionPlacements } from './camp-composition-presets.js';
 import { FoodJournal, JOURNAL_DAYS } from './FoodJournal.jsx';
@@ -42,7 +43,7 @@ function GroundGrass({ frame, object }) {
   </svg>;
 }
 
-export function CampSandbox({ initialDevice = 'standard', initialPreset = 'growth', presentation = 'art', foodLayout = 'stacked', foodPresentation = 'block', initialEditing = true, onDeviceChange, onAddFood, onNavigate, activity, activityLabel, journalData, dailyContributions, dailyStages, wallet, walletControl, sceneOverlay, supplyMoment, objectReplacements = {}, initialJournalOpen = false, worldBackground, worldLabel, dayPhase = 'day', campStage, showZoneLabels = false, animatedLantern = false, motionVariants = {}, withMirror = false, provisionsPreview, persistPlacements = true }) {
+export function CampSandbox({ appLayout = false, initialDevice = 'standard', initialPreset = 'growth', presentation = 'art', foodLayout = 'stacked', foodPresentation = 'block', initialEditing = true, onDeviceChange, onAddFood, onJournalAddFood, onNavigate, activity, activityLabel, campNotice, locationReturn, journalData, dailyContributions, dailyStages, wallet, walletControl, sceneOverlay, supplyMoment, onDismissLocation, objectReplacements = {}, initialJournalOpen = false, worldBackground, worldLabel, dayPhase = 'day', campStage, showZoneLabels = false, animatedLantern = false, motionVariants = {}, withMirror = false, provisionsPreview, persistPlacements = true }) {
   const blocks = presentation === 'blocks';
   const growth = initialPreset === 'growth';
   const [localStage, setLocalStage] = useState('initial');
@@ -83,10 +84,15 @@ export function CampSandbox({ initialDevice = 'standard', initialPreset = 'growt
   const [dragging, setDragging] = useState(null);
   const device = SANDBOX_DEVICES[deviceKey];
   const baseLayout = getSandboxLayout(device, { foodLayout, growthStage: growth ? stage : undefined, withMirror });
-  const layout = moveSandboxLayout(baseLayout, placements[deviceKey]);
+  const placement = placements[deviceKey];
+  const compactLamp = appLayout && dailyStages && deviceKey === 'compact';
+  const layout = moveSandboxLayout(baseLayout, compactLamp ? compactLanternPlacements(placement) : placement);
   // The connected app owns its three-button navigation column. Old workshop
   // offsets for two independent buttons must not separate or overlap the new row.
   if (withMirror && !editing) layout.controls = baseLayout.controls;
+  const located = appLayout && supplyMoment?.requested && CAMP_DAILY_OBJECTS.find(item => item.metric === supplyMoment.metric);
+  const locationStage = located && located.states[dailyStages?.[located.metric]];
+  const dismissLocation = () => { onDismissLocation(); phone.current?.querySelector('.food-journal-summary')?.focus({ preventScroll: true }); };
   const background = layers.find((layer) => layer.id === 'background');
   const objects = layout.objects.filter((object) => object.id !== 'light' && !hidden.includes(object.id)).map(object => {
     const component = dailyStages && growth && !blocks ? CAMP_DAILY_OBJECTS.find(item => item.zone === object.id) : null;
@@ -198,7 +204,7 @@ export function CampSandbox({ initialDevice = 'standard', initialPreset = 'growt
           const component = object.riveComponent;
           const metric = Object.entries(CAMP_SUPPLY_METAPHORS).find(([, value]) => value.zone === object.id)?.[0];
           const contribution = dailyContributions && metric ? dailyContributions[metric] ? 'present' : 'none' : undefined;
-          return <div key={object.id} className={`sandbox-layer sandbox-world-object${selected === object.id ? ' sandbox-layer-selected' : ''}`} style={viewportFrame(object.frame, device)} {...movableProps(object.id)} data-scene-object={object.id} data-daily-contribution={contribution} data-camp-component={metric} data-daily-stage={dailyStages?.[metric]} role={editing ? 'button' : contribution ? 'group' : undefined} tabIndex={editing ? 0 : undefined} aria-label={editing ? `Переместить: ${layer.label}. Можно двигать стрелками.` : contribution ? component ? `${component.name}: ${component.states[dailyStages[metric]]}` : `${layer.label}: вклад за сегодня ${contribution === 'present' ? 'есть' : 'пока не подтверждён'}` : undefined}>
+          return <div key={object.id} className={`sandbox-layer sandbox-world-object${selected === object.id ? ' sandbox-layer-selected' : ''}`} style={viewportFrame(object.frame, device)} {...movableProps(object.id)} data-scene-object={object.id} data-meal-highlight={appLayout && metric && supplyMoment?.metric === metric || undefined} data-daily-contribution={contribution} data-camp-component={metric} data-daily-stage={dailyStages?.[metric]} role={editing ? 'button' : contribution ? 'group' : undefined} tabIndex={editing ? 0 : undefined} aria-label={editing ? `Переместить: ${layer.label}. Можно двигать стрелками.` : contribution ? component ? `${component.name}: ${component.states[dailyStages[metric]]}` : `${layer.label}: вклад за сегодня ${contribution === 'present' ? 'есть' : 'пока не подтверждён'}` : undefined}>
             {component ? <div className="camp-daily-garden" data-garden-appearance={object.id === 'garden' ? 'garden-base' : undefined}>
               <RiveCampObject component={component} label={`${component.name}: ${component.states[dailyStages[metric]]}`} stage={dailyStages[metric]} paused={editing} />
             </div> : !blocks && object.id === 'log' ? <CampLog /> : !blocks && object.id === 'provisions' ? <CampProvisions stage={provisionsStage} paused={editing} /> : !blocks && motionVariants[VARIANT_SLOTS[object.id]] ? <VariantMotion slug={motionVariants[VARIANT_SLOTS[object.id]]} paused={editing} /> : (!blocks && growth && ['workshop', 'fuel', 'light'].includes(object.id)) ? <CampGrowthMotion kind={object.id} stage={stage} lantern={animatedLantern} paused={editing} /> : objectReplacements[object.id] || (blocks ? <div className={`sandbox-block sandbox-block-${object.id}`}><span>{({ hero: 'Герой', tent: 'Палатка', fire: 'Костёр', kettle: 'Чайник', pet: 'Пёс', workshop: 'Обустройство', provisions: 'Припасы', log: 'Бревно', fuel: 'Очаг', light: 'Свет', garden: 'Сад' })[object.id]}</span>{object.id === 'hero' && <small>главный акцент</small>}</div> : object.id === 'tent' ? <div className="sandbox-sprite-crop"><CampSprite kind="tent" paused={editing} /></div> : <div className="sandbox-sprite-crop"><img src={layer.src} alt={layer.label} style={croppedImageStyle(object.id, layer.bounds ?? imageBounds[object.id])} draggable="false" /></div>)}
@@ -207,10 +213,13 @@ export function CampSandbox({ initialDevice = 'standard', initialPreset = 'growt
             {bounds && <>{!blocks && <span className="sandbox-bound-label">{layer.label}</span>}<span className="sandbox-ground-anchor" /></>}
           </div>;
         })}
-        {supplyMoment && growth && !editing && <CampSupplyMoment moment={supplyMoment} objects={objects} device={device} />}
+        {supplyMoment && growth && !editing && (!appLayout || !journalOpen) && <CampSupplyMoment moment={supplyMoment} objects={objects} device={device} appLayout={appLayout} stages={dailyStages} showCaption={!campNotice} />}
         {sceneOverlay}
+        {!journalOpen && campNotice}
         <div className="sandbox-status" style={{ top: `${Math.max(6, device.safeTop / 2 - 8) / device.height * 100}%` }} aria-hidden="true" />
-        <header className="sandbox-camp-header" style={viewportFrame(layout.header, device)}><span className={worldLabel ? 'sandbox-camp-place' : undefined}>{worldLabel ? <><strong>chewy</strong><small>{worldLabel}</small></> : 'chewy'}</span>{walletControl ?? <span>{wallet == null ? 'Монеты' : `${wallet} монет`}</span>}</header>
+        <header className="sandbox-camp-header" style={viewportFrame(layout.header, device)}>{located ? <div className="camp-location-tools"><button type="button" className="camp-location-label" aria-label={`Скрыть подсветку · ${located.name}${locationStage ? ', ' + locationStage : ''}`} onClick={dismissLocation}>
+          <span><strong>{located.name}</strong>{locationStage && <small>{locationStage}</small>}</span><b aria-hidden="true">×</b>
+        </button>{locationReturn}</div> : <span className={worldLabel ? 'sandbox-camp-place' : undefined}>{worldLabel ? <><strong>chewy</strong><small>{worldLabel}</small></> : 'chewy'}</span>}{walletControl ?? <span>{wallet == null ? 'Монеты' : `${wallet} монет`}</span>}</header>
         {activity && !journal && <div className="sandbox-capture-activity" style={viewportFrame([layout.header[0], Math.min(layout.food[1], layout.action[1]) - 80, device.width - layout.header[0] - 96, 68], device)}>{activity}</div>}
         <nav aria-label="Экраны лагеря">{layout.controls.filter((control) => !hidden.includes(control.id)).map((control) => {
           const layer = layers.find((entry) => entry.id === control.id);
@@ -219,8 +228,8 @@ export function CampSandbox({ initialDevice = 'standard', initialPreset = 'growt
             {!blocks && <span className="sandbox-nav-icon">{control.id === 'mirror' ? <svg className="sandbox-mirror-icon" viewBox="0 0 44 56" aria-hidden="true"><path d="M18 34H26L28 51Q22 56 16 51Z" fill="#b59065" stroke="#695640" strokeWidth="2" /><ellipse cx="22" cy="21" rx="17" ry="19" fill="#c8ab78" stroke="#695640" strokeWidth="2" /><ellipse cx="22" cy="21" rx="12.5" ry="14.5" fill="#d1e3dc" stroke="#8d815d" strokeWidth="1.5" /><path d="M15 22L24 12M17 28L29 15" fill="none" stroke="#f7f3dc" strokeWidth="2.5" strokeLinecap="round" /></svg> : <span className="sandbox-control-crop" style={{ aspectRatio: `${trim.width} / ${trim.height}` }}><img src={layer.src} alt="" style={croppedImageStyle(control.id)} draggable="false" /></span>}</span>}<span>{control.label}</span>
           </button>;
         })}</nav>
-        {journal ? <FoodJournal activity={activity} activityLabel={activityLabel} onAddFood={onAddFood ?? (() => setPreview('add'))} frame={layout.food} device={device} dayKey={journalDay} dayData={journalData} binaryContributions={dailyContributions != null} editing={editing} selected={selected === 'food'} movableProps={movableProps('food')} onSelect={() => setSelected('food')} open={journalOpen} onOpen={() => setJournalOpen(true)} onClose={() => setJournalOpen(false)} /> : <section className={`sandbox-food-area${selected === 'food' ? ' sandbox-layer-selected' : ''}`} style={viewportFrame(layout.food, device)} {...movableProps('food')} role={editing ? 'button' : undefined} tabIndex={editing ? 0 : undefined} aria-label="Переместить область еды"><strong>{compactAction ? 'Сегодня' : blocks ? 'Сегодня · еда и тарелка' : 'Сегодня'}</strong><span>{compactAction ? 'Тарелка и записи' : blocks ? 'Место под будущую композицию' : 'Оформление еды пока выбираем'}</span></section>}
-        <button className={`sandbox-add-food${selected === 'action' ? ' sandbox-layer-selected' : ''}`} style={viewportFrame(layout.action, device)} {...movableProps('action')} aria-label="Добавить еду" onClick={() => editing ? setSelected('action') : onAddFood ? onAddFood() : setPreview('add')}>{compactAction ? '+ Еда' : 'Добавить еду'}</button>
+        {journal ? <FoodJournal activity={activity} activityLabel={activityLabel} appLayout={appLayout} onAddFood={onJournalAddFood ?? onAddFood ?? (() => setPreview('add'))} frame={layout.food} device={device} dayKey={journalDay} dayData={journalData} binaryContributions={dailyContributions != null} editing={editing} selected={selected === 'food'} movableProps={movableProps('food')} onSelect={() => setSelected('food')} open={journalOpen} onOpen={() => setJournalOpen(true)} onClose={() => setJournalOpen(false)} /> : <section className={`sandbox-food-area${selected === 'food' ? ' sandbox-layer-selected' : ''}`} style={viewportFrame(layout.food, device)} {...movableProps('food')} role={editing ? 'button' : undefined} tabIndex={editing ? 0 : undefined} aria-label="Переместить область еды"><strong>{compactAction ? 'Сегодня' : blocks ? 'Сегодня · еда и тарелка' : 'Сегодня'}</strong><span>{compactAction ? 'Тарелка и записи' : blocks ? 'Место под будущую композицию' : 'Оформление еды пока выбираем'}</span></section>}
+        <button className={`sandbox-add-food${selected === 'action' ? ' sandbox-layer-selected' : ''}`} style={viewportFrame(layout.action, device)} {...movableProps('action')} aria-label="Добавить еду" onClick={() => editing ? setSelected('action') : onAddFood ? onAddFood() : setPreview('add')}>{appLayout ? <><CaptureIcon kind="camera" />Добавить еду</> : compactAction ? '+ Еда' : 'Добавить еду'}</button>
         {editing && resizeCorner && !hidden.includes(selected) && <button className={`sandbox-resize-handle${selectedIsObject ? ' sandbox-resize-top' : ''}`} style={viewportFrame([Math.max(0, Math.min(device.width - 44, resizeCorner[0] - 22)), Math.max(0, Math.min(device.height - 44, resizeCorner[1] - 22)), 44, 44], device)} onPointerDown={(event) => startDrag(event, selected, 'resize')} onKeyDown={(event) => {
           if (event.key === 'Escape') { endDrag(event, true); return; }
           if (event.key.startsWith('Arrow')) { event.preventDefault(); event.stopPropagation(); setScale(selected, selectedPlacement[2] + (['ArrowUp', 'ArrowRight'].includes(event.key) ? .02 : -.02)); }

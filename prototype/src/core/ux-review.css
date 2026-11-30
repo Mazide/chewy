@@ -1,0 +1,8 @@
+.chewy-ux-review { box-sizing:border-box; max-width:76ch; margin:auto; padding:clamp(20px,5vw,56px); background:#fff9e9; color:#392f21; font:16px/1.55 ui-rounded,'Avenir Next',system-ui,sans-serif; }
+.chewy-ux-review h1, .chewy-ux-review h2, .chewy-ux-review h3 { line-height:1.2; }
+.chewy-ux-review h2 { margin-top:2em; }
+.chewy-ux-review li + li { margin-top:.5em; }
+.chewy-ux-routes section { padding:.8em 0; border-top:1px solid #cbbd9d; }
+.chewy-ux-routes h3, .chewy-ux-routes p { margin:.4em 0; }
+.chewy-ux-review a { color:#28513f; text-underline-offset:.2em; }
+.chewy-ux-route { font-weight:600; }

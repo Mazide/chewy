@@ -7,6 +7,22 @@
 .capture-flow .capture-confirmation .capture-primary { background:#38594b; color:#fff7df; border-color:#38594b; }
 .capture-confirmation .capture-confirmation-error { color:#8d382e; }
 .capture-confirmation button:focus-visible { outline:3px solid #b28849; outline-offset:2px; }
+.chewy-app .capture-confirmation:has(.draft-exit-preview) { padding: 16px; border-radius: 15px; }
+.chewy-app .capture-confirmation:has(.draft-exit-preview) h2 { color: #354b37; font: 700 23px/1.14 Georgia, serif; }
+.chewy-app .draft-exit-preview { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding-bottom: 10px; border-bottom: 1px solid #d9c7a0; }
+.chewy-app .draft-exit-preview > span { display: flex; padding-left: 4px; }
+.chewy-app .draft-exit-preview img { width: 30px; height: 34px; margin-left: -4px; object-fit: cover; border: 2px solid #fff9e8; border-radius: 4px; box-shadow: 0 0 0 1px #bba579; }
+.chewy-app .draft-exit-preview strong { color: #4a4936; font-size: 13px; }
+.chewy-app .draft-note-preview > svg { flex: 0 0 32px; width: 32px; height: 36px; }
+.chewy-app .draft-note-preview > div { display: grid; gap: 3px; min-width: 0; }
+.chewy-app .draft-note-preview > div > span {
+  display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+  overflow-wrap: anywhere; font-size: 14px; line-height: 1.3;
+}
+.chewy-app .capture-confirmation:has(.draft-exit-preview) p { margin-bottom: 12px; font-size: 13px; }
+.chewy-app .capture-confirmation:has(.draft-exit-preview) .capture-confirmation-actions { gap: 5px; }
+.chewy-app .capture-confirmation:has(.draft-exit-preview) button { min-height: 44px; }
+.chewy-app .capture-confirmation .draft-exit-discard { border-color: transparent; text-decoration: underline; text-underline-offset: 3px; color: #755037; }
 .capture-flow .capture-record-action { flex-shrink:0; align-self:center; min-height:44px; padding:10px 14px; border:0; border-radius:8px; background:transparent; color:#70634c; font-size:13px; text-decoration:underline; text-underline-offset:3px; }
 .capture-flow .capture-record-action:focus-visible { outline:2px solid #527442; outline-offset:2px; }
 .capture-flow.capture-camera-denied .capture-camera-world { background:#20372c; }

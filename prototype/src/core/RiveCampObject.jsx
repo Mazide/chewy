@@ -89,6 +89,8 @@ export function RiveCampObject({ component, label, stage, paused = false, retry 
       if (disposed) return;
       player = new rive.Rive({ buffer: buffer.slice(0), canvas: canvas.current, artboard: board,
         stateMachines: board, autoBind: true, autoplay: false,
+        // Reuse one WebGL context across the camp objects and screen changes.
+        useOffscreenRenderer: true,
         enableRiveAssetCDN: false, shouldDisableRiveListeners: true,
         drawingOptions: rive.DrawOptimizationOptions.AlwaysDraw,
         layout: new rive.Layout({ fit: rive.Fit.Contain, alignment: rive.Alignment.Center }),
@@ -103,15 +105,24 @@ export function RiveCampObject({ component, label, stage, paused = false, retry 
       });
     }).catch(error => fail(error.message));
     controller.current = { apply };
+    let resizeFrame = null;
     const resize = new ResizeObserver(() => {
-      if (!loaded || disposed) return;
-      player.resizeDrawingSurfaceToCanvas(); apply(true);
+      if (!loaded || disposed || resizeFrame !== null) return;
+      resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = null;
+        if (disposed || !loaded) return;
+        player.resizeDrawingSurfaceToCanvas();
+        apply(true);
+      });
     });
-    resize.observe(canvas.current);
+    // Rive writes the canvas's intrinsic size. Measure its independently sized
+    // wrapper so that write cannot trigger another delivery for the same canvas.
+    resize.observe(canvas.current.parentElement);
     const visibility = () => apply(true);
     document.addEventListener('visibilitychange', visibility);
     return () => {
       disposed = true; loaded = false; controller.current = null;
+      if (resizeFrame !== null) cancelAnimationFrame(resizeFrame);
       resize.disconnect(); document.removeEventListener('visibilitychange', visibility); player?.cleanup();
     };
   }, [id, board, poses, file, retry, localRetry]);

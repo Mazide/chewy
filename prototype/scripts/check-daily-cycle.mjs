@@ -28,6 +28,8 @@ const components = async expected => {
 };
 const empty = { protein: false, carbs: false, fats: false, plants: false };
 const chooseFood = async label => {
+  await inspector();
+  await page.getByLabel('Ответ анализа').selectOption('success');
   await button('Добавить еду').click();
   await button('Галерея').click();
   await button(`Выбрать фото: ${label}`).click();
@@ -68,9 +70,14 @@ try {
   assert.deepEqual(meters, ['100%', '100%', '0%', '100%']);
   await meals.getByRole('button', { name: /Курица с картофелем/ }).click();
   await page.getByRole('heading', { name: 'Курица с картофелем', exact: true }).waitFor();
-  await page.getByRole('button', { name: /^Белок: есть подтверждённый вклад/ }).click();
-  assert.match(await page.locator('.nutrition-detail').innerText(), /Источник в этой еде: курица/);
-  await button('Вернуться в лагерь').click();
+  assert.match(await page.locator('[data-meal-contribution="protein"]').innerText(), /Белок · курица/);
+  assert.equal(await page.locator('[data-meal-contribution]').count(), 1);
+  await button('Вернуться в дневник').click();
+  const journal = page.getByRole('dialog', { name: 'Сегодня' });
+  await journal.getByRole('button', { name: 'Добавить еду' }).click();
+  await button('Вернуться в дневник').click();
+  assert.equal(await meals.getByRole('listitem').count(), 2);
+  await button('Свернуть дневник').click();
   await chooseFood('Обед');
   await button('Детали').click();
   await page.getByLabel('Что осталось за кадром?').fill('С оливковым маслом');

@@ -107,7 +107,7 @@ try {
   const beforeRevision = await read();
   const original = beforeRevision.jobs.at(-1);
   await button('Открыть дневник еды за сегодня').click();
-  await page.getByRole('list', { name: 'Еда сегодня' }).getByRole('button', { name: /Курица с картофелем/ }).last().click();
+  await notice(original.id).click();
   await outcome('error'); await button('Уточнить результат').click();
   await page.getByLabel('Название блюда').fill('Овсянка с ягодами');
   await page.getByLabel('Что уточнить?').fill('Соус отдельно');

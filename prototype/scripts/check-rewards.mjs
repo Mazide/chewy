@@ -79,7 +79,7 @@ try {
   const revising = await read();
   assert.equal(revising.rewardEvents.length, 2);
   assert.equal(revising.inventory.coins, second.inventory.coins);
-  await button('Вернуться в лагерь').click();
+  await button('В лагерь').click();
   await reload();
   assert.equal((await read()).inventory.coins, second.inventory.coins);
   await advance('Следующий день');

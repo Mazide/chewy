@@ -96,6 +96,11 @@ export function mealAssessment(meal) {
   return meal?.assessment ?? assessDemoMeal(meal);
 }
 
+export function confirmedFoodSources(assessment) {
+  const contributions = Object.values(assessment?.supplies ?? {});
+  return [...new Set(contributions.filter(([amount]) => amount > 0).map(([, source]) => source))];
+}
+
 export function validMealAssessment(value) {
   return value && ['good', 'consider', 'unknown'].includes(value.tone)
     && ['label', 'short', 'reason', 'next'].every(key => typeof value[key] === 'string')

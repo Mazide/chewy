@@ -6,7 +6,7 @@ document.documentElement.classList.toggle('chewy-mobile', new URLSearchParams(wi
 /** @type { import('@storybook/react').Preview } */
 const preview = {
   parameters: {
-    options: { storySort: { order: ['Прототип', 'Онбординг', 'Состояния', 'Мастерская', 'Отложено'] } },
+    options: { storySort: { order: ['Чуви', 'Прототип', 'Онбординг', 'Состояния', 'Мастерская', 'Отложено'] } },
     layout: 'centered',
     controls: {
       matchers: { color: /(background|color)$/i, date: /Date$/i },

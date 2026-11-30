@@ -40,7 +40,7 @@ const capture = async () => {
 };
 const viewResult = async () => {
   await button('Открыть дневник еды за сегодня').click(); await beat();
-  await page.locator('.capture-notice').click();
+  await page.locator('.capture-notice[data-unseen]').click();
   await page.getByRole('heading', { name: 'Овсянка с ягодами', exact: true }).waitFor(); await beat();
   await button('В лагерь').click(); await beat();
 };
@@ -57,7 +57,8 @@ try {
   await capture(); await contributions(breakfast); await viewResult();
   const repeated = await read(); assert.equal(repeated.jobs.length, 2); assert.equal(repeated.rewardEvents.length, 2); assert.equal(repeated.creditedDays.length, 1);
   assert.ok(repeated.inventory.coins > first.inventory.coins);
-  assert.equal(await page.locator('.review-app .sandbox-phone [data-provisions-stage]').getAttribute('data-provisions-stage'), 'first');
+  assert.equal(await page.locator('.review-app [data-rive-asset="campfire"]').getAttribute('data-rive-stage'), '2');
+  assert.equal(await page.locator('.review-app [data-rive-asset="plants"]').getAttribute('data-rive-stage'), '1');
   await button('Рюкзак').click(); await button('Магазин').click(); await beat();
   await button(`Купить · ${DEMO_GARDEN_COSTS.flowers} монет`).click(); await button(`Купить за ${DEMO_GARDEN_COSTS.flowers} монет`).click();
   await button('Примерить').click(); await button('Применить').click(); await button('В лагерь').click(); await beat();

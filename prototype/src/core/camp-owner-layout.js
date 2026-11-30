@@ -79,6 +79,14 @@ export function getOwnerCampPlacements() {
   return placementsFromFrames(FRAMES);
 }
 
+// The tall lantern needs a clear patch of ground below the pet on the small phone.
+const compactBag = getOwnerCampPlacements().compact.provisions;
+export function compactLanternPlacements(placements) {
+  const bag = placements?.provisions;
+  if (!bag || !compactBag.every((value, index) => Math.abs(value - bag[index]) < 1e-6)) return placements;
+  return { ...placements, provisions: [bag[0] + 22, bag[1] + 125, bag[2] * .82] };
+}
+
 // Earlier previews saved their defaults too. Restore only untouched defaults;
 // keep every manually edited object and navigation control in its saved place.
 export function mergeOwnerCampPlacements(saved) {

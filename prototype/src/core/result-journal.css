@@ -43,3 +43,131 @@
 .capture-small .nutrition-meal .nutrition-supplies { column-gap:14px; }
 .capture-small .nutrition-meal .nutrition-supply-button { min-height:84px; padding:8px 6px; gap:6px; }
 .capture-small .nutrition-meal .nutrition-supply-body > strong { font-size:11px; min-height:28px; }
+
+.nutrition-meal .nutrition-meal-stores { border-top: 1px solid #cebd99; padding-top: 14px; }
+.meal-contributions { display: grid; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.meal-contributions li { display: flex; align-items: flex-start; gap: 12px; padding: 11px 12px; border: 1px solid #d6c8a5; border-radius: 8px; background: #fff7e2; }
+.meal-object-icon { flex: 0 0 40px; padding: 3px; background: #f0e6c9; border-radius: 50%; }
+.meal-object-icon svg { display: block; width: 100%; height: 36px; }
+.meal-contributions li > div { min-width: 0; overflow-wrap: anywhere; }
+.meal-contributions strong { display: block; color: #403523; font-size: 16px; line-height: 1.25; }
+.meal-contributions div > span { display: block; margin-top: 2px; color: #62553e; font-size: 13px; line-height: 1.35; }
+.nutrition-meal .meal-stage-change, .nutrition-meal .meal-stage-steady { margin-top: 5px; font-size: 13px; line-height: 1.35; }
+.meal-stage-change { color: #2c553a; font-weight: 700; }
+.meal-stage-change > span { font-weight: 450; }
+.meal-stage-steady { color: #62553e; }
+.meal-object-icon img { display: block; width: 100%; height: 40px; object-fit: contain; }
+
+.chewy-app .capture-flow .capture-open-photo { position: relative; padding: 0; cursor: zoom-in; }
+.chewy-app .capture-open-photo::after, .chewy-app .processing-open-photo::after {
+  content: '⤢'; position: absolute; right: 2px; bottom: 2px;
+  display: grid; place-items: center; width: 19px; height: 19px;
+  border: 1px solid #fff4d48c; border-radius: 4px; background: #263c30d9; color: #fff7df;
+  font: 15px/1 system-ui, sans-serif;
+}
+.chewy-app .capture-open-album { min-height: 44px; padding: 4px 0; border: 0; background: transparent; color: #3c5941; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
+.chewy-app .capture-open-album::after { content: ' ›'; }
+.chewy-app .saved-meal-album[open] {
+  position: fixed; inset: auto; box-sizing: border-box; max-width: none; max-height: none;
+  display: grid; grid-template-rows: auto minmax(0,1fr) auto;
+  margin: 0; padding: 0; border: 0; border-radius: inherit; overflow: hidden;
+  color: #fff5d9; background: #182a21; font-family: ui-rounded, 'Avenir Next', system-ui, sans-serif;
+}
+.chewy-app .saved-meal-album::backdrop { background: #17281dcc; }
+.chewy-app .saved-meal-album > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: max(10px,env(safe-area-inset-top)) 14px 7px; background: #243a2f; }
+.chewy-app .saved-meal-album > header button { display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 5px 10px; border: 1px solid #849581; border-radius: 9px; background: transparent; color: #fff4d7; font: inherit; font-size: 14px; cursor: pointer; }
+.chewy-app .saved-meal-album > header svg { width: 22px; height: 22px; stroke: currentColor; }
+.chewy-app .saved-meal-album > header > span { font-size: 13px; color: #e9e3c9; }
+.chewy-app .saved-meal-album figure { min-height: 0; margin: 0; }
+.chewy-app .saved-meal-album figure img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.chewy-app .saved-meal-album > footer { padding: 10px 14px max(13px,env(safe-area-inset-bottom)); background: #243a2f; border-top: 1px solid #78836a; }
+.chewy-app .saved-meal-album h3 { margin: 0; color: #fff4d7; font: 700 18px/1.2 Georgia, serif; }
+.chewy-app .saved-album-caption > div:first-child { min-width: 0; overflow-wrap: anywhere; }
+.chewy-app .saved-album-caption small { display: block; margin-bottom: 2px; color: #dbe0ce; font-size: 12px; }
+.chewy-app .saved-meal-album .capture-photo-strip { gap: 8px; min-height: 0; margin: 6px 0 0; padding: 4px 3px; }
+.chewy-app .saved-meal-album .capture-photo-thumb { flex-basis: 48px; height: 50px; }
+.chewy-app .saved-meal-album .capture-photo-thumb[aria-pressed=true] { outline-color: #f2d07f; }
+.chewy-app .saved-meal-album figure { touch-action: pan-y pinch-zoom; }
+.chewy-app .saved-album-caption { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.chewy-app .saved-album-pager { flex: 0 0 auto; display: flex; gap: 5px; }
+.chewy-app .saved-album-pager button {
+  width: 44px; height: 44px; padding: 0; border: 1px solid #a4b197; border-radius: 9px;
+  background: #324c3b; color: #fff5d9; font: 24px/1 Georgia, serif; cursor: pointer;
+}
+.chewy-app .saved-album-pager button[aria-disabled=true] { border-color: #647560; color: #a7b09b; background: transparent; cursor: default; }
+
+.chewy-app .capture-result-screen:has(.capture-result-editor) {
+  display: grid; grid-template-rows: auto minmax(0,1fr) auto; gap: 8px;
+  padding: calc(var(--capture-safe-top) + 8px) 16px max(12px,env(safe-area-inset-bottom));
+}
+.chewy-app .capture-result-screen:has(.capture-result-editor) > .capture-top,
+.chewy-app .capture-result-screen .capture-result-editor,
+.chewy-app .capture-result-screen:has(.capture-result-editor) .capture-result-actions { position: static; }
+.chewy-app .capture-phone .capture-result-editor {
+  min-height: 0; gap: 9px; padding: 2px 3px 5px; overflow-y: auto;
+  scroll-padding-block: 5px; overscroll-behavior: contain;
+}
+.chewy-app .capture-result-editor > * { flex-shrink: 0; }
+.chewy-app .capture-flow .capture-result-editor .capture-edit-photos {
+  display: flex; align-items: center; gap: 9px; min-height: 50px;
+  padding: 4px 9px 4px 4px; border: 1px solid #c8b68e; border-radius: 9px; background: #fff9e7;
+}
+.chewy-app .capture-result-editor .capture-edit-photos > span { width: 39px; height: 40px; overflow: hidden; border-radius: 5px; }
+.chewy-app .capture-result-editor .capture-edit-photos b { color: #365a3e; font-size: 12px; font-weight: 650; }
+.chewy-app .capture-edit-photos time { display: block; margin-top: 2px; color: #625840; font-size: 12px; }
+.chewy-app .capture-result-editor .capture-edit-photos .capture-edit-photo-set {
+  position: relative; width: 48px; height: 42px; overflow: visible; background: none;
+}
+.chewy-app .capture-edit-photo-set img {
+  position: absolute; right: 0; top: 0; width: 31px; height: 33px;
+  border: 2px solid #fff8e5; border-radius: 5px; box-shadow: 0 0 0 1px #baab85;
+}
+.chewy-app .capture-edit-photo-set img:first-child {
+  z-index: 1; inset: auto auto 0 1px; width: 33px; height: 35px;
+}
+.chewy-app .capture-edit-previous {
+  display: flex; align-items: center; gap: 8px; padding: 4px 7px;
+  border-left: 2px solid #bbae88; background: #f5ecd3;
+}
+.chewy-app .capture-edit-previous img { width: 33px; height: 34px; object-fit: cover; border-radius: 4px; }
+.chewy-app .capture-edit-previous small { display: block; color: #625b45; font-size: 11px; }
+.chewy-app .capture-edit-previous strong { display: block; color: #494634; font: 700 14px/1.2 Georgia, serif; overflow-wrap: anywhere; }
+.chewy-app .capture-result-editor > label { gap: 4px; color: #4a442f; font-size: 14px; font-weight: 650; }
+.chewy-app .capture-result-editor input,
+.chewy-app .capture-flow .capture-result-editor textarea {
+  box-sizing: border-box; width: 100%; padding: 8px 10px; border: 1px solid #bca57a; border-radius: 8px;
+  background: #fff9e9; color: #3c3a2c; font: 400 16px/1.35 ui-rounded, system-ui, sans-serif;
+}
+.chewy-app .capture-result-editor input { min-height: 44px; }
+.chewy-app .capture-flow .capture-result-editor textarea { min-height: 64px; max-height: 120px; }
+.chewy-app .capture-result-editor input[aria-invalid=true] { border-color: #9f642e; }
+.chewy-app .capture-result-editor .capture-edit-validation { margin: -5px 0 0; color: #86501f; font-size: 12px; }
+.chewy-app .capture-result-editor .capture-portions legend { margin-bottom: 4px; color: #4a442f; text-align: left; font-size: 13px; font-weight: 650; }
+.chewy-app .capture-result-editor .capture-portions button { border-radius: 7px; }
+.chewy-app .capture-result-editor .capture-edit-explanation { margin-top: 2px; color: #63583f; font-size: 12px; line-height: 1.4; }
+.chewy-app .capture-result-screen:has(.capture-result-editor) .capture-result-actions {
+  display: grid; grid-template-columns: minmax(78px,.75fr) minmax(0,1.7fr); gap: 7px; padding-top: 5px;
+}
+.chewy-app .capture-result-screen:has(.capture-result-editor) .capture-result-actions button { min-height: 47px; border-radius: 10px; font-size: 14px; }
+.chewy-app .capture-result-screen:has(.capture-result-editor) .capture-result-actions .capture-primary { grid-column: 2; grid-row: 1; }
+.chewy-app .capture-result-screen:has(.capture-result-editor) .capture-result-actions button:last-child { grid-column: 1; grid-row: 1; }
+@media (max-height: 519px) {
+  .chewy-app .study-device-host .capture-phone:has(.capture-result-editor) { min-height: 0; height: 100dvh; }
+  .chewy-app .capture-result-screen:has(.capture-result-editor) { gap: 3px; padding-block: 5px; }
+}
+.chewy-app .capture-result-journal > .capture-revision-status {
+  margin: 0; padding: 8px 10px; flex-shrink: 0; border-left: 3px solid #aa8b5b; border-radius: 3px 8px 8px 3px;
+  background: #f3e4c3; color: #554732; font-size: 13px; line-height: 1.35;
+}
+.chewy-app .capture-result-journal > .capture-revision-ready { border-color: #6b8259; background: #e9ecd0; color: #324d36; }
+.chewy-app .nutrition-meal .meal-uncertain-summary {
+  margin: 6px 0 2px;
+  padding: 10px 12px;
+  border: 1px solid #c9bb92;
+  border-left: 3px solid #ad9055;
+  border-radius: 7px;
+  background: #fbf4dd;
+}
+.chewy-app .meal-uncertain-summary > strong { display: block; color: #55472e; font-size: 15px; line-height: 1.25; }
+.chewy-app .nutrition-meal .meal-uncertain-summary p { margin: 3px 0 0; color: #514a38; font-size: 13px; line-height: 1.35; }
+.chewy-app .meal-confirmed-sources > span { margin-right: 5px; font-weight: 650; color: #36533a; }

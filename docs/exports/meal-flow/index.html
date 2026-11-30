@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chewy · Еда и лагерь</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #faf6eb; color: #2e382e; font: 16px/1.45 "Avenir Next", system-ui, sans-serif; }
+  main { max-width: 990px; margin: auto; padding: 30px clamp(14px, 4vw, 42px) 48px; }
+  h1, h2 { margin: 0; font-family: Georgia, serif; }
+  h1 { font-size: clamp(30px, 5vw, 48px); font-weight: 600; }
+  p { margin: 6px 0 16px; }
+  nav { display: flex; flex-wrap: wrap; gap: 12px; padding: 12px 0 20px; border-bottom: 1px solid #cbbfa6; }
+  label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+  select { font: inherit; font-size: 15px; min-height: 44px; padding: 0 30px 0 10px; background: #fffdf6; border: 1px solid #a79b7f; border-radius: 7px; color: inherit; }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: clamp(16px, 4vw, 42px); margin-top: 16px; align-items: start; }
+  figure { margin: 0; min-width: 0; }
+  figcaption { min-height: 90px; padding: 0 0 12px; }
+  h2 { font-size: 24px; }
+  figcaption p { margin: 3px 0; font-size: 15px; }
+  img { display: block; max-width: 100%; height: auto; border-radius: 2px; box-shadow: 0 0 0 1px #31463444; }
+  :is(a, select):focus-visible { outline: 3px solid #a7651b; outline-offset: 3px; }
+  @media(max-width: 580px) { .pair { grid-template-columns: 1fr; } figcaption { min-height: 0; } }
+</style>
+<main>
+  <h1>Еда и лагерь</h1>
+  <p>Сначала курица с картофелем, затем овсянка с ягодами. У завтрака два снимка.</p>
+  <nav aria-label="Сравнение экранов">
+    <label>Экран<select id="screen">
+      <option value="oatmeal">Разбор овсянки</option><option value="chicken">Разбор курицы</option>
+      <option value="camera">Первое фото завтрака</option><option value="two-photos">Два фото завтрака</option>
+      <option value="empty">Пустой дневник</option><option value="pending">Ожидание разбора</option>
+      <option value="camp">Готовый разбор в лагере</option><option value="today">Два блюда в «Сегодня»</option>
+      <option value="error">Ошибка и повтор</option>
+    </select></label>
+    <label>Размер экрана<select id="size"><option value="320">320 × 568</option><option value="390">390 × 844</option></select></label>
+  </nav>
+  <div class="pair">
+    <figure id="before"><figcaption><h2>До</h2><p></p></figcaption><a><img alt=""></a></figure>
+    <figure id="after"><figcaption><h2>После</h2><p></p></figcaption><a><img alt=""></a></figure>
+  </div>
+</main>
+<script>
+  const captions = {
+    oatmeal: ['В разбор попала заполненная шкала белка от предыдущей курицы.', 'Овсянка дала костру первое пламя. Ягоды учтены, ромашки остались на стадии листьев.'],
+    chicken: ['Вклад курицы обозначен цветом на одной из четырёх шкал.', 'Рядом с источником белка названо изменение палатки — поднялся вход.'],
+    camera: ['После выбора снимка овсянки видоискатель снова показывает овощи. У затвора нет подписи.', 'В кадре тот же завтрак. Видны число снимков и два действия — «Ещё фото» и «Сохранить и разобрать».'],
+    'two-photos': ['В ленте две миниатюры, отправка находится рядом с ними.', 'Оба снимка в одной записи. Кнопка отправки занимает всю ширину под инструментами камеры.'],
+    empty: ['Дневник начинается с четырёх пустых шкал.', 'Дневник предлагает сфотографировать первое блюдо. Внизу доступна кнопка «Добавить еду».'],
+    pending: ['Уведомление об обработке отделено от списка блюд.', 'Курица уже есть в дневнике. Время, снимок и статус ожидания собраны в её карточке.'],
+    camp: ['Подсказка о готовности занимает вторую строку кнопки «Сегодня».', 'Полоска с миниатюрой и названием открывает разбор овсянки. На компактном экране фонарь стоит на свободном участке поляны.'],
+    today: ['Сверху расположен статус последнего разбора, под дневными запасами — отдельная лента еды.', 'Овсянка и курица занимают по одной карточке. Ниже видны их общие запасы за день.'],
+    error: ['', 'Отдельная проба после двух готовых блюд. При сбое у записи появляется «Повторить разбор». Повтор использует прежние снимки.'],
+  };
+  const screen = document.querySelector('#screen');
+  const size = document.querySelector('#size');
+  function update() {
+    for (const [index, version] of ['before', 'after'].entries()) {
+      const figure = document.getElementById(version);
+      figure.hidden = version === 'before' && screen.value === 'error';
+      if (figure.hidden) continue;
+      const path = version + '/' + size.value + '/' + screen.value + '.png';
+      const img = figure.querySelector('img');
+      img.src = path;
+      img.width = Number(size.value);
+      img.alt = [screen.selectedOptions[0].text, version === 'before' ? 'до' : 'после', size.selectedOptions[0].text].join(', ');
+      figure.querySelector('a').href = path;
+      figure.querySelector('p').textContent = captions[screen.value][index];
+    }
+  }
+  screen.addEventListener('change', update);
+  size.addEventListener('change', update);
+  update();
+</script>
+</html>

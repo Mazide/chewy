@@ -2,7 +2,7 @@
 <html lang="ru">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Чуви">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -11,7 +11,7 @@
     <title>Чуви</title>
     <style>
       html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #d5e6b5; }
-      body { box-sizing: border-box; height: 100vh; height: 100dvh; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+      body { box-sizing: border-box; height: 100vh; height: var(--mobile-visible-height, 100dvh); padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
       iframe { display: block; width: 100%; height: 100%; border: 0; }
       [hidden] { display: none !important; }
       .mobile-status { box-sizing: border-box; max-width: 440px; margin: 12vh auto 0; padding: 24px; font: 17px/1.5 system-ui, sans-serif; color: #284337; }
@@ -25,8 +25,19 @@
       <p id="mobile-status-copy">Для запуска нужен браузер с JavaScript.</p>
       <button id="mobile-retry" type="button" hidden>Проверить ещё раз</button>
     </main>
-    <iframe title="Прототип Чуви" id="mobile-app" hidden></iframe>
+    <iframe title="Чуви" id="mobile-app" hidden></iframe>
     <script>
+      // An iframe otherwise keeps its layout height when the software keyboard
+      // reduces only the top-level visual viewport, as it does in Safari.
+      const viewport = window.visualViewport;
+      if (viewport) {
+        const fitViewport = () => {
+          if (Math.abs(viewport.scale - 1) < .01) document.body.style.setProperty('--mobile-visible-height', viewport.height + 'px');
+          else document.body.style.removeProperty('--mobile-visible-height');
+        };
+        viewport.addEventListener('resize', fitViewport);
+        fitViewport();
+      }
       const status = document.getElementById('mobile-status');
       const title = document.getElementById('mobile-status-title');
       const copy = document.getElementById('mobile-status-copy');
@@ -39,7 +50,8 @@
       } else {
         status.hidden = true;
         const app = document.getElementById('mobile-app');
-        app.src = './iframe.html?id=core-sandbox--all-screens&viewMode=story&mobile=1';
+        const galleryOnly = new URLSearchParams(location.search).get('camera') === 'denied';
+        app.src = './iframe.html?id=' + (galleryOnly ? 'chewy--without-camera' : 'chewy--app') + '&viewMode=story&mobile=1';
         app.hidden = false;
       }
     </script>

@@ -7,19 +7,20 @@ const url = process.argv[2] ?? 'http://localhost:6008/mobile.html';
 const browser = await chromium.launch({ headless: true });
 const key = 'chewy.demo-session.v1';
 try {
-  // A non-localhost HTTP origin must never start the app, even before React loads.
-  const blockedContext = await browser.newContext();
-  const blocked = await blockedContext.newPage();
-  const blockedErrors = [], appRequests = [];
-  blocked.on('pageerror', error => blockedErrors.push(error.message));
-  blocked.on('request', request => { if (request.url().includes('/iframe.html')) appRequests.push(request.url()); });
-  await blocked.route('http://chewy-insecure.test/mobile.html', route => route.fulfill({ path: fileURLToPath(new URL('../public/mobile.html', import.meta.url)), contentType: 'text/html' }));
-  await blocked.goto('http://chewy-insecure.test/mobile.html');
-  await blocked.getByRole('heading', { name: 'Открой защищённую ссылку' }).waitFor();
-  assert.equal(await blocked.locator('#mobile-app').getAttribute('src'), null);
-  assert.deepEqual(appRequests, []);
-  assert.deepEqual(blockedErrors, []);
-  await blockedContext.close();
+  // The existing LAN shell opens the finished story in mobile preview mode.
+  const lan = await browser.newContext();
+  const lanPage = await lan.newPage();
+  const appRequests = [];
+  await lanPage.route('http://chewy-preview.test/mobile.html', route => route.fulfill({ path: fileURLToPath(new URL('../public/mobile.html', import.meta.url)), contentType: 'text/html' }));
+  await lanPage.route('http://chewy-preview.test/iframe.html?**', async route => {
+    appRequests.push(new URL(route.request().url()).searchParams.get('id'));
+    await route.fulfill({ contentType: 'text/html', body: '<main>preview</main>' });
+  });
+  await lanPage.goto('http://chewy-preview.test/mobile.html');
+  await lanPage.frameLocator('#mobile-app').getByText('preview').waitFor();
+  assert.deepEqual(appRequests, ['chewy--app']);
+  assert.equal(await lanPage.evaluate(() => isSecureContext), false);
+  await lan.close();
 
   // Secure transport alone is insufficient without the APIs that protect saves.
   for (const missing of ['locks', 'randomUUID']) {
@@ -120,5 +121,5 @@ try {
   await shared.close();
   console.log('PASS mobile save access: waiting tab cannot reward or save; closing the writer transfers access without losing progress');
   console.log('PASS unsupported secure APIs: locks/randomUUID explanation shown without starting the app');
-  console.log('PASS HTTP entry: explanation shown before app startup, no iframe request or JS exception');
+  console.log('PASS HTTP shell: opens the finished mobile preview');
 } finally { await browser.close(); }

@@ -1,4 +1,5 @@
 import { nutritionSupplies } from './food-assessment.js';
+import { CAMP_DAILY_OBJECTS } from './camp-daily-states.js';
 
 export const CAMP_SUPPLY_METAPHORS = {
   protein: { zone:'workshop', label:'Палатка', detail:'Белок помогает обустроить место Чуви: палатка расправляется.' },
@@ -8,9 +9,21 @@ export const CAMP_SUPPLY_METAPHORS = {
 };
 
 // An ephemeral visual demo, never an award or a progression event.
-export function createCampSupplyMoment(meal) {
+export function createCampSupplyMoment(meal, effect, currentStages, requestedMetric) {
   const values = nutritionSupplies([meal]).values;
-  const metric = Object.keys(CAMP_SUPPLY_METAPHORS).reduce((best, key) =>
-    values[key].fill > (best ? values[best].fill : 0) ? key : best, null);
-  return metric ? { metric, createdAt:Date.now() } : null;
+  const stageMatches = ({ metric, states }) => !!states[effect?.before?.[metric]] && !!states[effect?.after?.[metric]]
+    && currentStages?.[metric] === effect.after[metric];
+  const changed = CAMP_DAILY_OBJECTS.filter(item => stageMatches(item) && effect.before[item.metric] !== effect.after[item.metric]);
+  let candidates = changed.length ? changed : CAMP_DAILY_OBJECTS.filter(({ metric }) => values[metric].fill > 0);
+  if (requestedMetric) {
+    candidates = CAMP_DAILY_OBJECTS.filter(({ metric, states }) => metric === requestedMetric && (
+      values[metric].fill > 0 || states[effect?.before?.[metric]] && states[effect?.after?.[metric]] && effect.before[metric] !== effect.after[metric]
+    ));
+  }
+  if (!candidates.length) return null;
+  const object = candidates.reduce((best, item) => values[item.metric].fill > values[best.metric].fill ? item : best);
+  const stage = stageMatches(object) ? effect.after[object.metric] : null;
+  return { metric: object.metric, dish: meal.name, stage, beforeStage: stage == null ? null : effect.before[object.metric],
+    changed: changed.includes(object), createdAt: Date.now(),
+    ...(requestedMetric && { requested: true, dayKey: meal.dayKey }) };
 }

@@ -85,7 +85,7 @@ const run = async (name, check) => {
   try {
     await page.clock.install({ time: new Date('2026-10-29T12:00:00Z') });
     await page.clock.pauseAt(new Date('2026-10-29T12:00:01Z'));
-    await page.goto(url); await loaded();
+    await page.goto(url); await loaded(); await outcome('success');
     await check({ page, button, heading, dialog, read, inspector, reload, complete, remember, deliver, notice,
       permission, outcome, components, failNextWrite, gallery, add, focused, confirm, failureInDialog, controlsFit, dialogFits });
     console.log(`PASS: ${name}`);
@@ -197,7 +197,7 @@ try {
     assert.match(await dialog('Отменить разбор?').getByRole('alert').innerText(), /Запись уже изменилась/);
     assert.deepEqual(savedContent(await read()), savedContent(ready));
     await confirm('Отменить разбор?', 'Оставить запись'); await heading('Курица с картофелем').waitFor();
-    await focused(button('Вернуться в лагерь'));
+    await focused(button('Вернуться в дневник'));
   });
 
   await run('cancel clarification restores prior photos and contribution without accepting the old attempt', async ({ page,

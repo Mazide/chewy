@@ -1,3 +1,4 @@
+import { CAMP_DAILY_OBJECTS, dailyCampStages } from './camp-daily-states.js';
 import { createId } from './create-id.js';
 import { demoMealName, mealAssessment, snapshotMealAssessment, snapshotUncertainAssessment, snapshotRandomAssessment, validMealAssessment } from './food-assessment.js';
 
@@ -6,6 +7,8 @@ export const localDayKey = (time = Date.now()) => {
   const date = new Date(time);
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 };
+export const formatCaptureTime = value => new Date(value).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+export const DEFAULT_CAPTURE_DELAY = 20000;
 export const CAPTURE_THEMES = {
   science: { label: 'Научная лаборатория', waiting: 'Исследуем твою еду', detail: 'Собираем снимки и детали в одну запись.' },
   alchemy: { label: 'Алхимическая', waiting: 'Колдуем над записью', detail: 'Снимки и детали складываются в запись дня.' },
@@ -21,12 +24,20 @@ export const CAPTURE_OUTCOMES = {
   timeout: 'Долго нет ответа',
 };
 
+export const CAPTURE_FAILURE_COPY = {
+  offline: { title: 'Нет связи', text: 'Когда появится связь, отправь сохранённые снимки ещё раз.' },
+  error: { short: 'Сбой разбора', title: 'Не получилось разобрать', text: 'Во время разбора произошёл сбой. Можно повторить с теми же снимками.' },
+  timeout: { short: 'Ответ задержался', title: 'Ответ пока не пришёл', text: 'Разбор не ответил вовремя. Можно попробовать ещё раз.' },
+};
+
 const validOutcome = outcome => Object.hasOwn(CAPTURE_OUTCOMES, outcome);
 const validFailure = failure => ['offline', 'error', 'timeout'].includes(failure);
 
 const validPhotos = photos => photos === undefined || (Array.isArray(photos) && photos.length > 0
   && photos.every(photo => photo && typeof photo.id === 'string' && typeof photo.imageKey === 'string' && ['camera', 'gallery'].includes(photo.source))
   && new Set(photos.map(photo => photo.id)).size === photos.length);
+const validStages = stages => CAMP_DAILY_OBJECTS.every(({ metric, states }) =>
+  Number.isInteger(stages?.[metric]) && stages[metric] >= 0 && stages[metric] < states.length);
 const validResult = result => typeof result?.name === 'string' && typeof result?.notes === 'string'
   && [0, 1, 2].includes(result?.portion) && validPhotos(result?.photos)
   && (result.assessment === undefined || validMealAssessment(result.assessment));
@@ -70,7 +81,17 @@ export function applyCaptureReply(jobs, reply) {
   const next = validFailure(reply.outcome) ? { ...job, status: 'failed', failure: reply.outcome, mockOutcome: reply.outcome, seen: false }
     : reply.outcome === 'notFood' ? { ...job, status: 'notFood', mockOutcome: reply.outcome, seen: false }
     : { ...job, status: 'ready', mockOutcome: reply.outcome, result, seen: false };
-  return jobs.map((current, currentIndex) => currentIndex === index ? next : current);
+  const updated = jobs.map((current, currentIndex) => currentIndex === index ? next : current);
+  if (result) {
+    // Record the actual transition when this answer lands, including revisions.
+    // Later meals and out-of-order replies must not rewrite what this meal did.
+    const day = job.dayKey ?? localDayKey(job.createdAt);
+    next.campEffect = {
+      before: dailyCampStages(captureDay(jobs, day).meals),
+      after: dailyCampStages(captureDay(updated, day).meals),
+    };
+  }
+  return updated;
 }
 
 export function completeDueCaptures(jobs, now = Date.now()) {
@@ -114,6 +135,7 @@ export function validateCaptureJobs(jobs) {
     && (job.status === 'failed' ? validFailure(job.failure) && (job.mockOutcome === undefined || job.mockOutcome === job.failure) : job.failure === undefined)
     && (job.status !== 'notFood' || job.mockOutcome === undefined || job.mockOutcome === 'notFood')
     && [0, 1, 2].includes(job.portion) && typeof job.notes === 'string' && typeof job.dishName === 'string' && validPhotos(job.photos)
+    && (job.campEffect === undefined || (validStages(job.campEffect?.before) && validStages(job.campEffect?.after)))
     && (job.result === null || validResult(job.result)));
   if (!valid) throw new Error('Invalid capture session');
   if (new Set(jobs.map(job => job.id)).size !== jobs.length) throw new Error('Duplicate captures');
@@ -154,8 +176,24 @@ export function captureDay(jobs, date = new Date()) {
     const photos = capturePhotos(job, true);
     const meal = { id: job.id, name: job.result.name, notes:job.result.notes, portion:job.result.portion, imageKey:photos[0].imageKey, photos,
       emoji: { meal: '🥗', breakfast: '🥣', chicken: '🍗', apple: '🍎' }[photos[0].imageKey] ?? '🍽️',
-      time: new Date(job.createdAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) };
+      time: formatCaptureTime(job.createdAt) };
     return { ...meal, assessment: job.result.assessment ?? mealAssessment(meal) };
   });
   return { meals };
+}
+
+// Keep tasks visible independently of whether their analysis contributes to the day.
+export function captureJournalDay(jobs, now) {
+  const day = localDayKey(now);
+  const current = [], earlier = [];
+  for (const job of [...jobs].reverse()) {
+    if ((job.dayKey ?? localDayKey(job.createdAt)) === day) current.push(job);
+    else if (job.status !== 'ready' || !job.seen) earlier.push(job);
+  }
+  return { ...captureDay(jobs, day), current, earlier, now };
+}
+
+export function captureAttention(jobs) {
+  return jobs.findLast(job => job.status === 'ready' && !job.seen)
+    ?? jobs.findLast(job => job.status !== 'ready');
 }

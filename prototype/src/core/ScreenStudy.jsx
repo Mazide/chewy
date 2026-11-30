@@ -22,7 +22,8 @@ import { journeyExampleSession } from './journey-fixtures.js';
 import { DAY_PHASES, JOURNEY_BIOMES, JOURNEY_STOPS, journeyBiome, resolveDayPhase } from './journey-world.js';
 import { SANDBOX_DEVICES } from './sandbox-scene-layout.js';
 import { STUDY_ITEMS, STUDY_SCREENS, STATUS_COPY } from './screen-study-data.js';
-import { captureDay, createCapture, completeDueCaptures, prepareCaptureReply } from './capture-session.js';
+import { captureAttention, captureJournalDay, capturePhotos, createCapture, completeDueCaptures, formatCaptureTime, prepareCaptureReply } from './capture-session.js';
+import { samplePhoto } from './study-content.js';
 import { createDemoSession, sessionWithJobs, sessionJourneyStep } from './demo-session.js';
 import { effectiveMultiplier } from './demo-rewards.js';
 import { RewardWallet } from './RewardWallet.jsx';
@@ -92,18 +93,22 @@ function Status({ screen, onNavigate }) {
   return <><header className="study-top"><button onClick={() => onNavigate('camp')} aria-label="В лагерь">←</button><h1>{screen === 'cameraDenied' ? 'Добавить еду' : 'Снимок'}</h1></header><div className="study-status-content"><StudyMedia kind={copy.media} label={copy.media === 'camera' ? 'Камера' : 'Сохранённый снимок'} /><h2>{copy.title}</h2><p>{copy.text}</p></div><footer className="study-status-actions"><button className="study-primary" onClick={() => onNavigate(copy.next)}>{copy.action}</button><button onClick={() => onNavigate('camp')}>В лагерь</button></footer></>;
 }
 
-export function ScreenStudy({ initialScreen = 'backpack', initialPath = 'week', initialCoins = 12, initialInventory, initialEmpty = false, presentation = 'canvas', initialTheme = 'science', reviewMode = 'states', sessionStore, reviewDevice = 'standard', onboardingVersion = 'draft' }) {
-  const content = presentation === 'content';
+export function ScreenStudy({ initialScreen = 'backpack', initialPath = 'week', initialCoins = 12, initialInventory, initialEmpty = false, presentation = 'canvas', initialTheme = 'science', reviewMode = 'states', sessionStore, reviewDevice = 'standard', onboardingVersion = 'draft', galleryOnlyPreview = false }) {
+  const app = presentation === 'app';
+  const content = presentation === 'content' || app;
   const persistent = reviewMode === 'prototype' || reviewMode === 'walkthrough';
-  const tabPreview = reviewMode === 'prototype' && !window.isSecureContext
-    && new URLSearchParams(window.location.search).get('mobile') === '1';
+  const tabPreview = galleryOnlyPreview || (reviewMode === 'prototype' && !window.isSecureContext
+    && new URLSearchParams(window.location.search).get('mobile') === '1');
   const [motionVariants, setMotionVariants] = useState(() => persistent ? { ...VARIANT_DEFAULTS } : {});
   const [provisionsPreview, setProvisionsPreview] = useState('auto');
   const onboarding = reviewMode === 'onboarding';
   const [campInvite, setCampInvite] = useState(false);
   const revisedIntro = onboarding && onboardingVersion === 'draft';
   const deviceHost = useRef(null);
-  const focusCamp = useRef(false);
+  const campNoticeHost = useRef(null);
+  const focusCamp = useRef(null);
+  const journalPosition = useRef(null);
+  const historyMealPosition = useRef(null);
   const focusMirror = useRef(false);
   const [mirrorAppearance, setMirrorAppearance] = useState(DEFAULT_HERO_APPEARANCE);
   const [seed] = useState(() => !persistent && ['offline','notFood','uncertain'].includes(initialScreen) ? sessionWithJobs(createDemoSession(), completeDueCaptures([createCapture({ source:'camera', theme:initialTheme, portion:1, notes:'Соус отдельно', delay:20000, outcome:initialScreen })], Infinity)) : !persistent && initialScreen === 'path' ? journeyExampleSession(initialPath) : ({ ...createDemoSession(), inventory: persistent ? { coins: 0, owned: [], applied: {} } : initialInventory ?? { coins: initialCoins, owned: [], applied: {} } }));
@@ -111,6 +116,7 @@ export function ScreenStudy({ initialScreen = 'backpack', initialPath = 'week', 
     store: sessionStore,
     storage: persistent ? () => tabPreview ? window.sessionStorage : window.localStorage : undefined,
     tabScoped: tabPreview,
+    storageKey: galleryOnlyPreview ? 'chewy.gallery-preview.v1' : undefined,
     migrateLegacy: persistent && !tabPreview,
     initialSession: seed,
   });
@@ -133,8 +139,14 @@ export function ScreenStudy({ initialScreen = 'backpack', initialPath = 'week', 
       return;
     }
     if (screen === 'camp' && focusCamp.current) {
-      deviceHost.current?.querySelector('button[aria-label="Добавить еду"]')?.focus({ preventScroll: true });
-      focusCamp.current = false;
+      const host = deviceHost.current;
+      const id = focusCamp.current.captureId;
+      const cover = id ? host?.querySelector(`[data-capture-id="${CSS.escape(id)}"]`) : null;
+      const action = host?.querySelector('.camp-location-label') ?? cover?.closest('button')
+        ?? (id ? host?.querySelector('.camp-meal-notice .capture-notice') : null)
+        ?? host?.querySelector('button[aria-label="Добавить еду"]');
+      action?.focus({ preventScroll: true });
+      focusCamp.current = null;
     }
   }, [screen]);
   const [historyDayKey, setHistoryDayKey] = useState(null);
@@ -172,16 +184,24 @@ export function ScreenStudy({ initialScreen = 'backpack', initialPath = 'week', 
   const [showZoneLabels, setShowZoneLabels] = useState(false);
   const [jobId, setJobId] = useState(['offline','notFood','uncertain'].includes(initialScreen) ? seed.jobs[0]?.id ?? null : null);
   const [sampleKey, setSampleKey] = useState('meal');
+  const [fromJournal, setFromJournal] = useState(false);
+  const [resultMetric, setResultMetric] = useState(null);
+  const [openConfirmed, setOpenConfirmed] = useState(false);
   const [sampleMeal, setSampleMeal] = useState(null);
   const [supplyMoment, setSupplyMoment] = useState(null);
   const [dayExample, setDayExample] = useState(initialScreen === 'journal' ? 'mixed' : 'auto');
   const [themeKey, setThemeKey] = useState(initialTheme);
-  const [analysisOutcome, setAnalysisOutcome] = useState(reviewMode === 'prototype' ? 'random' : 'success');
-  const [cameraAccess, setCameraAccess] = useState(initialScreen === 'cameraDenied' ? 'denied' : 'allowed');
+  const [analysisOutcome, setAnalysisOutcome] = useState(reviewMode === 'prototype' && !app ? 'random' : 'success');
+  const [cameraAccess, setCameraAccess] = useState(galleryOnlyPreview || initialScreen === 'cameraDenied' ? 'denied' : 'allowed');
   const [savedReply, setSavedReply] = useState(null);
   const device = SANDBOX_DEVICES[deviceKey];
   useEffect(() => { setThemeKey(inventory.applied.theme === 'theme_magic' ? 'alchemy' : inventory.applied.theme === undefined ? initialTheme : 'science'); }, [inventory.applied.theme, initialTheme]);
-  const navigate = next => { if (next === 'cameraDenied') setCameraAccess('denied'); if (next === 'backpack') { setBackpackSection('owned'); setFindingId(null); } setHistoryDayKey(null); if (next === 'path') { setPathSelection(null); setPathDayKey(null); } setSupplyMoment(null); setJobId(null);
+  const navigate = next => {
+    setResultMetric(null);
+    historyMealPosition.current = null;
+    setOpenConfirmed(false);
+    if (next !== 'journal') journalPosition.current = null;
+    setFromJournal(false); if (next === 'cameraDenied') setCameraAccess('denied'); if (next === 'backpack') { setBackpackSection('owned'); setFindingId(null); } setHistoryDayKey(null); if (next === 'path') { setPathSelection(null); setPathDayKey(null); } setSupplyMoment(null); setJobId(null);
     const mirrorTransition = (screen === 'camp' && next === 'mirror') || (screen === 'mirror' && next === 'camp');
     if (mirrorTransition && document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       document.documentElement.dataset.mirrorTransition = next === 'mirror' ? 'enter' : 'exit';
@@ -216,31 +236,69 @@ export function ScreenStudy({ initialScreen = 'backpack', initialPath = 'week', 
     navigate('backpack'); setBackpackSection('findings'); setFindingId(selected);
     setBackpackRevision(value => value + 1);
   };
-  const onCamp = payload => { focusCamp.current = true; navigate('camp'); setSupplyMoment(payload?.supplyMoment ?? null); };
-  const finishIntro = () => { setCampInvite(revisedIntro && screen === 'welcome'); focusCamp.current = true; onCamp(); };
+  const onCamp = payload => {
+    const moment = payload?.supplyMoment;
+    const source = moment?.requested && jobId ? { id:jobId, fromJournal, position:journalPosition.current } : null;
+    focusCamp.current = { captureId: app ? payload?.savedCaptureId ?? jobId : null };
+    navigate('camp');
+    setSupplyMoment(source ? { ...moment, source } : moment ?? null);
+  };
+  const finishIntro = () => { setCampInvite(revisedIntro && screen === 'welcome'); onCamp(); };
   const captureScreens = ['camera','cameraDenied','gallery','waiting','result','offline','notFood','uncertain'];
-  const openJob = id => { setHistoryDayKey(null); setJobId(id); setScreen('result'); };
+  const openJob = (id, fromDiary = true, confirmed = false, metric = null) => { setResultMetric(metric); setOpenConfirmed(confirmed); setFromJournal(fromDiary); setHistoryDayKey(null); setJobId(id); setScreen('result'); };
+  const returnToJournal = payload => {
+    if (payload?.savedCaptureId) journalPosition.current = {id:payload.savedCaptureId, top:0};
+    navigate('journal');
+  };
+  const locatedJob = supplyMoment?.source && jobs.find(job => job.id === supplyMoment.source.id && job.status === 'ready');
+  const reopenLocatedMeal = () => {
+    journalPosition.current = supplyMoment.source.position;
+    openJob(locatedJob.id, supplyMoment.source.fromJournal, false, supplyMoment.metric);
+    setSupplyMoment(null);
+  };
+  const locationReturn = locatedJob && <button type="button" className="camp-location-return" aria-label={`К разбору · ${locatedJob.result.name}, ${formatCaptureTime(locatedJob.createdAt)}`} onClick={reopenLocatedMeal}>
+    <img src={samplePhoto(capturePhotos(locatedJob, true)[0].imageKey).src} alt="" />
+    <span><strong>К разбору</strong><time dateTime={new Date(locatedJob.createdAt).toISOString()}>{formatCaptureTime(locatedJob.createdAt)}</time></span>
+  </button>;
   const historyDays = sessionJourneyHistory(session);
   const historyDay = historyDays.find(day => day.dayKey === historyDayKey);
   const openHistoryDay = key => { const selected = historyDays.find(day => day.dayKey === key); if (selected) { setPathSelection(selected.stopIndex); setPathDayKey(key); setHistoryDayKey(key); } };
-  const openHistoryMeal = id => { setJobId(id); setScreen('result'); };
+  const previousFoodDay = app && historyDays.find(entry => entry.dayKey < sessionDay && entry.jobs.length);
+  const openJournalHistory = key => { setFromJournal(false); setJobId(null); setSupplyMoment(null); openHistoryDay(key); setScreen('path'); };
+  const historyFromJournal = !!journalPosition.current?.historyKey;
+  const openHistoryMeal = (id, confirmed = false) => { setOpenConfirmed(confirmed); setResultMetric(null); setJobId(id); setScreen('result'); };
   const returnToHistory = () => { setJobId(null); setScreen('path'); };
   const demoMeals = nutritionExampleMeals(dayExample);
-  const demoDay = { meals:demoMeals, onMealSelect:id => { const meal = demoMeals.find(item => item.id === id); setSampleKey(meal.imageKey); setSampleMeal(meal); setJobId(null); setScreen('result'); } };
-  const day = persistent ? { ...captureDay(jobs, new Date(store.now())), onMealSelect: openJob } : dayExample !== 'auto' ? demoDay : empty && !jobs.length ? { meals: [] } : jobs.length ? { ...captureDay(jobs, new Date(store.now())), onMealSelect: openJob } : content ? demoDay : undefined;
-  const attention = (persistent || !empty || jobs.length > 0) && ([...jobs].reverse().find(job => job.status === 'processing' || job.status === 'failed' || job.status === 'notFood' || (job.status === 'ready' && !job.seen)));
+  const demoDay = { meals:demoMeals, onMealSelect:id => { setFromJournal(true); const meal = demoMeals.find(item => item.id === id); setSampleKey(meal.imageKey); setSampleMeal(meal); setJobId(null); setScreen('result'); } };
+  const unreadCount = app ? jobs.filter(job => job.status === 'ready' && !job.seen).length : 0;
+  const savedDay = { ...captureJournalDay(jobs, store.now()), unreadCount, onMealSelect: openJob, onRetry: id => store.retryAnalysis(id, analysisOutcome),
+    returnPosition: app ? journalPosition : undefined, findCapture: app ? id => jobs.find(job => job.id === id) : undefined,
+    previousDay: previousFoodDay?.dayKey, previousDayJobs: previousFoodDay?.jobs, onHistory: openJournalHistory, onSource: id => openJob(id, true, true) };
+  const day = persistent ? savedDay : dayExample !== 'auto' ? demoDay : jobs.length ? savedDay : empty ? { meals: [] } : content ? demoDay : undefined;
+  const attention = (persistent || !empty || jobs.length > 0) && captureAttention(jobs);
+  const activityLabel = app ? unreadCount > 1 ? 'Новые разборы' : undefined : captureNoticeTitle(attention);
+  const directRetry = attention?.status === 'failed';
+  const retryFromCamp = () => {
+    if (store.retryAnalysis(attention.id, analysisOutcome)) {
+      requestAnimationFrame(() => campNoticeHost.current?.querySelector('.capture-notice')?.focus({ preventScroll: true }));
+    }
+  };
+  const campNotice = app && attention && <div ref={campNoticeHost} className={`camp-meal-notice${attention.status === 'ready' ? ' camp-ready-result' : ''}${directRetry ? ' camp-retry-notice' : ''}`}>
+    <CaptureNotice campLink separateAction={directRetry} job={attention} now={store.now()} onOpen={job => openJob(job.id, false)} />
+    {directRetry && <button type="button" className="camp-retry-action" aria-label={attention.result ? 'Повторить уточнение' : 'Повторить разбор'} onClick={retryFromCamp}>Повторить</button>}
+  </div>;
   return <StudyContentContext.Provider value={content}><section className={`screen-study${content ? ' screen-study-content' : ''}`}>
-    <header className="study-workbench-heading"><h1>{reviewTitle}</h1><p>{screen === 'mirror' ? 'Черновик редактора: выбор запоминается до перезагрузки. Изображение героя пока не меняется; найденные вещи и основной прогресс сохраняются отдельно.' : reviewMode === 'prototype' ? 'Начни с лагеря и пройди сценарий внутри телефона.' : onboarding ? 'Предложение для О3: встреча в лесу → фото → отклик лагеря → свой Чуви у зеркала. Имя необязательно. Исходный проход сохранён отдельной историей. Решения владельца ещё открыты; перезагрузка начинает пробу заново.' : reviewMode === 'deferred' ? 'Пробы для отдельного этапа; не входят в приёмку основного прототипа.' : 'Прямой вход для ревью. Камера, анализ и прогресс демонстрационные.'}</p>{(persistent || onboarding) && <button type="button" className="study-inspector-toggle" aria-expanded={inspectorOpen} aria-controls="study-inspector" onClick={() => setInspectorOpen(open => !open)}>{inspectorOpen ? 'Скрыть инструменты пробы' : 'Инструменты пробы'}</button>}</header>
+    {!app && <header className="study-workbench-heading"><h1>{reviewTitle}</h1><p>{screen === 'mirror' ? 'Черновик редактора: выбор запоминается до перезагрузки. Изображение героя пока не меняется; найденные вещи и основной прогресс сохраняются отдельно.' : reviewMode === 'prototype' ? 'Начни с лагеря и пройди сценарий внутри телефона.' : onboarding ? 'Предложение для О3: встреча в лесу → фото → отклик лагеря → свой Чуви у зеркала. Имя необязательно. Исходный проход сохранён отдельной историей. Решения владельца ещё открыты; перезагрузка начинает пробу заново.' : reviewMode === 'deferred' ? 'Пробы для отдельного этапа; не входят в приёмку основного прототипа.' : 'Прямой вход для ревью. Камера, анализ и прогресс демонстрационные.'}</p>{(persistent || onboarding) && <button type="button" className="study-inspector-toggle" aria-expanded={inspectorOpen} aria-controls="study-inspector" onClick={() => setInspectorOpen(open => !open)}>{inspectorOpen ? 'Скрыть инструменты пробы' : 'Инструменты пробы'}</button>}</header>}
     {sessionError && <p className="capture-error" role="alert">{sessionError}</p>}
     {resetConfirm && <StudyDialog title="Сбросить демосессию?" onClose={() => setResetConfirm(false)}><p>Записи, награды, монеты, вещи, путь и исследования этой демосессии будут очищены. Настройки мастерской останутся.</p><button className="study-primary" onClick={() => {
       if (store.reset()) { setMirrorAppearance(DEFAULT_HERO_APPEARANCE); setHistoryDayKey(null); setPathSelection(null); setPathDayKey(null); setJobId(null); setSampleMeal(null); setSupplyMoment(null); setDayExample('auto'); setEmpty(true); setCampStage('initial'); setJourneyStep(0); setPathState('first'); setScreen(onboarding ? 'welcome' : 'camp'); if (onboarding) setName(''); setResetConfirm(false); }
     }}>Сбросить и начать заново</button><button onClick={() => setResetConfirm(false)}>Отмена</button></StudyDialog>}
     <div className="study-workbench-layout"><div ref={deviceHost} className={`study-device-host study-device-${deviceKey}`} style={{ '--study-width': `${device.width}px` }}>
-      {['camp','journal'].includes(screen) ? <div className="study-camp-host"><CampSandbox withMirror persistPlacements={reviewMode !== 'walkthrough'} provisionsPreview={provisionsPreview} motionVariants={motionVariants} supplyMoment={screen === 'camp' ? supplyMoment : null} key={`${deviceKey}-${screen}`} presentation={content ? 'art' : 'blocks'} initialPreset="growth" campStage={campStage} animatedLantern={inventory.applied.decor === 'lantern'} showZoneLabels={showZoneLabels} initialDevice={deviceKey} foodLayout="separate" foodPresentation="journal" initialEditing={false} initialJournalOpen={screen === 'journal'} worldBackground={content ? biome.background : undefined} worldLabel={content ? `${biome.name} · ${DAY_PHASES[phase]}` : undefined} dayPhase={phase} onAddFood={() => navigate('camera')} onNavigate={navigate} journalData={day} dailyStages={persistent ? dailyCampStages(day?.meals ?? []) : undefined} dailyContributions={day?.meals ? dailyCampContributions(day.meals) : undefined} heroState={heroState} heroName={onboarding ? name.trim() || 'Чуви' : undefined} walletControl={<RewardWallet coins={inventory.coins} multiplier={multiplier} />} activityLabel={captureNoticeTitle(attention)} activity={attention && <CaptureNotice job={attention} now={store.now()} onOpen={job => openJob(job.id)} />} sceneOverlay={revisedIntro && campInvite && screen === 'camp' && jobs.length === 0 ? <section className="onboarding-camp-invite" aria-label="Первое фото еды"><strong>Это твой лагерь</strong><p>Добавь фото своей еды — Чуви получит энергию, а лагерь — запасы. Можно начать позже.</p><button type="button" onClick={() => { setCampInvite(false); navigate('camera'); }}>Добавить еду</button><button type="button" onClick={() => setCampInvite(false)}>Позже</button></section> : unseenFindings.length > 0 && <button type="button" className="exploration-camp-notice" style={{ top: `${(device.safeTop + 136) / device.height * 100}%` }} onClick={() => openFindings()}>Чуви нашёл новую шляпу<span>Посмотреть находки</span></button>} objectReplacements={{ hero: inventory.applied.headwear && <HeroAppearance headwearId={inventory.applied.headwear} />, pet: inventory.applied.pet && <StudyMedia kind={inventory.applied.pet} label={STUDY_ITEMS.find(item => item.id === inventory.applied.pet)?.name} />, garden: <GardenAppearance appearance={gardenAppearance(inventory)} /> }} /></div> : captureScreens.includes(screen) ? <AddFoodCanvas key={`${screen}-${jobId}`} compact initialView={screen} initialJobId={jobId} pausePreview={screen === 'waiting'} deviceOverride={deviceKey} themeOverride={themeKey} outcomeOverride={analysisOutcome} cameraAccessOverride={cameraAccess} previewSample={sampleKey} previewDishName={sampleMeal?.name} previewNotes={sampleMeal?.notes} previewOtherMeals={sampleMeal ? demoMeals.filter(meal => meal.id !== sampleMeal.id) : []} onCamp={historyDay ? returnToHistory : onCamp} returnLabel={historyDay ? "К дню" : "В лагерь"} sessionStore={store} dayPhase={phase} /> : <div className={`study-phone study-screen-${screen}${screen === 'exploration' ? ' exploration-phone' : ''}`} style={{ aspectRatio: `${device.width}/${device.height}`, '--onboarding-ratio': device.height / device.width, '--study-safe-top': `${device.safeTop}px`, '--study-safe-bottom': `${device.safeBottom}px` }}>
-        {screen === 'mirror' ? <HeroMirror value={mirrorAppearance} headwearId={inventory.applied.headwear} onCancel={closeMirror} onApply={value => { setMirrorAppearance(value); closeMirror(); }} /> : screen === 'exploration' ? <ExplorationView state={exploration} headwearId={inventory.applied.headwear} source={activitySource} currentStopIndex={sessionJourneyStep(session)} onSelectRoute={id => store.selectExplorationRoute(id)} onFindings={openFindings} onBack={() => setScreen('path')} /> : screen === 'backpack' ? <Backpack key={backpackRevision} inventory={inventory} multiplier={multiplier} store={store} onCamp={onCamp} onExplore={openExploration} initialSection={backpackSection} initialFindingId={findingId} /> : screen === 'path' ? historyDay ? <JourneyDay day={historyDay} days={historyDays} todayKey={sessionDay} onSelectDay={openHistoryDay} onMealSelect={openHistoryMeal} onBack={() => setHistoryDayKey(null)} /> : content ? <ForestPath key={pathState} state={pathState} progress={journeyStep} phase={phase} onCamp={onCamp} onAdd={() => navigate('camera')} historyDays={historyDays} todayKey={sessionDay} selectedStop={pathSelection} initialDayKey={pathDayKey} onSelectStop={setPathSelection} onOpenDay={openHistoryDay} onExplore={openExploration} headwearId={inventory.applied.headwear} /> : <Path key={pathState} state={pathState} onCamp={onCamp} onAdd={() => navigate('camera')} /> : screen === 'welcome' ? revisedIntro ? <OnboardingDraft onFinish={finishIntro} name={name} onNameChange={setName} /> : <OnboardingExample onContinue={() => navigate('name')} onSkip={finishIntro} /> : screen === 'name' ? <OnboardingIntro step={screen} onNavigate={navigate} name={name} setName={setName} onFinish={finishIntro} /> : screen === 'reminders' ? <ReminderStudy onNavigate={navigate} name={name} onFinish={finishIntro} /> : <Status screen={screen} onNavigate={navigate} />}
+      {['camp','journal'].includes(screen) ? <div className="study-camp-host"><CampSandbox withMirror appLayout={app} persistPlacements={reviewMode !== 'walkthrough'} provisionsPreview={provisionsPreview} motionVariants={motionVariants} supplyMoment={screen === 'camp' && (!supplyMoment?.dayKey || supplyMoment.dayKey === sessionDay) ? supplyMoment : null} onDismissLocation={() => setSupplyMoment(null)} locationReturn={locationReturn} key={`${deviceKey}-${screen}`} presentation={content ? 'art' : 'blocks'} initialPreset="growth" campStage={campStage} animatedLantern={inventory.applied.decor === 'lantern'} showZoneLabels={showZoneLabels} initialDevice={deviceKey} foodLayout="separate" foodPresentation="journal" initialEditing={false} initialJournalOpen={screen === 'journal'} worldBackground={content ? biome.background : undefined} worldLabel={content ? `${biome.name} · ${DAY_PHASES[phase]}` : undefined} dayPhase={phase} onAddFood={() => navigate('camera')} onJournalAddFood={() => { navigate('camera'); setFromJournal(true); }} onNavigate={navigate} journalData={day} dailyStages={persistent ? dailyCampStages(day?.meals ?? []) : undefined} dailyContributions={day?.meals ? dailyCampContributions(day.meals) : undefined} heroState={heroState} heroName={onboarding ? name.trim() || 'Чуви' : undefined} walletControl={<RewardWallet coins={inventory.coins} multiplier={multiplier} />} campNotice={campNotice} activityLabel={activityLabel} activity={attention && <CaptureNotice job={attention} now={store.now()} onOpen={job => openJob(job.id)} />} sceneOverlay={revisedIntro && campInvite && screen === 'camp' && jobs.length === 0 ? <section className="onboarding-camp-invite" aria-label="Первое фото еды"><strong>Это твой лагерь</strong><p>Добавь фото своей еды — Чуви получит энергию, а лагерь — запасы. Можно начать позже.</p><button type="button" onClick={() => { setCampInvite(false); navigate('camera'); }}>Добавить еду</button><button type="button" onClick={() => setCampInvite(false)}>Позже</button></section> : unseenFindings.length > 0 && <button type="button" className="exploration-camp-notice" style={{ top: `${(device.safeTop + 136) / device.height * 100}%` }} onClick={() => openFindings()}>Чуви нашёл новую шляпу<span>Посмотреть находки</span></button>} objectReplacements={{ hero: inventory.applied.headwear && <HeroAppearance headwearId={inventory.applied.headwear} />, pet: inventory.applied.pet && <StudyMedia kind={inventory.applied.pet} label={STUDY_ITEMS.find(item => item.id === inventory.applied.pet)?.name} />, garden: <GardenAppearance appearance={gardenAppearance(inventory)} /> }} /></div> : captureScreens.includes(screen) ? <AddFoodCanvas key={`${screen}-${jobId}`} compact appLayout={app} initialView={screen} initialJobId={jobId} initialConfirmed={openConfirmed} initialMetric={resultMetric} pausePreview={screen === 'waiting'} deviceOverride={deviceKey} themeOverride={themeKey} outcomeOverride={analysisOutcome} cameraAccessOverride={cameraAccess} previewSample={sampleKey} previewDishName={sampleMeal?.name} previewNotes={sampleMeal?.notes} onBackToJournal={fromJournal && !historyDay ? returnToJournal : undefined} onCamp={historyDay ? returnToHistory : onCamp} onLocateInCamp={app ? onCamp : undefined} returnLabel={historyDay ? "К дню" : "В лагерь"} sessionStore={store} dayPhase={phase} /> : <div className={`study-phone study-screen-${screen}${screen === 'exploration' ? ' exploration-phone' : ''}`} style={{ aspectRatio: `${device.width}/${device.height}`, '--onboarding-ratio': device.height / device.width, '--study-safe-top': `${device.safeTop}px`, '--study-safe-bottom': `${device.safeBottom}px` }}>
+        {screen === 'mirror' ? <HeroMirror value={mirrorAppearance} headwearId={inventory.applied.headwear} onCancel={closeMirror} onApply={value => { setMirrorAppearance(value); closeMirror(); }} /> : screen === 'exploration' ? <ExplorationView state={exploration} headwearId={inventory.applied.headwear} source={activitySource} currentStopIndex={sessionJourneyStep(session)} onSelectRoute={id => store.selectExplorationRoute(id)} onFindings={openFindings} onBack={() => setScreen('path')} /> : screen === 'backpack' ? <Backpack key={backpackRevision} inventory={inventory} multiplier={multiplier} store={store} onCamp={onCamp} onExplore={openExploration} initialSection={backpackSection} initialFindingId={findingId} /> : screen === 'path' ? historyDay ? <JourneyDay appLayout={app} returnPosition={app ? historyMealPosition : undefined} day={historyDay} onRetry={app ? savedDay.onRetry : undefined} days={historyDays} todayKey={sessionDay} onSelectDay={openHistoryDay} onMealSelect={openHistoryMeal} backLabel={historyFromJournal ? 'Сегодня' : 'К пути'} onBack={() => historyFromJournal ? navigate('journal') : setHistoryDayKey(null)} /> : content ? <ForestPath key={pathState} state={pathState} progress={journeyStep} phase={phase} onCamp={onCamp} onAdd={() => navigate('camera')} historyDays={historyDays} todayKey={sessionDay} selectedStop={pathSelection} initialDayKey={pathDayKey} onSelectStop={setPathSelection} onOpenDay={openHistoryDay} onExplore={openExploration} headwearId={inventory.applied.headwear} /> : <Path key={pathState} state={pathState} onCamp={onCamp} onAdd={() => navigate('camera')} /> : screen === 'welcome' ? revisedIntro ? <OnboardingDraft onFinish={finishIntro} name={name} onNameChange={setName} /> : <OnboardingExample onContinue={() => navigate('name')} onSkip={finishIntro} /> : screen === 'name' ? <OnboardingIntro step={screen} onNavigate={navigate} name={name} setName={setName} onFinish={finishIntro} /> : screen === 'reminders' ? <ReminderStudy onNavigate={navigate} name={name} onFinish={finishIntro} /> : <Status screen={screen} onNavigate={navigate} />}
         <div className="study-home-indicator" aria-hidden="true" />
       </div>}
-    </div><aside id="study-inspector" className="study-inspector" hidden={!inspectorOpen}><ReviewScreenPicker screen={screen} onNavigate={navigate} includeDeferred={onboarding || reviewMode === 'deferred'} /><label>Размер телефона<select value={deviceKey} onChange={event => setDeviceKey(event.target.value)}>{Object.entries(SANDBOX_DEVICES).map(([id,data]) => <option key={id} value={id}>{data.label}</option>)}</select></label>
+    </div>{!app && <aside id="study-inspector" className="study-inspector" hidden={!inspectorOpen}><ReviewScreenPicker screen={screen} onNavigate={navigate} includeDeferred={onboarding || reviewMode === 'deferred'} /><label>Размер телефона<select value={deviceKey} onChange={event => setDeviceKey(event.target.value)}>{Object.entries(SANDBOX_DEVICES).map(([id,data]) => <option key={id} value={id}>{data.label}</option>)}</select></label>
       {content && <>{persistent && <p>В этой пробе палатка, костёр, лампа и базовые растения показывают три состояния Rive по еде. Выбор вариантов движения ниже относится к остальному окружению; для купленного сада пока используется прежний арт.</p>}<VariantMotionPicker value={motionVariants} onChange={setMotionVariants} /></>}
       {!persistent && ['camp','journal'].includes(screen) && <section><h2>Рюкзак с припасами</h2><label>Припасы · визуальная проба<select value={provisionsPreview} onChange={event => setProvisionsPreview(event.target.value)}><option value="auto">По дневному вкладу</option>{Object.entries(PROVISION_STAGES).map(([key, value]) => <option key={key} value={key}>{value.label}</option>)}</select></label><p>{PROVISION_STAGES[provisionsPreview]?.description ?? 'В обычной сессии: мягкий рюкзак без подтверждённого вклада и первый свёрток при его наличии.'} Остальные виды — ручная примерка, без порогов и изменения прогресса. Купленные вещи относятся к отдельному инвентарю.</p></section>}
       {onboarding && <section className="onboarding-review-summary"><h2>Первый запуск · черновик</h2><p>Имя в пробе: <strong>{name.trim() || 'Чуви'}</strong>. Никаких начислений за знакомство; первое фото использует обычные правила.</p><p>Напоминания исключены из прохода. Их прежний макет доступен через селектор; разрешения и время не сохраняются и ничего не включают.</p><button type="button" onClick={() => setResetConfirm(true)}>Начать знакомство заново</button></section>}
@@ -256,6 +314,6 @@ export function ScreenStudy({ initialScreen = 'backpack', initialPath = 'week', 
       <ExplorationControls state={exploration} dayKey={sessionDay} source={activitySource} onSource={setActivitySource} onActivity={sample => store.observeActivity(sample)} />
       <h2>Находки</h2><p>Два черновых головных убора. Окрестности открываются с текущей стоянки карты; найденное хранится в рюкзаке. Примерка обратима, надетый убор сохраняется. Реальный Health и финальный арт ещё не подключены.</p>
       <h2>Оформления</h2><p>Проверяем один компонент — сад. Виды и цены демонстрационные; финальный каталог выбираем на этапе контента. Подготовленный купленный вариант доступен в отдельной истории рюкзака.</p><h2>Разрешения</h2><label>Доступ к камере<select aria-label="Доступ к камере" value={cameraAccess} onChange={event => setCameraAccess(event.target.value)}><option value="allowed">Разрешён</option><option value="denied">Нет доступа</option></select></label><p>Отказ моделируется внутри добавления еды; галерея остаётся доступной.</p><h2>Мок анализа</h2><label>Ответ анализа<select aria-label="Ответ анализа" value={analysisOutcome} onChange={event => setAnalysisOutcome(event.target.value)}>{Object.entries(CAPTURE_OUTCOMES).map(([key,label]) => <option key={key} value={key}>{label}</option>)}</select></label><p>Исход задаётся при отправке и сохраняется с задачей. Выбор применяется к следующему разбору или повтору. При сбое снимки и правки остаются; для успешного повтора выбери «Готовый результат».</p><button type="button" disabled={!jobs.some(job => job.status === 'processing')} onClick={() => store.completeAnalysis()}>Завершить анализ</button><div className="study-inspector-actions"><button type="button" disabled={!jobs.some(job => job.status === 'processing')} onClick={() => setSavedReply(prepareCaptureReply(jobs.find(job => job.id === jobId && job.status === 'processing') ?? [...jobs].reverse().find(job => job.status === 'processing')))}>Запомнить ответ попытки</button><button type="button" disabled={!savedReply} onClick={() => store.deliverCaptureReply(savedReply)}>Доставить сохранённый ответ</button></div><p>Для проверки позднего ответа: запомни текущую попытку, отмени её и доставь ответ. Отменённая или удалённая запись не вернётся.</p><p>Ответ сохраняется даже без открытия результата. «Случайный тестовый состав» даёт условный вклад в четыре компонента и сохраняет его с записью. «Готовый результат» использует пример по первому снимку; детали «С оливковым маслом» у овощного блюда добавляют жиры.</p><h2>Тестовое время</h2><p>{new Date(store.now()).toLocaleDateString('ru-RU', { day:'numeric', month:'long', year:'numeric' })}</p><div className="study-inspector-actions"><button type="button" onClick={() => store.advanceDays(1)}>Следующий день</button><button type="button" onClick={() => store.advanceDays(7)}>Пропустить неделю</button></div><p>Тестовая дата сохраняется отдельно от прогресса. Награда, предел множителя, его рост и снижение — демозначения для проверки механики.</p><h2>Демосессия</h2><button type="button" onClick={() => setResetConfirm(true)}>Сбросить демосессию</button><p>{persistent ? 'Записи, баланс и вещи сохраняются в этом браузере. Отдельные истории их не меняют.' : 'Это изолированный пример; основная демосессия не изменяется.'}</p><h2>Ориентиры</h2><p>Haven: спокойный мир и отдельные поверхности для записей. Focus Friend: крупный персонаж и видимый результат обустройства.</p><a href="https://havenhabits.app/" target="_blank" rel="noreferrer">Haven</a> · <a href="https://www.yourfocusfriend.com/" target="_blank" rel="noreferrer">Focus Friend</a><p>Черновик для ревью. Камера, покупки, разрешения и история — демонстрационные. В основном прототипе записи и рюкзак сохраняются вместе; отдельные состояния изолированы. Первое фото даёт монеты; множитель и путь растут один раз за день. Подтверждённый вклад меняет вид зоны за текущий день. Состояния героя показаны условно; финальные реакции и тексты — этап контента.</p>
-    </aside></div>
+    </aside>}</div>
   </section></StudyContentContext.Provider>;
 }

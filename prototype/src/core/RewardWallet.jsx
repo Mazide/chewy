@@ -1,15 +1,18 @@
 import { useRef, useState } from 'react';
 import './reward-wallet.css';
 
-const format = value => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(value);
+const format = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format;
+const plural = new Intl.PluralRules('ru-RU');
+const coinForms = {one:'монета', few:'монеты', many:'монет', other:'монеты'};
+const coinAmount = value => `${format(value)} ${coinForms[plural.select(value)]}`;
 
 export function RewardWallet({ coins, multiplier }) {
   const [open, setOpen] = useState(false);
   const dialog = useRef(null);
   const close = () => { dialog.current.close(); setOpen(false); };
   return <div className="reward-wallet">
-    <button type="button" className="reward-wallet-button" aria-label={`${format(coins)} монет. Множитель ×${format(multiplier)} за регулярность`} aria-haspopup="dialog" aria-expanded={open} onClick={() => { dialog.current.showModal(); setOpen(true); }}>
-      <strong>{format(coins)} монет</strong><small>×{format(multiplier)} за регулярность</small>
+    <button type="button" className="reward-wallet-button" aria-label={`${coinAmount(coins)}. Множитель ×${format(multiplier)} за регулярность`} aria-haspopup="dialog" aria-expanded={open} onClick={() => { dialog.current.showModal(); setOpen(true); }}>
+      <strong>{coinAmount(coins)}</strong><small>×{format(multiplier)} за регулярность</small>
     </button>
     <dialog ref={dialog} className="reward-explanation" aria-label="Монеты за регулярность" onCancel={() => setOpen(false)} onClick={event => { if (event.target === event.currentTarget) close(); }}>
       <h2>Монеты за регулярность</h2>
@@ -21,10 +24,10 @@ export function RewardWallet({ coins, multiplier }) {
   </div>;
 }
 
-export function RewardReceipt({ event }) {
+export function RewardReceipt({ event, forEntry = false }) {
   if (!event) return null;
   return <div className="reward-receipt" role="status">
-    <strong>+{format(event.coins)} монет</strong>
+    <strong>+{coinAmount(event.coins)}{forEntry && ' за запись'}</strong>
     <span>{event.grew ? `×${format(event.multiplierBefore)} → ×${format(event.multiplier)} · за регулярность` : `×${format(event.multiplier)} за регулярность`}</span>
   </div>;
 }

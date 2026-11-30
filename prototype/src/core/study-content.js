@@ -4,3 +4,10 @@ export const PHOTO_SAMPLES = [
   { key:'chicken', name:'Курица с картофелем', label:'Ужин', src:'/assets/screen-studies/chicken.jpg' },
 ];
 export const samplePhoto = key => PHOTO_SAMPLES.find(sample => sample.key === key) ?? PHOTO_SAMPLES[0];
+
+export function captureEntryTitle(job, imageKey) {
+  const submitted = job.dishName?.trim() ?? '';
+  const sample = samplePhoto(imageKey).name;
+  if (job.status === 'notFood') return job.result?.name || (submitted && submitted !== sample ? submitted : 'Снимки блюда');
+  return (job.status === 'ready' ? job.result?.name : submitted) || sample;
+}

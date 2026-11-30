@@ -81,7 +81,10 @@ test('unreadable or future-version saves remain untouched until explicit reset',
     const storage = memoryStorage();
     storage.setItem(DEMO_STORAGE_KEY, raw);
     const store = createDemoSessionStore({ storage, migrateLegacy: true });
-    assert.ok(store.getSnapshot().error);
+    const readError = store.getSnapshot().error;
+    assert.ok(readError);
+    store.dismissWriteError();
+    assert.equal(store.getSnapshot().error, readError);
     assert.equal(store.startEntry(), false);
     assert.equal(store.replaceJobs([capture(Date.now())]), false);
     assert.equal(storage.getItem(DEMO_STORAGE_KEY), raw);
@@ -99,6 +102,8 @@ test('storage failure rolls back a whole change and a retry succeeds once', () =
   const before = store.getSnapshot().session;
   fail = true;
   assert.equal(store.startEntry(), false);
+  store.dismissWriteError();
+  assert.equal(store.getSnapshot().error, '');
   assert.strictEqual(store.getSnapshot().session, before);
   assert.equal(store.setInventory({ coins: 10, owned: [], applied: {} }), false);
   assert.strictEqual(store.getSnapshot().session, before);

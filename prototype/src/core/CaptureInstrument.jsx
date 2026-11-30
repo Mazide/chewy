@@ -10,6 +10,7 @@ export function CaptureIcon({ kind, ...props }) {
       : kind === 'gallery' ? <><path d="m3 10 26-5 5 28-26 4Z" fill="#c79c62"/><path d="m10 4 27 3-3 31-27-3Z" fill="#fff3ce"/><path d="m13 9 20 2-2 18-20-2Z" fill="#b4cfa6"/><path d="m11 25 8-10 5 9 4-5 4 10" fill="#78915c"/><circle cx="28" cy="15" r="2.5" fill="#f0cf78"/></>
       : kind === 'notes' ? <><path d="M8 5 31 3l2 32-24 2Z" fill="#c79c62"/><path d="m11 6 20-1 1 28-20 2Z" fill="#f5e8be"/><path d="M7 6l4-1 1 31-4 1Z" fill="#8d7050"/><path d="m16 13 10-1M16 18l8-1M16 23l6-1" stroke="#ab9c75"/><path d="m28 29 3-9 5-11 3 2-5 12Z" fill="#e7b965"/></>
       : kind === 'camera' ? <><path d="M5 12h8l3-5h10l3 5h7v22H5Z" fill="#e9d59f"/><path d="M5 18h31v11H5Z" fill="#72906c"/><circle cx="21" cy="23" r="8" fill="#38594b"/><circle cx="21" cy="23" r="4" fill="#aac1a0"/><path d="M19 20h2" stroke="#fff3ce"/><path d="M29 15h3"/></>
+      : kind === 'removePhoto' ? <><path d="m6 7 26-2 3 29-26 2Z" fill="#fff3ce"/><path d="m10 11 18-1 1 15-18 1Z" fill="#b4cfa6"/><path d="m11 25 6-8 7 7" fill="#78915c"/><circle cx="29" cy="29" r="8" fill="#d5b48b"/><path d="M25 29h8" strokeWidth="2.4"/></>
       : <path d="m23 10-10 10 10 10M13 20h18" strokeWidth="2.5"/>}
   </svg>;
 }

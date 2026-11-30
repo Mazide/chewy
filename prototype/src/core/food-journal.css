@@ -61,7 +61,24 @@
 .food-journal-quiet .food-journal-empty { padding:12px 0 6px; gap:8px; }
 .food-journal-empty > svg { width:48px; height:48px; }
 .food-journal-quiet .food-journal-empty p { margin:0; font-size:13px; }
-.food-journal-empty > button { min-height:44px; margin-top:6px; padding:9px 16px; border:1px solid #263d2e; border-radius:7px; background:#38594b; color:#fff5d8; font:inherit; font-size:13px; font-weight:650; cursor:pointer; }
+.food-journal-actions { flex:0 0 auto; margin-top:auto; padding-top:8px; border-top:1px solid #b49a6970; }
+.food-journal-actions > button { width:100%; min-height:44px; margin-top:6px; padding:9px 16px; border:1px solid #263d2e; border-radius:7px; background:#38594b; color:#fff5d8; font:inherit; font-size:13px; font-weight:650; cursor:pointer; }
 
 .food-journal-activity.sandbox-capture-activity { position:relative; margin-bottom:12px; }
 .food-journal-summary .food-journal-summary-verdict { white-space:normal; line-height:1.2; }
+
+.journal-captures { display: grid; gap: 8px; margin: 0; padding: 2px; list-style: none; }
+.journal-capture { overflow: hidden; border: 1px solid #cbb78e; border-radius: 9px; background: #fff8e5; }
+.journal-capture:has([data-unseen]) { border-color: #78926c; }
+.journal-capture > .capture-notice { border: 0; }
+.journal-capture .capture-notice-status { display: flex; align-items: center; gap: 6px; }
+.journal-capture .capture-notice-status::before { content: ''; width: 6px; height: 6px; border: 1px solid currentColor; border-radius: 50%; }
+.journal-capture .capture-notice-ready .capture-notice-status::before { background: currentColor; }
+.journal-retry { width: 100%; min-height: 44px; padding: 6px; border: 0; border-top: 1px solid #ddceb1; background: #f5ead2; color: #623e28; font: inherit; font-weight: 650; cursor: pointer; }
+.journal-capture > p { margin: 4px 10px; }
+.journal-earlier { margin-top: 14px; }
+.journal-earlier h3 { margin: 0 0 6px; font-size: 14px; }
+.food-journal-scroll > .nutrition-day { margin-top: 16px; padding: 16px 2px 3px; border-top: 1px solid #cebd99; }
+.food-journal-quiet .food-journal-empty { align-items: flex-start; padding: 24px 14px; border: 1px dashed #c3af85; border-radius: 8px; text-align: left; background: #fff7df; }
+.food-journal-empty h3 { margin: 5px 0 0; color: #493c2c; font: 600 20px Georgia, serif; }
+.food-journal-quiet .food-journal-empty p { max-width: 26ch; font-size: 14px; }

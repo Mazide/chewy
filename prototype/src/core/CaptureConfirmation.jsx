@@ -1,7 +1,7 @@
 import { useId, useLayoutEffect, useRef } from 'react';
 import './capture-lifecycle.css';
 
-export function CaptureConfirmation({ title, children, action, cancelLabel = 'Оставить запись', error, onConfirm, onClose }) {
+export function CaptureConfirmation({ title, children, action, cancelLabel = 'Оставить запись', error, onConfirm, onClose, saveDraft, saveLabel = 'Сохранить и разобрать', preview }) {
   const dialog = useRef(null);
   const safeAction = useRef(null);
   const titleId = useId();
@@ -24,15 +24,23 @@ export function CaptureConfirmation({ title, children, action, cancelLabel = 'О
     element.showModal();
     position();
     safeAction.current.focus();
-    const observer = new ResizeObserver(position);
+    // The dialog's size also changes when its text wraps. Position it after
+    // resize delivery so WebKit can finish measuring both the phone and dialog.
+    let pendingFrame = 0;
+    const schedulePosition = () => {
+      cancelAnimationFrame(pendingFrame);
+      pendingFrame = requestAnimationFrame(position);
+    };
+    const observer = new ResizeObserver(schedulePosition);
     observer.observe(phone);
     observer.observe(element);
-    window.addEventListener('scroll', position, true);
-    window.addEventListener('resize', position);
+    window.addEventListener('scroll', schedulePosition, true);
+    window.addEventListener('resize', schedulePosition);
     return () => {
       observer.disconnect();
-      window.removeEventListener('scroll', position, true);
-      window.removeEventListener('resize', position);
+      cancelAnimationFrame(pendingFrame);
+      window.removeEventListener('scroll', schedulePosition, true);
+      window.removeEventListener('resize', schedulePosition);
       element.close();
       if (trigger?.isConnected) trigger.focus({ preventScroll:true });
       else if (phone.isConnected) phone.querySelector('.capture-top button')?.focus({ preventScroll:true });
@@ -51,8 +59,12 @@ export function CaptureConfirmation({ title, children, action, cancelLabel = 'О
       const rect = event.currentTarget.getBoundingClientRect();
       if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) onClose();
     } }}>
-    <h2 id={titleId}>{title}</h2><p id={descriptionId}>{children}</p>
+    <h2 id={titleId}>{title}</h2>{preview}<p id={descriptionId}>{children}</p>
     {error && <p className="capture-confirmation-error" role="alert">{error}</p>}
-    <div className="capture-confirmation-actions"><button ref={safeAction} type="button" className="capture-primary" onClick={onClose}>{cancelLabel}</button><button type="button" onClick={onConfirm}>{action}</button></div>
+    <div className="capture-confirmation-actions">
+      {saveDraft && <button type="button" className="capture-primary" onClick={saveDraft}>{saveLabel}</button>}
+      <button ref={safeAction} type="button" className={saveDraft ? undefined : 'capture-primary'} onClick={onClose}>{cancelLabel}</button>
+      <button type="button" className={saveDraft ? 'draft-exit-discard' : undefined} onClick={onConfirm}>{action}</button>
+    </div>
   </dialog>;
 }

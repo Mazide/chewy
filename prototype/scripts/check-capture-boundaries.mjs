@@ -89,7 +89,7 @@ const run = async (name, time, check) => {
   try {
     await cdp.send('Emulation.setTimezoneOverride', { timezoneId: 'Europe/London' });
     await page.clock.install({ time: new Date(time) }); await page.clock.pauseAt(new Date(time));
-    await page.goto(url); await loaded();
+    await page.goto(url); await loaded(); await outcome('success');
     await check({ page, button, heading, read, failNextWrite, inspector, outcome, complete, reload, notice, components,
       localDate, zone, setTime, gallery, draft, submit, history, leaveHistory, mealRow, historicalContributions, controlsFit });
     console.log(`PASS: ${name}`);
@@ -125,7 +125,7 @@ try {
     // Current-day diary contains only today's meal; the late meal remains independently reachable.
     await button('Открыть дневник еды за сегодня').click();
     assert.equal(await page.getByRole('list', { name: 'Еда сегодня' }).getByRole('listitem').count(), 1);
-    assert.equal(await mealRow(old.id).count(), 0); await mealRow(current.id).getByRole('button').click();
+    assert.equal(await page.getByRole('list', { name: 'Еда сегодня' }).locator(`[data-meal-id="${old.id}"]`).count(), 0); await mealRow(current.id).getByRole('button').click();
     await heading('Овсянка с ягодами').waitFor();
     const beforeViewedWrite = await read(); await failNextWrite(); await button('В лагерь').click();
     await heading('Овсянка с ягодами').waitFor();
@@ -142,7 +142,7 @@ try {
     }
     await withToday(page, () => notice(old.id).click()); await heading('Курица с картофелем').waitFor();
     await button('В лагерь').click(); await components(breakfast);
-    assert.equal(await withToday(page, () => page.locator('.capture-notice').count()), 0);
+    assert.equal(await withToday(page, () => page.locator('.capture-notice[data-unseen]').count()), 0);
     assert.deepEqual(progress(await read()), progress(submitted));
 
     await history(old.dayKey); assert.equal(await mealRow(old.id).count(), 1); assert.equal(await mealRow(current.id).count(), 0);

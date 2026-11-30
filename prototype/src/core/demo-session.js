@@ -1,5 +1,5 @@
 import { createId } from './create-id.js';
-import { CAPTURE_STORAGE_KEY, applyCaptureReply, cancelCapture, completeDueCaptures, deleteCapture, localDayKey, validateCaptureJobs } from './capture-session.js';
+import { CAPTURE_STORAGE_KEY, DEFAULT_CAPTURE_DELAY, retryCapture, applyCaptureReply, cancelCapture, completeDueCaptures, deleteCapture, localDayKey, validateCaptureJobs } from './capture-session.js';
 import { awardPhotoEntry } from './demo-rewards.js';
 import { DEMO_REWARDS, HERO_DEMO_TIMING } from './demo-config.js';
 import { shouldWelcomeBack } from './hero-state.js';
@@ -10,6 +10,7 @@ import { createExplorationStudy, EXPLORATION_ACTIVITIES, EXPLORATION_DEMO, EXPLO
 
 export const DEMO_STORAGE_KEY = 'chewy.demo-session.v1';
 export const WORKBENCH_STORAGE_KEY = 'chewy.capture-workbench.v1';
+export const SESSION_WRITE_ERROR = 'Не удалось сохранить изменение в этом браузере. Оно не применено. Попробуй ещё раз.';
 
 export function createDemoSession() {
   return {
@@ -174,7 +175,7 @@ export function createDemoSessionStore({ storage, storageKey = DEMO_STORAGE_KEY,
       publish({ ...snapshot, ...transient, session, dayKey: localDayKey(currentTime()), error: '' });
       return true;
     } catch {
-      publish({ ...snapshot, error: 'Не удалось сохранить изменение в этом браузере. Оно не применено; попробуй ещё раз.' });
+      publish({ ...snapshot, error: SESSION_WRITE_ERROR });
       return false;
     }
   };
@@ -185,6 +186,9 @@ export function createDemoSessionStore({ storage, storageKey = DEMO_STORAGE_KEY,
   };
   return {
     getSnapshot: () => snapshot,
+    dismissWriteError: () => {
+      if (snapshot.error === SESSION_WRITE_ERROR && !blocked && writable) publish({ ...snapshot, error: '' });
+    },
     now: currentTime,
     subscribe: listener => { listeners.add(listener); return () => listeners.delete(listener); },
     connectAccess: (onReady = () => {}) => {
@@ -234,6 +238,12 @@ export function createDemoSessionStore({ storage, storageKey = DEMO_STORAGE_KEY,
     reactToPhoto: () => {
       if (!blocked && writable) publish({ ...snapshot, hero: { lastPhotoAt: currentTime(), returning: false } });
     },
+    retryAnalysis: (id, outcome, delay = DEFAULT_CAPTURE_DELAY) => changeJobs(jobs => {
+      const failed = jobs.find(job => job.id === id && job.status === 'failed');
+      if (!failed) return jobs;
+      const next = retryCapture(failed, { outcome, delay }, currentTime());
+      return jobs.map(job => job === failed ? next : job);
+    }),
     completeAnalysis: () => changeJobs(jobs => completeDueCaptures(jobs, Infinity)),
     deliverCaptureReply: reply => changeJobs(jobs => applyCaptureReply(jobs, reply)),
     cancelCapture: id => changeJobs(jobs => cancelCapture(jobs, id)),
