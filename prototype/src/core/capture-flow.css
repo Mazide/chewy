@@ -28,6 +28,9 @@
 .capture-photo-tools button { background:#17231ce8; color:#fff7df; border:1px solid #fff3; border-radius:8px; min-height:44px; padding:8px 12px; font-size:12px; }
 .capture-review-controls { position:absolute; bottom:0; left:0; right:0; background:var(--capture-surface); padding:12px 16px calc(var(--capture-safe-bottom) + 10px); display:flex; flex-direction:column; gap:10px; }
 .capture-review-controls > p { margin:0; text-align:center; font-size:11px; }
+.capture-phone .capture-first-save-hint { margin: 2px 0; font: inherit; font-size: 13px; line-height: 1.35; text-align: left; }
+.capture-shutter-row .capture-permission-label { font: inherit; }
+.capture-phone .capture-result-editor .capture-oil-example { align-self: flex-start; width: fit-content; min-height: 44px; padding: 6px 12px; border: 1px solid #a5aa8b; border-radius: 10px; background: #f2ecd5; color: #38513a; font: inherit; font-size: 14px; cursor: pointer; }
 .capture-photo-strip { display:flex; align-items:center; gap:8px; overflow-x:auto; padding:4px 3px 6px; min-height:70px; flex-shrink:0; }
 .capture-flow .capture-photo-thumb { position:relative; flex:0 0 56px; height:58px; padding:3px 3px 8px; background:#f7f7ed; border:1px solid #b7b8aa; color:#29382e; border-radius:3px; }
 .capture-photo-thumb img { width:100%; height:100%; display:block; object-fit:cover; }

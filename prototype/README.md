@@ -275,26 +275,24 @@ Health не подключён. Коэффициенты в `exploration-study.j
 
 ## Черновик онбординга
 
-[Онбординг / Первый запуск](http://localhost:6006/?path=/story/core-sandbox--welcome):
-встреча в лесу → бумажный снимок → отклик лагеря → зеркало с необязательным
-именем → свой лагерь. Любой шаг можно пропустить. Готовое фото не создаёт
-записи и награды; первое настоящее фото использует обычный сценарий.
-После входа можно выбрать «Добавить еду» или «Позже». Повтор через селектор
-не стирает прогресс; отдельный сброс требует подтверждения.
+В [Онбординг / Первый запуск](http://localhost:6006/?path=/story/core-sandbox--welcome)
+можно коснуться нута, сравнить палатку до и после и войти в свой лагерь. Имя
+меняется у зеркала. Первое собственное блюдо добавляется через камеру или галерею.
+В «Сегодня» есть пояснение четырёх предметов, а после готового разбора можно
+настроить время напоминания и попробовать разрешение или отказ.
 
-Текущая примерка — `OnboardingDraft.jsx` / `onboarding-draft.css`, сценарий
-проверки — `scripts/check-onboarding-draft.mjs`. Исходный проход сохранён
-в `deferred-intro--original-welcome` и проверяется `check-onboarding.mjs`.
-Напоминания — отдельный старый макет. Имя и завершение только в памяти,
-перезагрузка начинает пробу заново; основное сохранение не меняется.
-Профиль, возобновление и финальный контент ещё требуют ревью.
-Нативная клавиатура и VoiceOver требуют проверки на iOS.
+Состояние учебного фото, имя, настройки и игровой прогресс сохраняются в отдельной
+сессии `chewy.onboarding.v1`. В «Инструментах пробы» можно завершить разбор,
+перейти к следующему дню или сбросить этот проход. Проверка для новой истории —
+`node scripts/check-onboarding-draft.mjs`, для [пробы от 29 октября](http://localhost:6006/?path=/story/deferred-intro--original-welcome)
+— `node scripts/check-onboarding.mjs`. Системные разрешения и доставка уведомлений
+потребуют проверки на iOS.
 
 ## Где менять
 
 | Область | Файлы в src/core |
 |---|---|
-| Черновик знакомства | OnboardingIntro.jsx, onboarding-intro.css; Deferred.stories.jsx сохраняет прежние URL; scripts/check-onboarding.mjs |
+| Первый день | OnboardingDraft.jsx, FirstDayJournal.jsx, ScreenStudy.jsx и demo-session.js. Отдельный вход задаёт Deferred.stories.jsx |
 | Общий shell, переходы, рюкзак, состояния | ScreenStudy.jsx, screen-study-data.js |
 | Общая сессия, сохранение, перенос старой очереди | demo-session.js, use-demo-session.js; проверки demo-session.test.mjs |
 | Единственный владелец записи между вкладками | demo-session-access.js; demo-session-access.test.mjs, demo-session-sharing.test.mjs и scripts/check-session-tabs.mjs |

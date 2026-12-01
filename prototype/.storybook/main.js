@@ -4,6 +4,7 @@ const config = {
   staticDirs: [
     '../public',
     { from: '../../content-pipeline/rive/camp-svg-idles/exports', to: '/camp-idles' },
+    { from: '../../content-pipeline/rive/chewy-camp/exports', to: '/chewy-camp' },
     { from: '../../content-pipeline/art-review/camp-svg-v1', to: '/camp-svg' },
     { from: '../../content-pipeline/rive/hero-actions/preview', to: '/hero-actions' },
     { from: '../../content-pipeline/rive/hero-actions/exports', to: '/hero-actions/exports' },

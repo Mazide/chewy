@@ -1,37 +1,30 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import artboardCrops from '../../../content-pipeline/rive/camp-svg-idles/artboard-crops.json';
+import { loadRiveAsset, loadRiveRuntime } from './rive-runtime';
 import './rive-camp-object.css';
 
-let runtimePromise;
-const buffers = new Map();
 const ignoreStatus = () => {};
+// These four objects are visible on the first frame after navigating home.
+// Bundle their small vector poses so their first paint needs no image decode.
+const campPoseFiles = import.meta.glob(
+  '../../../content-pipeline/art-review/camp-svg-v1/{tent,campfire,daisies,lantern}/*.svg',
+  { eager: true, query: '?raw', import: 'default' },
+);
+const campPoses = Object.fromEntries(Object.entries(campPoseFiles).map(([path, svg]) => {
+  const name = path.split('/').slice(-2).join('/');
+  const start = svg.indexOf('>', svg.indexOf('<svg')) + 1;
+  // These path drawings use descriptive group IDs, with no internal references.
+  const paths = svg.slice(start, svg.lastIndexOf('</svg>')).replace(/\s+id="[^"]*"/g, '');
+  return [name, { __html: paths }];
+}));
 
-function loadRuntime() {
-  if (!runtimePromise) {
-    runtimePromise = (async () => {
-      if (!window.rive) await new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = '/hero-actions/vendor/rive.js';
-        script.onload = resolve;
-        script.onerror = () => { script.remove(); reject(new Error('Не загрузилось движение лагеря.')); };
-        document.head.append(script);
-      });
-      window.rive.RuntimeLoader.setWasmUrl('/hero-actions/vendor/rive.wasm');
-      window.rive.RuntimeLoader.setWasmFallbackUrl('/hero-actions/vendor/rive_fallback.wasm');
-      await window.rive.RuntimeLoader.awaitInstance();
-      return window.rive;
-    })().catch(error => { runtimePromise = null; throw error; });
-  }
-  return runtimePromise;
+export function RiveCampObject(props) {
+  const { board, file = board.toLowerCase() } = props.component;
+  return <CampObjectPlayer key={file + '/' + board} {...props}/>;
 }
 
-function loadAsset(id) {
-  if (!buffers.has(id)) buffers.set(id, fetch(`/camp-idles/${id}.riv`)
-    .then(response => { if (!response.ok) throw new Error('Не загрузился предмет.'); return response.arrayBuffer(); })
-    .catch(error => { buffers.delete(id); throw error; }));
-  return buffers.get(id);
-}
-
-export function RiveCampObject({ component, label, stage, paused = false, retry = 0, onStatus = ignoreStatus }) {
+function CampObjectPlayer({ component, label, stage, paused = false, retry = 0, onStatus = ignoreStatus, placeholder, errorLayer }) {
   const { id, board, poses, file = board.toLowerCase() } = component;
   const canvas = useRef(null);
   const controller = useRef(null);
@@ -40,6 +33,7 @@ export function RiveCampObject({ component, label, stage, paused = false, retry 
   const latest = useRef({ stage, paused, onStatus });
   latest.current = { stage, paused: paused || reduced, onStatus };
   const [error, setError] = useState('');
+  const [painted, setPainted] = useState(false);
   useEffect(() => {
     const media = matchMedia('(prefers-reduced-motion: reduce)');
     const update = event => setReduced(event.matches);
@@ -49,8 +43,8 @@ export function RiveCampObject({ component, label, stage, paused = false, retry 
 
   useEffect(() => {
     let disposed = false, player, loaded = false, staticPose = false, freezeNext = false;
-    let previousStage = null;
-    setError(''); latest.current.onStatus(id, 'loading');
+    let previousStage = null, firstPaintFrame = null;
+    setPainted(false); setError(''); latest.current.onStatus(id, 'loading');
     function apply(force = false) {
       if (!loaded || disposed) return;
       const { stage: next, paused: stopped } = latest.current;
@@ -83,9 +77,9 @@ export function RiveCampObject({ component, label, stage, paused = false, retry 
     }
     function fail(message) {
       if (disposed) return;
-      loaded = false; setError(message); latest.current.onStatus(id, 'error');
+      loaded = false; setPainted(false); setError(message); latest.current.onStatus(id, 'error');
     }
-    Promise.all([loadRuntime(), loadAsset(file)]).then(([rive, buffer]) => {
+    Promise.all([loadRiveRuntime(), loadRiveAsset(`/camp-idles/${file}.riv`)]).then(([rive, buffer]) => {
       if (disposed) return;
       player = new rive.Rive({ buffer: buffer.slice(0), canvas: canvas.current, artboard: board,
         stateMachines: board, autoBind: true, autoplay: false,
@@ -100,7 +94,13 @@ export function RiveCampObject({ component, label, stage, paused = false, retry 
           loaded = true; player.resizeDrawingSurfaceToCanvas(); apply(true);
           latest.current.onStatus(id, 'ready');
         }),
-        onAdvance: () => { if (freezeNext && player) { freezeNext = false; player.pause(); player.stopRendering(); } },
+        onAdvance: () => {
+          if (loaded && !disposed && firstPaintFrame === null) {
+            // Rive draws after advancing. Keep the SVG visible through that first draw.
+            firstPaintFrame = requestAnimationFrame(() => { if (loaded && !disposed) setPainted(true); });
+          }
+          if (freezeNext && player) { freezeNext = false; player.pause(); player.stopRendering(); }
+        },
         onLoadError: () => fail('Не удалось открыть предмет.'),
       });
     }).catch(error => fail(error.message));
@@ -111,6 +111,15 @@ export function RiveCampObject({ component, label, stage, paused = false, retry 
       resizeFrame = requestAnimationFrame(() => {
         resizeFrame = null;
         if (disposed || !loaded) return;
+        // ResizeObserver also reports the initial size after Rive has painted.
+        // Reassigning even the same canvas dimensions clears its pixels.
+        const surface = canvas.current, bounds = surface.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        if (surface.width === Math.floor(bounds.width * dpr) &&
+            surface.height === Math.floor(bounds.height * dpr)) return;
+        if (firstPaintFrame !== null) cancelAnimationFrame(firstPaintFrame);
+        firstPaintFrame = null;
+        setPainted(false);
         player.resizeDrawingSurfaceToCanvas();
         apply(true);
       });
@@ -122,14 +131,24 @@ export function RiveCampObject({ component, label, stage, paused = false, retry 
     document.addEventListener('visibilitychange', visibility);
     return () => {
       disposed = true; loaded = false; controller.current = null;
+      if (firstPaintFrame !== null) cancelAnimationFrame(firstPaintFrame);
       if (resizeFrame !== null) cancelAnimationFrame(resizeFrame);
       resize.disconnect(); document.removeEventListener('visibilitychange', visibility); player?.cleanup();
     };
   }, [id, board, poses, file, retry, localRetry]);
 
   useEffect(() => { controller.current?.apply(); }, [stage, paused, reduced]);
-  return <div className="meal-camp-rive" data-rive-asset={id} data-rive-stage={stage}>
-    <canvas ref={canvas} aria-label={label} />
-    {error && <button className="meal-camp-object-error" aria-label={`${label}: загрузить снова`} title={error} onClick={() => setLocalRetry(value => value + 1)}>↻</button>}
+  const crop = artboardCrops[file];
+  const paths = campPoses[file + '/' + poses[stage] + '.svg'];
+  const still = placeholder ?? (paths
+    ? <svg className="meal-camp-still" aria-hidden="true" viewBox={crop.join(' ')} dangerouslySetInnerHTML={paths}/>
+    : crop && <img className="meal-camp-still" alt=""
+        src={`/camp-svg/${file}/${poses[stage]}.svg#svgView(viewBox(${crop.join(',')}))`}/>);
+  const retryButton = error && <button className="meal-camp-object-error" aria-label={`${label}: загрузить снова`}
+    title={error} onClick={() => setLocalRetry(value => value + 1)}>↻</button>;
+  return <div className="meal-camp-rive" data-rive-asset={id} data-rive-stage={stage} data-rive-ready={painted}>
+    {!painted && still}
+    <canvas ref={canvas} aria-label={label} style={!painted && still ? { opacity: 0 } : undefined}/>
+    {retryButton && errorLayer?.current ? createPortal(retryButton, errorLayer.current) : retryButton}
   </div>;
 }

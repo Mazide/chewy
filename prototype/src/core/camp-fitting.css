@@ -24,8 +24,18 @@
   position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
   mask-size: 100% 100%; mask-repeat: no-repeat; mix-blend-mode: multiply;
 }
-.camp-fitting-object canvas { clip-path: var(--camp-floor-cutout, none); }
+.camp-fitting-object :is(canvas, .meal-camp-still) { clip-path: var(--camp-floor-cutout, none); }
 .camp-fitting-object { position: absolute; pointer-events: none; }
+/* Match the original sprite's bottom-centered 145 × 303 crop in the saved frame. */
+.camp-fitting-hero { position: absolute; inset: 0; container-type: size; }
+.camp-fitting-hero-crop {
+  position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: min(100cqw, calc(100cqh * 145 / 303)); aspect-ratio: 145 / 303;
+}
+.camp-fitting-hero-crop .rive-chewy {
+  position: absolute; left: calc(-400% / 145); top: calc(-500% / 303);
+  width: calc(15200% / 145); height: calc(31800% / 303);
+}
 .camp-fitting [data-phase="evening"] .camp-fitting-object { filter: brightness(.89) sepia(.09); }
 .camp-fitting [data-phase="night"] .camp-fitting-object { filter: brightness(.60) saturate(.74); }
 .camp-fitting [data-phase="night"] [data-lit="true"] { filter: brightness(.96); }
@@ -42,6 +52,7 @@
 }
 .camp-fitting-places select { width: 100%; text-align: center; font-weight: 600; }
 .camp-fitting-places button { font-size: 21px; }
+.camp-backdrop-retry { position: absolute; top: 12px; left: 12px; min-height: 44px; padding: 6px 12px; border: 1px solid #a18b64; border-radius: 10px; background: #fff5dc; }
 .camp-fitting-panel h1 { margin: 0 0 22px; font-size: clamp(24px, 3vw, 33px); line-height: 1.12; }
 .camp-fitting-panel .camp-atmosphere-controls { gap: 8px; margin-bottom: 26px; }
 .camp-fitting-panel .camp-atmosphere-controls label { flex: 1; font-size: 13px; }

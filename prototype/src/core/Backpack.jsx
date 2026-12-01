@@ -34,7 +34,7 @@ function PurchaseDialog({ item, coins, onBuy, onClose, error }) {
   </dialog>;
 }
 
-export function Backpack({ inventory, store, onCamp, multiplier, initialSection = 'owned', initialFindingId, onExplore }) {
+export function Backpack({ inventory, store, onCamp, multiplier, initialSection = 'owned', initialFindingId, onExplore, firstDayGuide = false }) {
   const applied = gardenAppearance(inventory);
   const [section, setSection] = useState(initialSection);
   const [shelf, setShelf] = useState('owned');
@@ -119,6 +119,7 @@ export function Backpack({ inventory, store, onCamp, multiplier, initialSection 
         <button ref={findingsButton} type="button" aria-pressed={false} onClick={() => { store.markExplorationSeen?.(); setSection('findings'); }}>Находки</button>
       </nav>
       <div className="backpack-scroll">
+        {firstDayGuide && shelf === 'owned' && <p>В магазине можно выбрать оформление сада за монеты. Оно останется с тобой и завтра.</p>}
         <section className="backpack-item-card" aria-label={`Карточка: ${selected.name}`}>
           <GardenAppearance appearance={selected.id} />
           <div><small>Оформление сада</small><h2>{selected.name}</h2><p>{selected.description}</p></div>

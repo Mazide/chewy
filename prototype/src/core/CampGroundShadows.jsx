@@ -21,6 +21,11 @@ const footprints = {
   'flatbread-hearth': { base: 86, ambient: [48, 87, 48, 10], contacts: [[22, 92, 16, 2.9], [59, 94, 7, 2.1], [83, 75, 10, 2.6]] },
 };
 
+export function groundContact(id) {
+  const [x, y] = footprints[id].ambient;
+  return [x / 100, y / 100];
+}
+
 const sunlight = {
   morning: { side: .46, forward: .24, opacity: .32 },
   day: { side: -.105, forward: .145, opacity: .29 },
@@ -43,7 +48,7 @@ export function CampGroundShadows({ pieces, stages, prefix, background, phase, w
   const stain = 'url(#' + prefix + '-contact)';
   return <svg className="camp-fitting-shadows" aria-hidden="true" focusable="false"
     viewBox={`0 0 ${SANDBOX_DEVICES.standard.width} ${SANDBOX_DEVICES.standard.height}`} preserveAspectRatio="none"
-    style={{maskImage: 'url(/camp-svg/backgrounds/ground-masks/' + background + '.svg)'}}>
+    style={{maskImage: 'var(--camp-ground-mask, url(/camp-svg/backgrounds/ground-masks/' + background + '.svg))'}}>
     <defs>
       <radialGradient id={prefix + '-contact'}>
         <stop offset="0" stopColor="#343329" stopOpacity=".97"/>

@@ -1,16 +1,17 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { CampSprite } from './CampLife';
-import { CampGroundShadows, shadowShape } from './CampGroundShadows';
+import { RiveChewy } from './RiveChewy';
+import { CampGroundShadows, groundContact, shadowShape } from './CampGroundShadows';
+import { CAMP_ART } from './camp-art';
 import { RiveCampObject } from './RiveCampObject';
 import { getOwnerCampPlacements } from './camp-owner-layout';
 import { moveSandboxLayout } from './sandbox-placement';
 import { SANDBOX_DEVICES, getSandboxLayout, viewportFrame } from './sandbox-scene-layout';
 
 export const FITTING_SLOTS = [
-  { key: 'shelter', label: 'Укрытие', zone: 'workshop', initial: 'tent', offset: [0, 0] },
-  { key: 'fire', label: 'Очаг', zone: 'fuel', initial: 'kettle-fire', offset: [-28, 0] },
-  { key: 'light', label: 'Свет', zone: 'provisions', initial: 'firefly-jar', offset: [0, 52] },
-  { key: 'garden', label: 'Зелень', zone: 'garden', initial: 'tomato-bed', offset: [0, 0] },
+  { key: 'shelter', label: 'Укрытие', zone: 'workshop', initial: 'tent' },
+  { key: 'fire', label: 'Очаг', zone: 'fuel', initial: 'kettle-fire' },
+  { key: 'light', label: 'Свет', zone: 'provisions', initial: 'firefly-jar' },
+  { key: 'garden', label: 'Зелень', zone: 'garden', initial: 'tomato-bed' },
 ];
 
 const device = SANDBOX_DEVICES.standard;
@@ -20,6 +21,8 @@ const layout = moveSandboxLayout(
 );
 
 const STORAGE_KEY = 'chewy.camp-fitting.placements.v1';
+// Existing saves express offsets from a width-dependent origin with two art offsets.
+const savedOrigins = { fire: [-28, 0], light: [0, 52] };
 const original = [0, 0, 1];
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
@@ -31,19 +34,39 @@ function savedPlacements() {
   } catch { return {}; }
 }
 
+// Translate the old artboard anchor to the visible contact patch at a given scale.
+function storedGround(foot, key, item, width, height, scale) {
+  const [dx, dy] = savedOrigins[key] ?? [0, 0];
+  const oldX = clamp(foot[0] + dx, width / 2 + 4, device.width - width / 2 - 4);
+  const [groundX, ground] = item ? groundContact(item.id) : [.5, 1];
+  return [oldX + width * scale * (groundX - .5),
+    foot[1] + dy + height * scale * (ground - (item ? .96 : 1))];
+}
+
+// The initial art defines the familiar composition. Each variant of a slot puts
+// its own contact patch at this same point, with its original proportions.
+const slotAnchors = Object.fromEntries(layout.objects.map(object => {
+  const slot = FITTING_SLOTS.find(entry => entry.zone === object.id);
+  const item = slot && CAMP_ART.find(entry => entry.id === slot.initial);
+  const width = item?.sceneWidth ?? object.frame[2];
+  const height = item ? width / item.ratio : object.frame[3];
+  return [object.id, storedGround(object.foot, slot?.key, item, width, height, 1)];
+}));
+
 function place(piece, [dx, dy, requestedScale]) {
   const scale = clamp(requestedScale, .25, 2.5);
   const width = piece.width * scale, height = piece.height * scale;
   // Keep enough artwork on the canvas for a pointer to pick it up again.
   const grip = Math.min(24, width / 2, height / 2);
-  const x = clamp(piece.x + dx, grip - width / 2, device.width - grip + width / 2);
+  const x = clamp(piece.x + dx, grip - width * (1 - piece.groundX), device.width - grip + width * piece.groundX);
   const y = clamp(piece.y + dy, grip - height * (1 - piece.ground), device.height - grip + height * piece.ground);
   return { ...piece, y, placement: [x - piece.x, y - piece.y, scale],
-    frame: [x - width / 2, y - height * piece.ground, width, height] };
+    frame: [x - width * piece.groundX, y - height * piece.ground, width, height] };
 }
 
 export function useFittingLayout(equipment) {
   const [saved, setSaved] = useState(savedPlacements);
+  const [inherited, setInherited] = useState({});
   const [draft, setDraft] = useState(null);
   const [selection, select] = useState('');
   useEffect(() => {
@@ -56,20 +79,33 @@ export function useFittingLayout(equipment) {
     const item = equipment[slot?.key];
     const id = item?.id ?? 'hero';
     const width = item?.sceneWidth ?? object.frame[2];
-    const base = { id, item, key: slot?.key ?? 'hero', label: item?.name ?? 'Чуви',
-      width, height: item ? width / item.ratio : object.frame[3], ground: item ? .96 : 1,
-      x: clamp(object.foot[0] + (slot?.offset[0] ?? 0), width / 2 + 4, device.width - width / 2 - 4),
-      y: object.foot[1] + (slot?.offset[1] ?? 0) };
-    return [{ base, ...place(base, draft?.id === id ? draft.placement : saved[id] ?? original) }];
+    const key = slot?.key ?? 'hero';
+    const [x, y] = slotAnchors[object.id];
+    const [groundX, ground] = item ? groundContact(id) : [.5, 1];
+    const base = { id, item, key, label: item?.name ?? 'Чуви',
+      width, height: item ? width / item.ratio : object.frame[3], groundX, ground, foot: object.foot, x, y };
+    let placement = inherited[key] ?? original;
+    if (saved[id]) {
+      const [dx, dy, scale] = saved[id];
+      const [oldX, oldY] = storedGround(base.foot, key, item, width, base.height, scale);
+      placement = [dx + oldX - x, dy + oldY - y, scale];
+    }
+    return [{ base, ...place(base, draft?.id === id ? draft.placement : placement) }];
   });
 
   function commit(piece, placement) {
-    const bounded = place(piece.base, placement).placement;
-    setSaved(previous => ({ ...previous, [piece.id]: bounded }));
+    const [dx, dy, scale] = place(piece.base, placement).placement;
+    const { foot, key, item, width, height, x, y } = piece.base;
+    const [oldX, oldY] = storedGround(foot, key, item, width, height, scale);
+    setSaved(previous => ({ ...previous, [piece.id]: [dx + x - oldX, dy + y - oldY, scale] }));
     setDraft(null);
   }
+  function rememberSlot(key) {
+    const piece = pieces.find(current => current.key === key);
+    setInherited(previous => ({ ...previous, [key]: piece.placement }));
+  }
   return { pieces, selection, select, selected: pieces.find(piece => piece.key === selection),
-    setDraft, commit, reset: piece => commit(piece, original) };
+    setDraft, commit, rememberSlot, reset: piece => commit(piece, original) };
 }
 
 export function CampFittingObjects({ editing, stages, paused, background, phase, weather }) {
@@ -91,7 +127,7 @@ export function CampFittingObjects({ editing, stages, paused, background, phase,
     const [x, y, scale] = drag.piece.placement;
     if (!drag.resize) return [x + dx, y + dy, scale];
     // Project the gesture onto the diagonal from the feet to the top right.
-    const vx = drag.piece.base.width / 2, vy = -drag.piece.base.height * drag.piece.ground;
+    const vx = drag.piece.base.width * (1 - drag.piece.base.groundX), vy = -drag.piece.base.height * drag.piece.ground;
     return [x, y, scale + (dx * vx + dy * vy) / (vx * vx + vy * vy)];
   }
   function move(event) {
@@ -103,8 +139,9 @@ export function CampFittingObjects({ editing, stages, paused, background, phase,
     const drag = gesture.current;
     if (drag?.pointer !== event.pointerId) return;
     gesture.current = null;
-    if (cancelled) editing.setDraft(null);
-    else editing.commit(drag.piece, position(event, drag));
+    const placement = position(event, drag);
+    if (cancelled || placement.every((value, i) => value === drag.piece.placement[i])) editing.setDraft(null);
+    else editing.commit(drag.piece, placement);
     if (scene.current.hasPointerCapture(event.pointerId)) scene.current.releasePointerCapture(event.pointerId);
   }
   function keyMove(event, piece, resize = false) {
@@ -130,7 +167,8 @@ export function CampFittingObjects({ editing, stages, paused, background, phase,
       style={{...viewportFrame(piece.frame, device), zIndex: Math.round(piece.y * 10),
         '--camp-floor-cutout': shadowShape(piece, stages).floor ? `url(#${shadowId}-floor-${piece.id})` : undefined}}>
       {piece.item ? <RiveCampObject component={piece.item} stage={stages[piece.key]} paused={paused}
-        label={piece.label + ' · ' + piece.item.stages[stages[piece.key]][1]}/> : <CampSprite kind="hero" paused={paused}/>}
+        label={piece.label + ' · ' + piece.item.stages[stages[piece.key]][1]}/> :
+        <div className="camp-fitting-hero"><div className="camp-fitting-hero-crop"><RiveChewy paused={paused}/></div></div>}
       <button type="button" className="camp-fitting-grab" aria-label={'Переместить · ' + piece.label}
         aria-pressed={editing.selection === piece.key} onFocus={() => editing.select(piece.key)}
         onClick={() => editing.select(piece.key)} onPointerDown={e => start(e, piece, false)}

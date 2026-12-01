@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CAPTURE_STORAGE_KEY, createCapture } from './capture-session.js';
-import { createDemoSessionStore, DEMO_STORAGE_KEY } from './demo-session.js';
+import { createDemoSession, createDemoSessionStore, createOnboardingState, DEMO_STORAGE_KEY, ONBOARDING_STORAGE_KEY } from './demo-session.js';
 
 const flush = () => new Promise(resolve => setImmediate(resolve));
 const memoryStorage = () => {
@@ -20,6 +20,44 @@ const controlledLocks = () => {
   };
 };
 const gameState = ({ lastSeenAt, ...session }) => session;
+
+test('onboarding resumes independently with the meal session and transfers to the next tab', async () => {
+  const storage = memoryStorage();
+  const main = createDemoSessionStore({ storage });
+  main.startEntry('main-meal');
+  const original = storage.getItem(DEMO_STORAGE_KEY);
+  const options = { storage, storageKey: ONBOARDING_STORAGE_KEY, lockManager: controlledLocks(),
+    initialSession: { ...createDemoSession(), onboarding: createOnboardingState() } };
+  const first = createDemoSessionStore(options);
+  const releaseFirst = first.connectAccess();
+  await options.lockManager.grant();
+  assert.equal(first.updateOnboarding({ step: 'example', ingredient: 'protein' }), true);
+  const second = createDemoSessionStore(options);
+  const releaseSecond = second.connectAccess();
+  assert.equal(second.getSnapshot().session.onboarding.ingredient, 'protein');
+  assert.equal(second.updateOnboarding({ step: 'welcome' }), false);
+  assert.deepEqual(first.getSnapshot().session.rewardEvents, []);
+  const profile = { step: 'complete', name: 'Листик', cameraPermission: 'allowed',
+    inviteDismissed: true, seenDay: '2026-11-30', reminders: { status: 'on', time: '19:45' } };
+  assert.equal(first.updateOnboarding(profile), true);
+  const entry = first.startEntry('own-photo');
+  const job = createCapture({ source: 'gallery', theme: 'science', notes: '', portion: 1, delay: 20000 }, entry.firstPhotoAt);
+  assert.equal(first.replaceJobs([{ ...job, id: entry.id }]), true);
+  assert.equal(first.completeAnalysis(), true);
+  const completed = first.getSnapshot().session;
+  releaseFirst();
+  await options.lockManager.grant();
+  assert.deepEqual(second.getSnapshot().session, completed);
+  assert.deepEqual(completed.onboarding, { ...createOnboardingState(), ingredient: 'protein', ...profile });
+  assert.equal(first.updateOnboarding({ name: 'Устаревшее' }), false);
+  assert.equal(second.updateOnboarding({ reminders: { status: 'on', time: '25:71' } }), false);
+  assert.deepEqual(second.getSnapshot().session, completed);
+  assert.equal(second.reset(), true);
+  assert.deepEqual(JSON.parse(storage.getItem(ONBOARDING_STORAGE_KEY)), options.initialSession);
+  assert.equal(storage.getItem(DEMO_STORAGE_KEY), original);
+  releaseSecond();
+  await flush();
+});
 
 test('initialization and legacy migration wait for ownership, as do all mutations', async () => {
   const storage = memoryStorage();

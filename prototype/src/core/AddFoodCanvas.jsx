@@ -28,7 +28,7 @@ import { moveCapturePhoto } from './capture-motion.js';
 import './capture-flow.css';
 import './result-journal.css';
 
-export function AddFoodCanvas({ compact = false, appLayout = false, initialView, initialJobId, initialConfirmed = false, initialMetric, deviceOverride, onCamp, onBackToJournal, onLocateInCamp, sessionStore, returnLabel = 'В лагерь', dayPhase = 'day', themeOverride, outcomeOverride, cameraAccessOverride, previewSample = 'meal', previewDishName, previewNotes = 'Соус отдельно', pausePreview = false }) {
+export function AddFoodCanvas({ compact = false, appLayout = false, firstDayGuide = false, cameraPermission, onCameraPermissionChange, initialView, initialJobId, initialConfirmed = false, initialMetric, deviceOverride, onCamp, onBackToJournal, onLocateInCamp, sessionStore, returnLabel = 'В лагерь', dayPhase = 'day', themeOverride, outcomeOverride, cameraAccessOverride, previewSample = 'meal', previewDishName, previewNotes = 'Соус отдельно', pausePreview = false }) {
   const content = useContext(StudyContentContext);
   const fixture = ['waiting', 'result', 'offline', 'notFood', 'uncertain'].includes(initialView) && !initialJobId;
   const [initialSession] = useState(() => {
@@ -59,7 +59,8 @@ export function AddFoodCanvas({ compact = false, appLayout = false, initialView,
   const [outcome, setOutcome] = useState('success');
   const nextOutcome = outcomeOverride ?? outcome;
   const [cameraAccess, setCameraAccess] = useState(initialView === 'cameraDenied' ? 'denied' : 'allowed');
-  const cameraDenied = (cameraAccessOverride ?? cameraAccess) === 'denied';
+  const cameraDenied = (cameraAccessOverride ?? cameraAccess) === 'denied' || firstDayGuide && cameraPermission === 'denied';
+  const cameraNeedsPermission = firstDayGuide && cameraPermission === 'ask' && !cameraDenied;
   const galleryOnly = appLayout && cameraDenied;
   const galleryFrom = useRef('camera');
   const [confirmation, setConfirmation] = useState(null);
@@ -387,9 +388,24 @@ export function AddFoodCanvas({ compact = false, appLayout = false, initialView,
   const reviewTitle = portion !== 1 ? `${portionName} порция` : notes.trim() ? 'Заметка к блюду' : 'Добавить детали';
   const reviewHint = notes.trim() || (portion === 1 ? 'Состав, соус или размер порции' : '');
   const draftAnnotation = [portion !== 1 && reviewTitle, notes.trim()].filter(Boolean).join(' · ');
+  const saveHint = firstDayGuide && !photoRevision && !retakeId && <p className="capture-first-save-hint">По этим снимкам разберём состав блюда.</p>;
   const detailsReturn = view === 'review' ? 'К снимку' : draftStill || galleryOnly ? 'К записи' : 'К съёмке';
-  const shutterButton = <button type="button" className="capture-shutter" aria-label={retakeId ? 'Снять новый кадр' : nextFrame ? 'Снять ещё кадр' : draftDock ? 'Ещё фото этого блюда' : 'Сфотографировать еду'} disabled={cameraDenied} onClick={() => draftStill ? composeNextPhoto(true) : addPhotos([{...liveSample,source:'camera'}])}>
-    <span><CaptureIcon kind="camera" /></span>{appLayout && <small>{retakeId ? 'Переснять' : nextFrame ? 'Снять кадр' : draftDock ? <>Ещё фото <em>этого блюда</em></> : 'Снять блюдо'}</small>}
+  const chooseCameraAccess = permission => {
+    if (onCameraPermissionChange(permission) === false) {
+      setConfirmationError('Не удалось сохранить выбор. Попробуй ещё раз.');
+      return;
+    }
+    closeConfirmation();
+    if (permission === 'allowed' && draftStill) composeNextPhoto(true);
+    if (permission === 'denied') { setRetakeId(null); setComposingNext(false); }
+  };
+  const takePhoto = () => {
+    if (cameraNeedsPermission) askConfirmation('camera');
+    else if (draftStill) composeNextPhoto(true);
+    else addPhotos([{ ...liveSample, source: 'camera' }]);
+  };
+  const shutterButton = <button type="button" className="capture-shutter" aria-label={cameraNeedsPermission ? 'Открыть камеру' : retakeId ? 'Снять новый кадр' : nextFrame ? 'Снять ещё кадр' : draftDock ? 'Ещё фото этого блюда' : 'Сфотографировать еду'} disabled={cameraDenied} onClick={takePhoto}>
+    <span><CaptureIcon kind="camera" /></span>{appLayout && <small>{cameraNeedsPermission ? <>Открыть <em className="capture-permission-label">камеру</em></> : retakeId ? 'Переснять' : nextFrame ? 'Снять кадр' : draftDock ? <>Ещё фото <em>этого блюда</em></> : 'Снять блюдо'}</small>}
   </button>;
   const draftStrip = <CapturePhotoStrip photos={draftPhotos} selected={shownDraftPhoto?.id} revealSelected onSelect={id => { setSelectedPhoto(id); setRetakeId(null); setView('review'); }} />;
 
@@ -398,7 +414,7 @@ export function AddFoodCanvas({ compact = false, appLayout = false, initialView,
     <div className="capture-layout">
       <div className="capture-preview" style={{ '--capture-width': `${device.width}px` }}>
         {view === 'camp' ? <div className="capture-camp-host"><CampSandbox supplyMoment={supplyMoment} key={currentDevice} presentation={content ? 'art' : 'blocks'} initialPreset="growth" initialDevice={currentDevice} foodLayout="separate" foodPresentation="journal" initialEditing={false} onAddFood={openCamera} journalData={day} dailyStages={dailyCampStages(day.meals)} dailyContributions={dailyCampContributions(day.meals)} heroState={heroState} dayPhase={dayPhase} walletControl={walletControl} activity={attention && <CaptureNotice job={attention} now={store.now()} onOpen={openAnalysis} />} /></div> : <div className={`capture-phone capture-flow capture-stage-${view} capture-theme-${theme}${still ? ' capture-draft-still' : nextFrame ? ' capture-next-frame' : ''}${view === 'camera' && cameraDenied ? ' capture-camera-denied' : ''}${content ? ' capture-camp-style' : ''}${content && ['camera','review'].includes(view) ? ' capture-instrument' : ''}${currentDevice === 'compact' ? ' capture-small' : ''}`} style={{ aspectRatio: `${device.width} / ${device.height}`, '--capture-safe-top': `${device.safeTop / device.width * 100}cqw`, '--capture-safe-bottom': `${device.safeBottom / device.width * 100}cqw` }} aria-label={view === 'camera' ? 'Экран камеры' : view === 'review' ? 'Просмотр снимков' : view === 'gallery' ? 'Галерея' : 'Обработка и результат'}>
-          <div className="capture-camera-world" aria-hidden="true">{view === 'camera' && cameraDenied && !still ? null : content ? <img className="capture-live-photo" src={heldShot?.src ?? (view === 'review' || draftStill ? samplePhoto(shownDraftPhoto?.imageKey).src : liveSample.src)} alt="" /> : <div className="capture-dish"><i /><i /><i /></div>}</div>
+          <div className="capture-camera-world" aria-hidden="true">{view === 'camera' && (cameraDenied || cameraNeedsPermission) && !still ? null : content ? <img className="capture-live-photo" src={heldShot?.src ?? (view === 'review' || draftStill ? samplePhoto(shownDraftPhoto?.imageKey).src : liveSample.src)} alt="" /> : <div className="capture-dish"><i /><i /><i /></div>}</div>
           <div className="capture-home-indicator" aria-hidden="true" />
           {view === 'camera' && (appLayout
             ? draftPhotos.length > 0 && !nextFrame && <div className="capture-shot-feedback">{reward && newAward === reward.entryId && <RewardReceipt event={reward} forEntry />}<HeroState state={heroState} compact /></div>
@@ -410,7 +426,8 @@ export function AddFoodCanvas({ compact = false, appLayout = false, initialView,
               <h3>Камера недоступна</h3><p>{galleryOnly ? 'Выбери один или несколько снимков этого блюда.' : 'Можно выбрать фото этой еды из галереи или вернуться позже.'}</p>
               <button type="button" onClick={openGallery}>Выбрать из галереи</button>
               {galleryOnly && undoPhoto}
-            </section> : content ? <CaptureFinder theme={theme} /> : <div className="capture-viewfinder" aria-hidden="true"><span /><span /><span /><span /></div>}
+            </section> : cameraNeedsPermission ? <section className="capture-camera-permission"><CaptureIcon kind="camera" /><h3>Фото твоего блюда</h3><p>Можно снять блюдо или взять готовый снимок из галереи.</p></section>
+              : content ? <CaptureFinder theme={theme} /> : <div className="capture-viewfinder" aria-hidden="true"><span /><span /><span /><span /></div>}
             {(!galleryOnly || draftDock) && <div className="capture-camera-controls">
               {heldShot ? <>
                 <div className="capture-draft-save-error" role="alert" id={attachErrorId}><strong>Снимок ещё не добавлен</strong><span>Кадр останется здесь до выхода.</span></div>
@@ -428,6 +445,7 @@ export function AddFoodCanvas({ compact = false, appLayout = false, initialView,
                 {draftAnnotation && <p className="capture-draft-annotation">{draftAnnotation}</p>}
                 {undoPhoto}
                 {saveAlert}
+                {saveHint}
                 <div className="capture-draft-actions">{galleryOnly ? <button type="button" className="capture-gallery-add" onClick={openGallery}><CaptureIcon kind="gallery" /><span>Ещё из галереи</span></button> : shutterButton}{submitPhotos}</div>
               </> : <>
                 {draftPhotos.length > 0 && <div className="capture-photo-tray">
@@ -454,6 +472,7 @@ export function AddFoodCanvas({ compact = false, appLayout = false, initialView,
                 </span><b aria-hidden="true">›</b>
               </button>
               {saveAlert}
+              {saveHint}
               <button type="button" className="capture-primary" aria-describedby={saveAlert ? saveErrorId : undefined} onClick={photoRevision ? finishPhotoRevision : capture}>{photoRevision ? 'Готово, к уточнению' : saveLabel}</button>
               {!appLayout && !photoRevision && <p>После сохранения можно убрать телефон</p>}
             </div>
@@ -480,6 +499,8 @@ export function AddFoodCanvas({ compact = false, appLayout = false, initialView,
                     <span><small>В прежнем разборе</small><strong>{active.result.name}</strong></span>
                   </div>}
                   <label><span id={`correction-note-${active.id}`}>Что уточнить?</span><textarea aria-labelledby={`correction-note-${active.id}`} value={correction.notes} maxLength={500} onChange={event => setCorrection({ ...correction, notes:event.target.value })} placeholder={appLayout ? 'Например, соус с йогуртом' : 'Например: это нут, а не картофель. Соус с йогуртом.'} /></label>
+                  {firstDayGuide && !correction.notes.trim() && draftPhotos[0]?.imageKey === 'meal' && correction.dishName.trim() === samplePhoto('meal').name &&
+                    <button type="button" className="capture-oil-example" onClick={() => setCorrection({ ...correction, notes: 'С оливковым маслом' })}>С оливковым маслом</button>}
                   <Portions value={correction.portion} onChange={value => setCorrection({ ...correction, portion:value })} />
                   <p className="capture-edit-explanation">{appLayout ? active.result ? 'Пока идёт уточнение, в дневнике виден прежний разбор.' : 'Уточнение сохранится в этой записи.' : active.result ? "Обновим эту запись. Пока готовится уточнение, в дневнике останется прежний результат." : "Уточним эти же снимки. Новая запись и повторная награда не появятся."}</p>
                 </> : <>
@@ -487,7 +508,7 @@ export function AddFoodCanvas({ compact = false, appLayout = false, initialView,
                     ? <p className="capture-revision-status" role="status">{active.status === 'failed' ? 'Правки сохранены и ждут повтора.' : active.status === 'notFood' ? 'Еду по новым снимкам пока не удалось узнать.' : 'Правки ещё на разборе.'} {resultDayLabel ? 'В дневнике за этот день сохранён прежний вклад.' : 'Вклад этого блюда в лагерь пока прежний.'}</p>
                     : <p className="capture-edit-explanation">Это прежний результат. {active.status === 'notFood' ? 'Новые снимки не удалось распознать. Прежний вклад сохранён.' : active.status === 'failed' ? 'Правки сохранены и ждут повтора.' : 'Уточнение ещё разбирается.'}</p>)}
                   {appLayout && updatedWhileOpen && <p className="capture-revision-status capture-revision-ready" role="status">Уточнение готово. Здесь обновлённый разбор.</p>}
-                  <MealFoodAssessment meal={{ ...active.result, id:active.id, imageKey:resultPhotos[0]?.imageKey, recordedAt:active.createdAt }} campEffect={fixture && previewDishName ? undefined : active.campEffect} dayLabel={resultDayLabel} illustrated={appLayout} previous={appLayout && viewingPrevious} onLocate={locateInCamp}
+                  <MealFoodAssessment meal={{ ...active.result, id:active.id, imageKey:resultPhotos[0]?.imageKey, recordedAt:active.createdAt }} campEffect={fixture && previewDishName ? undefined : active.campEffect} dayLabel={resultDayLabel} illustrated={appLayout} previous={appLayout && viewingPrevious} onLocate={locateInCamp} firstDayGuide={firstDayGuide}
                     photo={appLayout ? <button type="button" className="capture-result-photo capture-open-photo" aria-label="Открыть снимок блюда" aria-haspopup="dialog" onClick={openAlbum}><img src={activePhoto.src} alt="" /></button> : <div className="capture-result-photo" role="img" aria-label="Сохранённый снимок блюда">{content ? <img src={activePhoto.src} alt="" /> : <span />}</div>}
                     photoPicker={resultPhotos.length > 1 && (appLayout ? <button type="button" className="capture-open-album" aria-label={`Снимки · ${resultPhotos.length}`} aria-haspopup="dialog" onClick={openAlbum}>Снимки · {resultPhotos.length}</button> : <details className="capture-result-photos"><summary>Снимки · {resultPhotos.length}</summary><CapturePhotoStrip photos={resultPhotos} selected={shownResultPhoto?.id} onSelect={setResultPhoto} /></details>)} />
                   <button type="button" className="capture-record-action" onClick={() => askConfirmation('delete')}>Удалить запись</button>
@@ -499,7 +520,11 @@ export function AddFoodCanvas({ compact = false, appLayout = false, initialView,
           {appLayout && photoAlbum && <SavedMealAlbum returnFocus={albumTrigger.current} dish={photoAlbum.dish} photos={photoAlbum.photos} contextLabel={photoAlbum.contextLabel} selected={resultPhoto} onSelect={setResultPhoto} onClose={() => setPhotoAlbum(null)}
             closeLabel={photoAlbum.submitted ? active?.status === 'ready' ? 'К готовому разбору' : 'К записи' : 'К разбору'} />}
           {content && view === 'camera' && photoFlight && <CapturePhotoFlight key={photoFlight.id} photo={photoFlight} />}
-          {confirmation?.kind === 'details' ? <CaptureConfirmation
+          {confirmation?.kind === 'camera' ? <CaptureConfirmation
+            title="Разрешить доступ к камере?" saveLabel="Разрешить" saveDraft={() => chooseCameraAccess('allowed')}
+            action="Не разрешать" onConfirm={() => chooseCameraAccess('denied')} cancelLabel="Позже" onClose={closeConfirmation} error={confirmationError}>
+            В этой пробе камера показывает готовое блюдо. Галерея доступна отдельно.
+          </CaptureConfirmation> : confirmation?.kind === 'details' ? <CaptureConfirmation
             title="Выйти без деталей?" action="Выйти без деталей" cancelLabel="Продолжить добавление"
             onClose={closeConfirmation} onConfirm={confirmAction}
             preview={<div className="draft-exit-preview draft-note-preview"><CaptureIcon kind="notes" /><div>

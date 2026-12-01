@@ -25,6 +25,9 @@
   mask-repeat: no-repeat;
 }
 .camp-detail-plate { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.camp-prepared-plate { position: absolute; inset: 0; pointer-events: none; }
+.camp-prepared-plate > :is(canvas, img) { display: block; width: 100%; height: 100%; }
+.camp-backdrop > .meal-camp-object-error { top: 12px; left: 12px; z-index: 1; }
 .camp-water-light { pointer-events: none; }
 .camp-ground-light {
   pointer-events: none;

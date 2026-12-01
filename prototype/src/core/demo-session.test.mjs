@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CAPTURE_STORAGE_KEY, captureDay, createCapture, localDayKey } from './capture-session.js';
-import { createDemoSession, createDemoSessionStore, DEMO_STORAGE_KEY, sessionJourneyStep, WORKBENCH_STORAGE_KEY } from './demo-session.js';
+import { createDemoSession, createDemoSessionStore, createOnboardingState, DEMO_STORAGE_KEY, sessionJourneyStep, WORKBENCH_STORAGE_KEY } from './demo-session.js';
+import { DEFAULT_HERO_APPEARANCE, normalizeHeroAppearance } from './hero-appearance.js';
+import { EXPLORATION_DEMO } from './exploration-study.js';
 import { effectiveMultiplier } from './demo-rewards.js';
 import { HERO_DEMO_TIMING, resolveHeroState } from './hero-state.js';
 import { dailyCampContributions } from './food-assessment.js';
@@ -11,6 +13,78 @@ const memoryStorage = () => {
   return { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
 };
 const capture = now => createCapture({ source: 'camera', theme: 'science', portion: 1, notes: 'Соус отдельно', delay: 20000 }, now);
+
+test('a pre-mirror session keeps progress and its earned hat while the mirror and wardrobe share one equipped slot', () => {
+  const storage = memoryStorage();
+  const played = createDemoSessionStore();
+  played.startEntry('breakfast');
+  played.selectExplorationRoute('brook');
+  played.observeActivity({ kind: 'steps', amount: EXPLORATION_DEMO.progressPerDiscovery });
+  played.applyHeadwear('hat-bucket');
+  const { heroAppearance, ...legacy } = played.getSnapshot().session;
+  storage.setItem(DEMO_STORAGE_KEY, JSON.stringify(legacy));
+  const store = createDemoSessionStore({ storage });
+  assert.deepEqual(normalizeHeroAppearance(store.getSnapshot().session.heroAppearance), DEFAULT_HERO_APPEARANCE);
+  const outfit = { base: 'girl', skin: 'deep', hair: 'curls', freckles: true, moustache: true, eyewear: 'monocle',
+    topStyle: 'lava', shirt: 'clay', bottomStyle: 'lava', trousers: 'moss', shoes: 'lava' };
+  assert.equal(store.applyHeroAppearance(outfit, undefined, 'hat-trail'), false);
+  assert.equal(store.applyHeroAppearance(outfit, undefined, 'hat-cap'), true);
+  const reloaded = createDemoSessionStore({ storage });
+  assert.deepEqual(reloaded.getSnapshot().session, { ...legacy, heroAppearance: outfit,
+    inventory: { ...legacy.inventory, applied: { ...legacy.inventory.applied, headwear: 'hat-cap' } } });
+  assert.equal(reloaded.applyHeadwear('hat-bucket'), true);
+  assert.equal(reloaded.applyHeroAppearance({ ...outfit, base: 'boy' }), true);
+  assert.equal(reloaded.getSnapshot().session.inventory.applied.headwear, 'hat-bucket');
+  assert.deepEqual(reloaded.getSnapshot().session.heroAppearance, { ...outfit, base: 'boy' });
+  assert.equal(reloaded.applyHeadwear(null), true);
+  assert.deepEqual(reloaded.getSnapshot().session.inventory.owned, legacy.inventory.owned);
+  assert.equal(reloaded.reset(), true);
+  assert.deepEqual(createDemoSessionStore({ storage }).getSnapshot().session, createDemoSession());
+});
+
+test('outfits saved before eyewear reopen intact and can change glasses independently of their hat', () => {
+  const storage = memoryStorage();
+  const oldOutfit = { base: 'girl', skin: 'brown', hair: 'bob', freckles: true, moustache: true,
+    topStyle: 'vest', shirt: 'rose', bottomStyle: 'shorts', trousers: 'slate', shoes: 'boots' };
+  const session = { ...createDemoSession(), heroAppearance: oldOutfit,
+    inventory: { coins: 12, owned: ['flowers'], applied: { decor: 'flowers', headwear: 'hat-cap' } } };
+  const raw = JSON.stringify(session);
+  storage.setItem(DEMO_STORAGE_KEY, raw);
+  const store = createDemoSessionStore({ storage });
+  assert.equal(store.getSnapshot().error, '');
+  assert.deepEqual(store.getSnapshot().session, { ...session, heroAppearance: { ...oldOutfit, eyewear: 'none' } });
+  assert.equal(store.applyHeroAppearance({ ...oldOutfit, eyewear: 'invalid' }), false);
+  assert.equal(storage.getItem(DEMO_STORAGE_KEY), raw);
+  const updated = { ...oldOutfit, eyewear: 'spiral', topStyle: 'frog', bottomStyle: 'cargo', shoes: 'slippers' };
+  assert.equal(store.applyHeroAppearance(updated), true);
+  const reloaded = createDemoSessionStore({ storage });
+  assert.deepEqual(reloaded.getSnapshot().session, { ...session, heroAppearance: updated });
+  assert.equal(reloaded.applyHeadwear(null), true);
+  assert.deepEqual(reloaded.getSnapshot().session.heroAppearance, updated);
+});
+
+test('first-day mirror saves the name, clothes, and hat together and can retry a failed write', () => {
+  const db = memoryStorage();
+  let fail = false;
+  const storage = { getItem: db.getItem, setItem: (key, value) => {
+    if (fail) throw new Error('quota');
+    db.setItem(key, value);
+  } };
+  const initialSession = { ...createDemoSession(), onboarding: createOnboardingState() };
+  const store = createDemoSessionStore({ storage, initialSession });
+  const outfit = { ...DEFAULT_HERO_APPEARANCE, hair: 'bob', freckles: true, shoes: 'boots' };
+  assert.equal(store.applyHeroAppearance({ ...outfit, shoes: 'unknown' }, 'Лиса', 'hat-beanie'), false);
+  fail = true;
+  assert.equal(store.applyHeroAppearance(outfit, 'Лиса', 'hat-beanie'), false);
+  assert.deepEqual(store.getSnapshot().session, initialSession);
+  assert.deepEqual(JSON.parse(db.getItem(DEMO_STORAGE_KEY)), initialSession);
+  fail = false;
+  assert.equal(store.applyHeroAppearance(outfit, 'Лиса', 'hat-beanie'), true);
+  const saved = createDemoSessionStore({ storage, initialSession }).getSnapshot().session;
+  assert.deepEqual(saved.heroAppearance, outfit);
+  assert.equal(saved.onboarding.name, 'Лиса');
+  assert.deepEqual(saved.inventory, { coins: 0, owned: [], applied: { headwear: 'hat-beanie' } });
+});
 
 test('one session restores captures, first-photo identity, inventory and progression together', () => {
   const storage = memoryStorage();

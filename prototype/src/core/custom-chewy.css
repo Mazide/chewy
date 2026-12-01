@@ -1,0 +1,21 @@
+.custom-chewy { display: block; width: 100%; height: 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .custom-chewy[data-animated] .custom-chewy-breath {
+    transform-origin: 50% 59%;
+    animation: chewy-dressed-breath 4s ease-in-out infinite;
+  }
+  .custom-chewy[data-animated] .custom-chewy-eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: chewy-dressed-blink 5.3s linear infinite;
+  }
+}
+@keyframes chewy-dressed-breath {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.008, 1.01); }
+}
+@keyframes chewy-dressed-blink {
+  0%, 86%, 91%, 100% { transform: scaleY(1); }
+  88.5% { transform: scaleY(.09); }
+}
