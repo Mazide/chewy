@@ -8,10 +8,20 @@ extension Color {
     static let campLine = Color(red: 0.80, green: 0.75, blue: 0.62)
     static let campGold = Color(red: 0.96, green: 0.87, blue: 0.64)
     static let campDark = Color(red: 0.11, green: 0.195, blue: 0.16)
+    /// Selected tab, tile or chip.
+    static let campSage = Color(red: 0.87, green: 0.88, blue: 0.69)
+    static let campNight = Color(red: 0.14, green: 0.24, blue: 0.29)
+}
+
+/// Three corner radii for the whole app: chips, controls and cards, sheets.
+enum CampRadius {
+    static let small: CGFloat = 8
+    static let medium: CGFloat = 12
+    static let large: CGFloat = 16
 }
 
 extension View {
-    func campPanel(_ fill: Color = Color.campCard, radius: CGFloat = 13) -> some View {
+    func campPanel(_ fill: Color = Color.campCard, radius: CGFloat = CampRadius.medium) -> some View {
         background(fill, in: RoundedRectangle(cornerRadius: radius))
             .overlay {
                 RoundedRectangle(cornerRadius: radius).strokeBorder(Color.campLine.opacity(0.85), lineWidth: 1)
@@ -37,21 +47,26 @@ struct CampButton: View {
                 Text(title).font(.subheadline.bold()).multilineTextAlignment(.center)
             }
             .padding(.horizontal, 8).frame(maxWidth: .infinity, minHeight: height)
-            .foregroundStyle(primary ? Color.campCard : Color.campInk)
-            .campPanel(primary ? Color.campPine : Color.campCard, radius: 11)
-        }.buttonStyle(.plain).opacity(enabled ? 1 : 0.48)
+            .foregroundStyle(
+                enabled ? (primary ? Color.campCard : Color.campInk) : Color.campInk.opacity(0.45)
+            )
+            .campPanel(enabled ? (primary ? Color.campPine : Color.campCard) : Color.campLine.opacity(0.35))
+        }.buttonStyle(.plain)
     }
 }
 struct BackChip: View {
     var label = "Назад"
     var close = false
+    /// On photos and the dark camera background.
+    var dark = false
     let action: () -> Void
     var body: some View {
         Button(action: action) {
-            Group { if close { Image(systemName: "xmark") } else { Art("icon-back").frame(width: 28, height: 28) } }
-                .font(.system(size: 18, weight: .medium)).frame(width: 44, height: 44)
-                .background(Color.campCard.opacity(0.93), in: Circle())
-                .overlay(Circle().strokeBorder(Color.campLine))
+            Image(systemName: close ? "xmark" : "arrow.left")
+                .font(.system(size: 17, weight: .semibold)).frame(width: 44, height: 44)
+                .foregroundStyle(dark ? Color.campCard : Color.campInk)
+                .background(dark ? Color.black.opacity(0.35) : Color.campCard.opacity(0.93), in: Circle())
+                .overlay(Circle().strokeBorder(dark ? Color.clear : Color.campLine))
         }.buttonStyle(.plain).accessibilityLabel(label)
     }
 }
@@ -65,7 +80,7 @@ struct PageHeader: View {
         HStack(spacing: 12) {
             BackChip(label: backLabel, action: action)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.title3.bold())
+                Text(title).campHeading(22)
                 if let subtitle { Text(subtitle).font(.caption) }
             }
             Spacer()
@@ -75,24 +90,23 @@ struct PageHeader: View {
 }
 struct WalletChip: View {
     @Environment(CampSession.self) private var session
-    var compact = false
+    /// Over the night camp.
+    var dark = false
     @State private var explain = false
     var body: some View {
         Button {
             explain = true
         } label: {
-            VStack(spacing: 2) {
-                Text(CampCalendar.coins(session.save.coins)).font(.subheadline.bold())
-                if !compact { Text("×\(session.multiplierText) за регулярность").font(.caption2) }
-            }.padding(.horizontal, 10).frame(minHeight: 44)
-                .foregroundStyle(compact ? Color.campGold : Color.campInk)
-                .campPanel(compact ? Color.campDark.opacity(0.85) : Color.campCard.opacity(0.94), radius: 11)
+            Text(CampCalendar.coins(session.save.coins)).font(.subheadline.bold())
+                .padding(.horizontal, 12).frame(minHeight: 44)
+                .foregroundStyle(dark ? Color.campCard : Color.campInk)
+                .campPanel(dark ? Color.campNight.opacity(0.93) : Color.campCard.opacity(0.94))
         }.buttonStyle(.plain)
             .alert("Монеты за регулярность", isPresented: $explain) {
                 Button("Понятно") {}
             } message: {
                 Text(
-                    "Первое фото каждой новой записи сразу приносит монеты. Множитель растёт, когда ты добавляешь еду в разные дни. После долгого перерыва он постепенно снижается. Монеты, вещи и пройденный путь остаются с тобой."
+                    "Сейчас ×\(session.multiplierText). Первое фото каждой новой записи сразу приносит монеты. Множитель растёт, когда ты добавляешь еду в разные дни. После долгого перерыва он постепенно снижается. Монеты, вещи и пройденный путь остаются с тобой."
                 )
             }
     }
@@ -151,5 +165,17 @@ struct PhotoStack: View {
             }
             if let cover = photos.first { PhotoPrint(key: cover, size: size) }
         }.padding(2)
+    }
+}
+
+/// Analysis state of a record: ready and new, ready and seen, or still in progress.
+struct RecordStatus: View {
+    let record: CampRecord
+    var body: some View {
+        Label(
+            record.status,
+            systemImage: record.issue != nil
+                ? "exclamationmark.circle" : record.ready ? (record.seen ? "checkmark" : "circle.fill") : "clock"
+        ).font(.caption).labelStyle(.titleAndIcon)
     }
 }

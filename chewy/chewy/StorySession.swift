@@ -115,7 +115,7 @@ struct CampRecord: Codable, Identifiable {
             return accepted == nil ? "Разбор ждёт повтора" : "Уточнение ждёт повтора"
         }
         if due != nil { return accepted == nil ? "Разбираем еду" : "Уточняем запись" }
-        return seen ? "Разбор просмотрен" : "Результат готов"
+        return seen ? "Разбор просмотрен" : "Разбор готов"
     }
 }
 

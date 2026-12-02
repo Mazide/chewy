@@ -6,21 +6,12 @@ struct CampJournal: View {
     let archivedDay: String?
     private var day: String { archivedDay ?? session.today }
     @State private var expandedMetric: String?
-    @State private var explanation = false
     private var history: Bool { archivedDay != nil }
     var body: some View {
         let entries = session.entries(day)
         let past = Set(session.save.days + session.save.records.map(\.day)).filter { $0 < day }.sorted(by: >)
         ZStack {
             CampLandscape().ignoresSafeArea()
-            VStack {
-                HStack {
-                    Text("chewy").font(.title2.bold())
-                    Spacer()
-                    Text(CampCalendar.coins(session.save.coins)).font(.caption.bold())
-                }.padding(.horizontal, 20)
-                Spacer()
-            }.accessibilityHidden(true)
             Color.black.opacity(0.34).ignoresSafeArea()
             VStack(alignment: .leading, spacing: 9) {
                 HStack {
@@ -70,7 +61,7 @@ struct CampJournal: View {
                     Divider()
                     addButton
                 }
-            }.padding(15).frame(maxWidth: .infinity, maxHeight: .infinity).campPanel(Color.campPaper, radius: 17)
+            }.padding(15).frame(maxWidth: .infinity, maxHeight: .infinity).campPanel(Color.campPaper, radius: CampRadius.large)
                 .padding(10)
         }.buttonStyle(.plain)
     }
@@ -84,9 +75,7 @@ struct CampJournal: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(record.meta).font(.caption)
                         Text(record.submitted.title).campHeading(16)
-                        Text((record.ready ? record.seen ? "✓ " : "● " : "◌ ") + record.status).font(
-                            .caption
-                        ).foregroundStyle(Color.campPine)
+                        RecordStatus(record: record).foregroundStyle(Color.campPine)
                         if record.ready,
                             let c = session.campComponents.first(where: {
                                 record.before[$0.metric] != record.after[$0.metric]
@@ -126,7 +115,7 @@ struct CampJournal: View {
                         expandedMetric = expandedMetric == c.metric ? nil : c.metric
                     } label: {
                         HStack(spacing: 6) {
-                            Art(c.image(stages[c.metric] ?? 0)).frame(width: 35, height: 38).saturation(
+                            Art(c.image(stages[c.metric] ?? 0)).frame(width: 44, height: 44).saturation(
                                 sources.isEmpty ? 0.2 : 1)
                             VStack(alignment: .leading) {
                                 Text(c.mapping).font(.caption.bold())
@@ -136,8 +125,8 @@ struct CampJournal: View {
                                 ).font(.caption2)
                             }
                             Spacer(minLength: 0)
-                        }.padding(7).frame(maxWidth: .infinity, minHeight: 52).campPanel(
-                            expandedMetric == c.metric ? Color.campGold : Color.campCard, radius: 9)
+                        }.padding(8).frame(maxWidth: .infinity, minHeight: 60).campPanel(
+                            expandedMetric == c.metric ? Color.campSage : Color.campCard)
                     }
                 }
             }
@@ -168,7 +157,12 @@ struct CampJournal: View {
             let varied = ["veg", "protein", "wholegrain"].allSatisfy { key in
                 assessments.contains { $0.groups?[key] == "present" }
             }
-            DisclosureGroup(isExpanded: $explanation) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(
+                    unknown
+                        ? "Есть что уточнить"
+                        : vegMissing ? "Можно добавить овощи" : varied ? "Разные группы на месте" : "День складывается"
+                ).font(.subheadline.bold())
                 Text(
                     unknown
                         ? "Часть состава ещё неизвестна. Уточнения помогут собрать картину дня."
@@ -178,12 +172,6 @@ struct CampJournal: View {
                                 ? "В записях есть овощи, фрукты, белковые продукты и цельные злаки."
                                 : "Первые продукты уже в дневнике. Остальные записи помогут увидеть сочетание групп."
                 ).font(.subheadline)
-            } label: {
-                Text(
-                    unknown
-                        ? "Есть что уточнить"
-                        : vegMissing ? "Можно добавить овощи" : varied ? "Разные группы на месте" : "День складывается"
-                ).font(.subheadline.bold())
             }
         }.padding(.vertical, 8)
     }
@@ -251,70 +239,68 @@ struct MealRecordView: View {
                                     VStack(alignment: .leading, spacing: 12) {
                                         Text("Порция · " + ["Небольшая", "Обычная", "Большая"][meal.portion])
                                         if !meal.notes.isEmpty { Text(meal.notes) }
-                                        Button(r.accepted == nil ? "Отменить разбор" : "Отменить уточнение") {
+                                        CampButton(title: r.accepted == nil ? "Отменить разбор" : "Отменить уточнение") {
                                             cancelling = true
                                         }
-                                    }.font(.subheadline).padding(8)
+                                    }.font(.subheadline).frame(maxWidth: .infinity, alignment: .leading)
+                                        .padding(.vertical, 8)
                                 }
                             } else if let assessment = r.assessment {
                                 if previous && !r.ready {
                                     Text("Прежний разбор · готовится уточнение").font(.caption.bold())
                                 }
+                                VStack(alignment: .leading, spacing: 5) {
+                                    Text(assessment.label).campHeading(18)
+                                    Text(assessment.reason)
+                                    Text(assessment.next)
+                                    if !meal.notes.isEmpty { Text(meal.notes).foregroundStyle(Color.campInk.opacity(0.7)) }
+                                }.font(.subheadline).padding(12).frame(maxWidth: .infinity, alignment: .leading)
+                                    .campPanel()
                                 Text("Вклад этого блюда").campHeading(20)
-                                ForEach(session.campComponents) { c in
-                                    let supply = assessment.supplies?[c.metric]
-                                    let before = r.before[c.metric] ?? 0
-                                    let after = r.after[c.metric] ?? 0
-                                    if supply != nil || before != after {
-                                        VStack(alignment: .leading, spacing: 8) {
-                                            HStack {
-                                                VStack(alignment: .leading) {
-                                                    Text(supply?.source.capitalized ?? c.mapping).campHeading(17)
-                                                    Text(supply == nil ? "Прежний вклад снят" : c.mapping).font(
-                                                        .caption)
-                                                }
-                                                Spacer()
-                                                if r.day == session.today {
-                                                    Button {
-                                                        nav.locate(c.metric)
-                                                    } label: {
-                                                        destination(c)
-                                                    }.accessibilityLabel("Показать в лагере · \(c.name)")
-                                                } else {
-                                                    destination(c)
-                                                }
-                                            }
-                                            Divider()
-                                            if before != after {
-                                                HStack {
-                                                    stage(c, before, "Было")
-                                                    Text("→")
-                                                    stage(c, after, "Стало")
-                                                }
-                                            } else {
-                                                HStack {
-                                                    Art(c.image(after)).frame(width: 52, height: 48)
-                                                    VStack(alignment: .leading) {
-                                                        Text("Вклад учтён").bold()
-                                                        Text("Та же стадия · " + c.states[after].lowercased())
-                                                    }.font(.caption)
-                                                }
-                                            }
-                                        }.padding(12).campPanel()
+                                VStack(spacing: 0) {
+                                    let rows = session.campComponents.filter {
+                                        assessment.supplies?[$0.metric] != nil || r.before[$0.metric] != r.after[$0.metric]
                                     }
-                                }
-                                if assessment.supplies?.isEmpty != false {
-                                    Text("Пока без подтверждённого вклада.").font(.subheadline)
-                                }
-                                DisclosureGroup(assessment.label) {
-                                    VStack(alignment: .leading, spacing: 7) {
-                                        Text(assessment.reason)
-                                        Text(assessment.next)
-                                        if !meal.notes.isEmpty { Text(meal.notes) }
-                                    }.font(.subheadline).padding(.vertical, 5)
-                                }
-                                Button("Удалить запись") { deleting = true }.font(.footnote).underline().frame(
-                                    maxWidth: .infinity, minHeight: 44)
+                                    ForEach(rows) { c in
+                                        let supply = assessment.supplies?[c.metric]
+                                        let before = r.before[c.metric] ?? 0
+                                        let after = r.after[c.metric] ?? 0
+                                        HStack(spacing: 11) {
+                                            Art(c.image(after)).frame(width: 50, height: 50)
+                                            VStack(alignment: .leading, spacing: 2) {
+                                                Text(c.name).campHeading(16)
+                                                HStack(spacing: 5) {
+                                                    if before != after {
+                                                        Text(c.states[before]).foregroundStyle(Color.campInk.opacity(0.6))
+                                                        Image(systemName: "arrow.right").font(.caption2)
+                                                    }
+                                                    Text(c.states[after]).bold()
+                                                }.font(.caption)
+                                                Text(
+                                                    supply.map { $0.source.capitalized + " · " + c.mapping.lowercased() }
+                                                        ?? "Прежний вклад снят"
+                                                ).font(.caption2).foregroundStyle(Color.campInk.opacity(0.7))
+                                            }
+                                            Spacer(minLength: 0)
+                                            if r.day == session.today {
+                                                Button {
+                                                    nav.locate(c.metric)
+                                                } label: {
+                                                    Image(systemName: "scope").font(.body.weight(.medium))
+                                                        .frame(width: 44, height: 44)
+                                                }.accessibilityLabel("Показать в лагере · \(c.name)")
+                                            }
+                                        }.padding(.horizontal, 12).padding(.vertical, 9)
+                                        if c.id != rows.last?.id { Divider().padding(.leading, 73) }
+                                    }
+                                    if rows.isEmpty {
+                                        Text("Пока без подтверждённого вклада.").font(.subheadline).padding(12)
+                                            .frame(maxWidth: .infinity, alignment: .leading)
+                                    }
+                                }.campPanel()
+                                Button("Удалить запись", role: .destructive) { deleting = true }.font(.subheadline)
+                                    .foregroundStyle(Color(red: 0.62, green: 0.2, blue: 0.16))
+                                    .frame(maxWidth: .infinity, minHeight: 44)
                             }
                         }.padding(.horizontal, 16).padding(.vertical, 8)
                     }
@@ -382,19 +368,6 @@ struct MealRecordView: View {
                 if session.remove(id, cancelling: true), record == nil { nav.back() }
             }
         }
-    }
-    private func destination(_ c: StoryDesign.Component) -> some View {
-        VStack(alignment: .trailing) {
-            Text("В лагере").font(.caption2)
-            Text(c.name + " ›").font(.subheadline.bold())
-        }.padding(7).campPanel(radius: 8)
-    }
-    private func stage(_ c: StoryDesign.Component, _ number: Int, _ caption: String) -> some View {
-        VStack {
-            Art(c.image(number)).frame(height: 49)
-            Text(caption).font(.caption2)
-            Text(c.states[number]).font(.caption.bold())
-        }.frame(maxWidth: .infinity)
     }
 }
 

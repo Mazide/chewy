@@ -1,7 +1,7 @@
 import AVFoundation
 import SwiftUI
 
-private enum PhotoScreen { case lens, tray, inspect, gallery, correction }
+private enum PhotoScreen { case lens, tray, gallery, correction }
 
 struct StoryCamera: View {
     @Environment(CampSession.self) private var session
@@ -37,7 +37,7 @@ struct StoryCamera: View {
         return access == .denied || access == .restricted
     }
     private var shooting: Bool { screen == .lens }
-    private var dark: Bool { [.tray, .lens, .inspect].contains(screen) }
+    private var dark: Bool { [.tray, .lens].contains(screen) }
     var body: some View {
         ZStack {
             (dark ? Color.campDark : Color.campPaper).ignoresSafeArea()
@@ -78,42 +78,17 @@ struct StoryCamera: View {
 
     private var camera: some View {
         VStack(spacing: 9) {
-            HStack {
-                Button {
-                    leave()
-                } label: {
-                    Image(systemName: "arrow.left").frame(width: 44, height: 44).background(
-                        .black.opacity(0.35), in: Circle())
-                }.accessibilityLabel(original != nil ? "К уточнению" : "Назад")
-                VStack(alignment: .leading) {
-                    Text(
-                        screen == .inspect
-                            ? "Фото \(selected+1) из \(draft.photos.count)"
-                            : shooting
-                                ? (draft.photos.isEmpty ? "Добавить еду" : "Ещё фото этого блюда") : "Перед отправкой"
-                    ).font(.headline)
-                    if screen == .inspect && draft.photos.count > 1 {
-                        Text(selected == 0 ? "Обложка записи" : "Дополнительный снимок").font(.caption)
-                    }
-                }
+            HStack(spacing: 12) {
+                BackChip(label: original != nil ? "К уточнению" : "Назад", dark: true, action: leave)
+                Text(
+                    shooting
+                        ? (draft.photos.isEmpty ? "Добавить еду" : "Ещё фото этого блюда")
+                        : draft.photos.count > 1 ? "Фото \(selected+1) из \(draft.photos.count)" : "Перед отправкой"
+                ).font(.headline)
                 Spacer()
-                if screen != .inspect { WalletChip(compact: true) }
-            }
-            if let receipt, !shooting, screen != .inspect {
-                HStack {
-                    if showReceipt {
-                        VStack(alignment: .leading) {
-                            Text("+\(CampCalendar.coins(receipt)) за запись").bold()
-                            Text("×\(session.multiplierText) за регулярность")
-                        }.font(.caption)
-                    }
-                    Spacer()
-                    Text(
-                        session.campHour < 6 || session.campHour >= 21
-                            ? "☾  До утра…"
-                            : Date.now.timeIntervalSince(created) < 60 ? "♥  Ура, ты здесь!" : "♪  Хорошо у костра."
-                    ).font(.caption.bold()).foregroundStyle(Color(red: 0.46, green: 0.21, blue: 0.17)).padding(7)
-                        .campPanel(radius: 14)
+                if let receipt, showReceipt, !shooting {
+                    Text("+\(CampCalendar.coins(receipt))").font(.subheadline.bold()).foregroundStyle(Color.campGold)
+                        .accessibilityLabel("+\(CampCalendar.coins(receipt)) за запись")
                 }
             }
             if shooting {
@@ -132,21 +107,28 @@ struct StoryCamera: View {
                 }
                 Spacer()
             } else {
-                if screen == .inspect {
-                    HStack {
-                        if !galleryOnly {
-                            tool("Переснять", "icon-camera") {
-                                replacing = true
-                                screen = .lens
-                            }
-                        }
-                        tool("Заменить из галереи", "icon-gallery") { openGallery(replace: true) }
-                        tool("Убрать фото", "icon-notes", removePhoto)
-                    }
-                }
                 GeometryReader { geo in
                     Image(decorative: "dish-" + photo).resizable().scaledToFit()
-                        .border(Color.campGold, width: 2).frame(width: geo.size.width, height: geo.size.height)
+                        .clipShape(RoundedRectangle(cornerRadius: CampRadius.medium))
+                        .overlay(alignment: .topTrailing) {
+                            Menu {
+                                if !galleryOnly {
+                                    Button("Переснять", systemImage: "camera") {
+                                        replacing = true
+                                        screen = .lens
+                                    }
+                                }
+                                Button("Заменить из галереи", systemImage: "photo.on.rectangle") {
+                                    openGallery(replace: true)
+                                }
+                                Button("Убрать фото", systemImage: "trash", role: .destructive, action: removePhoto)
+                            } label: {
+                                Image(systemName: "ellipsis").font(.system(size: 17, weight: .semibold))
+                                    .frame(width: 44, height: 44).background(.black.opacity(0.45), in: Circle())
+                                    .padding(8)
+                            }.accessibilityLabel("Действия со снимком")
+                        }
+                        .frame(width: geo.size.width, height: geo.size.height)
                 }
             }
             if let removed {
@@ -154,24 +136,17 @@ struct StoryCamera: View {
                     selected = min(removed.0, draft.photos.count)
                     draft.photos.insert(removed.1, at: selected)
                     self.removed = nil
-                    screen = .inspect
+                    screen = .tray
                 }.font(.subheadline.bold()).padding(8)
             }
             VStack(spacing: 9) {
                 if !shooting {
                     HStack {
-                        Text("Одна запись").font(.subheadline.bold())
-                        Text("\(draft.photos.count) фото").font(.caption)
-                        Spacer()
-                        tool("Галерея", "icon-gallery") { openGallery() }
-                        tool("Детали", "icon-notes") { details = true }
-                    }
                     ScrollView(.horizontal) {
                         HStack {
                             ForEach(draft.photos.indices, id: \.self) { index in
                                 Button {
                                     selected = index
-                                    screen = .inspect
                                 } label: {
                                     PhotoPrint(key: draft.photos[index], size: 44)
                                         .overlay(alignment: .bottomTrailing) {
@@ -179,11 +154,14 @@ struct StoryCamera: View {
                                                 .padding(2).background(Color.campGold)
                                         }
                                         .padding(3).overlay(
-                                            RoundedRectangle(cornerRadius: 5).stroke(
-                                                selected == index ? Color.campGold : .clear))
+                                            RoundedRectangle(cornerRadius: CampRadius.small).stroke(
+                                                selected == index ? Color.campGold : .clear, lineWidth: 2))
                                 }.accessibilityLabel("Фото \(index+1) из \(draft.photos.count)")
                             }
                         }.padding(2)
+                    }
+                        tool("Галерея", "icon-gallery") { openGallery() }
+                        tool("Детали", "icon-notes") { details = true }
                     }
                     if !draft.notes.isEmpty { Text(draft.notes).font(.caption).lineLimit(2) }
                     HStack {
@@ -199,7 +177,7 @@ struct StoryCamera: View {
                             if original == nil { submit() } else { screen = .correction }
                         } label: {
                             Text(original == nil ? "Сохранить и разобрать  →" : "К уточнению").font(.subheadline.bold())
-                                .frame(maxWidth: .infinity, minHeight: 49).campPanel(Color.campGold).foregroundStyle(
+                                .frame(maxWidth: .infinity, minHeight: 50).campPanel(Color.campGold).foregroundStyle(
                                     Color.campInk)
                         }
                     }
@@ -229,7 +207,7 @@ struct StoryCamera: View {
                     }
                 }
             }
-            .padding(9).background(shooting ? .clear : Color.campDark, in: RoundedRectangle(cornerRadius: 12))
+            .padding(.vertical, 9)
         }.padding(.horizontal, 14).padding(.vertical, 6)
     }
 
@@ -267,7 +245,7 @@ struct StoryCamera: View {
                                 LinearGradient(
                                     colors: [.clear, .black.opacity(0.72)], startPoint: .center, endPoint: .bottom)
                                 Text(dish.label).font(.subheadline.bold()).foregroundStyle(.white).padding(9)
-                            }.clipShape(RoundedRectangle(cornerRadius: 12))
+                            }.clipShape(RoundedRectangle(cornerRadius: CampRadius.medium))
                                 .overlay(alignment: .topTrailing) {
                                     let index = choices.firstIndex(of: dish.key)
                                     Text(
@@ -297,7 +275,7 @@ struct StoryCamera: View {
                 VStack(alignment: .leading, spacing: 16) {
                     Button {
                         selected = 0
-                        if draft.photos.isEmpty { openGallery() } else { screen = .inspect }
+                        if draft.photos.isEmpty { openGallery() } else { screen = .tray }
                     } label: {
                         HStack {
                             if !draft.photos.isEmpty { PhotoPrint(key: draft.cover) }
@@ -341,12 +319,11 @@ struct StoryCamera: View {
         }
         if replacing, draft.photos.indices.contains(selected) {
             draft.photos[selected] = keys[0]
-            screen = .inspect
         } else {
             selected = draft.photos.count
             draft.photos.append(contentsOf: keys)
-            screen = original == nil ? .tray : .inspect
         }
+        screen = .tray
         removed = nil
         replacing = false
     }
@@ -369,7 +346,7 @@ struct StoryCamera: View {
             screen = .correction
             return
         }
-        if screen == .inspect || (shooting && !draft.photos.isEmpty) {
+        if shooting && !draft.photos.isEmpty {
             replacing = false
             screen = .tray
         } else if draft.photos.isEmpty && draft.notes.isEmpty {

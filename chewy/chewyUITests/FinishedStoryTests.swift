@@ -111,7 +111,6 @@ final class FinishedStoryTests: XCTestCase {
         tap("Рюкзак")
         for (category, item) in [("Наряды", "Походный наряд"), ("Реквизит", "Палочка с зефиром")] {
             tap("Магазин")
-            tap("Все категории")
             tap(category)
             app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", item)).firstMatch.tap()
             tap("Купить · 5 монет")
@@ -161,9 +160,9 @@ final class FinishedStoryTests: XCTestCase {
         capture("Gallery")
         tap("Выбрать фото: Завтрак")
         tap("Добавить фото · 1")
+        XCTAssertTrue(app.staticTexts["+11 монет за запись"].waitForExistence(timeout: 5))
         tap("Ещё фото этого блюда")
         tap("Снять кадр")
-        XCTAssertTrue(app.buttons["11 монет"].exists)
         capture("Two photos")
         tap("Сохранить и разобрать  →")
         let meal = app.buttons.containing(
@@ -245,7 +244,6 @@ final class FinishedStoryTests: XCTestCase {
         tap("Сохранить и разобрать  →")
         tap("Рюкзак")
         tap("Магазин")
-        tap("Все категории")
         tap("Фоны")
         let lake = app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@ AND NOT (label CONTAINS %@)", "Тихое озеро", "тропа")).firstMatch
         XCTAssertTrue(lake.waitForExistence(timeout: 6))
@@ -267,7 +265,6 @@ final class FinishedStoryTests: XCTestCase {
         tap("Зеркало")
         tap("Готово")
         tap("Рюкзак")
-        tap("Все категории")
         tap("Фоны")
         XCTAssertTrue(app.staticTexts["Сейчас в твоём лагере."].waitForExistence(timeout: 4))
         XCTAssertTrue(app.staticTexts["Тихое озеро"].firstMatch.exists)
