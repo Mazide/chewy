@@ -1,0 +1,668 @@
+{
+  "revision": "87c7c30a49d9df0514d02f453466bb0cd9d6bd4b",
+  "options": {
+    "base": [
+      [
+        "boy",
+        "Мужское"
+      ],
+      [
+        "girl",
+        "Женское"
+      ]
+    ],
+    "skin": [
+      [
+        "light",
+        "Светлый",
+        "#f4d8c5"
+      ],
+      [
+        "peach",
+        "Персиковый",
+        "#f3cba5"
+      ],
+      [
+        "bronze",
+        "Бронзовый",
+        "#bc8663"
+      ],
+      [
+        "brown",
+        "Коричневый",
+        "#8b5a40"
+      ],
+      [
+        "deep",
+        "Тёмный",
+        "#573a2b"
+      ]
+    ],
+    "hair": [
+      [
+        "short",
+        "Короткие"
+      ],
+      [
+        "bob",
+        "Каре"
+      ],
+      [
+        "curls",
+        "Кудри"
+      ]
+    ],
+    "eyewear": [
+      [
+        "none",
+        "Без очков"
+      ],
+      [
+        "round",
+        "Круглые"
+      ],
+      [
+        "browline",
+        "Классические"
+      ],
+      [
+        "monocle",
+        "Монокль"
+      ],
+      [
+        "loupe",
+        "Лупа часовщика"
+      ],
+      [
+        "star",
+        "Звёзды"
+      ],
+      [
+        "spiral",
+        "Спирали"
+      ],
+      [
+        "ember",
+        "Лавовые очки"
+      ]
+    ],
+    "topStyle": [
+      [
+        "shirt",
+        "Рубашка"
+      ],
+      [
+        "sweater",
+        "Свитер"
+      ],
+      [
+        "vest",
+        "Жилет"
+      ],
+      [
+        "lava",
+        "Лавовая куртка"
+      ],
+      [
+        "frog",
+        "Плащ-лягушка"
+      ]
+    ],
+    "shirt": [
+      [
+        "cream",
+        "Молочный",
+        "#efeacf"
+      ],
+      [
+        "sage",
+        "Шалфей",
+        "#a7b899"
+      ],
+      [
+        "clay",
+        "Глина",
+        "#c98870"
+      ],
+      [
+        "blue",
+        "Туман",
+        "#96b2ba"
+      ],
+      [
+        "rose",
+        "Вереск",
+        "#bc9aab"
+      ]
+    ],
+    "bottomStyle": [
+      [
+        "trousers",
+        "Брюки"
+      ],
+      [
+        "shorts",
+        "Шорты"
+      ],
+      [
+        "cargo",
+        "Карго"
+      ],
+      [
+        "lava",
+        "Лавовые джоггеры"
+      ]
+    ],
+    "trousers": [
+      [
+        "blue",
+        "Синий",
+        "#477b98"
+      ],
+      [
+        "brown",
+        "Каштан",
+        "#826651"
+      ],
+      [
+        "moss",
+        "Мох",
+        "#667c5a"
+      ],
+      [
+        "slate",
+        "Графит",
+        "#5c6264"
+      ],
+      [
+        "sand",
+        "Песок",
+        "#bca782"
+      ]
+    ],
+    "shoes": [
+      [
+        "wraps",
+        "Обмотки"
+      ],
+      [
+        "boots",
+        "Ботинки"
+      ],
+      [
+        "sneakers",
+        "Кеды"
+      ],
+      [
+        "lava",
+        "Лавовые кеды"
+      ],
+      [
+        "frog",
+        "Сапоги-лягушки"
+      ],
+      [
+        "slippers",
+        "Тапочки-зайцы"
+      ]
+    ],
+    "face": [
+      [
+        "freckles",
+        "Веснушки"
+      ],
+      [
+        "moustache",
+        "Усы"
+      ]
+    ],
+    "headwear": [
+      [
+        "none",
+        "Без шляпы"
+      ],
+      [
+        "hat-beanie",
+        "Вязаная шапка"
+      ],
+      [
+        "hat-cap",
+        "Кепка"
+      ],
+      [
+        "hat-bucket",
+        "Панама у берега"
+      ],
+      [
+        "hat-trail",
+        "Походная шляпа"
+      ]
+    ]
+  },
+  "categories": [
+    [
+      "body",
+      "Тело"
+    ],
+    [
+      "face",
+      "Лицо"
+    ],
+    [
+      "hair",
+      "Волосы"
+    ],
+    [
+      "eyewear",
+      "Очки"
+    ],
+    [
+      "hats",
+      "Шляпы"
+    ],
+    [
+      "top",
+      "Верх"
+    ],
+    [
+      "bottom",
+      "Штаны"
+    ],
+    [
+      "shoes",
+      "Обувь"
+    ]
+  ],
+  "defaults": {
+    "base": "boy",
+    "skin": "peach",
+    "hair": "short",
+    "freckles": "false",
+    "moustache": "false",
+    "eyewear": "none",
+    "topStyle": "shirt",
+    "shirt": "cream",
+    "bottomStyle": "trousers",
+    "trousers": "blue",
+    "shoes": "wraps"
+  },
+  "pages": {
+    "tab/body": 1,
+    "tab/face": 2,
+    "tab/hair": 3,
+    "tab/eyewear": 4,
+    "tab/hats": 5,
+    "tab/top": 6,
+    "tab/bottom": 7,
+    "tab/shoes": 8,
+    "tile/hair/short": 9,
+    "tile/hair/bob": 10,
+    "tile/hair/curls": 11,
+    "tile/eyewear/none": 12,
+    "tile/eyewear/round": 13,
+    "tile/eyewear/browline": 14,
+    "tile/eyewear/monocle": 15,
+    "tile/eyewear/loupe": 16,
+    "tile/eyewear/star": 17,
+    "tile/eyewear/spiral": 18,
+    "tile/eyewear/ember": 19,
+    "tile/headwear/none": 20,
+    "tile/headwear/hat-beanie": 21,
+    "tile/headwear/hat-cap": 22,
+    "tile/headwear/hat-bucket": 23,
+    "tile/headwear/hat-trail": 24,
+    "tile/shoes/wraps": 25,
+    "tile/shoes/boots": 26,
+    "tile/shoes/sneakers": 27,
+    "tile/shoes/lava": 28,
+    "tile/shoes/frog": 29,
+    "tile/shoes/slippers": 30,
+    "tile/base/boy/light": 31,
+    "tile/base/girl/light": 32,
+    "neck/short/light/bare": 33,
+    "fringe/short/light/bare": 34,
+    "eyes/light": 35,
+    "smile/light": 36,
+    "neck/short/light/hat": 37,
+    "fringe/short/light/hat": 38,
+    "neck/bob/light/bare": 39,
+    "fringe/bob/light/bare": 40,
+    "neck/bob/light/hat": 41,
+    "fringe/bob/light/hat": 42,
+    "neck/curls/light/bare": 43,
+    "fringe/curls/light/bare": 44,
+    "neck/curls/light/hat": 45,
+    "fringe/curls/light/hat": 46,
+    "tile/base/boy/peach": 47,
+    "tile/base/girl/peach": 48,
+    "neck/short/peach/bare": 49,
+    "fringe/short/peach/bare": 34,
+    "eyes/peach": 35,
+    "smile/peach": 36,
+    "neck/short/peach/hat": 50,
+    "fringe/short/peach/hat": 38,
+    "neck/bob/peach/bare": 51,
+    "fringe/bob/peach/bare": 40,
+    "neck/bob/peach/hat": 52,
+    "fringe/bob/peach/hat": 42,
+    "neck/curls/peach/bare": 53,
+    "fringe/curls/peach/bare": 44,
+    "neck/curls/peach/hat": 54,
+    "fringe/curls/peach/hat": 46,
+    "tile/base/boy/bronze": 55,
+    "tile/base/girl/bronze": 56,
+    "neck/short/bronze/bare": 57,
+    "fringe/short/bronze/bare": 34,
+    "eyes/bronze": 35,
+    "smile/bronze": 36,
+    "neck/short/bronze/hat": 58,
+    "fringe/short/bronze/hat": 38,
+    "neck/bob/bronze/bare": 59,
+    "fringe/bob/bronze/bare": 40,
+    "neck/bob/bronze/hat": 60,
+    "fringe/bob/bronze/hat": 42,
+    "neck/curls/bronze/bare": 61,
+    "fringe/curls/bronze/bare": 44,
+    "neck/curls/bronze/hat": 62,
+    "fringe/curls/bronze/hat": 46,
+    "tile/base/boy/brown": 63,
+    "tile/base/girl/brown": 64,
+    "neck/short/brown/bare": 65,
+    "fringe/short/brown/bare": 34,
+    "eyes/brown": 35,
+    "smile/brown": 36,
+    "neck/short/brown/hat": 66,
+    "fringe/short/brown/hat": 38,
+    "neck/bob/brown/bare": 67,
+    "fringe/bob/brown/bare": 40,
+    "neck/bob/brown/hat": 68,
+    "fringe/bob/brown/hat": 42,
+    "neck/curls/brown/bare": 69,
+    "fringe/curls/brown/bare": 44,
+    "neck/curls/brown/hat": 70,
+    "fringe/curls/brown/hat": 46,
+    "tile/base/boy/deep": 71,
+    "tile/base/girl/deep": 72,
+    "neck/short/deep/bare": 73,
+    "fringe/short/deep/bare": 34,
+    "eyes/deep": 74,
+    "smile/deep": 75,
+    "neck/short/deep/hat": 76,
+    "fringe/short/deep/hat": 38,
+    "neck/bob/deep/bare": 77,
+    "fringe/bob/deep/bare": 40,
+    "neck/bob/deep/hat": 78,
+    "fringe/bob/deep/hat": 42,
+    "neck/curls/deep/bare": 79,
+    "fringe/curls/deep/bare": 44,
+    "neck/curls/deep/hat": 80,
+    "fringe/curls/deep/hat": 46,
+    "hat/hat-beanie": 81,
+    "hat/hat-cap": 82,
+    "hat/hat-bucket": 83,
+    "hat/hat-trail": 84,
+    "glasses/round": 85,
+    "glasses/browline": 86,
+    "glasses/monocle": 87,
+    "glasses/loupe": 88,
+    "glasses/star": 89,
+    "glasses/spiral": 90,
+    "glasses/ember": 91,
+    "detail/freckles/false": 92,
+    "tile/face/freckles/false": 93,
+    "detail/moustache/false": 94,
+    "tile/face/moustache/false": 95,
+    "detail/freckles/true": 96,
+    "tile/face/freckles/true": 97,
+    "detail/moustache/true": 94,
+    "tile/face/moustache/true": 95,
+    "upper/shirt/boy/cream": 98,
+    "tile/topStyle/shirt/boy/cream": 99,
+    "upper/shirt/boy/sage": 100,
+    "tile/topStyle/shirt/boy/sage": 101,
+    "upper/shirt/boy/clay": 102,
+    "tile/topStyle/shirt/boy/clay": 103,
+    "upper/shirt/boy/blue": 104,
+    "tile/topStyle/shirt/boy/blue": 105,
+    "upper/shirt/boy/rose": 106,
+    "tile/topStyle/shirt/boy/rose": 107,
+    "upper/sweater/boy/cream": 108,
+    "tile/topStyle/sweater/boy/cream": 109,
+    "upper/sweater/boy/sage": 110,
+    "tile/topStyle/sweater/boy/sage": 111,
+    "upper/sweater/boy/clay": 112,
+    "tile/topStyle/sweater/boy/clay": 113,
+    "upper/sweater/boy/blue": 114,
+    "tile/topStyle/sweater/boy/blue": 115,
+    "upper/sweater/boy/rose": 116,
+    "tile/topStyle/sweater/boy/rose": 117,
+    "upper/vest/boy/cream": 118,
+    "tile/topStyle/vest/boy/cream": 119,
+    "upper/vest/boy/sage": 120,
+    "tile/topStyle/vest/boy/sage": 121,
+    "upper/vest/boy/clay": 122,
+    "tile/topStyle/vest/boy/clay": 123,
+    "upper/vest/boy/blue": 124,
+    "tile/topStyle/vest/boy/blue": 125,
+    "upper/vest/boy/rose": 126,
+    "tile/topStyle/vest/boy/rose": 127,
+    "upper/lava/boy/cream": 128,
+    "tile/topStyle/lava/boy/cream": 129,
+    "upper/lava/boy/sage": 130,
+    "tile/topStyle/lava/boy/sage": 131,
+    "upper/lava/boy/clay": 132,
+    "tile/topStyle/lava/boy/clay": 133,
+    "upper/lava/boy/blue": 134,
+    "tile/topStyle/lava/boy/blue": 135,
+    "upper/lava/boy/rose": 136,
+    "tile/topStyle/lava/boy/rose": 137,
+    "upper/frog/boy/cream": 138,
+    "tile/topStyle/frog/boy/cream": 139,
+    "upper/frog/boy/sage": 140,
+    "tile/topStyle/frog/boy/sage": 141,
+    "upper/frog/boy/clay": 142,
+    "tile/topStyle/frog/boy/clay": 143,
+    "upper/frog/boy/blue": 144,
+    "tile/topStyle/frog/boy/blue": 145,
+    "upper/frog/boy/rose": 146,
+    "tile/topStyle/frog/boy/rose": 147,
+    "upper/shirt/girl/cream": 148,
+    "tile/topStyle/shirt/girl/cream": 149,
+    "upper/shirt/girl/sage": 150,
+    "tile/topStyle/shirt/girl/sage": 151,
+    "upper/shirt/girl/clay": 152,
+    "tile/topStyle/shirt/girl/clay": 153,
+    "upper/shirt/girl/blue": 154,
+    "tile/topStyle/shirt/girl/blue": 155,
+    "upper/shirt/girl/rose": 156,
+    "tile/topStyle/shirt/girl/rose": 157,
+    "upper/sweater/girl/cream": 158,
+    "tile/topStyle/sweater/girl/cream": 159,
+    "upper/sweater/girl/sage": 160,
+    "tile/topStyle/sweater/girl/sage": 161,
+    "upper/sweater/girl/clay": 162,
+    "tile/topStyle/sweater/girl/clay": 163,
+    "upper/sweater/girl/blue": 164,
+    "tile/topStyle/sweater/girl/blue": 165,
+    "upper/sweater/girl/rose": 166,
+    "tile/topStyle/sweater/girl/rose": 167,
+    "upper/vest/girl/cream": 168,
+    "tile/topStyle/vest/girl/cream": 169,
+    "upper/vest/girl/sage": 170,
+    "tile/topStyle/vest/girl/sage": 171,
+    "upper/vest/girl/clay": 172,
+    "tile/topStyle/vest/girl/clay": 173,
+    "upper/vest/girl/blue": 174,
+    "tile/topStyle/vest/girl/blue": 175,
+    "upper/vest/girl/rose": 176,
+    "tile/topStyle/vest/girl/rose": 177,
+    "upper/lava/girl/cream": 178,
+    "tile/topStyle/lava/girl/cream": 179,
+    "upper/lava/girl/sage": 180,
+    "tile/topStyle/lava/girl/sage": 181,
+    "upper/lava/girl/clay": 182,
+    "tile/topStyle/lava/girl/clay": 183,
+    "upper/lava/girl/blue": 184,
+    "tile/topStyle/lava/girl/blue": 185,
+    "upper/lava/girl/rose": 186,
+    "tile/topStyle/lava/girl/rose": 187,
+    "upper/frog/girl/cream": 188,
+    "tile/topStyle/frog/girl/cream": 189,
+    "upper/frog/girl/sage": 190,
+    "tile/topStyle/frog/girl/sage": 191,
+    "upper/frog/girl/clay": 192,
+    "tile/topStyle/frog/girl/clay": 193,
+    "upper/frog/girl/blue": 194,
+    "tile/topStyle/frog/girl/blue": 195,
+    "upper/frog/girl/rose": 196,
+    "tile/topStyle/frog/girl/rose": 197,
+    "collar/cream": 198,
+    "collar/sage": 199,
+    "collar/clay": 200,
+    "collar/blue": 201,
+    "collar/rose": 202,
+    "hands/boy/light": 203,
+    "hands/boy/peach": 204,
+    "hands/boy/bronze": 205,
+    "hands/boy/brown": 206,
+    "hands/boy/deep": 207,
+    "hands/girl/light": 208,
+    "hands/girl/peach": 209,
+    "hands/girl/bronze": 210,
+    "hands/girl/brown": 211,
+    "hands/girl/deep": 212,
+    "tile/bottomStyle/trousers/blue/false": 213,
+    "lower/trousers/blue/false/peach": 214,
+    "tile/bottomStyle/trousers/blue/true": 215,
+    "lower/trousers/blue/true/peach": 216,
+    "tile/bottomStyle/trousers/brown/false": 217,
+    "lower/trousers/brown/false/peach": 218,
+    "tile/bottomStyle/trousers/brown/true": 219,
+    "lower/trousers/brown/true/peach": 220,
+    "tile/bottomStyle/trousers/moss/false": 221,
+    "lower/trousers/moss/false/peach": 222,
+    "tile/bottomStyle/trousers/moss/true": 223,
+    "lower/trousers/moss/true/peach": 224,
+    "tile/bottomStyle/trousers/slate/false": 225,
+    "lower/trousers/slate/false/peach": 226,
+    "tile/bottomStyle/trousers/slate/true": 227,
+    "lower/trousers/slate/true/peach": 228,
+    "tile/bottomStyle/trousers/sand/false": 229,
+    "lower/trousers/sand/false/peach": 230,
+    "tile/bottomStyle/trousers/sand/true": 231,
+    "lower/trousers/sand/true/peach": 232,
+    "tile/bottomStyle/shorts/blue/false": 233,
+    "lower/shorts/blue/false/light": 234,
+    "lower/shorts/blue/false/peach": 235,
+    "lower/shorts/blue/false/bronze": 236,
+    "lower/shorts/blue/false/brown": 237,
+    "lower/shorts/blue/false/deep": 238,
+    "tile/bottomStyle/shorts/blue/true": 233,
+    "lower/shorts/blue/true/light": 234,
+    "lower/shorts/blue/true/peach": 235,
+    "lower/shorts/blue/true/bronze": 236,
+    "lower/shorts/blue/true/brown": 237,
+    "lower/shorts/blue/true/deep": 238,
+    "tile/bottomStyle/shorts/brown/false": 239,
+    "lower/shorts/brown/false/light": 240,
+    "lower/shorts/brown/false/peach": 241,
+    "lower/shorts/brown/false/bronze": 242,
+    "lower/shorts/brown/false/brown": 243,
+    "lower/shorts/brown/false/deep": 244,
+    "tile/bottomStyle/shorts/brown/true": 239,
+    "lower/shorts/brown/true/light": 240,
+    "lower/shorts/brown/true/peach": 241,
+    "lower/shorts/brown/true/bronze": 242,
+    "lower/shorts/brown/true/brown": 243,
+    "lower/shorts/brown/true/deep": 244,
+    "tile/bottomStyle/shorts/moss/false": 245,
+    "lower/shorts/moss/false/light": 246,
+    "lower/shorts/moss/false/peach": 247,
+    "lower/shorts/moss/false/bronze": 248,
+    "lower/shorts/moss/false/brown": 249,
+    "lower/shorts/moss/false/deep": 250,
+    "tile/bottomStyle/shorts/moss/true": 245,
+    "lower/shorts/moss/true/light": 246,
+    "lower/shorts/moss/true/peach": 247,
+    "lower/shorts/moss/true/bronze": 248,
+    "lower/shorts/moss/true/brown": 249,
+    "lower/shorts/moss/true/deep": 250,
+    "tile/bottomStyle/shorts/slate/false": 251,
+    "lower/shorts/slate/false/light": 252,
+    "lower/shorts/slate/false/peach": 253,
+    "lower/shorts/slate/false/bronze": 254,
+    "lower/shorts/slate/false/brown": 255,
+    "lower/shorts/slate/false/deep": 256,
+    "tile/bottomStyle/shorts/slate/true": 251,
+    "lower/shorts/slate/true/light": 252,
+    "lower/shorts/slate/true/peach": 253,
+    "lower/shorts/slate/true/bronze": 254,
+    "lower/shorts/slate/true/brown": 255,
+    "lower/shorts/slate/true/deep": 256,
+    "tile/bottomStyle/shorts/sand/false": 257,
+    "lower/shorts/sand/false/light": 258,
+    "lower/shorts/sand/false/peach": 259,
+    "lower/shorts/sand/false/bronze": 260,
+    "lower/shorts/sand/false/brown": 261,
+    "lower/shorts/sand/false/deep": 262,
+    "tile/bottomStyle/shorts/sand/true": 257,
+    "lower/shorts/sand/true/light": 258,
+    "lower/shorts/sand/true/peach": 259,
+    "lower/shorts/sand/true/bronze": 260,
+    "lower/shorts/sand/true/brown": 261,
+    "lower/shorts/sand/true/deep": 262,
+    "tile/bottomStyle/cargo/blue/false": 263,
+    "lower/cargo/blue/false/peach": 264,
+    "tile/bottomStyle/cargo/blue/true": 265,
+    "lower/cargo/blue/true/peach": 266,
+    "tile/bottomStyle/cargo/brown/false": 267,
+    "lower/cargo/brown/false/peach": 268,
+    "tile/bottomStyle/cargo/brown/true": 269,
+    "lower/cargo/brown/true/peach": 270,
+    "tile/bottomStyle/cargo/moss/false": 271,
+    "lower/cargo/moss/false/peach": 272,
+    "tile/bottomStyle/cargo/moss/true": 273,
+    "lower/cargo/moss/true/peach": 274,
+    "tile/bottomStyle/cargo/slate/false": 275,
+    "lower/cargo/slate/false/peach": 276,
+    "tile/bottomStyle/cargo/slate/true": 277,
+    "lower/cargo/slate/true/peach": 278,
+    "tile/bottomStyle/cargo/sand/false": 279,
+    "lower/cargo/sand/false/peach": 280,
+    "tile/bottomStyle/cargo/sand/true": 281,
+    "lower/cargo/sand/true/peach": 282,
+    "tile/bottomStyle/lava/blue/false": 283,
+    "lower/lava/blue/false/peach": 284,
+    "tile/bottomStyle/lava/blue/true": 285,
+    "lower/lava/blue/true/peach": 286,
+    "tile/bottomStyle/lava/brown/false": 287,
+    "lower/lava/brown/false/peach": 288,
+    "tile/bottomStyle/lava/brown/true": 289,
+    "lower/lava/brown/true/peach": 290,
+    "tile/bottomStyle/lava/moss/false": 291,
+    "lower/lava/moss/false/peach": 292,
+    "tile/bottomStyle/lava/moss/true": 293,
+    "lower/lava/moss/true/peach": 294,
+    "tile/bottomStyle/lava/slate/false": 295,
+    "lower/lava/slate/false/peach": 296,
+    "tile/bottomStyle/lava/slate/true": 297,
+    "lower/lava/slate/true/peach": 298,
+    "tile/bottomStyle/lava/sand/false": 299,
+    "lower/lava/sand/false/peach": 300,
+    "tile/bottomStyle/lava/sand/true": 301,
+    "lower/lava/sand/true/peach": 302,
+    "shoes/wraps": 303,
+    "shoes/boots": 304,
+    "shoes/sneakers": 305,
+    "shoes/lava": 306,
+    "shoes/frog": 307,
+    "shoes/slippers": 308,
+    "trail/top": 309,
+    "tile/trail/top": 310,
+    "trail/bottom": 311,
+    "tile/trail/bottom": 312,
+    "trail/shoes": 313,
+    "tile/trail/shoes": 314,
+    "stick": 315
+  }
+}

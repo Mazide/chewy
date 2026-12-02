@@ -96,12 +96,12 @@ test('camp defaults migrate old backpack previews and retain hand edits', () => 
     };
     const oldCamp = { [key]: Object.fromEntries(Object.entries(previousCampFrames).map(([id, frame]) => [id, oldFramePlacement(id, frame)])) };
     const original = mergeOwnerCampPlacements(oldCamp)[key];
-    for (const id of ['workshop', 'hero', 'garden', 'pet', 'fuel']) assert.deepEqual(original[id], oldCamp[key][id]);
-    for (const id of ['provisions', 'log']) assert.deepEqual(original[id], preset[key][id]);
+    for (const id of ['workshop', 'garden']) assert.deepEqual(original[id], oldCamp[key][id]);
+    for (const id of ['hero', 'pet', 'fuel', 'provisions', 'log']) assert.deepEqual(original[id], preset[key][id]);
     oldCamp[key].garden[0] += 5;
     const withHandEdit = mergeOwnerCampPlacements(oldCamp)[key];
     assert.deepEqual(withHandEdit.garden, oldCamp[key].garden);
-    assert.deepEqual(withHandEdit.hero, oldCamp[key].hero);
+    assert.deepEqual(withHandEdit.hero, preset[key].hero);
     const frontBag = { [key]: { provisions: oldFramePlacement('provisions', [218, 589, 72, 86.4]), log: [3, 4, 1] } };
     const tentBag = mergeOwnerCampPlacements(frontBag)[key];
     assert.deepEqual(tentBag.provisions, preset[key].provisions);
@@ -114,10 +114,10 @@ test('camp defaults migrate old backpack previews and retain hand edits', () => 
 test('owner composition is restored from saved assistant layouts without losing hand edits', () => {
   const originalFrames = {
     workshop: [-161.40618, 160.895096, 390, 268.705124],
-    hero: [106.98831, 227.36516, 112.48185, 243.026424],
+    hero: [137, 230, 112.48185, 243.026424],
     garden: [245.04948, 374.54188, 130.83876, 80.401972],
-    pet: [25.79031, 424.448444, 69.69027, 98.155512],
-    fuel: [85.02039, 522.837744, 235.87551, 109.979108],
+    pet: [35, 425, 69.69027, 98.155512],
+    fuel: [105, 511, 235.87551, 109.979108],
     log: [195, 531, 134, 61.416666666666664],
     provisions: [27, 345, 76, 91.2],
   };

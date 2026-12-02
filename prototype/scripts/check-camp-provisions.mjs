@@ -37,8 +37,7 @@ try {
   await page.clock.install({ time: new Date('2026-11-02T12:00:00Z') });
   await page.goto(url); await waitForSession(page);
   await stage('resting'); await contributions(empty);
-  assert.equal(await page.locator('.sandbox-phone [data-scene-object="log"]').count(), 1);
-  assert.equal(await page.locator('.sandbox-phone [data-scene-object="log"]').getAttribute('data-camp-component'), null);
+  assert.equal(await page.locator('.sandbox-phone [data-scene-object="log"]').count(), 0);
   assert.equal(await bag().getAttribute('data-camp-component'), 'carbs');
   assert.equal(await page.locator('[data-scene-object="fuel"]').getAttribute('data-camp-component'), 'fats');
   assert.equal(await page.locator('.sandbox-phone [data-scene-object="light"]').count(), 0);
@@ -106,14 +105,12 @@ try {
   const afterMove = await placements();
   assert.equal(afterMove.provisions[0], beforeMove.provisions[0] + 2);
   assert.deepEqual(afterMove.backpack, beforeMove.backpack);
-  const movableLog = page.getByRole('button', { name: 'Переместить: Бревно. Можно двигать стрелками.', exact: true });
-  await movableLog.press('ArrowLeft');
-  const afterLogMove = await placements();
-  assert.equal(afterLogMove.log[0], beforeMove.log[0] - 2);
-  assert.deepEqual(afterLogMove.provisions, afterMove.provisions);
+  assert.equal(await page.locator('[data-scene-object="log"], .camp-log').count(), 0);
+  assert.equal(await page.getByRole('button', { name: /Бревно/ }).count(), 0);
+  assert.equal(await page.getByRole('checkbox', { name: /Бревно/ }).count(), 0);
   await page.reload(); await movableBag.waitFor();
   assert.deepEqual((await placements()).provisions, afterMove.provisions);
-  assert.deepEqual((await placements()).log, afterLogMove.log);
+  assert.equal(await page.locator('[data-scene-object="log"]').count(), 0);
   await page.getByLabel('Наполнение припасов', { exact: false }).selectOption('extra');
   await stage('extra');
   await button('Сбросить этот экран').click();

@@ -5,7 +5,7 @@
 пока не подключены; правила наград и утверждённые продуктовые пороги не меняются.
 Схема наблюдений и промпт — технический черновик, качество распознавания ещё не измерено.
 Обоснование архитектуры и кандидаты API сохранены в
-[FOOD_ANALYSIS_ARCHITECTURE](../docs/FOOD_ANALYSIS_ARCHITECTURE.md); статус — в TODO.
+[FOOD_ANALYSIS_ARCHITECTURE](../docs/FOOD_ANALYSIS_ARCHITECTURE.md); статус — в [STATUS](../docs/STATUS.md).
 
 ## Запуск
 

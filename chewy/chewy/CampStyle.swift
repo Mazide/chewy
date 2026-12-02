@@ -1,0 +1,155 @@
+import SwiftUI
+
+extension Color {
+    static let campPaper = Color(red: 0.966, green: 0.932, blue: 0.839)
+    static let campCard = Color(red: 1, green: 0.969, blue: 0.874)
+    static let campPine = Color(red: 0.145, green: 0.306, blue: 0.239)
+    static let campInk = Color(red: 0.22, green: 0.196, blue: 0.137)
+    static let campLine = Color(red: 0.80, green: 0.75, blue: 0.62)
+    static let campGold = Color(red: 0.96, green: 0.87, blue: 0.64)
+    static let campDark = Color(red: 0.11, green: 0.195, blue: 0.16)
+}
+
+extension View {
+    func campPanel(_ fill: Color = Color.campCard, radius: CGFloat = 13) -> some View {
+        background(fill, in: RoundedRectangle(cornerRadius: radius))
+            .overlay {
+                RoundedRectangle(cornerRadius: radius).strokeBorder(Color.campLine.opacity(0.85), lineWidth: 1)
+                    .allowsHitTesting(false)
+            }
+    }
+    func campHeading(_ size: CGFloat = 23) -> some View {
+        font(.custom("Georgia-Bold", size: size, relativeTo: .title3))
+    }
+}
+
+struct CampButton: View {
+    let title: String
+    var primary = false
+    var icon: String? = nil
+    var height: CGFloat = 47
+    var action: () -> Void
+    @Environment(\.isEnabled) private var enabled
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 7) {
+                if let icon { Art(icon).frame(width: 25, height: 25) }
+                Text(title).font(.subheadline.bold()).multilineTextAlignment(.center)
+            }
+            .padding(.horizontal, 8).frame(maxWidth: .infinity, minHeight: height)
+            .foregroundStyle(primary ? Color.campCard : Color.campInk)
+            .campPanel(primary ? Color.campPine : Color.campCard, radius: 11)
+        }.buttonStyle(.plain).opacity(enabled ? 1 : 0.48)
+    }
+}
+struct BackChip: View {
+    var label = "Назад"
+    var close = false
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Group { if close { Image(systemName: "xmark") } else { Art("icon-back").frame(width: 28, height: 28) } }
+                .font(.system(size: 18, weight: .medium)).frame(width: 44, height: 44)
+                .background(Color.campCard.opacity(0.93), in: Circle())
+                .overlay(Circle().strokeBorder(Color.campLine))
+        }.buttonStyle(.plain).accessibilityLabel(label)
+    }
+}
+struct PageHeader: View {
+    let title: String
+    var subtitle: String? = nil
+    var backLabel = "В лагерь"
+    var wallet = false
+    var action: () -> Void
+    var body: some View {
+        HStack(spacing: 12) {
+            BackChip(label: backLabel, action: action)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.title3.bold())
+                if let subtitle { Text(subtitle).font(.caption) }
+            }
+            Spacer()
+            if wallet { WalletChip() }
+        }.padding(.horizontal, 16).padding(.vertical, 7)
+    }
+}
+struct WalletChip: View {
+    @Environment(CampSession.self) private var session
+    var compact = false
+    @State private var explain = false
+    var body: some View {
+        Button {
+            explain = true
+        } label: {
+            VStack(spacing: 2) {
+                Text(CampCalendar.coins(session.save.coins)).font(.subheadline.bold())
+                if !compact { Text("×\(session.multiplierText) за регулярность").font(.caption2) }
+            }.padding(.horizontal, 10).frame(minHeight: 44)
+                .foregroundStyle(compact ? Color.campGold : Color.campInk)
+                .campPanel(compact ? Color.campDark.opacity(0.85) : Color.campCard.opacity(0.94), radius: 11)
+        }.buttonStyle(.plain)
+            .alert("Монеты за регулярность", isPresented: $explain) {
+                Button("Понятно") {}
+            } message: {
+                Text(
+                    "Первое фото каждой новой записи сразу приносит монеты. Множитель растёт, когда ты добавляешь еду в разные дни. После долгого перерыва он постепенно снижается. Монеты, вещи и пройденный путь остаются с тобой."
+                )
+            }
+    }
+}
+struct Art: View {
+    let name: String
+    init(_ name: String) { self.name = name }
+    var body: some View { Image(decorative: name).resizable().scaledToFit() }
+}
+struct DishPhoto: View {
+    let key: String
+    var body: some View {
+        GeometryReader { g in
+            Image(decorative: "dish-" + key).resizable().scaledToFill().frame(
+                width: g.size.width, height: g.size.height
+            ).clipped()
+        }
+    }
+}
+struct PhotoPrint: View {
+    let key: String
+    var size: CGFloat = 50
+    var body: some View {
+        DishPhoto(key: key).frame(width: size, height: size)
+            .padding(3).background(Color.campCard).overlay(Rectangle().strokeBorder(Color.campLine))
+            .rotationEffect(.degrees(-3))
+    }
+}
+struct GardenArt: View {
+    let id: String
+
+    static func aspectRatio(_ id: String) -> CGFloat {
+        let name = id == "garden-lush" ? id : "garden-flowers"
+        guard let size = UIImage(named: name)?.size else { return 1 }
+        return (id == "garden-bloom" ? 2 : 1) * size.width / size.height
+    }
+    var body: some View {
+        if id == "garden-bloom" {
+            HStack(spacing: -10) {
+                Art("garden-flowers")
+                Art("garden-flowers").scaleEffect(x: -1)
+            }
+        } else {
+            Art(id == "flowers" ? "garden-flowers" : id)
+        }
+    }
+}
+
+struct PhotoStack: View {
+    let photos: [String]
+    let size: CGFloat
+    var body: some View {
+        ZStack {
+            if photos.count > 1 {
+                PhotoPrint(key: photos[1], size: size).rotationEffect(.degrees(9)).offset(x: 3, y: -2)
+            }
+            if let cover = photos.first { PhotoPrint(key: cover, size: size) }
+        }.padding(2)
+    }
+}

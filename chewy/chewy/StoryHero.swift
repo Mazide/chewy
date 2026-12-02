@@ -1,0 +1,186 @@
+import SwiftUI
+
+struct MirrorCatalog: Decodable {
+    let options: [String: [[String]]]
+    let categories: [[String]]
+    let defaults: [String: String]
+    let pages: [String: Int]
+
+    static let shared: Self = {
+        guard let url = Bundle.main.url(forResource: "MirrorCatalog", withExtension: "json"),
+            let data = try? Data(contentsOf: url),
+            let catalog = try? JSONDecoder().decode(Self.self, from: data)
+        else { preconditionFailure("Missing mirror catalogue") }
+        return catalog
+    }()
+}
+
+extension CampSave {
+    // Older native sessions stored translated labels. Resolve them once when reading the profile.
+    var mirrorChoices: [String: String] {
+        let catalog = MirrorCatalog.shared
+        var result = catalog.defaults
+        let legacy = ["skin": "Оттенок кожи", "hair": "Причёска", "shirt": "Рубашка", "trousers": "Брюки"]
+        if mirror["Пол"] == "Девочка" { result["base"] = "girl" }
+        for (field, old) in legacy {
+            if let choice = catalog.options[field]?.first(where: { $0[1] == mirror[old] }) { result[field] = choice[0] }
+        }
+        if equipment?["outfit"] == "outfit-trail" {
+            for field in ["topStyle", "bottomStyle", "shoes"] { result[field] = "trail" }
+        }
+        for field in result.keys {
+            guard let value = mirror[field] else { continue }
+            if catalog.options[field]?.contains(where: { $0[0] == value }) == true
+                || (["freckles", "moustache"].contains(field) && ["true", "false"].contains(value))
+                || (value == "trail" && owned.contains("outfit-trail")
+                    && ["topStyle", "bottomStyle", "shoes"].contains(field))
+            {
+                result[field] = value
+            }
+        }
+        return result
+    }
+
+    static func findingHat(_ route: String) -> String {
+        route == CampExploration.routes[0] ? "hat-bucket" : "hat-trail"
+    }
+    var wornHat: String {
+        exploration?.equipped.map(Self.findingHat) ?? equipment?["starterHat"] ?? "none"
+    }
+    mutating func wearHat(_ id: String) {
+        var findings = exploration ?? CampExploration()
+        findings.equipped = findings.found.first { Self.findingHat($0) == id }
+        exploration = findings
+        var gear = equipment ?? [:]
+        gear["starterHat"] = ["hat-cap", "hat-beanie"].contains(id) ? id : nil
+        equipment = gear
+    }
+}
+
+// Each PDF page contains an original vector component. All figure layers use
+// the same 506 × 1060 artboard, while tile pages keep their authored crop.
+struct MirrorVector: View {
+    let keys: [String]
+    var viewport: CGRect?
+    private static let document: CGPDFDocument = {
+        guard let url = Bundle.main.url(forResource: "MirrorLayers", withExtension: "pdf"),
+            let doc = CGPDFDocument(url as CFURL)
+        else { preconditionFailure("Missing mirror vectors") }
+        return doc
+    }()
+
+    var body: some View {
+        let pages = keys.map { key -> CGPDFPage in
+            guard let id = MirrorCatalog.shared.pages[key], let page = Self.document.page(at: id)
+            else { preconditionFailure("Missing mirror layer: " + key) }
+            return page
+        }
+        let box = viewport ?? pages[0].getBoxRect(.mediaBox)
+        Canvas { context, size in
+            context.withCGContext { cg in
+                cg.scaleBy(x: size.width / box.width, y: size.height / box.height)
+                cg.translateBy(x: -box.minX, y: -box.minY)
+                for page in pages {
+                    cg.saveGState()
+                    cg.translateBy(x: 0, y: page.getBoxRect(.mediaBox).height)
+                    cg.scaleBy(x: 1, y: -1)
+                    cg.drawPDFPage(page)
+                    cg.restoreGState()
+                }
+            }
+        }.aspectRatio(box.width / box.height, contentMode: .fit).clipped()
+    }
+}
+
+struct StoryHero: View {
+    static let aspect: CGFloat = 506 / 1060
+    let look: [String: String]
+    let hat: String
+    let stick: Bool
+    var portrait = false
+    private var animated = false
+
+    init(_ save: CampSave, tryingHat: String? = nil, animated: Bool = false) {
+        self.animated = animated
+        look = save.mirrorChoices
+        hat = tryingHat.map(CampSave.findingHat) ?? save.wornHat
+        stick = save.equipment?["prop"] == "prop-stick"
+    }
+    init(look: [String: String], hat: String, stick: Bool, portrait: Bool) {
+        self.look = look
+        self.hat = hat
+        self.stick = stick
+        self.portrait = portrait
+    }
+
+    // The exported pages include the upper group's SVG translation (-1, -6.5).
+    // Breathing pivots at 50%, 59% of the artboard; blinking pivots at the eyes' center.
+    nonisolated private static let breathOrigin = UnitPoint(x: 252 / 506, y: 618.9 / 1060)
+    nonisolated private static let eyeCenter = UnitPoint(x: 252 / 506, y: 211.5 / 1060)
+
+    var body: some View {
+        let base = look["base"]!
+        let skin = look["skin"]!
+        let shirt = look["shirt"]!
+        let trousers = look["trousers"]!
+        let top = look["topStyle"]!
+        let bottom = look["bottomStyle"]!
+        let shoes = look["shoes"]!
+        let low = ["sneakers", "slippers"].contains(shoes)
+        let head = [look["hair"]!, skin, hat == "none" ? "bare" : "hat"].joined(separator: "/")
+        let dark = ["brown", "deep"].contains(skin)
+        let lower = [
+            bottom == "trail"
+                ? "trail/bottom" : "lower/\(bottom)/\(trousers)/\(low)/\(bottom == "shorts" ? skin : "peach")",
+            shoes == "trail" ? "trail/shoes" : "shoes/" + shoes,
+        ]
+        let upper = [
+            top == "trail" ? "trail/top" : "upper/\(top)/\(base)/\(shirt)",
+            stick ? "stick" : nil, "hands/\(base)/\(skin)", "neck/" + head,
+            top == "sweater" ? "collar/" + shirt : nil, "fringe/" + head,
+        ].compactMap { $0 }
+        let eyes = ["eyes/" + skin]
+        let features = [
+            "smile/" + skin,
+            look["freckles"] == "true" ? "detail/freckles/\(dark)" : nil,
+            look["moustache"] == "true" ? "detail/moustache/\(dark)" : nil,
+            look["eyewear"] == "none" ? nil : "glasses/" + look["eyewear"]!,
+            hat == "none" ? nil : "hat/" + hat,
+        ].compactMap { $0 }
+
+        Group {
+            if animated {
+                ZStack {
+                    MirrorVector(keys: lower)
+                    ZStack {
+                        MirrorVector(keys: upper)
+                        MirrorVector(keys: eyes)
+                            .keyframeAnimator(initialValue: CGFloat(1)) { content, scale in
+                                content.scaleEffect(x: 1, y: scale, anchor: Self.eyeCenter)
+                            } keyframes: { _ in
+                                KeyframeTrack {
+                                    LinearKeyframe(1, duration: 5.3 * 0.86)
+                                    LinearKeyframe(0.09, duration: 5.3 * 0.025)
+                                    LinearKeyframe(1, duration: 5.3 * 0.025)
+                                    LinearKeyframe(1, duration: 5.3 * 0.09)
+                                }
+                            }
+                        MirrorVector(keys: features)
+                    }.keyframeAnimator(initialValue: CGFloat(0)) { content, breath in
+                        content.scaleEffect(x: 1 + 0.008 * breath, y: 1 + 0.01 * breath, anchor: Self.breathOrigin)
+                    } keyframes: { _ in
+                        KeyframeTrack {
+                            LinearKeyframe(1, duration: 2, timingCurve: .easeInOut)
+                            LinearKeyframe(0, duration: 2, timingCurve: .easeInOut)
+                        }
+                    }
+                }.aspectRatio(Self.aspect, contentMode: .fit)
+            } else {
+                MirrorVector(
+                    keys: lower + upper + eyes + features,
+                    viewport: portrait ? CGRect(x: -12, y: -29, width: 528, height: 398) : nil)
+            }
+        }
+        .accessibilityElement(children: .ignore).accessibilityLabel("Чуви").accessibilityAddTraits(.isImage)
+    }
+}

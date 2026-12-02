@@ -19,7 +19,6 @@ import { CampSupplyMoment } from './CampSupplyMoment.jsx';
 import { WorldLighting } from './WorldLighting.jsx';
 import { CAMP_GROWTH_STAGES, campGrowthLayers } from './camp-growth.js';
 import { CampProvisions } from './CampProvisions.jsx';
-import { CampLog } from './CampLog.jsx';
 import { PROVISION_STAGES } from './camp-provisions.js';
 import { RiveCampObject } from './RiveCampObject.jsx';
 import { CAMP_DAILY_OBJECTS, dailyCampObjectFrame } from './camp-daily-states.js';
@@ -51,7 +50,7 @@ export function CampSandbox({ appLayout = false, initialDevice = 'standard', ini
   const [localProvisionsPreview, setLocalProvisionsPreview] = useState('auto');
   const requestedProvisionsStage = provisionsPreview ?? localProvisionsPreview;
   const provisionsStage = PROVISION_STAGES[requestedProvisionsStage] ? requestedProvisionsStage : dailyContributions?.carbs ? 'first' : 'resting';
-  const layers = growth ? [...SANDBOX_LAYERS.filter(layer => !['tent', 'fire', 'kettle'].includes(layer.id)), ...campGrowthLayers(stage)] : SANDBOX_LAYERS;
+  const layers = growth ? [...SANDBOX_LAYERS.filter(layer => !['tent', 'fire', 'kettle'].includes(layer.id)), ...campGrowthLayers(stage).filter(layer => layer.id !== 'log')] : SANDBOX_LAYERS;
   const journal = foodPresentation === 'journal';
   const inlineFood = foodLayout === 'inline';
   const separateFood = foodLayout === 'separate';
@@ -94,7 +93,7 @@ export function CampSandbox({ appLayout = false, initialDevice = 'standard', ini
   const locationStage = located && located.states[dailyStages?.[located.metric]];
   const dismissLocation = () => { onDismissLocation(); phone.current?.querySelector('.food-journal-summary')?.focus({ preventScroll: true }); };
   const background = layers.find((layer) => layer.id === 'background');
-  const objects = layout.objects.filter((object) => object.id !== 'light' && !hidden.includes(object.id)).map(object => {
+  const objects = layout.objects.filter((object) => object.id !== 'light' && layers.some(layer => layer.id === object.id) && !hidden.includes(object.id)).map(object => {
     const component = dailyStages && growth && !blocks ? CAMP_DAILY_OBJECTS.find(item => item.zone === object.id) : null;
     // Existing purchased garden artwork remains usable until its own Rive skins exist.
     const appearance = object.id === 'garden' ? objectReplacements.garden?.props.appearance ?? 'garden-base' : null;
@@ -207,7 +206,7 @@ export function CampSandbox({ appLayout = false, initialDevice = 'standard', ini
           return <div key={object.id} className={`sandbox-layer sandbox-world-object${selected === object.id ? ' sandbox-layer-selected' : ''}`} style={viewportFrame(object.frame, device)} {...movableProps(object.id)} data-scene-object={object.id} data-meal-highlight={appLayout && metric && supplyMoment?.metric === metric || undefined} data-daily-contribution={contribution} data-camp-component={metric} data-daily-stage={dailyStages?.[metric]} role={editing ? 'button' : contribution ? 'group' : undefined} tabIndex={editing ? 0 : undefined} aria-label={editing ? `Переместить: ${layer.label}. Можно двигать стрелками.` : contribution ? component ? `${component.name}: ${component.states[dailyStages[metric]]}` : `${layer.label}: вклад за сегодня ${contribution === 'present' ? 'есть' : 'пока не подтверждён'}` : undefined}>
             {component ? <div className="camp-daily-garden" data-garden-appearance={object.id === 'garden' ? 'garden-base' : undefined}>
               <RiveCampObject component={component} label={`${component.name}: ${component.states[dailyStages[metric]]}`} stage={dailyStages[metric]} paused={editing} />
-            </div> : !blocks && object.id === 'log' ? <CampLog /> : !blocks && object.id === 'provisions' ? <CampProvisions stage={provisionsStage} paused={editing} /> : !blocks && motionVariants[VARIANT_SLOTS[object.id]] ? <VariantMotion slug={motionVariants[VARIANT_SLOTS[object.id]]} paused={editing} /> : (!blocks && growth && ['workshop', 'fuel', 'light'].includes(object.id)) ? <CampGrowthMotion kind={object.id} stage={stage} lantern={animatedLantern} paused={editing} /> : objectReplacements[object.id] || (blocks ? <div className={`sandbox-block sandbox-block-${object.id}`}><span>{({ hero: 'Герой', tent: 'Палатка', fire: 'Костёр', kettle: 'Чайник', pet: 'Пёс', workshop: 'Обустройство', provisions: 'Припасы', log: 'Бревно', fuel: 'Очаг', light: 'Свет', garden: 'Сад' })[object.id]}</span>{object.id === 'hero' && <small>главный акцент</small>}</div> : object.id === 'tent' ? <div className="sandbox-sprite-crop"><CampSprite kind="tent" paused={editing} /></div> : <div className="sandbox-sprite-crop"><img src={layer.src} alt={layer.label} style={croppedImageStyle(object.id, layer.bounds ?? imageBounds[object.id])} draggable="false" /></div>)}
+            </div> : !blocks && object.id === 'provisions' ? <CampProvisions stage={provisionsStage} paused={editing} /> : !blocks && motionVariants[VARIANT_SLOTS[object.id]] ? <VariantMotion slug={motionVariants[VARIANT_SLOTS[object.id]]} paused={editing} /> : (!blocks && growth && ['workshop', 'fuel', 'light'].includes(object.id)) ? <CampGrowthMotion kind={object.id} stage={stage} lantern={animatedLantern} paused={editing} /> : objectReplacements[object.id] || (blocks ? <div className={`sandbox-block sandbox-block-${object.id}`}><span>{({ hero: 'Герой', tent: 'Палатка', fire: 'Костёр', kettle: 'Чайник', pet: 'Пёс', workshop: 'Обустройство', provisions: 'Припасы', fuel: 'Очаг', light: 'Свет', garden: 'Сад' })[object.id]}</span>{object.id === 'hero' && <small>главный акцент</small>}</div> : object.id === 'tent' ? <div className="sandbox-sprite-crop"><CampSprite kind="tent" paused={editing} /></div> : <div className="sandbox-sprite-crop"><img src={layer.src} alt={layer.label} style={croppedImageStyle(object.id, layer.bounds ?? imageBounds[object.id])} draggable="false" /></div>)}
             {growth && !blocks && !bounds && showZoneLabels && metric && layer.bounds && <span className="sandbox-zone-label">{layer.label}</span>}
             {!blocks && grounded && object.grass.map((frame, index) => <GroundGrass key={index} frame={frame} object={object} />)}
             {bounds && <>{!blocks && <span className="sandbox-bound-label">{layer.label}</span>}<span className="sandbox-ground-anchor" /></>}
@@ -256,7 +255,7 @@ export function CampSandbox({ appLayout = false, initialDevice = 'standard', ini
         <p className="sandbox-footnote">Размеры телефонов — контрольные макеты. Боковые кнопки и «Добавить еду» открывают соответствующий экран скелета для пробы нажатия. Арт и размещение ещё на ревью.</p>
       </aside>
     </div>
-    {!blocks && <details className="sandbox-asset-gallery"><summary>Отдельные картинки · весь пробный набор</summary><div>{layers.map((layer) => <figure key={layer.id}><div>{layer.id === 'log' ? <span className="sandbox-gallery-crop" style={{ aspectRatio: '24 / 11' }}><CampLog /></span> : layer.id === 'provisions' ? <span className="sandbox-gallery-crop" style={{ aspectRatio: '5 / 6' }}><CampProvisions stage={provisionsStage} /></span> : layer.id === 'background' ? <img src={layer.src} alt={layer.label} loading="lazy" /> : <span className="sandbox-gallery-crop" style={{ aspectRatio: `${(layer.bounds ?? imageBounds[layer.id]).width} / ${(layer.bounds ?? imageBounds[layer.id]).height}` }}><img src={layer.src} alt={layer.label} style={croppedImageStyle(layer.id, layer.bounds ?? imageBounds[layer.id])} loading="lazy" /></span>}</div><figcaption>{layer.label}{layer.id === 'hero' ? ' · оригинал из архива' : ''}</figcaption></figure>)}</div></details>}
+    {!blocks && <details className="sandbox-asset-gallery"><summary>Отдельные картинки · весь пробный набор</summary><div>{layers.map((layer) => <figure key={layer.id}><div>{layer.id === 'provisions' ? <span className="sandbox-gallery-crop" style={{ aspectRatio: '5 / 6' }}><CampProvisions stage={provisionsStage} /></span> : layer.id === 'background' ? <img src={layer.src} alt={layer.label} loading="lazy" /> : <span className="sandbox-gallery-crop" style={{ aspectRatio: `${(layer.bounds ?? imageBounds[layer.id]).width} / ${(layer.bounds ?? imageBounds[layer.id]).height}` }}><img src={layer.src} alt={layer.label} style={croppedImageStyle(layer.id, layer.bounds ?? imageBounds[layer.id])} loading="lazy" /></span>}</div><figcaption>{layer.label}{layer.id === 'hero' ? ' · оригинал из архива' : ''}</figcaption></figure>)}</div></details>}
     {preview && <ScreenPreview key={preview} screen={preview} onClose={() => setPreview(null)} />}
   </section>;
 }

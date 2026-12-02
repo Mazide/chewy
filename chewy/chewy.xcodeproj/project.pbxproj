@@ -7,15 +7,18 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C00800000000000000000001 /* RiveRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = C00800000000000000000002 /* RiveRuntime */; };
 		D677C9032F4B6BE000A60533 /* SpriteKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D677C9022F4B6BDF00A60533 /* SpriteKit.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		C00900000000000000000002 = { isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = chewyUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		D677C8BD2F49FDA700A60533 /* chewy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = chewy.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D677C9022F4B6BDF00A60533 /* SpriteKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SpriteKit.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk/System/Library/Frameworks/SpriteKit.framework; sourceTree = DEVELOPER_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		C00900000000000000000001 = { isa = PBXFileSystemSynchronizedRootGroup; path = chewyUITests; sourceTree = "<group>"; };
 		D677C8BF2F49FDA700A60533 /* chewy */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = chewy;
@@ -24,10 +27,12 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		C00900000000000000000005 = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		D677C8BA2F49FDA700A60533 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C00800000000000000000001 /* RiveRuntime in Frameworks */,
 				D677C9032F4B6BE000A60533 /* SpriteKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -38,6 +43,7 @@
 		D677C8B42F49FDA700A60533 = {
 			isa = PBXGroup;
 			children = (
+				C00900000000000000000001 /* chewyUITests */,
 				D677C8BF2F49FDA700A60533 /* chewy */,
 				D677C9012F4B6BD800A60533 /* Frameworks */,
 				D677C8BE2F49FDA700A60533 /* Products */,
@@ -47,6 +53,7 @@
 		D677C8BE2F49FDA700A60533 /* Products */ = {
 			isa = PBXGroup;
 			children = (
+				C00900000000000000000002 /* chewyUITests.xctest */,
 				D677C8BD2F49FDA700A60533 /* chewy.app */,
 			);
 			name = Products;
@@ -63,6 +70,7 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		C00900000000000000000000 = { isa = PBXNativeTarget; buildConfigurationList = C00900000000000000000008; buildPhases = (C00900000000000000000003, C00900000000000000000005, C00900000000000000000004); buildRules = (); dependencies = (C00900000000000000000006); fileSystemSynchronizedGroups = (C00900000000000000000001); name = chewyUITests; productName = chewyUITests; productReference = C00900000000000000000002; productType = "com.apple.product-type.bundle.ui-testing"; };
 		D677C8BC2F49FDA700A60533 /* chewy */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = D677C8CA2F49FDA900A60533 /* Build configuration list for PBXNativeTarget "chewy" */;
@@ -80,12 +88,29 @@
 			);
 			name = chewy;
 			packageProductDependencies = (
+				C00800000000000000000002 /* RiveRuntime */,
 			);
 			productName = chewy;
 			productReference = D677C8BD2F49FDA700A60533 /* chewy.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		C00800000000000000000003 /* rive-ios */ = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/rive-app/rive-ios.git"; requirement = {kind = exactVersion; version = 6.31.0; }; };
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		C00800000000000000000002 /* RiveRuntime */ = {isa = XCSwiftPackageProductDependency; package = C00800000000000000000003 /* rive-ios */; productName = RiveRuntime; };
+/* End XCSwiftPackageProductDependency section */
+
+/* Begin PBXContainerItemProxy section */
+		C00900000000000000000007 = { isa = PBXContainerItemProxy; containerPortal = D677C8B52F49FDA700A60533; proxyType = 1; remoteGlobalIDString = D677C8BC2F49FDA700A60533; remoteInfo = chewy; };
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXTargetDependency section */
+		C00900000000000000000006 = { isa = PBXTargetDependency; target = D677C8BC2F49FDA700A60533; targetProxy = C00900000000000000000007; };
+/* End PBXTargetDependency section */
 
 /* Begin PBXProject section */
 		D677C8B52F49FDA700A60533 /* Project object */ = {
@@ -109,17 +134,20 @@
 			);
 			mainGroup = D677C8B42F49FDA700A60533;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (C00800000000000000000003 /* rive-ios */);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = D677C8BE2F49FDA700A60533 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
+				C00900000000000000000000 /* chewyUITests */,
 				D677C8BC2F49FDA700A60533 /* chewy */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		C00900000000000000000004 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		D677C8BB2F49FDA700A60533 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -130,6 +158,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		C00900000000000000000003 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		D677C8B92F49FDA700A60533 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -140,6 +169,8 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
+		C00900000000000000000010 = { isa = XCBuildConfiguration; buildSettings = { CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = 3E6P6Z2C4R; GENERATE_INFOPLIST_FILE = YES; IPHONEOS_DEPLOYMENT_TARGET = 26.2; PRODUCT_BUNDLE_IDENTIFIER = looseconfetti.chewy.uitests; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; TEST_TARGET_NAME = chewy; }; name = Release; };
+		C00900000000000000000009 = { isa = XCBuildConfiguration; buildSettings = { CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = 3E6P6Z2C4R; GENERATE_INFOPLIST_FILE = YES; IPHONEOS_DEPLOYMENT_TARGET = 26.2; PRODUCT_BUNDLE_IDENTIFIER = looseconfetti.chewy.uitests; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; TEST_TARGET_NAME = chewy; }; name = Debug; };
 		D677C8C82F49FDA900A60533 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -359,6 +390,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		C00900000000000000000008 = { isa = XCConfigurationList; buildConfigurations = (C00900000000000000000009, C00900000000000000000010); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 		D677C8B82F49FDA700A60533 /* Build configuration list for PBXProject "chewy" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

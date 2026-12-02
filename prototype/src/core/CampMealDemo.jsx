@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RiveCampObject } from './RiveCampObject.jsx';
-import { CampLog } from './CampLog.jsx';
 import { VariantMotion, VARIANT_DEFAULTS } from './VariantMotion.jsx';
 import { WorldLighting } from './WorldLighting.jsx';
 import { SANDBOX_LAYERS } from './sandbox-assets.js';
@@ -52,7 +51,7 @@ export function CampMealDemo() {
 
   const layout = useMemo(() => {
     const source = moveSandboxLayout(getSandboxLayout(device, { foodLayout: 'separate', growthStage: 'initial' }), getOwnerCampPlacements()[deviceKey]);
-    const objects = source.objects.filter(item => ['hero', 'pet', 'log'].includes(item.id));
+    const objects = source.objects.filter(item => ['hero', 'pet'].includes(item.id));
     for (const component of COMPONENTS) {
       const original = source.objects.find(item => item.id === component.zone);
       objects.push({ id: component.id, component, foot: original.foot, frame: dailyCampObjectFrame(original, component) });
@@ -85,7 +84,7 @@ export function CampMealDemo() {
           {object.component ? <>
             <RiveCampObject component={object.component} label={`${object.component.name}: ${object.component.states[stages[object.component.metric]]}`} stage={stages[object.component.metric]} paused={paused || reduced} retry={retry} onStatus={onStatus} />
             {pulse > 0 && <span key={`${session.day}-${pulse}`} className={`meal-camp-arrival${changed.includes(object.component.metric) ? ' meal-camp-arrival-strong' : ''}${paused || reduced ? ' meal-camp-arrival-still' : ''}`} aria-hidden="true" />}
-          </> : object.id === 'hero' ? <div className="meal-camp-crop"><img src={SANDBOX_LAYERS.find(item => item.id === 'hero').src} alt="Чуви" style={croppedImageStyle('hero')} draggable="false" /></div> : object.id === 'pet' ? <VariantMotion slug={VARIANT_DEFAULTS.pet} paused={paused || reduced} /> : <CampLog />}
+          </> : object.id === 'hero' ? <div className="meal-camp-crop"><img src={SANDBOX_LAYERS.find(item => item.id === 'hero').src} alt="Чуви" style={croppedImageStyle('hero')} draggable="false" /></div> : <VariantMotion slug={VARIANT_DEFAULTS.pet} paused={paused || reduced} />}
         </div>)}
         <div className="meal-camp-bottom">
           <div className="meal-camp-today"><div><strong>Сегодня</strong><span>{count ? `${count} ${mealWord(count)}` : 'Новый день в лагере'}</span></div><div className="meal-camp-plates" aria-hidden="true">{Array.from({ length: Math.min(3, Math.max(1, count)) }, (_, index) => <Plate key={index} filled={count > index} />)}{count > 3 && <span>+{count - 3}</span>}</div></div>

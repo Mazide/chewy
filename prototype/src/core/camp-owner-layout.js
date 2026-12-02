@@ -43,9 +43,12 @@ const LEGACY_FRAMES = {
 };
 
 
-// Restore the owner's layout; keep the added backpack by the tent and log by the fire.
+// Default composition in the 390 × 844 reference viewport.
 const FRAMES = {
   ...LEGACY_FRAMES,
+  hero: [137, 230, ...LEGACY_FRAMES.hero.slice(2)],
+  pet: [35, 425, ...LEGACY_FRAMES.pet.slice(2)],
+  fuel: [105, 511, ...LEGACY_FRAMES.fuel.slice(2)],
   provisions: [27, 345, 76, 91.2],
 };
 
@@ -104,6 +107,9 @@ export function mergeOwnerCampPlacements(saved) {
     const bag = saved[key]?.provisions;
     for (const id of ['workshop', 'hero', 'garden', 'pet', 'fuel', 'log', 'provisions']) {
       if (samePlacement(saved[key]?.[id], recomposedCamp[key][id])) placements[id] = preset[key][id];
+    }
+    for (const id of ['hero', 'pet', 'fuel']) {
+      if (samePlacement(saved[key]?.[id], previous[key][id])) placements[id] = preset[key][id];
     }
     if (!saved[key]?.log && samePlacement(bag, previous[key].provisions)) {
       placements.provisions = preset[key].provisions;
