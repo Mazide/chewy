@@ -48,7 +48,8 @@ function assessDemoMeal(meal) {
   // An edited dish must not inherit an assessment merely because its photo stayed the same.
   if (!example || !example.names.includes(meal?.name)) return UNKNOWN;
   // Explicit authored clarification, not an ingredient parser or photo inference.
-  if (key === 'meal' && notes === 'С оливковым маслом') return {
+  const oilClarifications = ['с оливковым маслом', 'в салате было оливковое масло', 'заправил оливковым маслом', 'заправила оливковым маслом'];
+  if (key === 'meal' && oilClarifications.includes(notes.toLocaleLowerCase('ru').replace(/[.!]$/, ''))) return {
     ...example, qualities: [...example.qualities, 'Оливковое масло'],
     supplies: { ...example.supplies, fats: [30, 'оливковое масло'] },
   };

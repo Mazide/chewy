@@ -1,37 +1,223 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-const browser=await chromium.launch({headless:true});
-const page=await browser.newPage({viewport:{width:1150,height:1100},reducedMotion:'reduce'});
-const errors=[]; page.on('pageerror',e=>errors.push(e.message));
-const origin=process.argv[2]??'http://localhost:6006';
-const open=async(id='core-sandbox--welcome')=>page.goto(`${origin}/iframe.html?id=${id}&viewMode=story`);
-const b=name=>page.getByRole('button',{name,exact:true});
-const saved=()=>page.evaluate(()=>localStorage.getItem('chewy.demo-session.v1'));
-const fit=async()=>{const p=page.locator('.study-phone');assert.ok(await p.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1));const f=await p.boundingBox();for(const control of await page.locator('.onboarding-nav button').all()){const r=await control.boundingBox();assert.ok(r.x>=f.x && r.x+r.width<=f.x+f.width,'navigation stays in phone');}const a=await page.locator('.onboarding-actions .study-primary').boundingBox();assert.ok(a.y+a.height<=f.y+f.height-10,'primary action clears the home indicator');};
+import { DEMO_STORAGE_KEY, ONBOARDING_STORAGE_KEY } from '../src/core/demo-session.js';
+import { waitForSession } from './lib/session-ui.mjs';
+
+const origin = process.argv[2] ?? 'http://localhost:6006';
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1150, height: 1100 }, reducedMotion: 'reduce', timezoneId: 'Europe/London' });
+page.setDefaultTimeout(10000);
+const errors = [];
+page.on('pageerror', error => errors.push(error.message));
+
+const open = id => page.goto(origin + '/iframe.html?id=' + id + '&viewMode=story');
+const button = name => page.getByRole('button', { name, exact: true });
+const tap = name => button(name).click();
+const heading = name => page.getByRole('heading', { name, exact: true });
+const read = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)), ONBOARDING_STORAGE_KEY);
+const readMain = () => page.evaluate(key => localStorage.getItem(key), DEMO_STORAGE_KEY);
+const invite = page.getByRole('region', { name: 'Первое фото еды' });
+const reminders = page.getByRole('region', { name: 'Напоминания о фото' });
+const reminderTap = name => reminders.getByRole('button', { name, exact: true }).click();
+const reminderTime = reminders.getByLabel('Когда напомнить о фото?');
+const today = () => tap('Открыть дневник еды за сегодня');
+const closeToday = () => tap('Свернуть дневник');
+
+async function inspector() {
+  if (await button('Инструменты пробы').isVisible()) await tap('Инструменты пробы');
+}
+
+async function reset() {
+  await inspector();
+  await tap('Начать знакомство заново');
+  await tap('Сбросить и начать заново');
+  await button('Попробовать на примере').waitFor();
+}
+
+async function introFits() {
+  const phone = page.locator('.study-phone');
+  const primary = phone.locator('.intro-story-footer .study-primary');
+  assert.ok(await phone.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1));
+  const frame = await phone.boundingBox();
+  const action = await primary.boundingBox();
+  assert.ok(action.y >= frame.y && action.y + action.height <= frame.y + frame.height - 5, 'primary action clears the home indicator');
+  assert.ok(action.x >= frame.x && action.x + action.width <= frame.x + frame.width, 'primary action fits phone width');
+}
+
+async function complete() {
+  await inspector();
+  await tap('Завершить анализ');
+}
+
+async function galleryMeal(label, title) {
+  await tap('Добавить еду');
+  await tap('Галерея');
+  await tap('Выбрать фото: ' + label);
+  await tap('Добавить фото · 1');
+  await page.getByText('По этим снимкам разберём состав блюда.', { exact: true }).waitFor();
+  await tap('Сохранить и разобрать');
+  await complete();
+  await page.locator('.camp-ready-result button').click();
+  await heading(title).waitFor();
+}
+
 try {
- await open('core-sandbox--all-screens');await b('Добавить еду').waitFor();await open();await b('Попробовать на примере').waitFor();const baseline=await saved();
- for(const size of ['compact','standard','large']) {
-  await open();await b('Инструменты пробы').click();await page.getByLabel('Размер телефона').selectOption(size);await fit();
-  await page.locator('.study-phone').screenshot({path:`/tmp/chewy-draft-hello-${size}.png`});
-  await b('Попробовать на примере').click();await fit();await b('Разобрать фото-пример').click();await fit();
-  await page.locator('.study-phone').screenshot({path:`/tmp/chewy-draft-result-${size}.png`});
-  await b('Назад').click();await b('Разобрать фото-пример').click();await b('К своему Чуви').click();
-  // Changing the footer action to submit must not submit the newly mounted form.
-  await page.getByRole('heading',{name:'Будем знакомы',exact:true}).waitFor();await fit();
-  await page.locator('.study-phone').screenshot({path:`/tmp/chewy-draft-mirror-${size}.png`});
-  await b('Изменить имя друга').click();await page.getByLabel('Имя друга').fill('Листик');
-  await b('Назад').click();await b('К своему Чуви').click();
-  assert.equal(await page.getByLabel('Имя друга').inputValue(),'Листик');
-  await page.getByLabel('Имя друга').press('Enter');
-  await page.getByRole('region',{name:'Первое фото еды'}).waitFor();
-  await page.locator('.sandbox-phone').screenshot({path:`/tmp/chewy-draft-camp-${size}.png`});
-  assert.equal(await page.locator('.reward-wallet strong').innerText(),'0 монет');assert.equal(await saved(),baseline);
-  await b('Позже').click();await b('Открыть дневник еды за сегодня').click();
-  assert.equal(await page.getByRole('list',{name:'Еда сегодня'}).getByRole('listitem').count(),0);
- }
- for(const step of [0,1,2,3]) {await open();if(step>0)await b('Попробовать на примере').click();if(step>1)await b('Разобрать фото-пример').click();if(step>2)await b('К своему Чуви').click();await b('Сразу в лагерь').click();await page.getByRole('region',{name:'Первое фото еды'}).waitFor();assert.equal(await saved(),baseline);}
- await page.getByRole('region',{name:'Первое фото еды'}).getByRole('button',{name:'Добавить еду',exact:true}).click();
- await b('Сфотографировать еду').click();await b('Сохранить и разобрать').click();await b('Рюкзак').waitFor();assert.notEqual(await page.locator('.reward-wallet strong').innerText(),'0 монет');assert.equal(await saved(),baseline);
- await open('deferred-intro--original-welcome');await b('Покажи, как это работает').waitFor();assert.deepEqual(errors,[]);
- console.log('PASS draft: four chapters, three sizes, mirror/name/Enter, back/skip/later, empty camp, first food, isolation, preserved original');
-} finally {await browser.close();}
+  await page.clock.setFixedTime(new Date('2026-11-30T12:00:00Z'));
+  await open('core-sandbox--all-screens');
+  await waitForSession(page);
+  await open('core-sandbox--welcome');
+  await button('Попробовать на примере').waitFor();
+  const baseline = await readMain();
+  for (const size of ['compact', 'standard', 'large']) {
+    await reset();
+    await page.getByLabel('Размер телефона').selectOption(size);
+    await introFits();
+    await tap('Попробовать на примере');
+    await heading('Коснись нута').waitFor();
+    await introFits();
+    for (const [food, ingredient] of [['Гарнир', 'carbs'], ['Овощи', 'plants'], ['Нут', 'protein']]) {
+      await tap(food);
+      assert.equal(await button(food).getAttribute('aria-pressed'), 'true');
+      assert.equal((await read()).onboarding.ingredient, ingredient);
+      const drawings = page.locator('.intro-comparison-stage img');
+      assert.equal(await drawings.count(), 2);
+      await drawings.evaluateAll(images => Promise.all(images.map(image => image.decode())));
+      assert.ok(await drawings.evaluateAll(images => images.every(image => image.naturalWidth > 0)));
+      await introFits();
+    }
+    assert.ok(await page.getByRole('status').getByText('В нуте есть белок.', { exact: false }).isVisible());
+    if (size === 'compact') {
+      await page.reload();
+      await heading('Нут и палатка').waitFor();
+      assert.equal(await button('Нут').getAttribute('aria-pressed'), 'true');
+      await tap('Назад');
+      await tap('Попробовать на примере');
+      await heading('Нут и палатка').waitFor();
+    }
+    await tap('В свой лагерь');
+    await invite.waitFor();
+    const sample = await read();
+    assert.deepEqual(sample.jobs, []);
+    assert.deepEqual(sample.rewardEvents, []);
+    assert.deepEqual(sample.creditedDays, []);
+    assert.equal(sample.inventory.coins, 0);
+    assert.equal(sample.onboarding.cameraPermission, 'ask');
+    assert.equal(await readMain(), baseline);
+  }
+
+  await reset();
+  await tap('Сразу в лагерь');
+  await invite.getByRole('button', { name: 'Позже' }).click();
+  await page.reload();
+  await button('Зеркало').waitFor();
+  assert.equal(await invite.count(), 0);
+  await tap('Зеркало');
+  const name = page.getByLabel('Имя друга', { exact: true });
+  assert.equal(await name.inputValue(), '');
+  await name.fill('Отменить');
+  await tap('Отмена');
+  await tap('Зеркало');
+  assert.equal(await name.inputValue(), '');
+  await name.fill('  Листик  ');
+  await name.press('Enter');
+  await page.reload();
+  await tap('Зеркало');
+  assert.equal(await name.inputValue(), 'Листик');
+  await tap('Отмена');
+
+  await today();
+  const guide = page.locator('.journal-first-day-guide');
+  await guide.locator('summary').click();
+  for (const object of ['Палатка', 'Костёр', 'Растения', 'Масляная лампа']) {
+    assert.ok(await guide.getByText(object, { exact: true }).isVisible(), object);
+  }
+  assert.equal(await reminders.count(), 0, 'sample never unlocks reminders');
+  await closeToday();
+
+  await galleryMeal('Завтрак', 'Овсянка с ягодами');
+  assert.match(await page.locator('[data-meal-contribution="carbs"]').innerText(), /овсян|злак/i);
+  assert.match(await page.locator('[data-meal-contribution="plants"]').innerText(), /ягод/i);
+  assert.equal(await page.locator('[data-meal-contribution="fats"]').count(), 0);
+  await tap('В лагерь');
+  await today();
+  await reminderTap('Позже');
+  await reminderTap('Настроить напоминание о фото');
+  await reminderTime.fill('09:30');
+  await reminderTap('Отмена');
+  assert.deepEqual((await read()).onboarding.reminders, { status: 'later', time: '18:00' });
+  await reminderTap('Настроить напоминание о фото');
+  await reminderTime.fill('12:15');
+  await reminderTap('Дальше');
+  await reminderTap('Не разрешать');
+  assert.equal((await read()).onboarding.reminders.status, 'denied');
+  await reminderTap('Настроить');
+  await reminderTime.fill('19:45');
+  await reminderTap('Дальше');
+  await reminderTap('Разрешить');
+  await page.reload();
+  await today();
+  assert.match(await reminders.innerText(), /19:45/);
+  await reminderTap('Изменить время');
+  await reminderTime.fill('20:10');
+  await reminderTap('Сохранить');
+  assert.deepEqual((await read()).onboarding.reminders, { status: 'on', time: '20:10' });
+  await reminderTap('Выключить');
+  assert.equal((await read()).onboarding.reminders.status, 'off');
+  await closeToday();
+
+  await galleryMeal('Обед', 'Овощи с гарниром');
+  assert.equal(await page.locator('[data-meal-contribution="fats"]').count(), 0);
+  const beforeEdit = await read();
+  await tap('Уточнить результат');
+  await tap('С оливковым маслом');
+  await tap('Отправить уточнение');
+  await complete();
+  const lamp = page.locator('[data-meal-contribution="fats"]');
+  await lamp.waitFor();
+  assert.match(await lamp.innerText(), /оливковое масло/i);
+  const afterEdit = await read();
+  assert.deepEqual(afterEdit.rewardEvents, beforeEdit.rewardEvents);
+  assert.deepEqual(afterEdit.jobs.map(job => job.id), beforeEdit.jobs.map(job => job.id));
+  await tap('В лагерь');
+  await inspector();
+  await tap('Следующий день');
+  const morning = page.getByRole('region', { name: 'Новый день в лагере' });
+  await morning.getByRole('button', { name: 'Понятно' }).click();
+  await page.reload();
+  await button('Зеркало').waitFor();
+  assert.equal(await morning.count(), 0);
+  assert.deepEqual((await read()).inventory, afterEdit.inventory);
+  assert.deepEqual((await read()).creditedDays, afterEdit.creditedDays);
+  await today();
+  await page.locator('.journal-history-link').click();
+  await page.getByRole('button', { name: /Овсянка с ягодами/ }).click();
+  await heading('Овсянка с ягодами').waitFor();
+  assert.equal(await readMain(), baseline);
+
+  await reset();
+  await tap('Сразу в лагерь');
+  await invite.getByRole('button', { name: 'Добавить еду' }).click();
+  await tap('Открыть камеру');
+  const permission = page.getByRole('dialog', { name: 'Разрешить доступ к камере?' });
+  await permission.getByRole('button', { name: 'Не разрешать' }).click();
+  assert.equal((await read()).onboarding.cameraPermission, 'denied');
+  await tap('Выбрать из галереи');
+  await tap('Выбрать фото: Завтрак');
+  await tap('Добавить фото · 1');
+  await tap('Сохранить и разобрать');
+  assert.equal((await read()).rewardEvents.length, 1);
+  await reset();
+  assert.equal((await read()).onboarding.name, '');
+  assert.deepEqual((await read()).entries, []);
+  assert.equal(await readMain(), baseline);
+  await open('deferred-intro--original-welcome');
+  await button('Покажи, как это работает').waitFor();
+  assert.deepEqual(errors, []);
+  console.log('PASS first-day onboarding: three sizes, resume, sample isolation, mirror, meal and oil correction, reminders, camera refusal, new-day history, reset and legacy story');
+} catch (error) {
+  await page.screenshot({ path: '/tmp/chewy-first-day-failure.png' });
+  console.error((await page.locator('body').innerText()).slice(0, 2600));
+  throw error;
+} finally {
+  await browser.close();
+}

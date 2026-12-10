@@ -1,0 +1,21 @@
+{
+  "fps": 24,
+  "pelvisPivot": [257, 610],
+  "cycles": {
+    "Walk": {
+      "action": 14, "durationFrames": 32, "stride": 392, "stanceFraction": 0.625,
+      "strikeLead": 91, "heelStrike": -15, "toeOff": 43,
+      "kneeFlexion": [5, 17, 24, 21, 15, 11, 7, 5, 8, 19, 44, 65, 69, 58, 32, 6, 5]
+    },
+    "BriskWalk": {
+      "action": 15, "durationFrames": 24, "stride": 436, "stanceFraction": 0.5833333333333334,
+      "strikeLead": 107, "heelStrike": -18, "toeOff": 47,
+      "kneeFlexion": [6, 20, 26, 20, 13, 8, 6, 6, 13, 34, 57, 70, 69, 53, 26, 6, 6]
+    },
+    "SneakWalk": {
+      "action": 16, "durationFrames": 44, "stride": 240, "stanceFraction": 0.6590909090909091,
+      "strikeLead": 42, "heelStrike": -6, "toeOff": 28,
+      "kneeFlexion": [19, 28, 32, 30, 27, 23, 20, 19, 21, 27, 38, 55, 60, 50, 34, 23, 19]
+    }
+  }
+}

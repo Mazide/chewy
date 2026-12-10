@@ -4,6 +4,7 @@ import { CampSandbox } from './CampSandbox.jsx';
 import { AddFoodCanvas } from './AddFoodCanvas.jsx';
 import { ExplorationStudy } from './ExplorationStudy.jsx';
 import { CampMealDemo } from './CampMealDemo.jsx';
+import { ChewyCampStudy } from './ChewyCampStudy.jsx';
 
 export default {
   title: 'Мастерская',
@@ -70,4 +71,11 @@ export const HeroVectorReference = {
   name: 'Чуви · вектор по видео',
   parameters: { layout: 'fullscreen' },
   render: () => <iframe title="Чуви: видео как опора для векторного рига" src="/hero-vector-reference/preview/review.html" style={{ display: 'block', width: '100%', height: '100vh', minHeight: 720, border: 0 }} />,
+};
+
+export const ChewyCamp = {
+  name: 'Чуви · движения в лагере',
+  parameters: { layout: 'fullscreen' },
+  args: { initialAction: 1 },
+  render: ({ initialAction }) => <ChewyCampStudy key={initialAction} initialAction={initialAction} />,
 };

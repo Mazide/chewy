@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="506" height="1060" viewBox="0 0 506 1060" role="img" aria-labelledby="chewy-title">
+  <title id="chewy-title">Чуви</title>
+  <g id="hero-placement" data-rive-id="94:1000">
+    <g id="blue-trousers" data-rive-id="9:14114" transform="translate(-6 13.5)">
+      <path data-rive-id="9:14115" d="M 169 565 C 169 590 165 623 180 644 C 172 656 135 891 135 891 C 147.6666662 901.6666665 162.6666681 902.3333344 180 893 C 180 893 216 673 216 673 C 245.3333344 677.6666669 274.3333344 677.6666678 303 673 C 303 673 339 894 339 894 C 353.6666667 902.666667 368.9999989 902.6666652 385 894 C 385 894 350 644 350 644 C 367 623 363 590 363 565 C 363 565 169 565 169 565 Z" fill="#477B98" stroke="#24241B" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="left-boot" data-rive-id="9:14095">
+      <path data-rive-id="9:14096" d="M 136 881 C 117.3333331 882.9999997 109.000001 891.6666665 111 907 C 111.666667 915.6666671 115.6666665 922.3333328 123 927 C 123 927 119 965 119 965 C 95.0000009 978.9999996 80.3333335 990.6666667 75 1000 C 68.3333321 1011.3333327 73.6666668 1016.666666 91 1016 C 123.6666652 1012.0000001 151.3333327 1003.6666667 174 991 C 179.3333335 987.6666667 181.3333331 978.3333332 180 963 C 180 963 183 925 183 925 C 195.6666674 905.0000003 197.6666669 892.0000005 189 886 C 189 886 178 881 178 881 C 178 881 177 896 177 896 C 159.6666675 900.0000017 145.9999997 899.3333332 136 894 C 136 894 136 881 136 881 Z" fill="#C3C1A0" stroke="#24241B" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="right-boot" data-rive-id="9:14076">
+      <path data-rive-id="9:14077" d="M 339 881 C 320.9999991 882.9999989 315 893.000001 321 911 C 321 911 332 934 332 934 C 332 934 335 980 335 980 C 335.666667 987.3333333 342.3333329 993.3333351 355 998 C 383 1010.6666669 408.6666669 1016.6666666 432 1016 C 445.333333 1016 448.6666662 1010.3333336 442 999 C 433.3333323 989.0000003 419.3333329 977.999999 400 966 C 400 966 398 927 398 927 C 407.3333328 919.6666669 409.6666678 908.9999999 405 895 C 400.3333326 886.3333341 393.3333337 882.3333333 384 883 C 384 883 385 895 385 895 C 367.6666673 900.3333354 352.6666672 900.3333335 340 895 C 340 895 339 881 339 881 Z" fill="#C3C1A0" stroke="#24241B" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="left-cuff" data-rive-id="9:14070">
+      <path data-rive-id="9:14071" d="M 123 921 C 138.3333328 928.3333329 155.3333332 928.0000015 174 920" fill="none" stroke="#24241B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="left-wrap-upper" data-rive-id="9:14063">
+      <path data-rive-id="9:14064" d="M 122 930 C 137.3333333 941.3333336 156.9999991 944.6666652 181 940 C 164.3333339 947.9999993 144.333334 952 121 952" fill="none" stroke="#24241B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="left-wrap-lower" data-rive-id="9:14057">
+      <path data-rive-id="9:14058" d="M 121 956 C 141.0000002 969.9999994 160.6666668 976.6666657 180 976" fill="none" stroke="#24241B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="right-cuff" data-rive-id="9:14051">
+      <path data-rive-id="9:14052" d="M 335 922 C 351.666667 927.9999999 369.9999991 927.6666669 390 921" fill="none" stroke="#24241B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="right-wrap-upper" data-rive-id="9:14044">
+      <path data-rive-id="9:14045" d="M 334 938 C 350.666667 943.9999999 372.0000005 943.3333335 398 936 C 379.3333312 947.999998 358.6666662 953.6666666 336 953" fill="none" stroke="#24241B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="right-wrap-lower" data-rive-id="9:14038">
+      <path data-rive-id="9:14039" d="M 337 977 C 359 975.6666667 379.3333338 968.3333321 398 955" fill="none" stroke="#24241B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="breathing-upper-body" data-rive-id="5:10" transform="translate(-1 -6.5)">
+      <g id="left-sleeve" data-rive-id="9:14026">
+        <path data-rive-id="9:14027" d="M 217 373.5 C 195 375.5 169 381.5 141 393.5 C 102 411.5 69 432.5 52 455.5 C 40 471.5 36 485.5 42 502.5 C 50 529.5 83 556.5 112 568.5 C 113 555.5 119 542.5 129 535.5 C 109 524.5 87 510.5 81 495.5 C 74 481.5 84 469.5 104 455.5 C 124 441.5 152 428.5 174 422.5" fill="#EFEACF" stroke="#24241B" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+      <g id="right-sleeve" data-rive-id="9:14014">
+        <path data-rive-id="9:14015" d="M 303 372.5 C 327 374.5 358 383.5 385 395.5 C 419 411.5 455 431.5 473 455.5 C 484 468.5 489 483.5 483 499.5 C 476 526.5 446 554.5 411 569.5 C 410 556.5 404 542.5 395 535.5 C 415 523.5 438 506.5 444 494.5 C 449 481.5 443 471.5 422 456.5 C 402 442.5 373 430.5 350 423.5" fill="#EFEACF" stroke="#24241B" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+      <g id="linen-shirt" data-rive-id="9:13992" transform="translate(0.20953 2.4055712) scale(0.99857461 0.99612355)">
+        <path data-rive-id="9:13993" d="M 174.0385 421.7292 C 171.0343 445.8226 175.04 478.9511 166.0271 507.06 C 159.0171 530.1495 154.01 554.2429 150.0043 577.3324 C 149.0029 594.3986 156.0128 605.4414 166.0271 610.4608 C 180.0471 617.4881 191.0628 617.4881 208.0871 614.4764 C 236.127 628.5309 281.1913 632.5465 314.2384 614.4764 C 335.2684 619.4959 351.2912 617.4881 361.3055 608.4531 C 368.3155 602.4297 372.3212 588.3752 373.3226 577.3324 C 369.3169 554.2429 365.3112 529.1456 357.2998 512.0795 C 349.2883 485.9783 348.2869 454.8577 350.2898 422.7331 C 358.3012 423.737 354.2955 404.6631 345.2826 390.6086 C 330.2612 378.5619 316.2412 373.5424 303.2227 371.5347 C 275.1827 368.523 248.1442 368.523 217.0999 372.5386 C 203.0799 373.5424 193.0657 380.5697 182.05 390.6086 C 173.0371 399.6436 167.0286 419.7215 174.0385 421.7292 Z" fill="#EFEACF" stroke="none" />
+      </g>
+      <g id="shirt-side-and-hem" data-rive-id="190:1">
+        <path data-rive-id="190:2" d="M 174 422.5 C 171 446.5 175 479.5 166 507.5 C 159 530.5 154 554.5 150 577.5 C 149 594.5 156 605.5 166 610.5 C 180 617.5 191 617.5 208 614.5 C 236 628.5 281 632.5 314 614.5 C 335 619.5 351 617.5 361 608.5 C 368 602.5 372 588.5 373 577.5 C 369 554.5 365 529.5 357 512.5 C 349 486.5 348 455.5 350 423.5" fill="none" stroke="#24241B" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+      <g id="shirt-hem-left" data-rive-id="9:13986">
+        <path data-rive-id="9:13987" d="M 195 598.5 C 200 605.5 207 611.5 216 616.5" fill="none" stroke="#24241B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+      <g id="shirt-hem-right" data-rive-id="9:13980">
+        <path data-rive-id="9:13981" d="M 330 597.5 C 325 604.5 319 609.5 307 616.5" fill="none" stroke="#24241B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+      <g id="screen-left-upper-arm" data-rive-id="94:1012" transform="translate(190 394) rotate(151.172159)">
+        <g id="screen-left-forearm" data-rive-id="94:1013" transform="translate(147.24809 0) rotate(-96.1178234)">
+          <g id="screen-left-wrist" data-rive-id="94:1014" transform="translate(101.2570985 0) rotate(-55.0543356)">
+            <g id="draft-relaxed-temple-hand" data-rive-id="94:1141" opacity="0">
+              <g id="draft-extended-fingers" data-rive-id="94:1142">
+                <path data-rive-id="94:1143" d="M 7.0494 -11.1395 C 14.1612 -7.4759 22.1889 -5.5901 28.4386 -4.6204 C 35.5774 -3.1926 44.494 -0.849 48.0499 0.9829 C 51.6058 2.8147 51.5789 5.0506 48.4271 6.8016 C 45.7332 7.6637 42.6083 7.1788 39.0255 7.5828 C 46.6222 8.1216 54.6768 7.7714 58.2327 9.6032 C 61.7886 11.4351 62.1927 15.0179 58.1519 16.311 C 55.4581 17.173 50.9863 17.1191 47.4034 17.5232 C 55.0001 18.062 62.5968 18.6007 65.6947 21.3215 C 67.9037 23.5844 66.5298 26.2513 62.489 27.5444 C 57.5593 28.3795 51.7405 28.7566 47.2687 28.7027 C 53.5185 29.6725 60.1993 31.9892 61.9503 35.141 C 63.2433 39.1818 59.2025 40.4749 54.7307 40.421 C 44.4402 40.7443 36.4125 38.8586 28.3847 36.9729 C 33.2876 38.3737 38.1904 39.7745 38.5945 43.3573 C 38.9986 46.9402 34.9578 48.2332 30.486 48.1793 C 22.8893 47.6406 16.6934 42.199 10.9555 35.8684 C 4.7596 30.4268 -1.8673 23.6383 -8.0632 18.1967 C -6.1775 10.1689 1.6078 -4.9436 7.0494 -11.1395 Z" fill="#F2C9A3" stroke="#24241B" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+              <g id="temple-finger-fold" data-rive-id="191:100">
+                <path data-rive-id="191:101" d="M 39.9145 8.0408 C 34.5537 7.529 31.8598 8.391 28.277 8.7951" fill="none" stroke="#24241B" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+              <g id="temple-thumb-fold" data-rive-id="191:102">
+                <path data-rive-id="191:103" d="M 29.2737 37.4308 C 25.2599 36.488 20.357 35.0872 17.2591 32.3664" fill="none" stroke="#24241B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+            </g>
+            <g id="preserved-left-fist" data-rive-id="94:1015" transform="translate(-119 -548)">
+              <g id="left-hand" data-rive-id="9:13967">
+                <path data-rive-id="9:13968" d="M 129 535.5 C 134 537.5 136 539.5 140 538.5 C 146 535.5 152 536.5 156 540.5 C 165 542.5 171 548.5 167 554.5 C 170 559.5 167 565.5 164 567.5 C 167 572.5 162 578.5 158 579.5 C 157 587.5 146 588.5 139 584.5 C 127 581.5 120 575.5 112 571.5 C 111 559.5 118 541.5 129 535.5 Z" fill="#F2C9A3" stroke="#24241B" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+              <g id="left-knuckles" data-rive-id="9:13961">
+                <path data-rive-id="9:13962" d="M 149 547.5 C 152 549.5 155 549.5 158 550.5" fill="none" stroke="#24241B" stroke-width="2.5999999" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+              <g id="left-fingers" data-rive-id="9:13955">
+                <path data-rive-id="9:13956" d="M 152 562.5 C 159 565.5 163 564.5 166 561.5" fill="none" stroke="#24241B" stroke-width="2.5999999" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+            </g>
+            <g id="left-hand-lowering" data-rive-id="191:1" data-rive-node="true" opacity="0">
+              <g id="left-lowering-palm" data-rive-id="191:110">
+                <path data-rive-id="191:111" d="M -6.3463 18.0867 C -10.1442 9.8662 -8.6282 0.7722 -2.815 -5.0764 C 1.8035 -9.0349 6.6003 -10.7644 10.7194 -9.7479 C 15.8726 -7.0195 25.3055 -6.8765 33.0265 -5.6994 C 43.4936 -3.8446 50.0199 -0.7773 56.2073 3.6629 C 61.0217 7.7643 64.1242 12.8999 63.1077 17.019 C 64.6589 19.5868 63.9813 22.3328 60.0404 23.5452 C 59.8798 27.1472 54.7443 30.2498 51.1423 30.0892 C 50.6428 35.0641 44.9902 37.3107 40.354 35.4383 C 39.8546 40.4133 33.6848 41.8039 29.0487 39.9315 C 21.6665 37.3813 14.962 32.0852 7.9186 28.162 C 2.7654 25.4336 -4.0997 23.7394 -6.1681 20.3156 C -6.6852 19.4597 -7.2023 18.6038 -6.3463 18.0867 Z" fill="#F2C9A3" stroke="#24241B" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+              <g id="left-lowering-thumb" data-rive-id="191:112">
+                <path data-rive-id="191:113" d="M 25.3231 -1.0456 C 33.383 -1.2415 46.2573 2.664 53.996 9.6721 C 56.9203 12.5787 58.4715 15.1465 59.1669 18.2314" fill="none" stroke="#24241B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+              <g id="left-lowering-index" data-rive-id="191:114">
+                <path data-rive-id="191:115" d="M 60.0404 23.5452 C 57.455 19.2656 49.8946 14.4865 44.7413 11.7581" fill="none" stroke="#24241B" stroke-width="2.45" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+              <g id="left-lowering-middle" data-rive-id="191:116">
+                <path data-rive-id="191:117" d="M 51.1423 30.0892 C 49.9299 26.1483 42.7083 19.9962 36.182 16.929" fill="none" stroke="#24241B" stroke-width="2.45" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+              <g id="left-lowering-ring" data-rive-id="191:118">
+                <path data-rive-id="191:119" d="M 40.354 35.4383 C 38.6245 30.6415 32.9542 27.0572 28.8351 26.0407" fill="none" stroke="#24241B" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+            </g>
+            <g id="left-hand-at-watch" data-rive-id="191:2" data-rive-node="true" opacity="0">
+              <g id="left-watch-hand" data-rive-id="191:130">
+                <path data-rive-id="191:131" d="M -5.8843 18.3343 C -4.9721 11.6884 2.9769 -3.4712 8.8843 -10.3343 C 13.0109 -7.5109 16.0515 -6.6421 21.3508 -9.0746 C 26.0855 -10.6818 31.6454 -11.7243 36.3367 -9.7262 C 40.2026 -8.2927 40.1591 -4.6874 36.8145 -3.3409 C 45.111 -1.2993 55.8834 2.4363 62.7465 8.3437 C 67.6983 11.7318 69.8702 15.6412 67.0468 19.7677 C 66.178 22.8083 62.0081 23.5902 59.5321 21.8961 C 62.8334 24.1549 62.7899 27.7602 60.2706 29.6714 C 58.5765 32.1473 55.7965 32.6686 52.7559 31.7998 C 54.6672 34.3192 51.0184 37.881 46.8485 38.6629 C 42.1138 40.2701 38.552 36.6214 34.686 35.1879 C 29.1695 32.6251 21.6549 34.7536 15.313 31.6261 C 9.2318 29.8886 5.1487 23.4599 1.5869 19.8111 C -0.889 18.1171 -3.4084 20.0283 -5.8843 18.3343 Z" fill="#F2C9A3" stroke="#24241B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+              <g id="left-watch-fingertip" data-rive-id="191:132">
+                <path data-rive-id="191:133" d="M 60.3574 22.4608 C 56.7956 18.8121 51.2791 16.2493 47.6738 16.2059" fill="none" stroke="#24241B" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+              <g id="left-watch-finger-fold" data-rive-id="191:134">
+                <path data-rive-id="191:135" d="M 52.7559 31.7998 C 48.89 30.3664 43.9382 26.9783 41.2016 23.8942" fill="none" stroke="#24241B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+              <g id="left-watch-thumb-fold" data-rive-id="191:136">
+                <path data-rive-id="191:137" d="M 36.8145 -3.3409 C 33.2092 -3.3843 30.4292 -2.8631 29.0392 -2.6025" fill="none" stroke="#24241B" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+      <g id="screen-right-upper-arm" data-rive-id="94:1262" transform="translate(322 394) rotate(27.0575529)">
+        <g id="screen-right-forearm" data-rive-id="94:1263" transform="translate(156.0833111 0) rotate(98.3493128)">
+          <g id="screen-right-wrist" data-rive-id="94:1264" transform="translate(101.8331969 0) rotate(-125.4068657)">
+            <g id="draft-watch-on-screen-right-wrist" data-rive-id="94:1400" transform="translate(9 -3)" opacity="0">
+              <g id="draft-watch-strap" data-rive-id="94:1414">
+                <rect data-rive-id="94:1415" x="-5" y="-17" width="10" height="34" rx="3" fill="#426454" stroke="#24241B" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" />
+              </g>
+              <g id="draft-watch-face" data-rive-id="94:1401" transform="rotate(-8.5943669)">
+                <ellipse data-rive-id="94:1402" cx="0" cy="0" rx="11.5" ry="12.5" fill="#258C80" stroke="#24241B" stroke-width="3.3" stroke-linecap="butt" stroke-linejoin="miter" />
+              </g>
+              <g id="watch-hands" data-rive-id="94:1407">
+                <path data-rive-id="94:1408" d="M -0.5 -6 C -0.5 -6 -0.5 0 -0.5 0 C -0.5 0 4 1 4 1" fill="none" stroke="#18594F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+            </g>
+            <g id="preserved-right-fist" data-rive-id="94:1265" transform="translate(-402 -548)">
+              <g id="right-hand" data-rive-id="9:13942">
+                <path data-rive-id="9:13943" d="M 395 535.5 C 390 536.5 389 540.5 384 538.5 C 377 535.5 371 535.5 364 541.5 C 357 543.5 350 549.5 353 555.5 C 349 561.5 354 566.5 357 567.5 C 354 571.5 358 577.5 362 580.5 C 365 586.5 374 589.5 384 583.5 C 394 580.5 402 574.5 411 570.5 C 412 556.5 405 543.5 395 535.5 Z" fill="#F2C9A3" stroke="#24241B" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+              <g id="right-knuckles" data-rive-id="9:13936">
+                <path data-rive-id="9:13937" d="M 372 544.5 C 368 545.5 365 548.5 362 549.5" fill="none" stroke="#24241B" stroke-width="2.5999999" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+              <g id="right-fingers" data-rive-id="9:13930">
+                <path data-rive-id="9:13931" d="M 354 560.5 C 357 563.5 362 564.5 368 562.5" fill="none" stroke="#24241B" stroke-width="2.5999999" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+            </g>
+            <g id="right-hand-at-watch" data-rive-id="191:3" data-rive-node="true" opacity="0">
+              <g id="right-watch-hand" data-rive-id="191:150">
+                <path data-rive-id="191:151" d="M 7.1997 17.6744 C 3.1494 25.1973 -4.8488 28.2021 -12.7519 29.7959 C -18.491 30.8268 -24.0401 29.0356 -26.2991 31.0096 C -29.3113 33.6415 -25.3633 38.1597 -26.9644 40.8867 C -29.3186 44.2717 -32.8936 44.7396 -35.6206 43.1385 C -38.6327 45.7704 -42.8658 45.4853 -44.8398 43.2262 C -49.1678 44.3521 -52.5528 41.9979 -53.7738 39.0809 C -58.6648 38.0427 -61.7646 31.4555 -63.4535 24.9634 C -66.4583 16.9652 -63.066 8.6892 -57.7948 4.0833 C -48.6634 -5.2236 -31.4461 -8.3161 -19.595 -5.3917 C -11.8819 -4.1635 -6.8958 -4.5364 -4.5417 -7.9213 C -1.5369 0.0769 4.0998 11.0872 7.1997 17.6744 Z" fill="#F2C9A3" stroke="#24241B" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+              <g id="right-watch-index" data-rive-id="191:152">
+                <path data-rive-id="191:153" d="M -54.4317 38.3278 C -59.6956 32.3036 -59.4982 18.8514 -52.063 13.6826" fill="none" stroke="#24241B" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+              <g id="right-watch-middle" data-rive-id="191:154">
+                <path data-rive-id="191:155" d="M -44.8398 43.2262 C -50.7616 36.4489 -50.8494 27.2298 -44.7301 20.5549" fill="none" stroke="#24241B" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+              <g id="right-watch-ring" data-rive-id="191:156">
+                <path data-rive-id="191:157" d="M -35.6206 43.1385 C -39.5685 38.6203 -39.8464 32.2232 -37.3972 27.4272" fill="none" stroke="#24241B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+      <g id="head-pivot" data-rive-id="5:20" transform="translate(260 346)">
+        <g id="head-geometry" data-rive-id="9:13834" transform="translate(-260 -346)">
+          <g id="back-hair" data-rive-id="9:13910">
+            <path data-rive-id="9:13911" d="M 133 144 C 176.0000012 65.000001 334.0000054 63.9999968 389 138 C 417.6666662 175.3333321 431.999997 214.333332 432 255 C 431.999998 282.333334 423 305.6666676 405 325 C 397.0000004 337.0000002 387.9999998 338.3333331 378 329 C 370.0000004 345.6666659 356.3333335 352.6666666 337 350 C 337 350 329 340 329 340 C 310.9999985 352.6666651 293.9999992 356.333333 278 351 C 278 351 234 353 234 353 C 214.6666675 357.0000013 198.3333339 353.3333337 185 342 C 184.3333339 353.3333331 178.3333336 355.0000002 167 347 C 147.6666655 337.0000001 134.6666665 324.3333335 128 309 C 127.3333325 320.9999997 122.6666661 322.6666665 114 314 C 96.6666652 296.000002 89.6666671 268.6666677 93 232 C 93 232 133 144 133 144 Z" fill="#DDB84F" stroke="#24241B" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+          <g id="face-and-neck" data-rive-id="9:13891">
+            <path data-rive-id="9:13892" d="M 142 168 C 164.0000007 139.333333 204.3333337 121.666665 263 115 C 315.0000007 117 349.3333336 136.333332 366 173 C 366 173 373 261 373 261 C 367.6667 297.6667 338.3333 324.3333 285 341 C 284 350.5 283 365.5 283 371.5 C 289 371.5 296 371.5 303 372.5 C 301 382.5 290 389.5 271 393.5 C 267 408.5 262 428.5 257 441.5 C 252 429.5 246 407.5 243 394.5 C 226 389.5 218 382.5 217 373.5 C 222 372.5 230 371.5 236 371.5 C 236 361.5 236 350.5 235 342 C 184.3333316 335.9999972 151.6666677 312 137 270 C 137 270 142 168 142 168 Z" fill="#F3CBA5" stroke="#24241B" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+          <g id="front-golden-hair" data-rive-id="9:13847">
+            <path data-rive-id="9:13848" d="M 237 73 C 218.3333332 65.6626 206.666667 61.0909 202 55.25 C 196.6666674 44.5833 201.6666663 40.9167 217 44.25 C 238.3333325 50.25 257.9999986 59.817 276 70 C 265.9999992 58.8611 263.3333329 48.5833 268 43.25 C 275.3333335 39.25 285.0000004 51.5833 297 75 C 317.6666673 56.3333327 330.9999993 49.666667 337 55 C 341.6666667 61.6666668 334.3333343 69.9999996 315 80 C 352.3333348 75.3333329 384.666669 91.6666644 412 129 C 426.6666664 151.0000009 440.6666676 166.9999998 454 177 C 461.3333337 187 458 192 444 192 C 444 192 427 185 427 185 C 441.0000014 210.9999991 446.3333326 236.9999992 443 263 C 440.3333324 278.3333331 434.3333335 279.3333338 425 266 C 425 266 416 245 416 245 C 418.6666656 266.9999993 415.6666669 275.0000005 407 269 C 402.9999999 266.3333335 398.0000005 257.9999996 392 244 C 397.3333327 267.9999992 395.6666667 280.6666666 387 282 C 377.6666671 280.6666658 370.6666678 270.3333325 366 251 C 366 251 361 195 361 195 C 329.0000015 187.6666645 301.6666682 164.6666644 279 126 C 267.0000011 155.3333343 248.6666656 174.6666674 224 184 C 209.3333332 189.3333342 206 181.6666657 214 161 C 199.9999997 176.333334 179.9999995 187.6666666 154 195 C 136.6666657 199.6666655 130 195.6666664 134 183 C 134 183 145 164 145 164 C 136.9999997 167.9999996 129.9999996 180.9999994 124 203 C 124 203 119 257 119 257 C 117.6666663 270.3333341 114.666667 273.3333336 110 266 C 105.3333332 258.0000003 104.666667 246.6666672 108 232 C 101.333335 249.9999998 95.3333335 257.3333333 90 254 C 86.0000001 250.6666669 85.666667 241.6666672 89 227 C 81.6666677 250.9999997 76.3333331 258.3333331 73 249 C 70.333335 230.3333339 75.3333338 209.0000003 88 185 C 68.6666673 192.3333335 59.9999997 191.3333329 62 182 C 61.9999996 176.6666665 68.9999995 168.3333321 83 157 C 99.0000001 145.0000001 113.9999988 129.333332 128 110 C 152.0000005 82.0000002 178.3333339 68.9999977 207 71 C 207 71 237 73 237 73 Z" fill="#DDB84F" stroke="#24241B" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+          <g id="user-gaze-offset" data-rive-id="94:1433">
+            <g id="reference-gaze" data-rive-id="94:1436">
+              <g id="left-eye" data-rive-id="5:21" transform="translate(196 218)">
+                <ellipse data-rive-id="9:13844" cx="0" cy="0" rx="6.5" ry="11.5" fill="#20241B" stroke="none" />
+              </g>
+              <g id="right-eye" data-rive-id="5:22" transform="translate(310 218)">
+                <ellipse data-rive-id="9:13841" cx="0" cy="0" rx="6.5" ry="11.5" fill="#20241B" stroke="none" />
+              </g>
+            </g>
+          </g>
+          <g id="easy-smile" data-rive-id="9:13835">
+            <path data-rive-id="9:13836" d="M 222 248 C 244.0000005 258.6666669 264.9999999 257.9999988 285 246" fill="none" stroke="#24241B" stroke-width="3.5999999" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,7 +1,6 @@
-import { useState } from 'react';
-import { CAMP_WEATHER, CampBackdrop, backgroundUrl as url } from './CampBackdrop';
+import { useEffect, useState } from 'react';
+import { CAMP_WEATHER, CampBackdrop, backgroundUrl as url, prepareBackdrop } from './CampBackdrop';
 import { DAY_PHASES } from './journey-world';
-import { RiveCampObject } from './RiveCampObject';
 import { CAMP_ART } from './camp-art';
 import { CampFittingObjects, FITTING_SLOTS, FittingPlacementControls, useFittingLayout } from './CampFittingObjects';
 import './camp-fitting.css';
@@ -88,37 +87,53 @@ function DaylightComparison() {
 
 export const MorningAndDay = { name: 'Утро и день', render: () => <DaylightComparison/> };
 
-function AnimatedBackdrop({id, label, settings, foreground}) {
+function AnimatedBackdrop({id, label, settings, foreground, prepared}) {
   const animation = animations[id];
   const stage = settings.weather === 'rain' ? (animation.rainStage ?? 0) : 0;
-  return <CampBackdrop id={id} label={label + ' · ' + animation.label} {...settings} foreground={foreground}>
-    <RiveCampObject component={animation} label={animation.label} stage={stage} paused={settings.paused}/>
-  </CampBackdrop>;
+  return <CampBackdrop id={id} label={label + ' · ' + animation.label} {...settings}
+    animation={animation} stage={stage} foreground={foreground} prepared={prepared}/>;
 }
 
 function CampFitting() {
   const settings = useAtmosphere();
-  const [id, setId] = useState('05-alpine');
+  const [visible, setVisible] = useState({ id: '05-alpine' });
+  const [requested, request] = useState({ id: visible.id });
+  const [failed, setFailed] = useState(null);
+  const id = visible.id;
+  useEffect(() => {
+    if (requested.id === id) return;
+    let current = true;
+    prepareBackdrop(requested.id).then(prepared => {
+      if (current) setVisible({ id: requested.id, prepared });
+    }, () => {
+      if (current) setFailed(requested);
+    });
+    return () => { current = false; };
+  }, [requested, id]);
   const [equipment, setEquipment] = useState(() => Object.fromEntries(
     FITTING_SLOTS.map(slot => [slot.key, CAMP_ART.find(item => item.id === slot.initial)]),
   ));
   const [stages, setStages] = useState(() => Object.fromEntries(FITTING_SLOTS.map(slot => [slot.key, 2])));
   const editing = useFittingLayout(equipment);
-  const index = backgrounds.findIndex(([key]) => key === id);
-  const label = backgrounds[index][1];
-  const changePlace = step => setId(backgrounds[(index + step + backgrounds.length) % backgrounds.length][0]);
+  const label = backgrounds.find(([key]) => key === id)[1];
+  const changePlace = step => request(previous => {
+    const index = backgrounds.findIndex(([key]) => key === previous.id);
+    return { id: backgrounds[(index + step + backgrounds.length) % backgrounds.length][0] };
+  });
 
   return <main className="camp-fitting">
-    <div className="camp-fitting-preview">
-      <AnimatedBackdrop id={id} label={'Лагерь Чуви · ' + label} settings={settings}
+    <div className="camp-fitting-preview" data-background={id} aria-busy={requested.id !== id && failed !== requested}>
+      <AnimatedBackdrop id={id} label={'Лагерь Чуви · ' + label} settings={settings} prepared={visible.prepared}
         foreground={<CampFittingObjects editing={editing} stages={stages} paused={settings.paused} background={id} phase={settings.phase} weather={settings.weather}/>}/>
       <nav className="camp-fitting-places" aria-label="Смена фона">
         <button type="button" onClick={() => changePlace(-1)} aria-label="Предыдущий фон">←</button>
-        <select aria-label="Фон лагеря" value={id} onChange={e => setId(e.target.value)}>
+        <select aria-label="Фон лагеря" value={requested.id} onChange={e => request({ id: e.target.value })}>
           {backgrounds.map(([key, name]) => <option key={key} value={key}>{name}</option>)}
         </select>
         <button type="button" onClick={() => changePlace(1)} aria-label="Следующий фон">→</button>
       </nav>
+      {failed === requested && <button type="button" className="camp-backdrop-retry"
+        onClick={() => request({ id: requested.id })}>Загрузить фон ещё раз</button>}
     </div>
     <section className="camp-fitting-panel">
       <h1>Примерка лагеря</h1>
@@ -128,6 +143,7 @@ function CampFitting() {
         <legend>{slotLabel}</legend>
         <select aria-label={slotLabel} value={equipment[key].id} onChange={e => {
           const item = CAMP_ART.find(entry => entry.id === e.target.value);
+          editing.rememberSlot(key);
           setEquipment(previous => ({...previous, [key]: item}));
         }}>
           {CAMP_ART.filter(item => item.slot === key).map(item =>

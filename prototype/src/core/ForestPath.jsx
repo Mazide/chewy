@@ -13,7 +13,7 @@ const road = route.map((point,index) => {
   return `C${previous.x*10} ${middle},${point.x*10} ${middle},${point.x*10} ${point.y*JOURNEY_WORLD_HEIGHT/100}`;
 }).join(' ');
 
-export function ForestPath({ state, progress: earnedSteps, phase, onCamp, onAdd, historyDays = [], todayKey, selectedStop, initialDayKey, onSelectStop, onOpenDay, onExplore, headwearId }) {
+export function ForestPath({ state, progress: earnedSteps, phase, onCamp, onAdd, historyDays = [], todayKey, selectedStop, initialDayKey, onSelectStop, onOpenDay, onExplore, headwearId, firstDayGuide = false }) {
   // The sample map is finite; earned days remain uncapped in the session.
   const progress = Math.max(0, Math.min(JOURNEY_STOPS.length - 1, earnedSteps));
   const [localSelected, setLocalSelected] = useState(progress);
@@ -66,7 +66,7 @@ export function ForestPath({ state, progress: earnedSteps, phase, onCamp, onAdd,
         </div>
       </div>
     </div>
-    <header className="forest-path-header"><button type="button" className="forest-path-back" aria-label="В лагерь" onClick={onCamp}>←</button><div><h1>Твой путь</h1><p>Листай дорогу вверх и вниз</p></div><button type="button" className="forest-path-locate" aria-label="Показать мою стоянку" onClick={() => {selectStop(progress);setSelectedDay(null);scrollToStop(current);}}>⌖</button></header>
+    <header className="forest-path-header"><button type="button" className="forest-path-back" aria-label="В лагерь" onClick={onCamp}>←</button><div><h1>Твой путь</h1><p>{firstDayGuide ? 'Каждый день с фото добавляет шаг' : 'Листай дорогу вверх и вниз'}</p></div><button type="button" className="forest-path-locate" aria-label="Показать мою стоянку" onClick={() => {selectStop(progress);setSelectedDay(null);scrollToStop(current);}}>⌖</button></header>
     <footer className="forest-path-note"><div aria-live="polite"><h2>{selected === progress?'Ты здесь':chosen.name}</h2><p>{description}</p></div>
       {stopDays.length > 0 && onOpenDay ? <>
         <label className="forest-history-date">День на стоянке<select value={dayKey} onChange={event => setSelectedDay(event.target.value)}>{stopDays.map(day => <option key={day.dayKey} value={day.dayKey}>{formatJourneyDay(day.dayKey)}{day.dayKey === todayKey ? ' · сегодня' : ''}</option>)}</select></label>

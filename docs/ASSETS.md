@@ -44,6 +44,7 @@
 | Проект | Что внутри | Где используется |
 |---|---|---|
 | `camp-daily-states` | Четыре `.riv` (палатка, костёр, растения, лампа), три ступени, редактируемые RML-мастера | Storybook лагерь, native `StoryArt` |
+| `chewy-camp` | Векторный Чуви 506 × 1060 по `art-review/camp-svg-v1/chewy/chewy.svg`: обычный цикл, 10 жестов, 3 походки | Примерка лагеря, `workshop--chewy-camp` |
 | `camp-svg-idles` | Rive-проект движения предметов по SVG из `art-review/camp-svg-v1` | Галерея `camp-svg--animated` |
 | `hero-actions` | Управляемый риг Чуви: `action`, `outfit`, `prop`, `rootX/Y`, `facing`; два комплекта одежды, палочка | Стенд `workshop--hero-actions` |
 | `hero-editable` | Ручной векторный мастер героя `scene.rml`, `.rev` экспорт/импорт с резервной копией | Источник для `camp-scene-vector`, `hero-wardrobe` |

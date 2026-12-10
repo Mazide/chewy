@@ -8,6 +8,7 @@ import { CaptureNotice, PreviousAnalysisLink } from './CaptureNotice.jsx';
 import { capturePhotos, localDayKey } from './capture-session.js';
 import { formatJourneyDay } from './journey-history.js';
 import { CaptureIcon } from './CaptureInstrument.jsx';
+import { FirstDayCampGuide, FirstDayReminders } from './FirstDayJournal.jsx';
 import { viewportFrame } from './sandbox-scene-layout.js';
 import './food-journal.css';
 
@@ -216,6 +217,8 @@ function JournalPage({ activity, source, device, day, onClose, onMealSelect, onA
       {appLayout && totals}
       {earlier.length > 0 && <section className="journal-earlier"><h3>{appLayout ? 'За прошлые дни' : 'Разборы за другие дни'}</h3><JournalCaptures jobs={earlier} day={day} label="Разборы за другие дни" onOpen={openMeal} onPrevious={openPrevious} appLayout={appLayout} /></section>}
       {!appLayout && totals}
+      {day.firstDayGuide && <FirstDayCampGuide />}
+      {day.firstDayGuide && day.canOfferReminders && <FirstDayReminders value={day.reminders} onChange={day.onRemindersChange} />}
       {day.previousDay && <button type="button" ref={historyLink} className={`journal-history-link${historyPreview ? ' journal-history-preview' : ''}`} onClick={openHistory}>
         {historyPreview ? <PreviousDayPreview date={day.previousDay} jobs={day.previousDayJobs} /> : <><CaptureIcon kind="notes" /><span><strong>История еды</strong><small>{formatJourneyDay(day.previousDay)}</small></span></>}
         <span aria-hidden="true">›</span>

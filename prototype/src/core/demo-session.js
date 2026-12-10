@@ -3,6 +3,7 @@ import { CAPTURE_STORAGE_KEY, DEFAULT_CAPTURE_DELAY, retryCapture, applyCaptureR
 import { awardPhotoEntry } from './demo-rewards.js';
 import { DEMO_REWARDS, HERO_DEMO_TIMING } from './demo-config.js';
 import { shouldWelcomeBack } from './hero-state.js';
+import { canWearHeadwear, DEFAULT_HERO_APPEARANCE, isValidHeroAppearance, normalizeHeroAppearance } from './hero-appearance.js';
 import { applyGardenAppearance, buyGardenAppearance, ownsGardenAppearance } from './demo-inventory.js';
 import { acquireSessionAccess } from './demo-session-access.js';
 import { createExplorationStudy, EXPLORATION_ACTIVITIES, EXPLORATION_DEMO, EXPLORATION_ROUTES,
@@ -10,7 +11,20 @@ import { createExplorationStudy, EXPLORATION_ACTIVITIES, EXPLORATION_DEMO, EXPLO
 
 export const DEMO_STORAGE_KEY = 'chewy.demo-session.v1';
 export const WORKBENCH_STORAGE_KEY = 'chewy.capture-workbench.v1';
+export const ONBOARDING_STORAGE_KEY = 'chewy.onboarding.v1';
 export const SESSION_WRITE_ERROR = 'Не удалось сохранить изменение в этом браузере. Оно не применено. Попробуй ещё раз.';
+
+export function createOnboardingState() {
+  return {
+    step: 'welcome',
+    ingredient: '',
+    name: '',
+    inviteDismissed: false,
+    seenDay: null,
+    cameraPermission: 'ask',
+    reminders: { status: 'new', time: '18:00' },
+  };
+}
 
 export function createDemoSession() {
   return {
@@ -22,6 +36,7 @@ export function createDemoSession() {
     creditedDays: [],
     regularity: { multiplier: DEMO_REWARDS.baseMultiplier, lastCreditedDay: null },
     inventory: { coins: 0, owned: [], applied: {} },
+    heroAppearance: { ...DEFAULT_HERO_APPEARANCE },
     exploration: createExplorationStudy(),
   };
 }
@@ -29,6 +44,19 @@ export function createDemoSession() {
 const isDay = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
 const unique = values => new Set(values).size === values.length;
 const strings = values => Array.isArray(values) && values.every(value => typeof value === 'string') && unique(values);
+
+function validateOnboarding(state) {
+  if (!['welcome', 'example', 'complete'].includes(state?.step)
+    || !['', 'protein', 'carbs', 'plants'].includes(state.ingredient)
+    || typeof state.name !== 'string' || state.name.length > 24
+    || typeof state.inviteDismissed !== 'boolean'
+    || !(state.seenDay === null || isDay(state.seenDay))
+    || !['ask', 'allowed', 'denied'].includes(state.cameraPermission)
+    || !['new', 'later', 'on', 'denied', 'off'].includes(state.reminders?.status)
+    || typeof state.reminders.time !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(state.reminders.time)) {
+    throw new Error('Invalid onboarding state');
+  }
+}
 
 function validateSessionData(session) {
   if (session.lastSeenAt != null && !Number.isFinite(session.lastSeenAt)) throw new Error('Invalid visit time');
@@ -51,18 +79,22 @@ function validateSessionData(session) {
   const inventory = session.inventory;
   if (!inventory || !Number.isFinite(inventory.coins) || inventory.coins < 0 || !strings(inventory.owned)
     || !inventory.applied || typeof inventory.applied !== 'object' || Array.isArray(inventory.applied)
-    || !Object.values(inventory.applied).every(id => id === null || inventory.owned.includes(id))) throw new Error('Invalid inventory');
+    || !Object.entries(inventory.applied).every(([slot, id]) => slot === 'headwear'
+      ? canWearHeadwear(id, inventory.owned)
+      : id === null || inventory.owned.includes(id))) throw new Error('Invalid inventory');
   return session;
 }
 
 export function validateDemoSession(session) {
   if (!session || session.version !== 2) throw new Error('Unsupported demo session');
   validateSessionData(session);
+  if (session.heroAppearance !== undefined && !isValidHeroAppearance(session.heroAppearance)) throw new Error('Invalid hero appearance');
+  if (session.onboarding !== undefined) validateOnboarding(session.onboarding);
   validateExplorationStudy(session.exploration);
   if (!session.exploration.found.every(id => session.inventory.owned.includes(id))) throw new Error('Missing exploration inventory');
-  const headwear = session.inventory.applied.headwear;
-  if (headwear !== undefined && headwear !== null && !EXPLORATION_ROUTES.some(route => route.findingId === headwear)) {
-    throw new Error('Invalid headwear');
+  // A saved outfit from the first mirror predates the eyewear slot.
+  if (session.heroAppearance && !Object.hasOwn(session.heroAppearance, 'eyewear')) {
+    return { ...session, heroAppearance: normalizeHeroAppearance(session.heroAppearance) };
   }
   return session;
 }
@@ -88,6 +120,11 @@ export function sessionWithJobs(session, jobs) {
 }
 
 export const sessionJourneyStep = session => session.creditedDays.length;
+
+function equipHeadwear(inventory, id) {
+  if ((inventory.applied.headwear ?? null) === id) return inventory;
+  return { ...inventory, applied: { ...inventory.applied, headwear: id } };
+}
 
 // One synchronous transaction writes the entire session before publishing it to UI.
 // Failed reads/writes never claim success or overwrite unreadable data implicitly.
@@ -221,6 +258,18 @@ export function createDemoSessionStore({ storage, storageKey = DEMO_STORAGE_KEY,
       });
     },
     update,
+    updateOnboarding: patch => !!snapshot.session.onboarding && update(session => ({
+      ...session, onboarding: { ...session.onboarding, ...patch },
+    })),
+    applyHeroAppearance: (appearance, friendName, headwearId = snapshot.session.inventory.applied.headwear ?? null) => {
+      if (!isValidHeroAppearance(appearance) || !canWearHeadwear(headwearId, snapshot.session.inventory.owned)) return false;
+      return update(session => ({
+        ...session,
+        heroAppearance: normalizeHeroAppearance(appearance),
+        inventory: equipHeadwear(session.inventory, headwearId),
+        ...(session.onboarding && friendName !== undefined ? { onboarding: { ...session.onboarding, name: friendName } } : {}),
+      }));
+    },
     enter: () => {
       if (entered || blocked || !writable) return false;
       const timestamp = currentTime();
@@ -282,11 +331,9 @@ export function createDemoSessionStore({ storage, storageKey = DEMO_STORAGE_KEY,
         owned: [...new Set([...session.inventory.owned, ...exploration.found])] } }));
     },
     applyHeadwear: id => {
-      if (blocked || !writable || (id !== null && (!EXPLORATION_ROUTES.some(route => route.findingId === id)
-        || !snapshot.session.inventory.owned.includes(id)))) return false;
-      if ((snapshot.session.inventory.applied.headwear ?? null) === id) return true;
-      return update(session => ({ ...session, inventory: { ...session.inventory,
-        applied: { ...session.inventory.applied, headwear: id } } }));
+      if (blocked || !writable || !canWearHeadwear(id, snapshot.session.inventory.owned)) return false;
+      const inventory = equipHeadwear(snapshot.session.inventory, id);
+      return inventory === snapshot.session.inventory || update(session => ({ ...session, inventory }));
     },
     markExplorationSeen: () => {
       if (blocked || !writable) return false;
@@ -332,6 +379,10 @@ export function createDemoSessionStore({ storage, storageKey = DEMO_STORAGE_KEY,
         publish({ ...snapshot, hero: { ...snapshot.hero, lastPhotoAt: null } });
       }
     },
-    reset: () => update(() => createDemoSession(), true, { hero: idleHero() }),
+    reset: () => update(() => {
+      const fresh = createDemoSession();
+      if (initial.onboarding) fresh.onboarding = createOnboardingState();
+      return fresh;
+    }, true, { hero: idleHero() }),
   };
 }

@@ -54,7 +54,7 @@ export function OnboardingExample({ onContinue, onSkip }) {
           </div>
           <p>По фото ты увидишь состав своей еды. А Чуви получит запасы для лагеря.</p>
         </>}
-        {step === 'camp' && <><p>Из этой еды — материалы, припасы и семена. «Вот и обустроимся!»</p><p className="onboarding-aside">Это был пример. Теперь познакомимся с твоим Чуви. Свою еду покажешь, когда будешь есть.</p></>}
+        {step === 'camp' && <><p>Из этой еды — материалы, припасы и семена. «Вот и обустроимся!»</p><p className="onboarding-aside">Это был пример. Теперь познакомимся с твоим Чуви.</p></>}
       </div>
     </div>
     <footer className="study-intro-actions onboarding-actions">

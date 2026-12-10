@@ -1,8 +1,48 @@
-import { useId } from 'react';
+import { useCallback, useId, useRef } from 'react';
+import { RiveCampObject } from './RiveCampObject';
 import './camp-backdrop.css';
 
 export const CAMP_WEATHER = { clear: 'Ясно', cloudy: 'Облачно', rain: 'Дождь' };
 export const backgroundUrl = id => '/camp-svg/backgrounds/' + id + '.svg';
+const terrainUrl = id => backgroundUrl(id) + (id === '01-lake' ? '' : '#terrain');
+
+function plateCanvas(image, mask) {
+  const canvas = document.createElement('canvas');
+  canvas.width = image.naturalWidth;
+  canvas.height = image.naturalHeight;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+  if (mask) {
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.drawImage(mask, 0, 0, canvas.width, canvas.height);
+  }
+  return canvas;
+}
+
+async function decodedImage(src) {
+  const image = new Image();
+  image.crossOrigin = 'anonymous';
+  image.src = src;
+  await image.decode();
+  return image;
+}
+
+export async function prepareBackdrop(id) {
+  const sources = [terrainUrl(id), backgroundUrl('sky-masks/' + id), backgroundUrl('ground-masks/' + id)];
+  if (id !== '01-lake') sources.push(backgroundUrl('details/' + id));
+  const [terrain, sky, ground, details] = await Promise.all(sources.map(decodedImage));
+  // Use these same decoded pixels on the first visible frame. Assigning the SVG
+  // URLs to fresh DOM and CSS layers would initiate independent image requests.
+  const groundMask = await decodedImage(plateCanvas(ground).toDataURL());
+  return { terrain: plateCanvas(terrain, sky), details, groundMask };
+}
+
+function PreparedPlate({ image }) {
+  const attach = useCallback(node => {
+    if (node) node.replaceChildren(image);
+  }, [image]);
+  return <div ref={attach} className="camp-prepared-plate" aria-hidden="true"/>;
+}
 
 const cloud = 'M0 32 Q7 22 24 22 Q31 11 49 15 C59 -4 91 -4 107 11 Q124 7 135 19 Q158 16 170 31 Q189 30 197 38 C147 41 91 37 56 39 Q12 42 0 36 Z';
 const cloudBanks = [[-77,51,1.45],[218,22,1.08],[426,86,1.2],[52,156,.98],[287,203,1.34]];
@@ -100,22 +140,26 @@ function Rain() {
   </svg>;
 }
 
-export function CampBackdrop({id,label,phase='day',weather='clear',paused=false,children,foreground}) {
+export function CampBackdrop({id,label,phase='day',weather='clear',paused=false,animation,stage=0,foreground,prepared}) {
   const captionId = useId();
+  const backdrop = useRef(null);
   // The lake Rive artboard carries its own terrain. All other plates have a separate detail overlay.
   const separateDetails = id !== '01-lake';
   const maskUrl = layer => `url(/camp-svg/backgrounds/${layer}-masks/${id}.svg)`;
-  return <div className="camp-backdrop" data-phase={phase} data-weather={weather} data-paused={paused} role={foreground ? 'group' : 'img'} aria-labelledby={captionId}>
+  const terrain = prepared ? <PreparedPlate image={prepared.terrain}/> : <img className="camp-terrain" crossOrigin="anonymous" src={terrainUrl(id)}
+    alt="" style={{'--sky-mask': maskUrl('sky')}}/>;
+  const details = prepared?.details ? <PreparedPlate image={prepared.details}/> : <img className="camp-detail-plate" crossOrigin="anonymous" src={backgroundUrl('details/' + id)} alt=""/>;
+  const still = separateDetails ? details : terrain;
+  const groundMask = prepared ? `url("${prepared.groundMask.src}")` : maskUrl('ground');
+  return <div ref={backdrop} className="camp-backdrop" style={{'--camp-ground-mask': groundMask}} data-phase={phase} data-weather={weather} data-paused={paused} role={foreground ? 'group' : 'img'} aria-labelledby={captionId}>
     <span hidden id={captionId}>{label}</span>
     <Sky id={id} phase={phase} weather={weather}/>
-    <div className="camp-backdrop-base">
-      {(!children || separateDetails) &&
-        <img className="camp-terrain" src={backgroundUrl(id) + (separateDetails ? '#terrain' : '')}
-          alt="" style={{'--sky-mask': maskUrl('sky')}}/>}
-      {children || (separateDetails && <img className="camp-detail-plate" src={backgroundUrl('details/' + id)} alt=""/>)}
+    <div key={id} className="camp-backdrop-base">
+      {separateDetails && terrain}
+      {animation ? <RiveCampObject component={animation} label={animation.label} stage={stage} paused={paused} placeholder={still} errorLayer={backdrop}/> : still}
     </div>
     {phase === 'morning' && weather === 'clear' && <>
-      <div className="camp-ground-light" style={{maskImage: maskUrl('ground')}} aria-hidden="true"/>
+      <div className="camp-ground-light" style={{maskImage: 'var(--camp-ground-mask)'}} aria-hidden="true"/>
       {waterDepth[id] && <WaterReflection id={id}/>}
     </>}
     {foreground}

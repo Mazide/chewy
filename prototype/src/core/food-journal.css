@@ -82,3 +82,27 @@
 .food-journal-quiet .food-journal-empty { align-items: flex-start; padding: 24px 14px; border: 1px dashed #c3af85; border-radius: 8px; text-align: left; background: #fff7df; }
 .food-journal-empty h3 { margin: 5px 0 0; color: #493c2c; font: 600 20px Georgia, serif; }
 .food-journal-quiet .food-journal-empty p { max-width: 26ch; font-size: 14px; }
+
+.journal-first-day-guide, .journal-first-day-reminders {
+  flex-shrink: 0;
+  margin: 12px 0 0;
+  padding: 12px 3px 3px;
+  border-top: 1px solid #cebd99;
+  color: #3e4935;
+}
+.journal-first-day-guide summary { padding: 12px 0; cursor: pointer; font-weight: 700; }
+.journal-first-day-guide p, .journal-first-day-reminders p { margin: 0 0 8px; font-size: 14px; line-height: 1.42; }
+.journal-first-day-guide ul { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.journal-first-day-guide li { display: grid; grid-template-columns: 42px 1fr; align-items: center; gap: 10px; }
+.journal-first-day-guide li img { width: 42px; height: 48px; object-fit: contain; }
+.journal-first-day-guide li p { margin: 2px 0 0; }
+.journal-first-day-reminders { padding: 14px; border: 1px solid #cdbea0; border-radius: 10px; background: #fbf3dc; }
+.journal-first-day-reminders h3 { margin: 0 0 6px; font: 700 18px/1.2 Georgia, serif; }
+.journal-first-day-reminders label { display: grid; gap: 8px; justify-items: start; margin-bottom: 9px; font-weight: 650; }
+.journal-first-day-reminders input { min-height: 42px; max-width: 100%; padding-inline: 9px; border: 1px solid #9da28a; border-radius: 6px; background: #fffdf1; font: inherit; color: inherit; }
+.journal-reminder-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.journal-reminder-actions button { min-height: 44px; padding: 6px 12px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: #38594b; font: inherit; font-weight: 650; cursor: pointer; }
+.journal-reminder-actions button:first-child { background: #38594b; color: #fff5d8; }
+.journal-first-day-reminders:has(> .journal-remind-later) { padding: 2px 10px; }
+.journal-remind-later { min-height: 44px; padding: 4px 0; border: 0; background: transparent; color: #38594b; font: inherit; cursor: pointer; }
+.journal-first-day-reminders p[role=alert] { margin-top: 8px; color: #843d2e; }

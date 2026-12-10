@@ -10,6 +10,13 @@ test('an edited dish does not keep the confidence of its photo fixture', () => {
   assert.equal(mealAssessment({ ...meal, notes: 'Внутри мясо вместо нута' }).tone, 'unknown');
 });
 
+test('the first-day oil clarification uses a confirmed ingredient only for its authored dish', () => {
+  const meal = { imageKey: 'meal', name: 'Овощи с гарниром', notes: 'В салате было оливковое масло.' };
+  assert.equal(snapshotMealAssessment(meal).supplies.fats[1], 'оливковое масло');
+  assert.equal(snapshotMealAssessment({ ...meal, notes: 'Без оливкового масла' }).supplies?.fats, undefined);
+  assert.equal(snapshotMealAssessment({ ...meal, name: 'Другое блюдо' }).supplies?.fats, undefined);
+});
+
 test('one meal without vegetables does not override vegetables elsewhere in the day', () => {
   const mixed = nutritionExampleMeals('mixed');
   assert.equal(mealAssessment(mixed[2]).target, 'veg');
