@@ -67,7 +67,7 @@ struct StoryPath: View {
                                         Text(current ? "Твой лагерь" : stop.name).font(.caption.bold())
                                         if current { Text(stop.name).font(.caption2) }
                                     }.padding(4).foregroundStyle(current ? Color.campPaper : Color.campInk).campPanel(
-                                        current ? Color.campPine : Color.campCard, radius: 5)
+                                        current ? Color.campPine : Color.campCard, radius: CampRadius.small)
                                 }.frame(minHeight: 44)
                             }.accessibilityLabel(stop.name + (current ? " · твой лагерь" : ""))
                                 .position(x: w * stop.x / 100, y: h * stop.y / 100)
@@ -77,19 +77,16 @@ struct StoryPath: View {
                 VStack {
                     HStack(alignment: .top) {
                         BackChip(label: "В лагерь", action: nav.back)
-                        VStack(alignment: .leading) {
-                            Text("Твой путь").font(.title3.bold())
-                            Text("Листай дорогу вверх и вниз").font(.caption2)
-                        }
-                        .padding(8).campPanel(radius: 8)
+                        Text("Твой путь").campHeading(20).padding(.horizontal, 12).frame(minHeight: 44).campPanel()
                         Spacer()
                         Button {
                             selection = session.progress
                             selectedDay = nil
                             center(session.progress, w, g.size.height)
                         } label: {
-                            Image(systemName: "scope").frame(width: 44, height: 44).background(
-                                Color.campCard, in: Circle())
+                            Image(systemName: "scope").font(.system(size: 17, weight: .semibold))
+                                .frame(width: 44, height: 44).background(Color.campCard.opacity(0.93), in: Circle())
+                                .overlay(Circle().strokeBorder(Color.campLine))
                         }.accessibilityLabel("Показать мою стоянку")
                     }
                     Spacer()
@@ -115,7 +112,7 @@ struct StoryPath: View {
                             }
                         }
                         if chosen == session.progress { CampButton(title: "Исследовать рядом") { nav.open(.vicinity) } }
-                    }.padding(10).campPanel(Color.campPaper, radius: 9)
+                    }.padding(12).campPanel(Color.campPaper, radius: CampRadius.large)
                 }.padding(.horizontal, 14).padding(.vertical, 7)
             }.onAppear { center(chosen, w, g.size.height) }
         }.buttonStyle(.plain).background(Color.campPaper.ignoresSafeArea())
@@ -136,12 +133,7 @@ struct StoryVicinity: View {
                     ZStack {
                         Art("vicinity").background(Color(red: 0.84, green: 0.88, blue: 0.72))
                         StoryHero(session.save).frame(height: 62).offset(y: 62)
-                        HStack {
-                            Text("Тихий берег")
-                            Spacer()
-                            Text("Сосновая тропа")
-                        }.font(.caption.bold()).padding(.horizontal, 24)
-                    }.clipShape(RoundedRectangle(cornerRadius: 14))
+                    }.clipShape(RoundedRectangle(cornerRadius: CampRadius.large))
                     HStack {
                         ForEach(CampExploration.routes, id: \.self) { name in
                             Button {
@@ -188,9 +180,8 @@ struct StoryVicinity: View {
             if session.exploration.found.contains(session.save.route ?? "") {
                 CampButton(title: "Рассмотреть находку", primary: true) { nav.open(.findings) }
             } else {
-                CampButton(title: "Вернуться к карте", primary: true, action: nav.back)
+                CampButton(title: "Мои находки") { nav.open(.findings) }
             }
-            CampButton(title: "Мои находки") { nav.open(.findings) }
         }.padding(.horizontal, 12).padding(.bottom, 5).background(Color.campPaper.ignoresSafeArea()).buttonStyle(.plain)
     }
 }

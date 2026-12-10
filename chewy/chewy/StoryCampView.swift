@@ -303,12 +303,12 @@ struct StoryCampView: View {
                                         ).font(.caption2)
                                     }
                                     Image(systemName: "xmark")
-                                }.padding(7).campPanel()
+                                }.padding(.horizontal, 10).frame(minHeight: 44).campPanel()
                             }
                             Button("К разбору") {
                                 nav.locatedMetric = nil
                                 nav.path = nav.returnPath
-                            }.padding(8).campPanel()
+                            }.font(.subheadline.bold()).padding(.horizontal, 12).frame(minHeight: 44).campPanel()
                         }
                     } else {
                         Menu {
@@ -322,22 +322,16 @@ struct StoryCampView: View {
                                 ForEach(["Авто", "Утро", "День", "Вечер", "Ночь"], id: \.self) { Text($0).tag($0) }
                             }
                         } label: {
-                            VStack(alignment: .leading, spacing: 0) {
-                                Text("chewy").font(.system(size: 24, weight: .black, design: .rounded))
-                                HStack(spacing: 3) {
-                                    Text("\(backgroundName) · \(phaseName)")
-                                    Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold))
-                                }.font(.caption2.bold())
-                            }.padding(.vertical, 4).padding(.horizontal, 7)
-                                .foregroundStyle(phaseName == "Ночь" ? Color.campCard : Color.campInk)
-                                .background(
-                                    phaseName == "Ночь"
-                                        ? Color(red: 0.14, green: 0.24, blue: 0.29).opacity(0.93)
-                                        : Color.campCard.opacity(0.93), in: RoundedRectangle(cornerRadius: 7))
+                            HStack(spacing: 4) {
+                                Text("\(backgroundName) · \(phaseName)")
+                                Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold))
+                            }.font(.caption.bold()).padding(.horizontal, 12).frame(minHeight: 44)
+                                .foregroundStyle(night ? Color.campCard : Color.campInk)
+                                .campPanel(night ? Color.campNight.opacity(0.93) : Color.campCard.opacity(0.94))
                         }.accessibilityLabel("Время суток").accessibilityValue(phaseName)
                     }
                     Spacer()
-                    WalletChip()
+                    WalletChip(dark: night)
                 }
                 HStack(alignment: .top) {
                     if session.exploration.found != session.exploration.seen {
@@ -347,7 +341,7 @@ struct StoryCampView: View {
                             VStack(alignment: .leading) {
                                 Text("Чуви нашёл новую шляпу").font(.subheadline.bold())
                                 Text("Посмотреть находки").font(.caption)
-                            }.padding(8).campPanel()
+                            }.padding(10).campPanel()
                         }
                     }
                     Spacer()
@@ -364,15 +358,14 @@ struct StoryCampView: View {
                     } label: {
                         HStack {
                             PhotoStack(photos: record.submitted.photos, size: 35)
-                            VStack(alignment: .leading) {
-                                Text(record.ready ? "✓ Разбор готов" : record.status).font(.caption.bold())
+                            VStack(alignment: .leading, spacing: 2) {
+                                RecordStatus(record: record).bold()
                                 Text(record.submitted.title).campHeading(15).lineLimit(1)
-                                Text(record.meta).font(.caption2)
                             }
                             Spacer()
-                            Text(record.ready ? "Открыть ›" : "К записи ›").font(.caption.bold()).padding(8)
-                                .foregroundStyle(Color.campInk).campPanel(Color.campGold, radius: 8)
-                        }.padding(8).foregroundStyle(record.ready ? Color.campCard : Color.campInk)
+                            Image(systemName: "chevron.right").font(.subheadline.bold())
+                        }.padding(.horizontal, 10).padding(.vertical, 8)
+                            .foregroundStyle(record.ready ? Color.campCard : Color.campInk)
                             .campPanel(record.ready ? Color.campPine : Color.campCard)
                     }.buttonStyle(.plain)
                 }
@@ -384,7 +377,7 @@ struct StoryCampView: View {
                             Text(moment.message).font(.caption)
                         }
                         Spacer()
-                    }.padding(8).campPanel()
+                    }.padding(10).campPanel()
                 }
                 HStack(spacing: 8) {
                     Button {
@@ -392,13 +385,9 @@ struct StoryCampView: View {
                     } label: {
                         HStack {
                             Art("icon-notes").frame(width: 29, height: 34)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Сегодня").font(.subheadline.bold())
-                                Text(attention?.status ?? "Дневник еды").font(.caption2).lineLimit(1)
-                            }
+                            Text("Сегодня").font(.subheadline.bold())
                             Spacer(minLength: 0)
-                        }.padding(.horizontal, 9).frame(maxWidth: .infinity, minHeight: 54).campPanel(
-                            radius: 10)
+                        }.padding(.horizontal, 10).frame(maxWidth: .infinity, minHeight: 54).campPanel()
                     }.accessibilityLabel("Открыть дневник еды за сегодня")
                     CampButton(title: "Добавить еду", primary: true, icon: "icon-camera", height: 54) {
                         nav.open(.capture)
@@ -419,6 +408,7 @@ struct StoryCampView: View {
         guard let chosen = session.save.equipment?["background"] else { return session.stop.place }
         return CampShopItem.items.first { $0.id == chosen }?.name ?? session.stop.place
     }
+    private var night: Bool { phaseName == "Ночь" }
     private var phaseName: String {
         let hour = session.campHour
         return hour < 6 || hour >= 21 ? "Ночь" : hour < 10 ? "Утро" : hour < 17 ? "День" : "Вечер"
@@ -429,8 +419,10 @@ struct StoryCampView: View {
         } label: {
             VStack(spacing: 1) {
                 Art(icon).frame(width: 31, height: 27)
-                Text(text).font(.caption.bold())
-            }.frame(width: 55, height: 49).campPanel(Color.campCard.opacity(0.95), radius: 12)
+                Text(text).font(.caption2.bold())
+            }.frame(width: 58, height: 52)
+                .foregroundStyle(night ? Color.campCard : Color.campInk)
+                .campPanel(night ? Color.campNight.opacity(0.93) : Color.campCard.opacity(0.95))
         }
     }
 }

@@ -74,12 +74,8 @@ struct StoryMirror: View {
             let available = geo.size.height - (compact ? 200 : 169)
             VStack(spacing: 0) {
                 HStack(spacing: 12) {
-                    Button(action: nav.back) {
-                        Image(systemName: "arrow.left").frame(width: 43, height: 43)
-                            .background(Color(mirror: 0xe7c98d), in: Circle()).overlay(
-                                Circle().strokeBorder(Color.mirrorEdge))
-                    }.accessibilityLabel("В лагерь")
-                    Text("Зеркало").campHeading(26)
+                    BackChip(label: "В лагерь", action: nav.back)
+                    Text("Зеркало").campHeading(22)
                     Spacer()
                 }.padding(.horizontal, gutter).frame(height: 55)
                 reflection.frame(height: max(94, available * (compact ? 0.495 : 0.55)))
@@ -97,7 +93,7 @@ struct StoryMirror: View {
                                     .onChange(of: name) { if name.count > 24 { name = String(name.prefix(24)) } }
                                     .submitLabel(.done).onSubmit { editingName = false }
                                     .padding(.horizontal, 12).frame(height: 44).campPanel(
-                                        Color(mirror: 0xfffaf0), radius: 9)
+                                        Color(mirror: 0xfffaf0))
                             }
                         case "face": choices("face", "Детали лица", compact)
                         case "hair": choices("hair", "Причёска", compact)
@@ -189,7 +185,7 @@ struct StoryMirror: View {
                         Text(row[1]).font(.system(size: 11, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
                     }.frame(maxWidth: .infinity, minHeight: compact ? 44 : 48)
                         .background(
-                            tab == row[0] ? Color(mirror: 0xdbe6d4) : .clear, in: RoundedRectangle(cornerRadius: 10)
+                            tab == row[0] ? Color(mirror: 0xdbe6d4) : .clear, in: RoundedRectangle(cornerRadius: CampRadius.small)
                         )
                         .contentShape(Rectangle())
                 }.accessibilityLabel(row[1]).accessibilityAddTraits(tab == row[0] ? .isSelected : [])
@@ -258,10 +254,10 @@ struct StoryMirror: View {
                             .frame(minHeight: compact ? 76 : 96)
                             .background(
                                 selected ? Color(mirror: 0xe6eedb) : Color(mirror: 0xf5eedb),
-                                in: RoundedRectangle(cornerRadius: 13)
+                                in: RoundedRectangle(cornerRadius: CampRadius.medium)
                             )
                             .overlay(
-                                RoundedRectangle(cornerRadius: 13).strokeBorder(
+                                RoundedRectangle(cornerRadius: CampRadius.medium).strokeBorder(
                                     selected ? .mirrorPine : Color(mirror: 0xd4c7a9), lineWidth: selected ? 2 : 1)
                             )
                             .overlay(alignment: .topTrailing) { if selected { mark.padding(4) } }
