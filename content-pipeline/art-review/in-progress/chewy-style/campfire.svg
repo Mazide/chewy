@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="133" height="149" viewBox="0 0 133 149" stroke="#24241b" stroke-width=".96" stroke-linecap="round" stroke-linejoin="round">
+  <title>Костёр</title>
+  <g id="back-log">
+    <path fill="#976b49" d="M20 92Q18 86 23 80L27 79Q29 70 36 72L85 90 99 92 96 95 119 103Q125 107 123 116Q115 122 109 127Q97 120 81 116Z"/>
+    <path fill="#d7a56e" d="M109 127Q102 110 119 103Q126 107 124 116Z"/>
+    <path fill="none" stroke-width=".68" d="M114 120L117 114 122 113M93 110L77 103M101 96L97 99 80 93"/>
+  </g>
+  <g id="front-log">
+    <path fill="#76523c" d="M9 119Q21 110 33 98L39 96 84 62Q93 59 100 75L78 99 73 101 72 105Q53 121 37 140Q20 137 9 119Z"/>
+    <path fill="#a47850" d="M9 119Q21 110 33 98L39 96 84 62 91 63Q69 92 28 125Z"/>
+    <path fill="#d9aa72" d="M9 119Q26 116 37 140Q18 135 9 119Z"/>
+    <path fill="none" stroke-width=".68" d="M19 126Q26 127 29 134M49 118L63 104M30 109L48 94"/>
+  </g>
+  <path id="fire" fill="#ec8832" d="M48 96Q26 83 38 62Q39 72 48 72C38 50 68 46 55 13Q78 26 75 52Q86 47 85 36C101 63 88 89 70 95Q60 101 48 96Z"/>
+  <path id="gold" stroke="none" fill="#ffcf5c" d="M51 94Q41 85 49 77Q50 84 55 85C49 72 69 62 65 47Q79 58 73 74L82 66Q84 89 64 96Q56 98 51 94Z"/>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="312" height="374" viewBox="66 20 312 374" stroke="#24241b" stroke-linecap="round" stroke-linejoin="round">
+<g id="stand" transform="">
+<path d="M295 297Q296 211 292 189L282 171Q282 161 289 168L296 177Q299 99 280 42Q287 34 291 42L301 72L318 36Q329 36 326 43C302 104 312 150 308 297Q299 303 295 297Z" fill="#976b49" stroke-width="2.65"/><path d="M135 73Q214 70 336 50Q345 55 339 66L319 69L308 90L304 72Q213 82 136 93Q130 87 135 73Z" fill="#976b49" stroke-width="2.65"/><path d="M147 80L173 78M303 210L303 256M322 42L313 65M259 65L290 61M136 74Q145 86 136 93" fill="none" stroke-width="1.95"/>
+</g>
+<g id="logs" transform="">
+<path d="M125 279Q128 258 151 258L304 311Q315 321 304 331L270 354L129 305Z" fill="#76523c" stroke-width="2.65"/><path d="M269 353Q265 321 304 311Q317 338 269 353Z" fill="#976b49" stroke-width="2.65"/><path d="M98 342L221 248Q262 248 267 284L152 381Q112 380 98 342Z" fill="#76523c" stroke-width="2.65"/><path d="M98 342Q138 342 152 381Q113 380 98 342Z" fill="#976b49" stroke-width="2.65"/><path d="M178 321L159 339M237 333L254 339M119 353L125 366M137 358L140 364M279 339Q279 327 295 321M154 353L191 327M127 333L152 315M226 321L257 329" fill="none" stroke-width="1.95"/>
+</g>
+<g id="coals" transform="">
+<path stroke="#ec8832" d="M143 328Q176 309 186 293M219 316L245 322" fill="none" stroke-width="4"/></g>
+
+<g id="pot" transform="">
+<path d="M151 180Q150 154 169 147Q227 134 249 160Q262 175 255 223C249 245 157 244 150 222L148 211Q124 204 124 174Q123 160 111 159Q122 144 131 154C140 163 134 180 151 180Z" fill="#8d9f76" stroke-width="2.65"/><path d="M151 181Q158 184 164 182M148 211Q158 214 162 209M165 170Q204 183 248 168M116 155L128 155" fill="none" stroke-width="2.65"/><path d="M178 184Q175 201 179 223" fill="none" stroke="#efeacf" stroke-width="6"/>
+</g>
+<g id="lid" transform="">
+<path d="M164 144Q175 129 196 128L194 119Q202 113 210 119L208 128Q232 128 242 145L241 152Q198 166 165 151Z" fill="#647655" stroke-width="2.65"/><path d="M164 144Q183 120 219 131Q234 135 242 145Q205 157 164 144Z" fill="#9baa70" stroke-width="2.65"/><path d="M197 127L208 127M180 141Q185 135 194 135" fill="none" stroke-width="1.95"/>
+</g>
+<g id="handle" transform="">
+<path d="M159 162Q151 60 185 61C248 54 246 80 246 155L240 155C240 84 240 59 185 67Q159 67 165 162Z" fill="#647655" stroke-width="2.65"/><path d="M155 160Q155 145 165 150L168 164Z" fill="#9baa70" stroke-width="2.65"/>
+</g>
+
+</svg>

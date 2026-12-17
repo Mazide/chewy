@@ -7,6 +7,7 @@
   "scripts": {
     "test": "node --test src/core/*.test.mjs",
     "dev": "storybook dev -p 6006 --no-open",
+    "review": "node scripts/motion-review.mjs",
     "mobile": "npm run build && node scripts/serve-mobile.mjs",
     "check-mobile": "node scripts/check-mobile.mjs",
     "build": "storybook build",

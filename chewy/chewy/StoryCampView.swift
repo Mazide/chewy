@@ -113,6 +113,15 @@ struct CampLandscape: View {
         }
         return placed
     }
+    private func skyMask(for backdrop: String) -> String {
+        if backdrop.hasPrefix("scenery-") {
+            return "sky-" + backdrop.dropFirst("scenery-".count)
+        }
+        if backdrop == "world-forest" { return "camp-sky-mask" }
+        if backdrop == "variant-quiet-lake" { return "camp-sky-quiet-lake" }
+        return "camp-sky-" + backdrop.dropFirst("world-".count)
+    }
+
     var body: some View {
         GeometryReader { g in
             let w = g.size.width
@@ -170,31 +179,22 @@ struct CampLandscape: View {
                             .shadow(color: .orange.opacity(0.35), radius: 14)
                             .position(x: w * (evening ? 0.74 : 0.325), y: h * (evening ? 0.265 : 0.185))
                     }
-                }.frame(width: w, height: h)
-                    .mask {
-                        if backdrop.hasPrefix("scenery-") {
-                            Image(decorative: "sky-" + String(backdrop.dropFirst("scenery-".count))).resizable()
-                                .scaledToFill().frame(width: w, height: h).clipped()
-                        } else {
-                            Rectangle()
+                    if backdrop == "world-forest" {
+                        TimelineView(
+                            .animation(minimumInterval: 1 / 12, paused: reduced || scenePhase != .active)
+                        ) {
+                            tick in
+                            let t =
+                                tick.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 55) / 55
+                            Art("camp-cloud").opacity(0.53).frame(width: w * 0.28, height: h * 0.07)
+                                .position(x: w * (reduced ? 0.38 : (1.4 * t - 0.16)), y: h * 0.175)
                         }
                     }
-                if backdrop == "world-forest" {
-                    TimelineView(
-                        .animation(minimumInterval: 1 / 12, paused: reduced || scenePhase != .active)
-                    ) {
-                        tick in
-                        let t =
-                            tick.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 55) / 55
-                        Art("camp-cloud").opacity(0.53).frame(width: w * 0.28, height: h * 0.07)
-                            .position(x: w * (reduced ? 0.38 : (1.4 * t - 0.16)), y: h * 0.175)
-                            .mask {
-                                Image(decorative: "camp-sky-mask").resizable().scaledToFill().frame(
-                                    width: w, height: h
-                                )
-                                .clipped()
-                            }
-                    }
+                }
+                .frame(width: w, height: h)
+                .mask {
+                    Image(decorative: skyMask(for: backdrop)).resizable()
+                        .scaledToFill().frame(width: w, height: h).clipped()
                 }
                 ForEach(components) { component in
                     let garden =

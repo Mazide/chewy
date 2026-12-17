@@ -1,0 +1,56 @@
+*{box-sizing:border-box}
+body{font:15px/1.45 system-ui,sans-serif;background:#f8f5ed;color:#243f34}
+button,select,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer;font-size:14px;font-weight:600;border:1px solid #d3d7c9;background:#fffdf7;border-radius:10px;min-height:40px;padding:8px 14px}
+button:hover,select:hover{border-color:#547b62}
+button:disabled{opacity:.48;cursor:default}
+.workshop{display:grid;grid-template-columns:235px 1fr;grid-template-rows:auto 1fr;min-height:100dvh}
+header,footer,.title,.tools,.actions,.caption{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{grid-column:1/-1;padding:14px 30px;background:#213e33;color:#fff6dc}
+header b{font:950 29px/1 system-ui;letter-spacing:-1.5px}
+header span{margin-right:auto;border-left:1px solid #7d9087;padding-left:20px;margin-left:10px}
+header button{background:transparent;border-color:#6c8778}
+button.primary,button[aria-pressed=true]{background:#29533f;color:#fff8df;border-color:#29533f}
+header button.primary{background:#f3c76a;color:#283a2d}
+aside{background:#eeeee1;padding:12px 14px 30px;border-right:1px solid #dedfd1}
+aside h3{font-size:11px;text-transform:uppercase;letter-spacing:1.6px;color:#67786c;margin:16px 10px 4px}
+aside button{display:flex;width:100%;gap:5px;align-items:center;justify-content:space-between;text-align:left;min-height:34px;padding:7px 10px;background:transparent;border-color:transparent;font-weight:500}
+aside button[aria-current=true]{background:#d2e2cb;font-weight:700}
+em{font:600 12px system-ui;color:#78502f}
+main{padding:34px clamp(16px,3vw,56px);min-width:0;max-width:1520px;width:100%;margin:auto auto 0;align-self:start;margin-top:0}
+.title button{margin-left:auto}
+h1,h2{font:700 38px Georgia,serif;margin:0}
+h2{font-size:26px}
+.title span,small,output{color:#65766a;font-size:13px}
+.tools{margin:22px 0;gap:7px}
+.tools button,.tools select{padding:8px 12px}
+.tools input{flex:1;min-width:90px;accent-color:#315b43}
+output{width:48px;font-variant-numeric:tabular-nums}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+article{background:#fffef9;border:1px solid #e2dfd1;border-radius:20px;padding:14px;min-width:0}
+.caption{min-height:36px;margin-bottom:10px;font-weight:650;font-size:16px}
+.caption small{font-weight:700;background:#eeefe2;padding:4px 8px;border-radius:7px}
+.preview{background:#a1ab5b;border-radius:12px;height:clamp(190px,20vw,315px);display:grid;place-items:center;grid-template-columns:minmax(0,1fr)}
+.dark{background:#40554b}
+object{max-width:100%;height:86%;pointer-events:none;display:block}
+.actions{margin:14px 0 10px;gap:6px}
+.actions button{flex:1;padding:8px 4px}
+button.revise[aria-pressed=true]{background:#a14527;color:white;border-color:#a14527}
+.revise,[role=alert]{color:#a14527}
+.approve{color:#236044}
+textarea{display:block;width:100%;font-size:14px;resize:vertical;min-height:85px;padding:11px;background:#faf9f2;border:1px solid #dddcd1;border-radius:10px}
+.time{padding:6px 0;background:transparent;color:#506957;border:0;font-size:13px;min-height:32px}
+footer{justify-content:space-between;padding:20px 0}
+dialog{width:min(620px,94vw);max-height:85dvh;color:inherit;border-radius:19px;border:1px solid #bec7b6;background:#fffdf6;padding:24px}
+dialog::backdrop{background:#112b24a6}
+.entry,details{padding:12px 0;border-top:1px solid #d9ddce;margin-top:12px;overflow-wrap:anywhere}
+.entry button{padding:0;min-height:24px;background:transparent;border:0;text-decoration:underline}
+.entry p,details{white-space:pre-wrap}
+.entry strong,.entry small{margin-left:10px;font-size:13px}
+summary{cursor:pointer;font-weight:600}
+@media(max-width:1080px){
+.workshop{display:block}aside{display:flex;overflow-x:auto;padding:8px}aside section{display:flex}aside h3{display:none}aside button{white-space:nowrap}
+main{padding:18px}header{padding:12px 18px}.cards{gap:9px}
+}
+@media(max-width:735px){.cards{grid-template-columns:1fr}header span{display:none}header b{margin-right:auto}.tools{position:sticky;top:0;background:#f8f5ed;padding:9px 0;z-index:1;margin:8px 0}.tools input{order:2;min-width:60%}output{order:3}h1{font-size:27px}.tools button,.tools select{font-size:12px;padding:6px}.preview{height:200px}header button{padding:6px 10px}}
+.clear{float:right;background:none;border:0;font-size:12px;min-height:32px;padding:4px;color:#79553a}

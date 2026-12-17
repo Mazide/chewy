@@ -1,8 +1,14 @@
+import { useContext } from 'react';
+import { ArtPreview } from './ArtPreview';
 import './capture-instrument.css';
 
 export const CAMERA_LABELS = { science: 'Походная лаборатория', alchemy: 'Алхимическая камера', computer: 'Карманный сканер' };
 
 export function CaptureIcon({ kind, ...props }) {
+  const art = useContext(ArtPreview);
+  if (art && (kind === 'notes' || kind === 'camera')) return <svg viewBox="0 0 36 36" aria-hidden="true" {...props}>
+    <image href={art[kind]} width="36" height="36"/>
+  </svg>;
   return <svg viewBox="0 0 40 40" fill="none" stroke="#665039" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
     {kind === 'science' ? <><path d="M15 5h10l-1 4v9l8 13q2 5-3 5H11q-5 0-3-5l8-13V9Z" fill="#e9e4c5"/><path d="m13 25-4 7q0 2 3 2h16q3 0 2-3l-3-6Z" fill="#a8b86e"/><path d="M15 9h10M17 14h3M17 19h3"/><circle cx="21" cy="29" r="2" fill="#e9e4c5"/></>
       : kind === 'alchemy' ? <><path d="M15 7h10v7q10 4 9 14-1 9-14 9T6 28q-1-10 9-14Z" fill="#e8d9bd"/><path d="M8 26q6-5 12 0t12 0q1 9-12 9T8 26" fill="#bba0bb"/><path d="M15 4h10v6H15Z" fill="#c79c62"/><path d="m31 5 2 4 4 2-4 2-2 4-2-4-4-2 4-2Z" fill="#e7b965"/></>

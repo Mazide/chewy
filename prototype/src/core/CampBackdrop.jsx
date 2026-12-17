@@ -140,15 +140,15 @@ function Rain() {
   </svg>;
 }
 
-export function CampBackdrop({id,label,phase='day',weather='clear',paused=false,animation,stage=0,foreground,prepared}) {
+export function CampBackdrop({id,label,phase='day',weather='clear',paused=false,animation,stage=0,foreground,prepared,plateUrl=backgroundUrl}) {
   const captionId = useId();
   const backdrop = useRef(null);
   // The lake Rive artboard carries its own terrain. All other plates have a separate detail overlay.
   const separateDetails = id !== '01-lake';
   const maskUrl = layer => `url(/camp-svg/backgrounds/${layer}-masks/${id}.svg)`;
-  const terrain = prepared ? <PreparedPlate image={prepared.terrain}/> : <img className="camp-terrain" crossOrigin="anonymous" src={terrainUrl(id)}
+  const terrain = prepared ? <PreparedPlate image={prepared.terrain}/> : <img className="camp-terrain" crossOrigin="anonymous" src={plateUrl(id)+(separateDetails?'#terrain':'')}
     alt="" style={{'--sky-mask': maskUrl('sky')}}/>;
-  const details = prepared?.details ? <PreparedPlate image={prepared.details}/> : <img className="camp-detail-plate" crossOrigin="anonymous" src={backgroundUrl('details/' + id)} alt=""/>;
+  const details = prepared?.details ? <PreparedPlate image={prepared.details}/> : <img className="camp-detail-plate" crossOrigin="anonymous" src={plateUrl('details/' + id)} alt=""/>;
   const still = separateDetails ? details : terrain;
   const groundMask = prepared ? `url("${prepared.groundMask.src}")` : maskUrl('ground');
   return <div ref={backdrop} className="camp-backdrop" style={{'--camp-ground-mask': groundMask}} data-phase={phase} data-weather={weather} data-paused={paused} role={foreground ? 'group' : 'img'} aria-labelledby={captionId}>

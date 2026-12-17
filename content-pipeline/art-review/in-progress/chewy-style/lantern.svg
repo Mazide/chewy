@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="35" height="69" viewBox="0 0 35 69" stroke="#24241b" stroke-width=".85" stroke-linejoin="round" stroke-linecap="round">
+  <title>Фонарь</title>
+  <path id="handle" fill="none" d="M5 26C6 12 6 3 17 3S29 11 30 26"/>
+  <path id="frame" fill="#647655" d="M14 19C3 18 2 25 3 35L2 48Q2 56 11 55H24Q33 55 32 48L31 30Q31 18 21 19V23Q28 21 28 30L29 47Q29 51 24 51H10Q6 51 6 47L7 29Q7 22 14 23Z"/>
+  <path id="glass" fill="#efc15b" d="M11 28Q6 40 10 48Q17 53 25 48Q29 42 24 28Z"/>
+  <path id="flame" fill="#fff2c7" stroke="none" d="M17 48C10 45 19 38 17 34Q26 46 17 48Z"/>
+  <path id="wick" fill="#705338" d="M15 48L15 46Q17 44 19 46L20 48Z"/>
+  <g fill="#647655">
+    <path id="cap" d="M10 28L12 18H23L25 28Q18 30 10 28Z"/>
+    <path id="shade" fill="#89965b" d="M8 19Q10 13 18 14Q25 14 27 19Q18 21 8 19Z"/>
+    <path id="tank" d="M12 48H23Q24 52 28 54L31 63Q31 67 17 67Q4 67 4 63L7 54Q11 53 12 48Z"/>
+    <path id="rim" d="M5 60Q17 63 30 60" fill="none" stroke-width=".63"/>
+  </g>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="378" height="358" viewBox="10 32 378 358" stroke="#24241b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<g id="earth" transform="">
+<path d="M24 369C28 352 86 348 164 349Q371 338 377 363C374 388 22 389 24 369Z" fill="#bd905e" stroke-width="2.65"/><path d="M69 363Q90 358 109 361M290 365Q310 358 328 363M132 372L143 372" fill="none" stroke-width="1.95"/>
+</g><g id="stake" transform="">
+<path d="M228 362Q191 221 145 133Q146 121 154 127L179 181L183 151Q189 145 191 153L188 196L201 226L207 206Q214 201 212 213L208 239L245 361Q241 366 228 362Z" fill="#976b49" stroke-width="2.65"/><path d="M223 322L214 279" fill="none" stroke-width="1.95"/>
+</g><g id="shoot-0" transform="translate(124 362) scale(0.9)">
+<path d="M-2 0Q-2 -24 2 -31C-8 -48 -33 -59 -39 -54C-43 -36 -19 -28 -3 -30Q12 -70 31 -65Q44 -47 5 -29L4 0Z" fill="#77864c" stroke-width="2.7"/><path d="M-25 -47L-2 -31M3 -30L21 -52" fill="none" stroke-width="1.85"/></g>
+<g id="shoot-1" transform="translate(309 362) scale(1.12)">
+<path d="M-2 0Q-2 -24 2 -31C-8 -48 -33 -59 -39 -54C-43 -36 -19 -28 -3 -30Q12 -70 31 -65Q44 -47 5 -29L4 0Z" fill="#9baa70" stroke-width="2.7"/><path d="M-25 -47L-2 -31M3 -30L21 -52" fill="none" stroke-width="1.85"/></g>
+</svg>

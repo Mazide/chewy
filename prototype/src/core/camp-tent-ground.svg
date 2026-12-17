@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 254 144">
+  <defs>
+    <linearGradient id="shade" x2="0" y2="1">
+      <stop stop-color="#273323" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#3c3619" stop-opacity=".24"/>
+    </linearGradient>
+    <filter id="soft" x="-10%" y="-50%" width="120%" height="200%">
+      <feGaussianBlur stdDeviation="1.4"/>
+    </filter>
+  </defs>
+  <path fill="#686330" opacity=".31" d="M15 114Q7 110 38 107L129 98 221 104 242 114 218 120 226 121 177 128 185 130 103 136 82 134 88 132 43 128 20 122 26 120 9 117Z"/>
+  <path fill="url(#shade)" d="M34 104L209 100 228 112 191 121 116 130 92 130 26 119Z"/>
+  <g filter="url(#soft)" fill="#302517">
+    <path opacity=".64" d="M30 112L135 111 223 110 219 114 157 122 98 127 49 120Z"/>
+    <path opacity=".8" d="M131 122L164 96 200 115 166 121Z"/>
+    <ellipse cx="102" cy="132" rx="6" ry="2"/>
+    <ellipse cx="239" cy="117" rx="6" ry="1.8"/>
+    <ellipse cx="167" cy="123" rx="7" ry="2"/>
+  </g>
+</svg>

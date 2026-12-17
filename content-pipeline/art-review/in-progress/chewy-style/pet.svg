@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="66" height="55" viewBox="0 0 66 55" stroke="#24241b" stroke-width=".74" stroke-linecap="round" stroke-linejoin="round">
+  <title>Ёжик</title>
+  <g id="far-feet" fill="#dfbb94">
+    <path d="M20 38L21 47Q25 51 31 48L28 38ZM41 37L43 48Q57 51 48 44L47 36Z"/>
+  </g>
+  <path id="body" fill="#efeacf" d="M12 28Q14 6 41 8Q54 7 57 19Q58 23 64 24Q62 32 51 32Q50 39 43 42L43 48Q48 54 38 53Q34 52 33 45Q28 47 21 46Q26 51 20 52Q9 53 12 44Q6 41 12 28Z"/>
+  <path id="spines" fill="#8b6044" d="M14 46L8 42 6 44 6 37 2 40 4 29 1 30Q3 23 9 19L3 20Q8 13 15 12L10 10Q16 6 24 7L20 3Q29 2 34 5L31 1Q40 2 44 7L44 3Q50 6 52 13L46 12Q37 14 36 22L41 21 32 30 36 29Q32 38 22 41L24 38Z"/>
+  <path fill="none" stroke-width=".62" d="M13 22Q15 18 20 17M22 11Q26 10 30 14M13 36Q14 32 18 30M25 27Q26 24 30 23M33 10L37 13"/>
+  <path id="ear" fill="#f2c9a3" d="M39 22C30 18 37 8 44 16"/>
+  <path id="face" d="M52 29Q54 31 56 30M17 49L17 51M41 50L41 52" fill="none"/>
+  <g fill="#24241b" stroke="none">
+    <ellipse cx="49" cy="22" rx="1.24" ry="1.82"/>
+    <ellipse cx="56" cy="20" rx=".86" ry="1.4"/>
+    <ellipse cx="62.5" cy="25" rx="2.7" ry="1.9" transform="rotate(-12 62.5 25)"/>
+  </g>
+</svg>

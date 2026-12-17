@@ -1,5 +1,12 @@
+import { useContext } from 'react';
+import { ArtPreview } from './ArtPreview';
 // Field-journal objects shared by the result and its arrival in camp.
 export function CampSupplyIcon({ metric, ...props }) {
+  const art = useContext(ArtPreview);
+  const id = {protein:'tent',carbs:'campfire',fats:'lantern',plants:'daisies'}[metric];
+  if (art && id) return <svg viewBox="0 0 48 48" aria-hidden="true" {...props}>
+    <image href={art[id]} width="48" height="48"/>
+  </svg>;
   return <svg viewBox="0 0 48 48" fill="none" stroke="#665039" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
     {metric === 'protein' ? <>
       <path d="m4 38 18-29 22 29Z" fill="#e6a55e" /><path d="m22 9 2 29H4Z" fill="#f5bc76" />

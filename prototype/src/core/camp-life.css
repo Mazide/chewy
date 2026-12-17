@@ -2,7 +2,7 @@
 /* A canvas has intrinsic dimensions: keep it out of the grid's min-content sizing. */
 .study-media > .camp-life-sprite { position:absolute; inset:0; }
 .camp-life { position:absolute; inset:0; pointer-events:none; }
-.camp-life-sky { position:absolute; inset:0; mask:url('/assets/camp-life/sky-mask.png') center / cover no-repeat; }
+.camp-life-sky { position:absolute; inset:0; }
 .camp-life-cloud { position:absolute; top:14%; left:-32%; width:28%; height:7%; object-fit:contain; opacity:.55; animation:camp-cloud-drift 55s linear infinite; animation-delay:-22s; }
 .camp-life-bird { position:absolute; left:-12%; top:27%; width:7%; height:5%; transform-origin:65% 55%; }
 .camp-life-butterfly { position:absolute; left:79%; top:67%; width:5%; height:4%; animation:camp-butterfly-flight 11s ease-in-out infinite alternate; }

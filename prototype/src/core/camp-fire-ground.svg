@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 148">
+  <defs>
+    <radialGradient id="earth">
+      <stop stop-color="#735334"/>
+      <stop offset=".68" stop-color="#aa8052"/>
+      <stop offset="1" stop-color="#b3985c"/>
+    </radialGradient>
+    <filter id="soft" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="1.5"/></filter>
+  </defs>
+  <g transform="translate(0 6)">
+  <path fill="#7e723d" opacity=".45" d="M18 119Q6 112 31 104L24 103Q42 94 77 92L68 89Q124 82 164 97L158 99Q200 111 182 122L189 123Q173 131 144 134L151 137 92 140 64 137 51 140 22 129 28 128 10 121Z"/>
+  <path fill="url(#earth)" d="M23 114Q28 106 53 102L48 100Q91 90 127 95L120 97Q152 97 171 107L166 108Q190 119 160 125L164 127 130 132 115 131 90 135 61 133 67 131Q29 128 28 121L34 120Z"/>
+  <path fill="#58371f" opacity=".38" d="M39 113Q50 98 114 97L140 105 163 117 143 124 118 122 74 132 45 126Z"/>
+  </g>
+  <g fill="#321e14" filter="url(#soft)">
+    <path opacity=".62" d="M49 113L58 93 114 88 158 109 132 120 97 114 74 129 49 123Z"/>
+    <path d="M41 114L68 118 113 94 70 142 51 135Z M102 104L160 113 133 128Z"/>
+  </g>
+  <g fill="#705034" opacity=".74">
+    <ellipse cx="42" cy="109" rx="3" ry="1.3"/><ellipse cx="111" cy="125" rx="4" ry="1.3"/>
+    <ellipse cx="119" cy="127" rx="1.7" ry="1"/><ellipse cx="157" cy="119" rx="2" ry="1.4"/>
+    <ellipse cx="54" cy="129" rx="2.4" ry=".9"/><ellipse cx="35" cy="113" rx="1.6" ry="1"/>
+  </g>
+</svg>

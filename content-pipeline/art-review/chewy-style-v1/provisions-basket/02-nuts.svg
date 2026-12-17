@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="68" viewBox="0 0 80 68" stroke="#24241b" stroke-width=".88" stroke-linejoin="round" stroke-linecap="round">
+<g id="handle">
+<path d="M10 34C8 -10 65 -7 66 33L61 33C60 0 14 -2 15 34Z" fill="#c7915a" />
+</g>
+<ellipse cx="40" cy="35" rx="36" ry="7" fill="#76523c"/>
+<g id="nuts">
+<path d="M17 31C12 25 17 14 24 15Q28 10 34 16Q41 19 38 30Z" fill="#d7a56e" />
+<path d="M18 25Q21 19 25 19Q28 15 31 17M20 28Q23 22 29 22L34 18M24 32Q28 27 33 26Q36 24 36 21" fill="none" stroke-width=".65"/>
+<path d="M6 36Q4 27 14 24Q22 23 23 35Z" fill="#ab6035" />
+<path d="M9 27Q14 21 19 26L16 29Q14 27 12 29Z" fill="#d7a56e" stroke="none"/>
+<path d="M14 38Q16 30 21 30Q23 25 30 28Q36 29 35 38Z" fill="#d7a56e" />
+<path d="M18 36Q20 32 25 32L29 29M24 37Q26 34 30 34" fill="none" stroke-width=".65"/>
+<path d="M29 39Q24 30 33 26Q42 24 43 39Z" fill="#a65e36" />
+<path d="M30 29Q34 23 39 28L36 31Q34 29 33 31Z" fill="#d7a56e" />
+<path d="M39 32L40 36" fill="none" stroke-width=".65"/>
+</g>
+<g id="willow">
+<path d="M6 38Q38 43 74 37L68 58Q60 66 13 60Z" fill="#c7915a" />
+<path d="M9 41Q29 44 46 43L45 51L12 50ZM53 51L68 49L66 57L54 60Z" fill="#d7a56e" stroke="none"/>
+<path d="M10 49Q40 56 71 48M17 41L18 50M29 42L30 51M46 42L45 51M60 40L59 50M23 51L24 60M37 52L38 61M53 51L53 60" fill="none" stroke-width=".65"/>
+<path d="M4 34Q31 41 75 33Q81 37 74 40Q43 47 6 41Q0 40 4 34ZM13 58Q37 64 68 57Q71 60 66 62Q42 67 13 61Q10 60 13 58Z" fill="#d7a56e" />
+</g>
+</svg>

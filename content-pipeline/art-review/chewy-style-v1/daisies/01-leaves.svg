@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="270" height="274" viewBox="12 9 270 274">
+  <title>Daisies</title>
+  <g id="leaf-rosette">
+    <path d="M149 264 Q102 278 64 245 Q111 231 149 257 Z" fill="#77864c" stroke="#24241b" stroke-width="2.61" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M152 260 Q193 233 242 245 Q208 276 153 266 Z" fill="#87985a" stroke="#24241b" stroke-width="2.61" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M149 258 Q108 253 82 219 C73 202 78 198 92 205 Q119 213 149 247 Z" fill="#647655" stroke="#24241b" stroke-width="2.61" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M151 251 Q147 199 176 177 Q190 221 161 254 Z" fill="#9baa70" stroke="#24241b" stroke-width="2.61" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M150 257 Q110 221 130 174 Q157 200 158 249 Z" fill="#a8ad64" stroke="#24241b" stroke-width="2.61" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M151 263 Q173 220 213 209 Q228 204 219 222 Q210 251 160 266 Z" fill="#77864c" stroke="#24241b" stroke-width="2.61" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M94 252 Q119 259 137 260 M95 218 Q116 241 139 254 M134 192 L147 244 M169 196 L156 240 M168 252 L207 219 M175 259 L220 249" fill="none" stroke="#24241b" stroke-width="1.53" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M126 267 Q119 262 125 258 Q128 256 133 260 Q129 251 134 249 Q140 247 145 255 Q142 244 148 244 Q155 243 157 255 Q159 246 165 248 Q171 249 168 259 Q177 254 178 261 Q179 272 158 274 Q139 275 126 267 Z" fill="#9baa7b" stroke="#24241b" stroke-width="2.61" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+</svg>

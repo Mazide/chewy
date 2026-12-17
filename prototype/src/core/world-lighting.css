@@ -1,3 +1,4 @@
+.sandbox-sky { position:absolute; inset:0; mask-position:center; mask-size:cover; mask-repeat:no-repeat; }
 .sandbox-world-light { position:absolute; inset:0; pointer-events:none; }
 .sandbox-light-morning { background:linear-gradient(#f5d69938,transparent 65%); }
 .sandbox-light-evening { background:linear-gradient(#d87c535c,#e6aa3422 65%); }

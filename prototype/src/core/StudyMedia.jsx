@@ -1,3 +1,4 @@
+import { ArtPreview } from './ArtPreview';
 import { CampSprite } from './CampLife.jsx';
 import { createContext, useContext, useId } from 'react';
 import { SANDBOX_LAYERS } from './sandbox-assets.js';
@@ -10,6 +11,10 @@ export const StudyContentContext = createContext(false);
 export function StudyMedia({ kind = 'hero', label, className = '' }) {
   const content = useContext(StudyContentContext);
   const clipId = useId().replaceAll(':','');
+  const art = useContext(ArtPreview);
+  if (content && art?.[kind]) return <div className={`study-media study-media-${kind} study-media-content ${className}`} role="img" aria-label={label ?? kind}>
+    <img className="art-still" src={art[kind]} alt=""/>
+  </div>;
   const existing = SANDBOX_LAYERS.find(layer => layer.id === kind);
   const bounds = studyBounds[kind] ?? campBounds[kind];
   const src = studyBounds[kind] ? `/assets/screen-studies/${kind}.png` : existing?.src;

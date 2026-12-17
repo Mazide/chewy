@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="269" viewBox="0 0 400 269" stroke="#24241b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<g id="stones" transform="">
+<path d="M16 229L11 198L34 158L42 118L128 115L148 179L137 241L91 263Q33 252 16 229ZM229 93L359 74L388 157L381 191L335 214L242 184Z" fill="#928b80" stroke-width="2.7"/><path d="M92 261L111 186L123 138L142 187L137 239ZM340 211L353 175L370 140L386 158L380 190Z" fill="#756f64" stroke-width="0"/><path d="M36 149L71 184L107 191M21 190L57 206L75 233M107 191L92 245M336 201L353 173L355 158" fill="none" stroke-width="1.85"/></g>
+<g id="firewood" transform="">
+<path d="M129 178L161 152L335 186L341 214L308 232L150 202Z" fill="#76523c" stroke-width="2.7"/><path d="M146 168L183 153L254 237L218 263L167 217Z" fill="#76523c" stroke-width="2.7"/><path d="M218 262L204 241L239 222L254 237ZM309 231L304 204L334 188L341 214Z" fill="#976b49" stroke-width="2.7"/><path d="M214 249L229 241M318 218L315 209L327 200M176 187L206 221M271 191L302 198" fill="none" stroke-width="1.85"/><path stroke="#ec8832" d="M221 231L191 199M259 196L297 205" fill="none" stroke-width="3"/></g>
+<g id="tongues" transform="translate(127 8) scale(.52 .59)">
+<g id="flame" transform="">
+<path d="M151 312Q125 288 159 257Q165 249 163 233Q180 240 182 266C203 247 195 226 220 213Q212 238 231 254Q253 235 252 221C283 263 271 313 222 317Q243 298 227 280Q209 313 179 320Q187 312 178 300Q171 319 151 312Z" fill="#ec8832" stroke-width="2.65"/><path d="M155 312Q139 290 164 269L178 286Q200 274 209 248Q216 264 215 274Q237 272 247 252Q268 289 229 311Q244 297 227 280Q211 310 184 316Q189 310 178 300Q168 316 155 312Z" fill="#ffcf5c" stroke-width="0"/><path d="M144 252Q135 246 141 232Q154 248 144 252ZM267 251Q265 240 277 231Q280 247 267 251Z" fill="#ffcf5c" stroke-width="2"/>
+</g></g>
+<g id="plate" transform="">
+<path d="M26 97Q21 91 31 88L258 30Q272 26 284 31L372 61Q384 65 377 78L152 145Q139 151 126 144L29 110Z" fill="#55574b" stroke-width="2.7"/><path d="M29 89L260 30Q272 26 284 31L374 62Q383 65 373 71L145 133Q137 136 124 130L29 99Q20 95 29 89Z" fill="#747671" stroke-width="2.7"/></g>
+<g id="loaf" transform="">
+<path d="M111 80C107 39 205 7 254 21C297 28 311 69 256 85Q144 120 111 80Z" fill="#dfbe85" stroke-width="2.7"/><path d="M114 71C111 35 218 4 260 24C331 64 145 110 114 71Z" fill="#efeacf" stroke-width="2.7"/><path d="M153 61L169 58M218 44L238 40" fill="none" stroke-width="1.85"/></g>
+</svg>
