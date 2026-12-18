@@ -1,19 +1,15 @@
+import { HERO_WORDS } from './hero-words.js';
 import './hero-state.css';
 
-// Placeholder copy and symbols; the full set of reactions is designed in stage 5.
-const STATES = {
-  idle: { icon: '♪', text: 'Хорошо у костра.', label: 'Чуви отдыхает' },
-  happy: { icon: '♥', text: 'Ура, ты здесь!', label: 'Чуви радуется' },
-  sleeping: { icon: '☾', text: 'До утра…', label: 'Чуви спит' },
-  returning: { icon: '✦', text: 'Привет! Рад тебя видеть.', label: 'Чуви приветствует тебя' },
-};
+// Placeholder symbols; the full set of reactions is designed in stage 5.
+const ICONS = { idle: '♪', happy: '♥', sleeping: '☾', returning: '✦' };
 
 export function HeroState({ state = 'idle', name, compact = false }) {
-  const resolvedState = STATES[state] ? state : 'idle';
-  const content = STATES[resolvedState];
+  const resolvedState = Object.hasOwn(HERO_WORDS, state) ? state : 'idle';
+  const content = HERO_WORDS[resolvedState];
   return <div className={`hero-state hero-state-${resolvedState}${compact ? ' hero-state-compact' : ''}`}
     data-hero-state={resolvedState} role="status" aria-live="polite" aria-atomic="true">
-    <span className="hero-state-icon" aria-hidden="true">{content.icon}</span>
+    <span className="hero-state-icon" aria-hidden="true">{ICONS[resolvedState]}</span>
     <span className="hero-state-copy"><span className="hero-state-label">{content.label.replace('Чуви', () => name || 'Чуви')}</span>{name && <strong className="hero-state-name" aria-hidden="true">{name}</strong>}{content.text}</span>
   </div>;
 }

@@ -106,7 +106,10 @@ struct chewyApp: App {
                 Text(session.error ?? "")
             }
             .task(id: phase) {
+                // Control Centre and the app switcher only cover the app: the visit goes on.
+                if phase == .background { session.leave() }
                 guard phase == .active else { return }
+                session.enter()
                 while !Task.isCancelled {
                     session.refresh()
                     try? await Task.sleep(for: .seconds(1))

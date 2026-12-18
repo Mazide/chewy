@@ -413,11 +413,16 @@ final class FinishedStoryTests: XCTestCase {
             attachment.lifetime = .keepAlways
             add(attachment)
         }
+        // By day, whenever the test runs: at night the hero sleeps.
+        tap("Время суток")
+        tap("День")
         tap("Добавить еду")
         XCTAssertTrue(app.staticTexts["Камера недоступна"].waitForExistence(timeout: 6))
         tap("Выбрать из галереи")
         let receipt = app.staticTexts["+11 монет за запись"]
         XCTAssertTrue(receipt.waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["Чуви радуется. Ура, ты здесь!"].exists)
+        capture("Первое фото: награда и радость Чуви")
         // A replaced photo takes the place of the old one: the entry stays at one photo.
         tap("Действия со снимком")
         tap("Заменить из галереи")

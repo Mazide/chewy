@@ -280,6 +280,79 @@ private final class FakeAnalyzer: MealAnalyzer {
         #expect(session.save.meals.isEmpty)
     }
 
+    // MARK: Hero
+
+    @Test func heroIsGladAboutAPhotoForAMinute() {
+        session.refresh(at: moment(5, 12))
+        session.enter(at: moment(5, 12))
+        #expect(session.hero == .idle, "the first visit is not a return")
+        session.reactToPhoto(at: moment(5, 12, 1))
+        #expect(session.hero == .happy)
+        session.refresh(at: moment(5, 12, 1).addingTimeInterval(59))
+        #expect(session.hero == .happy)
+        session.refresh(at: moment(5, 12, 2))
+        #expect(session.hero == .idle)
+    }
+    @Test func heroGreetsAfterALongBreakUntilAPhoto() {
+        session.enter(at: moment(5, 9))
+        session.leave(at: moment(5, 9, 30))
+        #expect(session.save.lastSeenAt == moment(5, 9, 30))
+
+        // The break is counted from leaving, and it survives a relaunch.
+        let reopened = CampSession(store: store, analyzer: analyzer)
+        reopened.refresh(at: moment(5, 15, 30))
+        reopened.enter(at: moment(5, 15, 30))
+        #expect(reopened.hero == .returning)
+        #expect(reopened.save.lastSeenAt == moment(5, 15, 30))
+        // The app switcher covers the app and uncovers it: the same visit.
+        reopened.enter(at: moment(5, 15, 40))
+        reopened.refresh(at: moment(5, 16))
+        #expect(reopened.hero == .returning)
+        reopened.reactToPhoto(at: moment(5, 16))
+        #expect(reopened.hero == .happy)
+        reopened.refresh(at: moment(5, 16, 1))
+        #expect(reopened.hero == .idle, "the greeting does not come back after the joy")
+    }
+    @Test func shortBreakIsNotAReturn() {
+        session.enter(at: moment(5, 9))
+        session.leave(at: moment(5, 9, 30))
+        session.refresh(at: moment(5, 15, 29))
+        session.enter(at: moment(5, 15, 29))
+        #expect(session.hero == .idle)
+        // A greeting ends with the visit.
+        session.leave(at: moment(5, 15, 31))
+        session.change { $0.lastSeenAt = moment(5, 9) }
+        session.enter(at: moment(5, 15, 32))
+        #expect(session.hero == .returning)
+        session.leave(at: moment(5, 15, 33))
+        session.enter(at: moment(5, 15, 34))
+        #expect(session.hero == .idle)
+    }
+    @Test func heroSleepsAtNightWhateverHappens() {
+        session.change { $0.lastSeenAt = moment(4, 9) }
+        session.refresh(at: moment(5, 23))
+        session.enter(at: moment(5, 23))
+        #expect(session.hero == .sleeping)
+        session.reactToPhoto(at: moment(5, 23))
+        #expect(session.hero == .sleeping, "a night photo does not wake the hero")
+        // The light chosen by hand is the hero's time of day too.
+        session.change { $0.lighting = "День" }
+        #expect(session.hero == .happy)
+        session.change { $0.lighting = "Ночь" }
+        session.refresh(at: moment(6, 12))
+        #expect(session.hero == .sleeping)
+    }
+    @Test func visitsOfAnUnreadableCampAreNotWritten() throws {
+        let broken = Data("{broken".utf8)
+        try broken.write(to: store.url)
+        let session = CampSession(store: store, analyzer: analyzer)
+        session.error = nil
+        session.enter(at: moment(5, 9))
+        session.leave(at: moment(5, 10))
+        #expect(session.error == nil, "nothing the person has to know about")
+        #expect(try Data(contentsOf: store.url) == broken)
+    }
+
     // MARK: File
 
     @Test func unreadableCampIsNeverOverwritten() throws {

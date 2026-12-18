@@ -13,6 +13,13 @@ import Observation
     private let analyzer: any MealAnalyzer
     private var canWrite = true
     private var syncing = false
+    private var visiting = false
+    /// The person came back after a long break. It lasts until a photo or the end of the visit.
+    private var returning = false
+    /// The last photo of this visit, while the hero is still glad about it.
+    private var lastPhotoAt: Date?
+    /// The second for the hero. Screens follow the minute, the joy about a photo is shorter.
+    @ObservationIgnored private var second = Date()
     /// What the analysis refused to take back since this launch.
     private var refused: Set<Withdrawal> = []
     /// Photos the camera has stored but the camp does not name yet.
@@ -57,6 +64,11 @@ import Observation
         if CampCalendar.key(date) != today || !Calendar.current.isDate(date, equalTo: now, toGranularity: .minute) {
             now = date
         }
+        second = date
+        // The joy passes by itself. Forgetting the photo is what tells the screens.
+        if let lastPhotoAt, !(0..<GameConfig.happyTime).contains(date.timeIntervalSince(lastPhotoAt)) {
+            self.lastPhotoAt = nil
+        }
     }
     var today: String { CampCalendar.key(now) }
     var campHour: Int {
@@ -74,6 +86,41 @@ import Observation
     var multiplierText: String {
         let tenths = RewardRules.multiplier(save.multiplierTenths, lastDay: save.days.max(), on: today)
         return (Double(tenths) / 10).formatted(.number.locale(CampCalendar.russian))
+    }
+
+    // MARK: Hero
+
+    /// Time and photos only: food never changes the hero for the worse.
+    var hero: HeroState {
+        HeroRules.state(hour: campHour, now: second, lastPhotoAt: lastPhotoAt, returning: returning)
+    }
+    /// The app is in front of the person.
+    func enter(at date: Date = .now) {
+        guard !visiting else { return }
+        visiting = true
+        returning = HeroRules.isReturning(lastSeenAt: save.lastSeenAt, now: date)
+        lastPhotoAt = nil
+        second = date
+        remember(date)
+    }
+    /// The app went out of sight. The break is counted from here.
+    func leave(at date: Date = .now) {
+        guard visiting else { return }
+        visiting = false
+        remember(date)
+    }
+    /// A photo joined an entry. The hero is glad whatever is on it.
+    func reactToPhoto(at date: Date = .now) {
+        lastPhotoAt = date
+        second = date
+        returning = false
+    }
+    /// Bookkeeping the person did not ask for: a failed write is not worth an alert.
+    private func remember(_ date: Date) {
+        guard canWrite else { return }
+        var next = save
+        next.lastSeenAt = date
+        if (try? store.write(next)) != nil { save = next }
     }
 
     // MARK: Meals

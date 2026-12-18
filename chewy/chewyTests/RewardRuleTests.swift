@@ -41,26 +41,47 @@ struct CampCalendarTests {
     }
 }
 
+/// The same cases check Storybook in `prototype/src/core/hero-state.test.mjs`.
 struct HeroRuleTests {
-    private func state(_ hour: Int, photo: TimeInterval?, returning: Bool = false) -> HeroState {
-        HeroRules.state(
-            hour: hour, now: moment(5), lastPhotoAt: photo.map { moment(5).addingTimeInterval(-$0) },
-            returning: returning)
+    private struct Cases: Decodable {
+        struct Words: Decodable, Equatable { let label, text: String }
+        struct Mood: Decodable {
+            let hour: Int
+            let sincePhoto: TimeInterval?
+            let returning: Bool
+            let state: String
+        }
+        struct Return: Decodable {
+            let away: TimeInterval?
+            let returning: Bool
+        }
+        let words: [String: Words]
+        let states: [Mood]
+        let returns: [Return]
     }
-    @Test func nightGoesFirst() {
-        #expect(state(23, photo: 5, returning: true) == .sleeping)
-        #expect(state(5, photo: nil) == .sleeping)
-        #expect(state(6, photo: nil) == .idle)
-        #expect(state(21, photo: nil) == .sleeping)
+    private static let cases = try! JSONDecoder().decode(Cases.self, from: fixture("HeroCases"))
+    private let now = moment(5)
+
+    @Test func nightGoesFirstThenAFreshPhotoThenAReturn() {
+        #expect(Self.cases.states.count >= 10)
+        for item in Self.cases.states {
+            let state = HeroRules.state(
+                hour: item.hour, now: now, lastPhotoAt: item.sincePhoto.map { now.addingTimeInterval(-$0) },
+                returning: item.returning)
+            #expect(state.rawValue == item.state, "hour \(item.hour), photo \(item.sincePhoto ?? .nan) s ago")
+        }
     }
-    @Test func photoMakesHappyForAMinute() {
-        #expect(state(12, photo: 59, returning: true) == .happy)
-        #expect(state(12, photo: 60, returning: true) == .returning)
-        #expect(state(12, photo: 60) == .idle)
+    @Test func welcomesBackAfterALongBreakOnly() {
+        for item in Self.cases.returns {
+            let last = item.away.map { now.addingTimeInterval(-$0) }
+            #expect(HeroRules.isReturning(lastSeenAt: last, now: now) == item.returning, "away \(item.away ?? .nan) s")
+        }
     }
-    @Test func welcomesBackAfterSixHours() {
-        #expect(!HeroRules.isReturning(lastSeenAt: nil, now: moment(5)))
-        #expect(!HeroRules.isReturning(lastSeenAt: moment(5, 6, 1), now: moment(5)))
-        #expect(HeroRules.isReturning(lastSeenAt: moment(5, 6), now: moment(5)))
+    @Test func wordsAreTheSameAsInStorybook() {
+        let words = Dictionary(
+            uniqueKeysWithValues: HeroState.allCases.map {
+                ($0.rawValue, Cases.Words(label: $0.label, text: $0.text))
+            })
+        #expect(words == Self.cases.words)
     }
 }

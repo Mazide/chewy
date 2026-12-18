@@ -308,7 +308,7 @@ Health не подключён. Коэффициенты в `exploration-study.j
 | Границы дня/зоны, поздние и несколько результатов | capture-boundaries.test.mjs, scripts/check-capture-boundaries.mjs; F4–F11 — в SCREEN_STUDIES |
 | Записи, сохранённый состав и дневной вклад | FoodJournal.jsx, FoodAssessment.jsx, food-assessment.js, daily-camp.css; scripts/check-daily-cycle.mjs |
 | Правило вклада, общее с iOS | meal-rules.js, demo-config.js; meal-rules.test.mjs и примеры chewy/chewyTests/MealRuleCases.json |
-| Условные состояния героя | HeroState.jsx, hero-state.js, hero-state.css, demo-config.js; hero-state.test.mjs |
+| Условные состояния героя | HeroState.jsx, hero-state.js, hero-words.js, hero-state.css, demo-config.js; hero-state.test.mjs |
 | Лагерь, слои и композиция | CampSandbox.jsx, camp-growth.js, sandbox-assets.js, sandbox-scene-layout.js; редактор CampCompositionCanvas.jsx |
 | Путь, история дней и свет | ForestPath.jsx, JourneyDay.jsx, journey-history.js, journey-fixtures.js, journey-world.js, WorldLighting.jsx; journey-history.test.mjs и scripts/check-journey-history.mjs |
 | Короткие переходы и дата уведомления | CapturePhotoFlight.jsx, CaptureNotice.jsx, CampSupplyMoment.jsx; scripts/check-review-ui.mjs также проверяет изменение размера ForestPath |

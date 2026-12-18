@@ -1,0 +1,31 @@
+{
+  "about": "The hero's mood and its words. The app (HeroRules.swift, HeroText.swift) and Storybook (hero-state.js, hero-words.js) must give these answers.",
+  "words": {
+    "idle": { "label": "Чуви отдыхает", "text": "Хорошо у костра." },
+    "happy": { "label": "Чуви радуется", "text": "Ура, ты здесь!" },
+    "sleeping": { "label": "Чуви спит", "text": "До утра…" },
+    "returning": { "label": "Чуви приветствует тебя", "text": "Привет! Рад тебя видеть." }
+  },
+  "states": [
+    { "hour": 12, "sincePhoto": null, "returning": false, "state": "idle" },
+    { "hour": 12, "sincePhoto": 0, "returning": false, "state": "happy" },
+    { "hour": 12, "sincePhoto": 59, "returning": true, "state": "happy" },
+    { "hour": 12, "sincePhoto": 60, "returning": false, "state": "idle" },
+    { "hour": 12, "sincePhoto": 60, "returning": true, "state": "returning" },
+    { "hour": 12, "sincePhoto": -1, "returning": false, "state": "idle" },
+    { "hour": 12, "sincePhoto": null, "returning": true, "state": "returning" },
+    { "hour": 5, "sincePhoto": 0, "returning": true, "state": "sleeping" },
+    { "hour": 6, "sincePhoto": null, "returning": false, "state": "idle" },
+    { "hour": 20, "sincePhoto": 10, "returning": false, "state": "happy" },
+    { "hour": 21, "sincePhoto": 10, "returning": true, "state": "sleeping" },
+    { "hour": 23, "sincePhoto": null, "returning": false, "state": "sleeping" }
+  ],
+  "returns": [
+    { "away": null, "returning": false },
+    { "away": -5, "returning": false },
+    { "away": 0, "returning": false },
+    { "away": 21599, "returning": false },
+    { "away": 21600, "returning": true },
+    { "away": 2592000, "returning": true }
+  ]
+}

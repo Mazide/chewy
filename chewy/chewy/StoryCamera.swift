@@ -159,6 +159,9 @@ struct StoryCamera: View {
                         .accessibilityLabel("+\(CampCalendar.coins(receipt)) за запись")
                 }
             }
+            if !shooting, !draft.photos.isEmpty {
+                HeroMood(state: session.hero).frame(maxWidth: .infinity, alignment: .trailing)
+            }
             Group {
             if shooting {
                 Spacer()
@@ -453,6 +456,7 @@ struct StoryCamera: View {
         } else {
             receipt = nil
         }
+        session.reactToPhoto()
         draft = next
         selected = position
         screen = .tray

@@ -1,6 +1,6 @@
 import Foundation
 
-nonisolated enum HeroState: Sendable { case idle, happy, sleeping, returning }
+nonisolated enum HeroState: String, CaseIterable, Sendable { case idle, happy, sleeping, returning }
 
 /// Food never changes the hero for the worse: the state depends on time and photos, not on composition.
 nonisolated enum HeroRules {

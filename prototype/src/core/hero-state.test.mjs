@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { HERO_DEMO_TIMING, resolveHeroState, shouldWelcomeBack } from './hero-state.js';
+import { HERO_WORDS } from './hero-words.js';
+import { resolveDayPhase } from './journey-world.js';
+
+// The same cases check the app in chewy/chewyTests/RewardRuleTests.swift.
+const cases = JSON.parse(readFileSync(new URL('../../../chewy/chewyTests/HeroCases.json', import.meta.url), 'utf8'));
 
 const now = new Date(2026, 9, 29, 12).getTime();
 
@@ -49,4 +55,22 @@ test('invalid timestamps do not create happiness or a welcome', () => {
     assert.equal(shouldWelcomeBack(now, value), false);
   }
   assert.equal(resolveHeroState({ now: NaN, lastPhotoAt: now }), 'idle');
+});
+
+test('the app and Storybook resolve the same hero states', () => {
+  assert.ok(cases.states.length >= 10);
+  for (const item of cases.states) {
+    // The camp takes its phase from the London clock; in January that is UTC.
+    const phase = resolveDayPhase('auto', new Date(Date.UTC(2026, 0, 15, item.hour)));
+    const lastPhotoAt = item.sincePhoto == null ? null : now - item.sincePhoto * 1000;
+    assert.equal(resolveHeroState({ phase, now, lastPhotoAt, returning: item.returning }), item.state, JSON.stringify(item));
+  }
+  for (const item of cases.returns) {
+    const lastSeenAt = item.away == null ? null : now - item.away * 1000;
+    assert.equal(shouldWelcomeBack(lastSeenAt, now), item.returning, JSON.stringify(item));
+  }
+});
+
+test('the app and Storybook say the same about the hero', () => {
+  assert.deepEqual({ ...HERO_WORDS }, cases.words);
 });

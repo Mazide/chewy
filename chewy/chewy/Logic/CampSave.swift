@@ -37,6 +37,8 @@ nonisolated struct CampSave: Codable, Equatable, Sendable {
     ]
     var route: String?
     var exploration: CampExploration?
+    /// When the person last had the app open. A long break makes the hero greet them.
+    var lastSeenAt: Date?
     /// Cancelled requests and deleted meals the analysis has not been told about yet.
     /// They wait here through closing the app and a lost connection.
     private(set) var withdrawals: [Withdrawal]?
