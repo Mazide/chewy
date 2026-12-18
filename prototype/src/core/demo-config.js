@@ -9,6 +9,9 @@ export const DEMO_CONTRIBUTION = Object.freeze({
   portions: Object.freeze([0.75, 1, 1.25]),
 });
 
+// Photos of one meal: the analysis takes no more in one request. The app keeps the same number in GameConfig.swift.
+export const DEMO_MEAL_PHOTOS = 6;
+
 export const DEMO_REWARDS = Object.freeze({
   baseCoins: 10,
   baseMultiplier: 1,

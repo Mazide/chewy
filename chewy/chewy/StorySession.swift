@@ -6,20 +6,28 @@ import Observation
     private(set) var save = CampSave()
     private(set) var now = Date()
     var error: String?
+    /// The camera and the gallery offer the bundled example dishes instead of the person's own photos.
+    let examples: Bool
+    let photos: PhotoStore
     private let store: CampStore
     private let analyzer: any MealAnalyzer
     private var canWrite = true
     private var syncing = false
+    /// Photos the camera has stored but the camp does not name yet.
+    private var arriving: Set<UUID> = []
 
-    init(store: CampStore, analyzer: any MealAnalyzer) {
+    init(store: CampStore, analyzer: any MealAnalyzer, examples: Bool = true) {
         self.store = store
         self.analyzer = analyzer
+        self.examples = examples
+        photos = store.photos
         do { save = try store.load() } catch {
             canWrite = false
             self.error = "Не удалось открыть сохранённый лагерь."
         }
         // The app was closed after the last photo had been removed, so there is nothing to continue.
         if save.draft?.input.photos.isEmpty == true { save.draft = nil }
+        tidyPhotos()
     }
 
     @discardableResult func change(_ update: (inout CampSave) -> Void) -> Bool {
@@ -78,9 +86,38 @@ import Observation
     func submitDraft(_ input: MealInput) -> Bool { change { $0.submitDraft(input, at: .now) } }
     func revise(_ id: UUID, with input: MealInput) -> Bool { change { $0.revise(id, with: input, at: .now) } }
     func retry(_ id: UUID) { change { $0.retry(id, at: .now) } }
-    func cancelPending(_ id: UUID) { change { $0.cancelPending(id) } }
-    func delete(_ id: UUID) -> Bool { change { $0.removeMeal(id) } }
+    func cancelPending(_ id: UUID) {
+        change { $0.cancelPending(id) }
+        tidyPhotos()
+    }
+    func delete(_ id: UUID) -> Bool {
+        defer { tidyPhotos() }
+        return change { $0.removeMeal(id) }
+    }
     func markSeen(_ id: UUID) { change { $0.markSeen(id) } }
+
+    // MARK: Photos
+
+    /// Stores a photo from the camera or the library. `nil` if it is not an image.
+    func addPhoto(_ original: Data) async -> MealPhoto? {
+        let photo = MealPhoto(id: UUID())
+        arriving.insert(photo.id)
+        let photos = photos
+        let stored = await Task.detached(priority: .userInitiated) { photos.add(original, as: photo.id) }.value
+        if !stored { arriving.remove(photo.id) }
+        return stored ? photo : nil
+    }
+    /// The camera is closed: every photo it stored is either in the camp or not needed.
+    func closeCamera() {
+        arriving = []
+        tidyPhotos()
+    }
+    /// Removes the files of photos that no entry names any more.
+    /// A camp that could not be read names nothing, so its photos are left alone.
+    private func tidyPhotos() {
+        guard canWrite else { return }
+        photos.sweep(keeping: save.ownPhotos.union(arriving))
+    }
 
     /// Moves every unfinished analysis one step. The app repeats it while it is open,
     /// so a meal that waited for the network leaves by itself.
@@ -149,6 +186,22 @@ import Observation
 
     // MARK: Launch
 
+    /// The simulator has no camera, and the demo analysis knows only the example dishes.
+    /// A Debug scheme can choose with `CHEWY_STORY_PHOTOS=examples|own`; UI tests use the examples.
+    private static var usesExamples: Bool {
+        #if DEBUG
+            let env = ProcessInfo.processInfo.environment
+            if let choice = env["CHEWY_STORY_PHOTOS"] ?? (env["CHEWY_TEST_SESSION"] == nil ? nil : "examples") {
+                return choice != "own"
+            }
+        #endif
+        #if targetEnvironment(simulator)
+            return true
+        #else
+            return false
+        #endif
+    }
+
     /// The session of the running app. Xcode can present the alternative Storybook examples
     /// through the environment without adding controls to the app.
     static func launch() -> CampSession {
@@ -167,7 +220,7 @@ import Observation
             }
             analyzer.firstReply = env["CHEWY_STORY_OUTCOME"].flatMap(DemoReply.init) ?? .success
         #endif
-        let session = CampSession(store: store, analyzer: analyzer)
+        let session = CampSession(store: store, analyzer: analyzer, examples: usesExamples)
         #if DEBUG
             // Storybook supplies sample activity from its inspector; the native review
             // accepts the same cumulative daily sample from the Xcode scheme.

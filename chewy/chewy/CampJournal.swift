@@ -138,7 +138,7 @@ struct CampJournal: View {
                             nav.open(.record(meal.id))
                         } label: {
                             HStack {
-                                PhotoPrint(key: (meal.accepted?.input ?? meal.input).cover, size: 31)
+                                PhotoPrint(photo: (meal.accepted?.input ?? meal.input).photos.first, size: 31)
                                 Text(meal.accepted?.title ?? meal.title)
                                 Spacer()
                                 Text("›")
@@ -185,7 +185,7 @@ struct MealRecordView: View {
                                 Button {
                                     album = true
                                 } label: {
-                                    PhotoPrint(key: meal.cover, size: 77).padding(3)
+                                    PhotoPrint(photo: meal.photos.first, size: 77).padding(3)
                                 }.accessibilityLabel("Открыть снимок блюда")
                                 VStack(alignment: .leading, spacing: 5) {
                                     if waiting { Text(r.meta).font(.caption) }
@@ -324,7 +324,7 @@ struct MealRecordView: View {
                     }.padding(.horizontal, 14).padding(.bottom, 5)
                 }
                 .sheet(isPresented: $album) {
-                    MealAlbum(title: title, photos: meal.photos.map(\.demoKey)).presentationDragIndicator(.visible)
+                    MealAlbum(title: title, photos: meal.photos).presentationDragIndicator(.visible)
                 }
                 .fullScreenCover(isPresented: $editing) {
                     StoryCamera(original: r) {
@@ -386,7 +386,7 @@ private struct MealSummaryPanel: View {
 
 private struct MealAlbum: View {
     let title: String
-    let photos: [String]
+    let photos: [MealPhoto]
     @Environment(\.dismiss) private var dismiss
     @State private var index = 0
     var body: some View {
@@ -397,7 +397,13 @@ private struct MealAlbum: View {
                 BackChip(label: "К записи", close: true) { dismiss() }
             }.padding()
             TabView(selection: $index) {
-                ForEach(photos.indices, id: \.self) { i in Art("dish-" + photos[i]).padding(12).tag(i) }
+                ForEach(photos.indices, id: \.self) { i in
+                    GeometryReader { g in
+                        MealPicture(photo: photos[i], side: max(g.size.width, g.size.height)) {
+                            $0.resizable().scaledToFit()
+                        }.frame(width: g.size.width, height: g.size.height)
+                    }.padding(12).tag(i)
+                }
             }.tabViewStyle(.page(indexDisplayMode: .never))
             Text(title).campHeading()
             ScrollView(.horizontal) {
@@ -406,7 +412,7 @@ private struct MealAlbum: View {
                         Button {
                             index = i
                         } label: {
-                            PhotoPrint(key: photos[i], size: 44).padding(4).border(
+                            PhotoPrint(photo: photos[i], size: 44).padding(4).border(
                                 i == index ? Color.campPine : .clear)
                         }.accessibilityLabel("Фото \(i+1)")
                     }

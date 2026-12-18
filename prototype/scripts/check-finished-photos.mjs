@@ -140,12 +140,39 @@ async function run(viewport) {
 
     // The strip scrolls independently while the add action remains in view.
     await tap('Ещё фото'); await tap('Снять ещё кадр');
-    for (let i = 0; i < 3; i++) { await tap('Ещё фото этого блюда'); await tap('Снять ещё кадр'); }
+    for (let i = 0; i < 2; i++) { await tap('Ещё фото этого блюда'); await tap('Снять ещё кадр'); }
+    // Five photos leave room for one more: the gallery lets one be chosen, not two.
+    await tap('Ещё фото этого блюда'); await tap('Галерея');
+    await choose('Ужин');
+    assert.equal(await button('Выбрать фото: Обед').isDisabled(), true);
+    assert.equal(await button('Выбрать фото: Завтрак').isDisabled(), true);
+    await snap('gallery-last-place');
+    await choose('Ужин'); assert.equal(await button('Выбрать фото: Обед').isDisabled(), false);
+    await choose('Обед'); await tap('Добавить фото · 1');
+    // Six photos fill the entry: there is nothing to add, the rule is said once and saving takes the row.
+    const limit = app.getByText('В одной записи до 6 снимков.', { exact: true });
+    await limit.waitFor(); await snap('photo-limit');
+    assert.equal(await app.locator('.capture-photo-thumb').count(), 6);
+    assert.equal(await button('Ещё фото этого блюда').count(), 0);
+    assert.equal(await button('Галерея').count(), 0);
+    const saveBox = await button('Сохранить и разобрать').boundingBox();
+    assert.ok(saveBox.width > viewport.width * .8, 'saving takes the whole row of a full entry');
     const phoneFits = () => app.locator('.capture-phone').evaluate(el => el.scrollWidth === el.clientWidth && el.scrollLeft === 0);
     assert.equal(await phoneFits(), true, 'a long camera strip leaves the phone in place');
     await tap('Фото 5');
-    const previous = await button('Фото 6').getAttribute('data-photo-id');
     const order = () => app.locator('.capture-photo-thumb').evaluateAll(items => items.map(item => item.dataset.photoId));
+    // A full entry still takes another photo in place of one it has.
+    await limit.waitFor(); await snap('photo-limit-review');
+    assert.equal(await button('Ещё фото').count(), 0);
+    const beforeReplacement = await order();
+    await tap('Заменить из галереи'); await choose('Завтрак'); await choose('Ужин');
+    assert.equal(await button('Выбрать фото: Завтрак').getAttribute('aria-pressed'), 'false', 'a replacement is one photo');
+    await tap('Заменить снимок'); await app.getByRole('heading', { name: 'Фото 5 из 6' }).waitFor();
+    const afterReplacement = await order();
+    assert.equal(afterReplacement.length, 6);
+    assert.deepEqual(afterReplacement.filter((_, index) => index !== 4), beforeReplacement.filter((_, index) => index !== 4));
+    assert.notEqual(afterReplacement[4], beforeReplacement[4]);
+    const previous = await button('Фото 6').getAttribute('data-photo-id');
     const albumBeforeRemoval = await order();
     await tap('Убрать фото');
     await app.getByRole('heading', { name: 'Фото 5 из 5' }).waitFor();

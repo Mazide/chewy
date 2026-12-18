@@ -393,6 +393,86 @@ final class FinishedStoryTests: XCTestCase {
         capture("Day")
     }
 
+    /// The simulator has no camera, so the person's own photos come through the gallery.
+    /// `CHEWY_STORY_PICK` stands in for the system gallery, which a test cannot drive.
+    @MainActor func testOwnPhotosAreStoredShownAndLimited() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchEnvironment = [
+            "CHEWY_TEST_SESSION": UUID().uuidString, "CHEWY_STORY_PHOTOS": "own", "CHEWY_STORY_PICK": "chicken",
+        ]
+        app.launch()
+        func tap(_ label: String) {
+            let button = app.buttons[label].firstMatch
+            XCTAssertTrue(button.waitForExistence(timeout: 6), label)
+            button.tap()
+        }
+        func capture(_ name: String) {
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        tap("Добавить еду")
+        XCTAssertTrue(app.staticTexts["Камера недоступна"].waitForExistence(timeout: 6))
+        tap("Выбрать из галереи")
+        let receipt = app.staticTexts["+11 монет за запись"]
+        XCTAssertTrue(receipt.waitForExistence(timeout: 8))
+        // A replaced photo takes the place of the old one: the entry stays at one photo.
+        tap("Действия со снимком")
+        tap("Заменить из галереи")
+        XCTAssertTrue(receipt.waitForNonExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["Перед отправкой"].exists)
+        XCTAssertFalse(app.buttons["Фото 2 из 2"].exists)
+        for count in 2...6 {
+            tap("Ещё из галереи")
+            XCTAssertTrue(app.buttons["Фото \(count) из \(count)"].waitForExistence(timeout: 8))
+        }
+        XCTAssertTrue(app.staticTexts["В одной записи до 6 снимков."].exists)
+        XCTAssertFalse(app.buttons["Ещё из галереи"].exists)
+        XCTAssertFalse(app.buttons["Галерея"].exists)
+        capture("Six own photos")
+        tap("Действия со снимком")
+        tap("Убрать фото")
+        XCTAssertTrue(app.buttons["Ещё из галереи"].waitForExistence(timeout: 4))
+        XCTAssertFalse(app.staticTexts["В одной записи до 6 снимков."].exists)
+        tap("Сохранить и разобрать  →")
+
+        // The demo analysis knows the example dishes only.
+        let ready = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Готово · нужны детали"))
+            .firstMatch
+        XCTAssertTrue(ready.waitForExistence(timeout: 10))
+        XCTAssertTrue(ready.label.contains("Блюдо"))
+        app.terminate()
+        app.launch()
+        tap("Открыть дневник еды за сегодня")
+        let meal = app.buttons.containing(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Блюдо", "5 фото"))
+            .firstMatch
+        XCTAssertTrue(meal.waitForExistence(timeout: 6))
+        capture("Own photos in the journal")
+        meal.tap()
+        XCTAssertTrue(app.staticTexts["Нужны детали"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.staticTexts[products("Неясно", "состав блюда")].exists)
+        capture("Own photo result")
+        tap("Открыть снимок блюда")
+        XCTAssertTrue(app.staticTexts["Фото 1 из 5"].waitForExistence(timeout: 5))
+        capture("Own photo album")
+        tap("К записи")
+
+        // A dish nobody has named can be corrected without a name.
+        tap("Уточнить состав")
+        let send = app.buttons["Отправить уточнение"]
+        XCTAssertTrue(send.waitForExistence(timeout: 6))
+        XCTAssertTrue(send.isEnabled)
+        capture("Correction of an own photo")
+        send.tap()
+        XCTAssertTrue(app.staticTexts["Нужны детали"].waitForExistence(timeout: 10))
+        tap("Удалить запись")
+        tap("Удалить")
+        // Deleting returns to the journal of the day.
+        XCTAssertTrue(app.staticTexts["Пока нет записей"].waitForExistence(timeout: 6))
+    }
+
     @MainActor func testPhotosSurviveClosingBeforeSending() {
         continueAfterFailure = false
         let app = XCUIApplication()

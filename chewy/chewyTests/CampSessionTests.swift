@@ -164,6 +164,78 @@ private final class FakeAnalyzer: MealAnalyzer {
         #expect(session.save == CampSave())
         #expect(try Data(contentsOf: store.url) == broken)
     }
+
+    // MARK: Own photos
+
+    private func stored(_ photo: MealPhoto) -> Bool {
+        FileManager.default.fileExists(atPath: session.photos.url(of: photo.id).path)
+    }
+    private func shoot() async throws -> MealPhoto {
+        try #require(await session.addPhoto(cameraFile(width: 600, height: 400)))
+    }
+
+    @Test func ownPhotoIsAFileBeforeTheCampNamesIt() async throws {
+        let photo = try await shoot()
+        #expect(photo.demoKey == nil)
+        #expect(stored(photo))
+        #expect(await session.addPhoto(Data("not a photo".utf8)) == nil)
+    }
+    @Test func photosLeaveWithTheirMeal() async throws {
+        let kept = try await shoot(), deleted = try await shoot(), cancelled = try await shoot()
+        for photo in [kept, deleted, cancelled] {
+            let input = MealInput(photos: [photo])
+            #expect(session.startDraft(input) != nil)
+            #expect(session.submitDraft(input))
+        }
+        session.closeCamera()
+        let meals = session.save.meals.map(\.id)
+        #expect(session.delete(meals[1]))
+        session.cancelPending(meals[2])
+        #expect(stored(kept))
+        #expect(!stored(deleted))
+        #expect(!stored(cancelled))
+    }
+    @Test func photosThatDidNotEnterTheMealAreRemovedWithTheCamera() async throws {
+        let other = addMeal()
+        let sent = try await shoot(), removed = try await shoot()
+        #expect(session.startDraft(MealInput(photos: [sent, removed])) != nil)
+        // An answer for another meal arrives while the camera is open: nothing of this entry may go.
+        analyzer.reply = answer
+        await session.sync()
+        await session.sync()
+        #expect(session.save.meal(other)?.isReady == true)
+        session.updateDraft(MealInput(photos: [sent]))
+        #expect(stored(removed), "the person can still take the photo back")
+        #expect(session.submitDraft(MealInput(photos: [sent])))
+        session.closeCamera()
+        #expect(stored(sent))
+        #expect(!stored(removed))
+    }
+    @Test func leavingTheCameraRemovesItsPhotos() async throws {
+        let photo = try await shoot()
+        #expect(session.startDraft(MealInput(photos: [photo])) != nil)
+        session.discardDraft()
+        session.closeCamera()
+        #expect(!stored(photo))
+    }
+    @Test func photosOfADraftSurviveClosingTheApp() async throws {
+        let photo = try await shoot(), lost = try await shoot()
+        #expect(session.startDraft(MealInput(photos: [photo])) != nil)
+        let reopened = CampSession(store: store, analyzer: analyzer)
+        #expect(reopened.save.draft?.input.photos == [photo])
+        #expect(stored(photo))
+        #expect(!stored(lost), "a photo that was stored when the app closed belongs to nothing")
+    }
+    @Test func photosOfAnUnreadableCampAreLeftAlone() async throws {
+        let photo = try await shoot()
+        #expect(session.startDraft(MealInput(photos: [photo])) != nil)
+        try Data("{".utf8).write(to: store.url)
+        let broken = CampSession(store: store, analyzer: analyzer)
+        #expect(broken.error != nil)
+        broken.closeCamera()
+        #expect(!broken.delete(UUID()))
+        #expect(stored(photo))
+    }
 }
 
 struct DemoAnalyzerTests {
@@ -172,6 +244,14 @@ struct DemoAnalyzerTests {
         let analyzer = DemoAnalyzer(delay: 0, firstReply: reply)
         let meal = Meal(id: UUID(), firstPhotoAt: .now, day: "", timeZone: "", pending: request)
         return try await analyzer.reply(to: request, job: analyzer.send(request, for: meal))
+    }
+    @Test func demoSeesNothingOnOwnPhotos() {
+        let input = ownPhotos()
+        #expect(DemoAnalyzer.evidence(for: input).outcome == .insufficient)
+        #expect(input.title == "Блюдо")
+        #expect(photos("chicken").title == "Курица с картофелем")
+        #expect(MealInput(photos: (0..<4).map { _ in MealPhoto(id: UUID()) }).room == GameConfig.mealPhotos - 4)
+        #expect(ownPhotos(GameConfig.mealPhotos + 1).room == 0)
     }
     @Test func answersAfterTheDelayEvenInANewProcess() async throws {
         let request = Submission(id: UUID(), input: photos("meal"), createdAt: .now)

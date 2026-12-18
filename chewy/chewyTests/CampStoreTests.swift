@@ -29,13 +29,51 @@ struct CampStoreTests {
         try store.write(camp)
         #expect(try store.load() == camp)
     }
-    @Test(arguments: ["", "{", "{\"version\": 2}", "{\"version\": 3, \"meals\": []}"])
+    @Test(arguments: ["", "{", "{\"version\": 2}", "{\"version\": 4, \"meals\": []}"])
     func unreadableFileIsAnErrorAndStays(_ content: String) throws {
         try store.write(CampSave())
         try Data(content.utf8).write(to: store.url)
         try fixture("LegacyCamp").write(to: legacy)
         #expect(throws: (any Error).self) { try store.load() }
         #expect(try Data(contentsOf: store.url) == Data(content.utf8))
+    }
+
+    @Test func campOfVersionTwoIsReadAndWrittenInTheCurrentFormat() throws {
+        var camp = CampSave()
+        _ = camp.add(photos("meal", "chicken"), at: moment(5))
+        try store.write(camp)
+        let current = try String(decoding: Data(contentsOf: store.url), as: UTF8.self)
+        let old = current.replacingOccurrences(of: "\"version\":\(CampSave.currentVersion)", with: "\"version\":2")
+        #expect(old != current)
+        try Data(old.utf8).write(to: store.url)
+
+        let loaded = try store.load()
+        #expect(loaded == camp)
+        #expect(loaded.meals[0].input.photos.map(\.demoKey) == ["meal", "chicken"])
+        try store.write(loaded)
+        let written = try String(decoding: Data(contentsOf: store.url), as: UTF8.self)
+        #expect(written.contains("\"version\":\(CampSave.currentVersion)"))
+        #expect(!written.contains("\"version\":2"))
+    }
+    @Test func ownPhotosAreNamedByEveryPartOfAMeal() {
+        var camp = CampSave()
+        let accepted = ownPhotos(2), corrected = ownPhotos(), waiting = ownPhotos(), started = ownPhotos()
+        let first = camp.add(accepted, at: moment(5))
+        camp.accept(evidence(["нут"], .protein), for: camp.request(of: first))
+        camp.revise(first, with: corrected, at: moment(5, 13))
+        _ = camp.add(waiting, at: moment(5, 14))
+        _ = camp.add(photos("meal"), at: moment(5, 15))
+        _ = camp.startDraft(started, at: moment(5, 16))
+        let all = [accepted, corrected, waiting, started].flatMap(\.photos).map(\.id)
+        #expect(camp.ownPhotos == Set(all))
+        #expect(all.count == 5)
+
+        camp.removeMeal(first)
+        camp.draft = nil
+        #expect(camp.ownPhotos == Set(waiting.photos.map(\.id)))
+    }
+    @Test func storeKeepsPhotosNextToTheCamp() {
+        #expect(store.photos.folder == store.url.deletingLastPathComponent().appending(path: "camp-photos"))
     }
 
     // MARK: Version 1
@@ -57,7 +95,7 @@ struct CampStoreTests {
     @Test func oldCampKeepsProgressAndThings() throws {
         try fixture("LegacyCamp").write(to: legacy)
         let camp = try store.load()
-        #expect(camp.version == 2)
+        #expect(camp.version == CampSave.currentVersion)
         #expect(camp.coins == 37)
         #expect(camp.multiplierTenths == 12)
         #expect(camp.days == ["2026-12-14", "2026-12-15", "2026-12-17"])

@@ -263,6 +263,8 @@
   gap: 8px;
   margin-top: 3px;
 }
+/* A full entry has nothing to add: saving takes the whole row. */
+.chewy-app .capture-draft-actions > :only-child { grid-column: 1 / -1; }
 .chewy-app .capture-phone.capture-stage-camera .capture-draft-actions .capture-shutter,
 .chewy-app .capture-phone.capture-stage-camera .capture-draft-actions .capture-tray-submit {
   display: flex;

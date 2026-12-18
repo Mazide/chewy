@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CAPTURE_STORAGE_KEY, captureDay, capturePhotos, completeDueCaptures, createCapture, readCaptureSession, reviseCapture, writeCaptureSession } from './capture-session.js';
+import { CAPTURE_STORAGE_KEY, addCapturePhotos, captureDay, capturePhotoRoom, capturePhotos, completeDueCaptures, createCapture, readCaptureSession, reviseCapture, writeCaptureSession } from './capture-session.js';
+import { DEMO_MEAL_PHOTOS } from './demo-config.js';
 import { dailyCampContributions, mealReading, nutritionSupplies } from './food-assessment.js';
 
 const storage = () => {
@@ -102,6 +103,31 @@ test('photo revision keeps old meal and photos until replacement is complete', (
   assert.deepEqual(captureDay(completed).meals[0].photos,replacement);
   assert.equal(captureDay(completed).meals[0].imageKey,'chicken');
   assert.deepEqual(old.photos,photos);
+});
+
+test('one entry takes a limited number of photos, and a full one still lets a photo be replaced', () => {
+  const shots = count => Array.from({ length: count }, (_, index) => ({ id: `p${index}`, imageKey: 'meal', source: 'camera' }));
+  const extra = ['a', 'b', 'c'].map(id => ({ id, imageKey: 'apple', source: 'gallery' }));
+  assert.equal(capturePhotoRoom([]), DEMO_MEAL_PHOTOS);
+  assert.equal(capturePhotoRoom(shots(DEMO_MEAL_PHOTOS - 2)), 2);
+  assert.equal(capturePhotoRoom(shots(DEMO_MEAL_PHOTOS + 3)), 0, 'an older entry with more photos has no room, not a negative one');
+
+  // New photos join in order while there is room; the rest are left out.
+  const almost = shots(DEMO_MEAL_PHOTOS - 2);
+  assert.deepEqual(addCapturePhotos(almost, extra).map(photo => photo.id), [...almost.map(photo => photo.id), 'a', 'b']);
+  const full = shots(DEMO_MEAL_PHOTOS);
+  assert.deepEqual(addCapturePhotos(full, extra), full);
+  assert.deepEqual(addCapturePhotos([], shots(DEMO_MEAL_PHOTOS + 4)).length, DEMO_MEAL_PHOTOS);
+
+  // A replacement takes the place of one photo, so a full entry stays full and keeps its order.
+  const replaced = addCapturePhotos(full, extra, 'p2');
+  assert.deepEqual(replaced.map(photo => photo.id), ['p0', 'p1', 'a', 'p3', 'p4', 'p5']);
+  assert.deepEqual(addCapturePhotos(full, extra, 'missing'), full);
+
+  // The limit is on adding: an entry that already has more photos is still saved and corrected as it is.
+  const many = shots(DEMO_MEAL_PHOTOS + 2);
+  const job = createCapture({ source: 'camera', theme: 'science', portion: 1, notes: '', delay: 0, photos: many });
+  assert.equal(job.photos.length, many.length);
 });
 
 test('legacy single-photo records remain editable, malformed photo lists fail', () => {

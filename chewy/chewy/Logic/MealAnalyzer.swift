@@ -45,8 +45,10 @@ nonisolated struct DemoAnalyzer: MealAnalyzer {
     }
 
     /// Only an unchanged dish keeps the products of its example photo.
+    /// The demo sees nothing on the person's own photos.
     static func evidence(for input: MealInput, partial: Bool = false) -> Evidence {
-        let dish = StoryDesign.current.dish(input.photos.first?.demoKey ?? "")
+        guard let key = input.photos.first?.demoKey else { return unrecognized(.insufficient) }
+        let dish = StoryDesign.current.dish(key)
         let note = input.notes.trimmingCharacters(in: .whitespacesAndNewlines)
         let oil = dish.key == "meal" && note == "С оливковым маслом"
         guard input.name.isEmpty || input.name == dish.name, note.isEmpty || note == "Соус отдельно" || oil

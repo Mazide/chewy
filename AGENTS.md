@@ -7,8 +7,9 @@ iOS-тамагочи про еду: юзер фоткает приём пищи,
 
 - Проект: `chewy/chewy.xcodeproj`, схема `chewy`, iOS Simulator.
 - Проверка сборки: `xcodebuild -project chewy/chewy.xcodeproj -scheme chewy -destination 'generic/platform=iOS Simulator' build`. Для запуска выбрать установленный симулятор.
-- Нативный вход воспроизводит историю «Чуви → Готовый дизайн» (`chewy--app`). SwiftUI показывает исходный арт, Rive управляет предметами лагеря. Камера, галерея и ответы берут примеры этой истории. Для запуска ключ не нужен.
+- Нативный вход воспроизводит историю «Чуви → Готовый дизайн» (`chewy--app`). SwiftUI показывает исходный арт, Rive управляет предметами лагеря. В симуляторе камера, галерея и ответы берут примеры этой истории. На телефоне камера и галерея настоящие, ответы пока демо. Для запуска ключ не нужен.
 - В Debug для примерки других исходов в схеме Xcode можно задать `CHEWY_STORY_CAMERA=denied` или `CHEWY_STORY_OUTCOME=offline|error|timeout|notFood|uncertain`. Для проверки находки выбрать маршрут и при следующем запуске передать `CHEWY_STORY_ACTIVITY_TOTAL=2000` (накопленные демошаги за день).
+- В Debug `CHEWY_STORY_PHOTOS=examples|own` выбирает примеры блюд или свои снимки (без неё: симулятор — примеры, телефон — свои). `CHEWY_STORY_PICK=meal|breakfast|chicken` в режиме своих снимков подставляет пример вместо системной галереи: UI-тест не может ею управлять.
 - В Debug для сравнения теней можно задать освещение через `CHEWY_STORY_WEATHER=clear|cloudy|rain`.
 - UI-тесты схемы `chewy` используют отдельные сохраняемые сессии. Unit-тесты логики — таргет `chewyTests`: `xcodebuild test -project chewy/chewy.xcodeproj -scheme chewy -only-testing:chewyTests -destination 'platform=iOS Simulator,name=iPhone 17'`.
 - Storybook: `cd prototype && npm run dev`; тесты `npm test`, сборка `npm run build`. Телефон — `npm run mobile -- --sudo` (HTTPS через Tailscale), см. `prototype/README.md`.

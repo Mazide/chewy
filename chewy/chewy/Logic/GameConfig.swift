@@ -17,6 +17,9 @@ nonisolated enum GameConfig {
     /// Day totals that open camp stages 1 and 2.
     static let stageBoundaries = [25.0, 65.0]
 
+    /// Photos of one meal. The analysis takes no more in one request.
+    static let mealPhotos = 6
+
     // Coins. Multipliers are kept in tenths: 11 means ×1.1.
     static let mealCoins = 10
     static let baseMultiplier = 10

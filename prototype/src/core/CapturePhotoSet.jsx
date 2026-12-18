@@ -3,7 +3,7 @@ import { StudyContentContext } from './StudyMedia.jsx';
 import { PHOTO_SAMPLES, samplePhoto } from './study-content.js';
 import { CaptureIcon } from './CaptureInstrument.jsx';
 
-export function CaptureGallery({ appLayout, photos, retakeId, onBack, onAdd, addFailed = false, backLabel = 'Назад к камере' }) {
+export function CaptureGallery({ appLayout, photos, retakeId, onBack, onAdd, room = Infinity, addFailed = false, backLabel = 'Назад к камере' }) {
   const content = useContext(StudyContentContext);
   const [selection, setSelection] = useState([]);
   const back = useRef(null);
@@ -13,7 +13,9 @@ export function CaptureGallery({ appLayout, photos, retakeId, onBack, onAdd, add
   useEffect(() => { if (appLayout) back.current?.focus({ preventScroll: true }); }, [appLayout]);
   const toggle = index => setSelection(selected => {
     if (retakeId) return [index];
-    return selected.includes(index) ? selected.filter(item => item !== index) : [...selected, index];
+    if (selected.includes(index)) return selected.filter(item => item !== index);
+    // The entry takes only as many photos as it has room for.
+    return selected.length < room ? [...selected, index] : selected;
   });
   const commit = () => onAdd(selection.map(index => ({ ...PHOTO_SAMPLES[index], source: 'gallery' })));
   const title = retakeId ? 'Замена снимка' : appLayout ? 'Галерея' : 'Фото этой еды';
@@ -24,7 +26,7 @@ export function CaptureGallery({ appLayout, photos, retakeId, onBack, onAdd, add
       const position = selection.indexOf(index);
       const slot = retakeId ? currentIndex + 1 : photos.length + position + 1;
       const cover = position !== -1 && slot === 1 && (retakeId ? photos.length > 1 : selection.length > 1);
-      return <button type="button" key={label} aria-label={`Выбрать фото: ${label}`} aria-pressed={position !== -1}
+      return <button type="button" key={label} aria-label={`Выбрать фото: ${label}`} aria-pressed={position !== -1} disabled={!retakeId && position === -1 && selection.length >= room}
         aria-description={appLayout && position !== -1 ? `Фото ${slot} в записи${cover ? ' · обложка' : ''}` : undefined} onClick={() => toggle(index)}>
         <span className={`capture-gallery-photo capture-gallery-photo-${index}`}>{content && <img src={src} alt="" />}</span>
         <span className="capture-gallery-caption">{label}</span>

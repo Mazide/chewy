@@ -7,6 +7,11 @@ nonisolated struct CampStore: Sendable {
     let url: URL
     /// Version 1 of the save. It is read once and left untouched, so it stays as a backup.
     var legacyURL: URL?
+    /// The person's photos lie in a folder next to the camp: `chewy-camp.json`, `chewy-camp-photos`.
+    var photos: PhotoStore {
+        PhotoStore(folder: url.deletingLastPathComponent().appending(
+            path: url.deletingPathExtension().lastPathComponent + "-photos"))
+    }
 
     /// Files that cannot be read throw instead of turning into an empty camp.
     func load() throws -> CampSave {
@@ -15,7 +20,7 @@ nonisolated struct CampStore: Sendable {
             let data = try Data(contentsOf: url)
             let version = try JSONDecoder().decode(Header.self, from: data).version
             guard version <= CampSave.currentVersion else { throw NewerVersion(version: version) }
-            return try JSONDecoder().decode(CampSave.self, from: data)
+            return try JSONDecoder().decode(CampSave.self, from: data).inCurrentFormat
         }
         guard let legacyURL, FileManager.default.fileExists(atPath: legacyURL.path) else { return CampSave() }
         let save = try JSONDecoder().decode(LegacySave.self, from: Data(contentsOf: legacyURL)).migrated()

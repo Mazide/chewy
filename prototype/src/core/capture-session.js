@@ -1,5 +1,6 @@
 import { CAMP_DAILY_OBJECTS, dailyCampStages } from './camp-daily-states.js';
 import { createId } from './create-id.js';
+import { DEMO_MEAL_PHOTOS } from './demo-config.js';
 import { demoMealName, mealAssessment, mealReading, snapshotMealAssessment, snapshotUncertainAssessment, snapshotRandomAssessment, validMealAssessment } from './food-assessment.js';
 
 export const CAPTURE_STORAGE_KEY = 'chewy.capture-study.v1';
@@ -148,6 +149,15 @@ export function validateCaptureJobs(jobs) {
 
 export function writeCaptureSession(storage, jobs) {
   storage.setItem(CAPTURE_STORAGE_KEY, JSON.stringify({ version: 1, jobs }));
+}
+
+/** How many more photos one entry takes. An entry saved with more keeps them; it only cannot grow. */
+export const capturePhotoRoom = photos => Math.max(0, DEMO_MEAL_PHOTOS - photos.length);
+
+/** The photos of an entry after new ones arrive: one in place of the replaced photo, or as many as there is room for after the last. */
+export function addCapturePhotos(photos, added, replacedId) {
+  if (replacedId) return photos.flatMap(photo => photo.id === replacedId ? added.slice(0, 1) : [photo]);
+  return [...photos, ...added.slice(0, capturePhotoRoom(photos))];
 }
 
 export function createCapture({ source, theme, portion, notes, delay, photos, outcome = 'success' }, now = Date.now()) {

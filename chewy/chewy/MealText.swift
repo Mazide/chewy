@@ -13,10 +13,9 @@ extension Portion {
 }
 
 extension MealInput {
-    /// Example whose photo stands for the meal.
-    var cover: String { photos.first?.demoKey ?? "meal" }
     /// Example photos know their dish before the analysis names it.
-    var title: String { name.isEmpty ? StoryDesign.current.dish(cover).name : name }
+    var exampleName: String? { photos.first?.demoKey.map { StoryDesign.current.dish($0).name } }
+    var title: String { name.isEmpty ? exampleName ?? "Блюдо" : name }
 }
 
 extension AcceptedResult {

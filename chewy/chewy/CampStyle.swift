@@ -116,22 +116,97 @@ struct Art: View {
     init(_ name: String) { self.name = name }
     var body: some View { Image(decorative: name).resizable().scaledToFit() }
 }
+extension MealPhoto {
+    /// A bundled example dish, only to draw it.
+    static func example(_ key: String) -> MealPhoto { MealPhoto(id: UUID(uuid: UUID_NULL), demoKey: key) }
+}
+
+/// Small pictures and whole photos of the person, decoded once. Whole ones are heavy, so only a few stay.
+private let ownPictures: NSCache<NSString, UIImage> = {
+    let cache = NSCache<NSString, UIImage>()
+    cache.totalCostLimit = 48 * 1024 * 1024
+    return cache
+}()
+
+extension CampSession {
+    /// Longest side of a small picture, in pixels: enough for a print in a list on any screen.
+    static let printSide = 400
+
+    private func name(of photo: UUID, large: Bool) -> NSString {
+        "\(photo.uuidString)-\(large ? "whole" : "print")" as NSString
+    }
+    /// A picture that is already decoded, without waiting.
+    func knownPicture(of photo: UUID, large: Bool) -> UIImage? {
+        ownPictures.object(forKey: name(of: photo, large: large))
+    }
+    /// A stored photo for the screen: whole, or small for a print in a list.
+    func picture(of photo: UUID, large: Bool) async -> UIImage? {
+        if let known = knownPicture(of: photo, large: large) { return known }
+        let photos = photos
+        let side = large ? PhotoStore.side : Self.printSide
+        let picture = await Task.detached(priority: .userInitiated) {
+            photos.image(of: photo, side: side).map { UIImage(cgImage: $0) }
+        }.value
+        if let picture, let pixels = picture.cgImage {
+            ownPictures.setObject(
+                picture, forKey: name(of: photo, large: large), cost: pixels.bytesPerRow * pixels.height)
+        }
+        return picture
+    }
+}
+
+/// Loads a photo of a meal — the person's own file or a bundled example — and hands over the picture.
+struct MealPicture<Content: View>: View {
+    @Environment(CampSession.self) private var session
+    @Environment(\.displayScale) private var scale
+    let photo: MealPhoto?
+    /// Longest side on the screen, in points.
+    let side: CGFloat
+    @ViewBuilder let content: (Image) -> Content
+    @State private var loaded: (photo: UUID, large: Bool, picture: UIImage)?
+
+    /// The person's own photo to load, if this is one.
+    private var own: UUID? { photo?.demoKey == nil ? photo?.id : nil }
+    private var large: Bool { side * scale > CGFloat(CampSession.printSide) }
+    var body: some View {
+        Group {
+            if let key = photo?.demoKey {
+                content(Image(decorative: "dish-" + key))
+            } else if let own, let picture = picture(of: own) {
+                content(Image(uiImage: picture))
+            } else {
+                Color.campLine.opacity(0.35)
+            }
+        }
+        .task(id: [own?.uuidString ?? "", large ? "whole" : "print"]) {
+            guard let own else { return }
+            let large = large
+            if let picture = await session.picture(of: own, large: large) { loaded = (own, large, picture) }
+        }
+    }
+    /// What can be shown right now. The small picture stands in while the whole one is read.
+    private func picture(of photo: UUID) -> UIImage? {
+        if let loaded, loaded.photo == photo, loaded.large == large { return loaded.picture }
+        return session.knownPicture(of: photo, large: large)
+            ?? session.knownPicture(of: photo, large: false)
+            ?? (loaded?.photo == photo ? loaded?.picture : nil)
+    }
+}
 struct DishPhoto: View {
-    let key: String
+    let photo: MealPhoto?
     var body: some View {
         GeometryReader { g in
             // Clipping hides the rest of a tall photo, but it would still catch taps meant for its neighbours.
-            Image(decorative: "dish-" + key).resizable().scaledToFill().frame(
-                width: g.size.width, height: g.size.height
-            ).clipped().allowsHitTesting(false)
+            MealPicture(photo: photo, side: max(g.size.width, g.size.height)) { $0.resizable().scaledToFill() }
+                .frame(width: g.size.width, height: g.size.height).clipped().allowsHitTesting(false)
         }
     }
 }
 struct PhotoPrint: View {
-    let key: String
+    let photo: MealPhoto?
     var size: CGFloat = 50
     var body: some View {
-        DishPhoto(key: key).frame(width: size, height: size)
+        DishPhoto(photo: photo).frame(width: size, height: size)
             .padding(3).background(Color.campCard).overlay(Rectangle().strokeBorder(Color.campLine))
             .rotationEffect(.degrees(-3))
     }
@@ -162,9 +237,9 @@ struct PhotoStack: View {
     var body: some View {
         ZStack {
             if photos.count > 1 {
-                PhotoPrint(key: photos[1].demoKey, size: size).rotationEffect(.degrees(9)).offset(x: 3, y: -2)
+                PhotoPrint(photo: photos[1], size: size).rotationEffect(.degrees(9)).offset(x: 3, y: -2)
             }
-            if let cover = photos.first { PhotoPrint(key: cover.demoKey, size: size) }
+            if let cover = photos.first { PhotoPrint(photo: cover, size: size) }
         }.padding(2)
     }
 }

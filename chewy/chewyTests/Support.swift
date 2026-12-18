@@ -31,6 +31,10 @@ func evidence(_ labels: [String], _ direction: Direction) -> Evidence {
 func photos(_ keys: String...) -> MealInput {
     MealInput(photos: keys.map { MealPhoto(id: UUID(), demoKey: $0) })
 }
+/// A meal with the person's own photos instead of the bundled examples.
+func ownPhotos(_ count: Int = 1) -> MealInput {
+    MealInput(photos: (0..<count).map { _ in MealPhoto(id: UUID()) })
+}
 
 extension CampSave {
     /// Sends one meal and returns its ID.

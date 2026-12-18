@@ -2,8 +2,9 @@ import Foundation
 
 nonisolated struct MealPhoto: Codable, Hashable, Identifiable, Sendable {
     let id: UUID
-    /// Bundled example. The person's own photos arrive together with the real camera.
-    let demoKey: String
+    /// A bundled example instead of the person's own photo: the demo and the tests.
+    /// An own photo is a file of `PhotoStore` named by `id`.
+    var demoKey: String?
 }
 
 nonisolated enum Portion: String, Codable, CaseIterable, Sendable { case small, regular, large }
@@ -15,6 +16,9 @@ nonisolated struct MealInput: Codable, Equatable, Sendable {
     var name = ""
     var notes = ""
     var portion = Portion.regular
+
+    /// How many photos can still be added.
+    var room: Int { max(0, GameConfig.mealPhotos - photos.count) }
 }
 
 /// One request for an analysis. Corrections and repeats after a failure are new requests.

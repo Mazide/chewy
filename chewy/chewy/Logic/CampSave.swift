@@ -16,7 +16,8 @@ nonisolated struct CampExploration: Codable, Equatable, Sendable {
 /// Everything that survives a relaunch. `CampStore` writes it as one file, so a meal,
 /// its day and its coins can never separate.
 nonisolated struct CampSave: Codable, Equatable, Sendable {
-    static let currentVersion = 2
+    /// 3: a meal may have the person's own photos.
+    static let currentVersion = 3
 
     private(set) var version = currentVersion
     var meals: [Meal] = []
@@ -35,6 +36,13 @@ nonisolated struct CampSave: Codable, Equatable, Sendable {
     ]
     var route: String?
     var exploration: CampExploration?
+
+    /// A camp read from an older file is written in the current format from now on.
+    var inCurrentFormat: CampSave {
+        var save = self
+        save.version = Self.currentVersion
+        return save
+    }
 }
 
 /// The life of a meal: draft → request → accepted answer. Every step is one change of the camp.
@@ -46,6 +54,12 @@ nonisolated extension CampSave {
         meals.filter { $0.day == day }.compactMap { $0.accepted?.contribution }
     }
     func stages(on day: String) -> Stages { MealRules.stages(contributions(on: day)) }
+
+    /// The person's photos that an entry, a request or an answer still names.
+    var ownPhotos: Set<UUID> {
+        let inputs = meals.flatMap { [$0.accepted?.input, $0.pending?.input] } + [draft?.input]
+        return Set(inputs.compactMap(\.self).flatMap(\.photos).filter { $0.demoKey == nil }.map(\.id))
+    }
 
     // MARK: Entry
 
