@@ -21,9 +21,7 @@
 .nutrition-meal-stores { margin-top:18px; }
 .nutrition-meal .nutrition-meal-stores h3 { color:var(--nutrition-ink); font-size:16px; }
 .nutrition-meal .nutrition-supply-legend { margin-top:5px; }
-.nutrition-meal .nutrition-next { margin:14px 0 6px; padding:0 0 0 12px; border-left:2px solid #b49a69; }
-.nutrition-meal .nutrition-quality-details { margin-top:8px; }
-.nutrition-meal .nutrition-quality-details summary,.nutrition-meal .nutrition-method summary,.capture-result-photos summary { min-height:44px; cursor:pointer; display:list-item; align-content:center; }
+.nutrition-meal .nutrition-method summary,.capture-result-photos summary { min-height:44px; cursor:pointer; display:list-item; align-content:center; }
 .capture-result-photos { color:#70634c; font-size:12px; }
 .capture-result-photos summary { width:fit-content; }
 .capture-result-journal .capture-photo-strip { margin-bottom:8px; }
@@ -160,14 +158,17 @@
   background: #f3e4c3; color: #554732; font-size: 13px; line-height: 1.35;
 }
 .chewy-app .capture-result-journal > .capture-revision-ready { border-color: #6b8259; background: #e9ecd0; color: #324d36; }
-.chewy-app .nutrition-meal .meal-uncertain-summary {
+.nutrition-meal .meal-summary {
   margin: 6px 0 2px;
   padding: 10px 12px;
   border: 1px solid #c9bb92;
-  border-left: 3px solid #ad9055;
+  border-left: 3px solid #6b8259;
   border-radius: 7px;
   background: #fbf4dd;
 }
-.chewy-app .meal-uncertain-summary > strong { display: block; color: #55472e; font-size: 15px; line-height: 1.25; }
-.chewy-app .nutrition-meal .meal-uncertain-summary p { margin: 3px 0 0; color: #514a38; font-size: 13px; line-height: 1.35; }
-.chewy-app .meal-confirmed-sources > span { margin-right: 5px; font-weight: 650; color: #36533a; }
+.nutrition-tone-unknown .meal-summary { border-left-color: #ad9055; }
+.meal-summary > strong { display: block; color: #324d36; font-size: 15px; line-height: 1.25; }
+.nutrition-tone-unknown .meal-summary > strong { color: #55472e; }
+.nutrition-meal .meal-summary p { margin: 3px 0 0; color: #514a38; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+.meal-products > span { margin-right: 5px; font-weight: 650; color: #36533a; }
+.meal-products[data-products=unclear] > span { color: #7a5f2a; }

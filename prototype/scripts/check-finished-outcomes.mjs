@@ -99,8 +99,9 @@ async function run(viewport) {
     await tap('Свернуть дневник');
     await partialNotice.click();
     const partial = app.getByRole('complementary', { name: 'Состав понятен частично' });
-    await partial.getByText('Вид масла по снимку неясен.').waitFor();
-    assert.match(await partial.innerText(), /брокколи · морковь · кабачок · нут/); assert.equal(await app.locator('[data-meal-contribution="fats"]').count(), 0);
+    await partial.getByText('Остальные ингредиенты можно уточнить.').waitFor();
+    assert.match(await partial.innerText(), /На фото\s+брокколи\s· морковь\s· кабачок\s· нут/);
+    assert.match(await partial.innerText(), /Неясно\s+крупа\s· заправка/); assert.equal(await app.locator('[data-meal-contribution="fats"]').count(), 0);
     const partialBox = await partial.boundingBox();
     assert.ok(partialBox.y >= 0 && partialBox.y + partialBox.height <= viewport.height); await snap('partial-result');
     await tap('В лагерь'); await tap('Открыть дневник еды за сегодня');
@@ -114,7 +115,7 @@ async function run(viewport) {
     await tap('Открыть дневник еды за сегодня'); await partialCard.getByText('Готово · нужны детали', {exact:true}).waitFor();
     assert.equal(await partialCard.getAttribute('data-unseen'), 'true'); await snap('unknown-new'); await partialCard.click();
     await app.getByRole('complementary', { name: 'Нужны детали' }).waitFor();
-    assert.equal(await app.locator('.meal-confirmed-sources').count(), 0);
+    assert.equal(await app.locator('.meal-products[data-products="seen"]').count(), 0);
     await app.getByRole('heading', { name: 'Изменения после уточнения' }).waitFor();
     assert.equal(await app.locator('[data-meal-contribution]').count(), 0);
     assert.ok(await app.locator('[data-camp-recalculation]').count() > 0);
@@ -124,7 +125,7 @@ async function run(viewport) {
     await tap('Уточнить состав'); await dish.fill('Овощи с гарниром'); await ingredientNote.fill('С оливковым маслом');
     await tap('Отправить уточнение'); await page.clock.fastForward(21000);
     await app.locator('[data-meal-contribution="fats"]').getByText(/оливковое масло/i).waitFor();
-    assert.equal(await app.locator('.meal-uncertain-summary').count(), 0);
+    assert.match(await app.getByRole('complementary', { name: 'Разные группы вместе' }).innerText(), /С твоих слов\s+оливковое масло/);
     const clarified = await read();
     assert.equal(clarified.jobs.length, before.jobs.length); assert.equal(clarified.jobs.at(-1).id, mealId);
     assert.deepEqual(clarified.rewardEvents, before.rewardEvents);

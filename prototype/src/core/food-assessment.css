@@ -20,20 +20,16 @@
 .nutrition-group-protein { background:#b47855; }
 .nutrition-group-wholegrain { background:#c99e3f; }
 .nutrition-quality { padding:12px 0 6px; }
-.nutrition-quality strong, .nutrition-next strong { font-size:12px; }
+.nutrition-quality strong { font-size:12px; }
 .nutrition-quality p { color:#527442; margin-top:3px; }
 .nutrition-quality small { display:block; color:#70634c; font-size:11px; margin-top:6px; line-height:1.4; }
 .nutrition-method { margin-top:9px; font-size:11px; line-height:1.5; color:#70634c; }
-.nutrition-method summary, .nutrition-quality-details summary { cursor:pointer; min-height:36px; display:list-item; align-content:center; }
+.nutrition-method summary { cursor:pointer; min-height:36px; display:list-item; align-content:center; }
 .nutrition-method a { color:#38594b; text-underline-offset:2px; }
 .nutrition-method p { font-size:11px; margin:5px 0 9px; }
 .nutrition-meal { padding:0 0 15px; border-bottom:1px dashed #b49a69; }
 .nutrition-tone-consider h3 { color:var(--nutrition-amber); }
 .nutrition-tone-good h3 { color:var(--nutrition-green); }
-.nutrition-next { margin-top:12px; padding-left:10px; border-left:3px solid #b49a69; }
-.nutrition-next p { margin-top:3px; }
-.nutrition-quality-details { margin-top:10px; font-size:11px; color:#70634c; }
-.nutrition-quality-details p { font-size:11px; }
 .nutrition-edit-note { padding:8px; background:#ede1c1; border-radius:4px; }
 .food-journal-scroll { overflow-y:auto; overscroll-behavior:contain; min-height:0; padding-right:3px; }
 .food-journal-scroll .food-journal-entries { overflow:visible; margin-top:18px; }
@@ -81,4 +77,3 @@
   .nutrition-day h3 { font-size:17px; }
   .nutrition-groups { padding:9px 0; }
 }
-.nutrition-uncertainty-note { margin:0; padding:10px 12px; border-left:2px solid #b49a69; background:#fff7df88; font-size:13px; line-height:1.45; overflow-wrap:anywhere; }

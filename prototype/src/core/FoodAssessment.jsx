@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
-import { confirmedFoodSources, dayAssessment, mealAssessment, NUTRITION_METRICS, nutritionSupplies } from './food-assessment.js';
+import { dayAssessment, mealAssessment, mealReading, NUTRITION_METRICS, nutritionSupplies } from './food-assessment.js';
+import { LIST_WORDS } from './meal-words.js';
 import './food-assessment.css';
 import './nutrition-compact.css';
 import { CampSupplyIcon } from './CampSupplyIcon.jsx';
@@ -175,27 +176,24 @@ function MealContributions({ meal, effect, illustrated, previous, dayLabel, onLo
   </>;
 }
 
-function UncertainIngredients({ assessment, imageKey }) {
-  const sources = confirmedFoodSources(assessment);
-  let hint = 'Укажи ингредиенты, чтобы разобрать блюдо.';
-  if (sources.length) hint = imageKey === 'meal' && !assessment.supplies?.fats
-    ? 'Вид масла по снимку неясен.' : 'Остальные ингредиенты можно уточнить.';
-  return <aside className="meal-uncertain-summary" aria-label={assessment.label}>
-    <strong>{assessment.label}</strong>
-    {sources.length > 0 && <p className="meal-confirmed-sources"><span>На фото</span> {sources.join(' · ')}</p>}
-    <p>{hint}</p>
+// The headline and the products the analysis named. Amounts never appear here.
+function MealSummary({ reading }) {
+  return <aside className="meal-summary" aria-label={reading.title}>
+    <strong>{reading.title}</strong>
+    {Object.entries(LIST_WORDS).map(([list, caption]) => reading[list].length > 0 &&
+      <p key={list} className="meal-products" data-products={list}><span>{caption}</span> {reading[list].join('\u00a0· ')}</p>)}
+    {reading.hint && <p>{reading.hint}</p>}
   </aside>;
 }
 
 export function MealFoodAssessment({ meal, campEffect, dayLabel, photo, photoPicker, illustrated = false, previous = false, onLocate, firstDayGuide = false }) {
-  const assessment = mealAssessment(meal);
-  const uncertain = illustrated && assessment.tone === 'unknown';
+  const reading = mealReading(meal);
   const [expanded, setExpanded] = useState(false);
   const trigger = useRef(null);
   const detailId = useId();
-  const verdict = <button type="button" ref={trigger} className="nutrition-meal-verdict" aria-expanded={expanded} aria-controls={detailId} onClick={() => setExpanded(!expanded)}><span>{uncertain ? 'Подробнее о разборе' : assessment.label}</span><span className="nutrition-disclosure-chevron" aria-hidden="true">⌄</span></button>;
+  const verdict = <button type="button" ref={trigger} className="nutrition-meal-verdict" aria-expanded={expanded} aria-controls={detailId} onClick={() => setExpanded(!expanded)}><span>Подробнее о разборе</span><span className="nutrition-disclosure-chevron" aria-hidden="true">⌄</span></button>;
   const contributions = <MealContributions meal={meal} effect={campEffect} illustrated={illustrated} previous={previous} dayLabel={dayLabel} onLocate={onLocate} firstDayGuide={firstDayGuide} />;
-  return <section className={`nutrition-meal nutrition-compact nutrition-tone-${assessment.tone}`} aria-label="Оценка блюда">
+  return <section className={`nutrition-meal nutrition-compact nutrition-tone-${reading.tone}`} aria-label="Оценка блюда">
     <header className="nutrition-meal-opening">{photo}<div>
       {dayLabel && !illustrated && <small>{dayLabel}</small>}
       <h3 className="nutrition-meal-title">{meal.name}</h3>
@@ -204,15 +202,14 @@ export function MealFoodAssessment({ meal, campEffect, dayLabel, photo, photoPic
         {photoPicker && <>{meal.recordedAt != null && <span aria-hidden="true">·</span>}{photoPicker}</>}
       </div> : verdict}
     </div></header>
-    {uncertain && <UncertainIngredients assessment={assessment} imageKey={meal.imageKey} />}
+    <MealSummary reading={reading} />
     {illustrated ? <>{contributions}{verdict}</> : photoPicker}
     <section id={detailId} className="nutrition-detail" hidden={!expanded} aria-label="Об оценке блюда">
       {expanded && <><header><h4>Об этой еде</h4><button type="button" aria-label="Свернуть пояснение" onClick={() => { trigger.current?.focus({ preventScroll:true }); setExpanded(false); }}>×</button></header>
-        <p>{assessment.reason}</p><div className="nutrition-next"><strong>Что можно попробовать</strong><p>{assessment.next}</p></div><details className="nutrition-quality-details"><summary>Состав и детали</summary><p>{assessment.qualities.join(' · ') || 'Состав пока неизвестен'}</p><p>Порция: {['небольшая','обычная','большая'][meal.portion] ?? 'обычная'}.</p>{meal.notes && <p>Твои детали: {meal.notes}</p>}<p>Количество соли и свободных сахаров по снимку не установлено.</p></details>
+        <p>Порция: {['небольшая','обычная','большая'][meal.portion] ?? 'обычная'}.</p>{meal.notes && <p>Твои детали: {meal.notes}</p>}<p>Количество соли и свободных сахаров по снимку не установлено.</p>
         <AssessmentMethod mealView />
       </>}
     </section>
-    {!illustrated && assessment.tone === 'unknown' && <p className="nutrition-uncertainty-note" role="status">{assessment.reason} {!assessment.supplies?.fats && 'Вид масла пока не установлен. '}Состав можно дополнить через «Уточнить».</p>}
     {!illustrated && contributions}
   </section>;
 }

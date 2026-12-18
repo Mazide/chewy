@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { captureDay, capturePhotos, completeDueCaptures, createCapture, localDayKey, readCaptureSession,
+import { captureDay, capturePhotos, captureReading, completeDueCaptures, createCapture, localDayKey, readCaptureSession,
   retryCapture, reviseCapture, validateCaptureJobs, writeCaptureSession } from './capture-session.js';
 import { dailyCampContributions, dayAssessment, nutritionSupplies, snapshotUncertainAssessment } from './food-assessment.js';
 import { createDemoSessionStore, sessionJourneyStep } from './demo-session.js';
@@ -80,17 +80,20 @@ test('an uncertain saved answer retains known food facts and contributions witho
   assert.equal(ready.status, 'ready');
   assert.equal(ready.seen, false);
   assert.equal(meals.length, 1);
-  assert.equal(ready.result.assessment.tone, 'unknown');
-  assert.deepEqual(ready.result.assessment.groups, { veg: 'present', protein: 'present', wholegrain: 'unknown' });
+  const reading = captureReading(ready);
+  assert.equal(reading.headline, 'partial');
+  assert.deepEqual(reading.seen, ['брокколи', 'морковь', 'кабачок', 'нут']);
+  assert.deepEqual(reading.unclear, ['крупа', 'заправка']);
+  assert.equal(reading.hint, 'Остальные ингредиенты можно уточнить.');
   assert.deepEqual(dailyCampContributions(meals), knownContribution);
   assert.equal(nutritionSupplies(meals).hasUnknown, true);
   assert.deepEqual(nutritionSupplies(meals).values.fats, { fill: 0, sources: [] });
   const day = dayAssessment(meals);
   assert.equal(day.tone, 'unknown');
-  assert.deepEqual(day.groups, { veg: 'present', protein: 'present', wholegrain: 'unknown' });
-  assert.deepEqual(day.qualities, ['Разные овощи', 'Бобовые']);
+  assert.equal(day.key, 'unclear');
+  assert.deepEqual(day.directions, ['protein', 'fiberRichCarbs', 'vegetablesFruit']);
   const db = storage();
-  ready.result.assessment.reason = 'Сохранённый частичный ответ.';
+  ready.result.assessment.unknowns = ['сохранённый вопрос'];
   writeCaptureSession(db, [ready]);
   const [restored] = readCaptureSession(db);
   assert.deepEqual(restored, ready);
@@ -101,11 +104,12 @@ test('uncertainty does not fabricate known ingredients from an incompatible titl
   for (const changes of [{ dishName: 'Другое блюдо' }, { notes: 'Внутри мясо вместо нута' }]) {
     const ready = finish({ ...capture('uncertain'), ...changes });
     const meals = captureDay([ready]).meals;
-    assert.equal(ready.result.assessment.tone, 'unknown');
-    assert.deepEqual(ready.result.assessment.groups, {});
+    assert.equal(captureReading(ready).headline, 'needsDetails');
+    assert.deepEqual(ready.result.assessment.components, []);
     assert.equal(ready.result.assessment.supplies, undefined);
     assert.deepEqual(dailyCampContributions(meals), { protein: false, carbs: false, fats: false, plants: false });
-    assert.deepEqual(dayAssessment(meals).groups, { veg: 'unknown', protein: 'unknown', wholegrain: 'unknown' });
+    assert.deepEqual(dayAssessment(meals).directions, []);
+    assert.equal(dayAssessment(meals).key, 'unclear');
   }
 });
 
@@ -120,7 +124,8 @@ test('successful oil clarification replaces the same uncertain meal and its orig
   assert.equal(ready.id, uncertain.id);
   assert.equal(ready.dayKey, uncertain.dayKey);
   assert.equal(ready.createdAt, uncertain.createdAt);
-  assert.equal(ready.result.assessment.tone, 'good');
+  assert.equal(captureReading(ready).headline, 'varied');
+  assert.deepEqual(captureReading(ready).named, ['оливковое масло']);
   const meals = captureDay([ready], dayKey).meals;
   assert.equal(meals.length, 1);
   assert.equal(captureDay([ready], localDayKey(now)).meals.length, 0);
@@ -131,10 +136,10 @@ test('successful oil clarification replaces the same uncertain meal and its orig
   for (const key of ['protein', 'carbs', 'plants']) assert.deepEqual(after.values[key], before.values[key]);
 });
 
-test('partial authored snapshots are independent and keep explicitly clarified oil', () => {
+test('partial snapshots are independent and keep explicitly clarified oil', () => {
   const meal = { imageKey: 'meal', name: 'Овощи с гарниром', notes: 'С оливковым маслом' };
   const assessment = snapshotUncertainAssessment(meal);
-  assert.equal(assessment.tone, 'unknown');
+  assert.deepEqual(assessment.components.at(-1), { label: 'заправка', directions: ['unsaturatedFats'], certainty: 'uncertain' });
   assert.deepEqual(assessment.supplies.fats, [30, 'оливковое масло']);
   assessment.supplies.protein[1] = 'edited';
   assert.equal(snapshotUncertainAssessment(meal).supplies.protein[1], 'нут');

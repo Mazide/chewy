@@ -147,29 +147,10 @@ struct CampJournal: View {
                     }
                 }.padding(12).campPanel()
             }
-            let assessments = entries.compactMap { $0.accepted?.assessment }
-            let vegMissing =
-                entries.contains { $0.accepted?.input.cover == "chicken" }
-                && !assessments.contains { $0.qualities.contains("Разные овощи") }
-            let unknown = assessments.contains { $0.tone == "unknown" }
-            let varied = ["veg", "protein", "wholegrain"].allSatisfy { key in
-                assessments.contains { $0.groups[key] == "present" }
-            }
+            let verdict = MealRules.verdict(of: entries.compactMap(\.accepted))
             VStack(alignment: .leading, spacing: 4) {
-                Text(
-                    unknown
-                        ? "Есть что уточнить"
-                        : vegMissing ? "Можно добавить овощи" : varied ? "Разные группы на месте" : "День складывается"
-                ).font(.subheadline.bold())
-                Text(
-                    unknown
-                        ? "Часть состава ещё неизвестна. Уточнения помогут собрать картину дня."
-                        : vegMissing
-                            ? "К следующему обеду можно добавить салат или овощной гарнир."
-                            : varied
-                                ? "В записях есть овощи, фрукты, белковые продукты и цельные злаки."
-                                : "Первые продукты уже в дневнике. Остальные записи помогут увидеть сочетание групп."
-                ).font(.subheadline)
+                Text(verdict.title).font(.subheadline.bold())
+                Text(verdict.text).font(.subheadline)
             }
         }.padding(.vertical, 8)
     }
@@ -186,6 +167,7 @@ struct MealRecordView: View {
     @State private var deleting = false
     @State private var cancelling = false
     @State private var detail = false
+    @State private var about = false
     private var record: Meal? { session.save.meals.first { $0.id == id } }
     var body: some View {
         Group {
@@ -245,17 +227,10 @@ struct MealRecordView: View {
                                         .padding(.vertical, 8)
                                 }
                             } else if let result = r.accepted {
-                                let assessment = result.assessment
                                 if previous && !r.isReady {
                                     Text("Прежний разбор · готовится уточнение").font(.caption.bold())
                                 }
-                                VStack(alignment: .leading, spacing: 5) {
-                                    Text(assessment.label).campHeading(18)
-                                    Text(assessment.reason)
-                                    Text(assessment.next)
-                                    if !meal.notes.isEmpty { Text(meal.notes).foregroundStyle(Color.campInk.opacity(0.7)) }
-                                }.font(.subheadline).padding(12).frame(maxWidth: .infinity, alignment: .leading)
-                                    .campPanel()
+                                MealSummaryPanel(summary: result.summary)
                                 Text("Вклад этого блюда").campHeading(20)
                                 VStack(spacing: 0) {
                                     let rows = session.campComponents.filter {
@@ -299,6 +274,18 @@ struct MealRecordView: View {
                                             .frame(maxWidth: .infinity, alignment: .leading)
                                     }
                                 }.campPanel()
+                                DisclosureGroup(isExpanded: $about) {
+                                    VStack(alignment: .leading, spacing: 8) {
+                                        Text("Порция: \(meal.portion.name.lowercased()).")
+                                        if !meal.notes.isEmpty { Text("Твои детали: " + meal.notes) }
+                                        Text("Количество соли и свободных сахаров по снимку не установлено.")
+                                        Text("Вклад складывается из продуктов, которые удалось узнать в этом блюде.")
+                                    }.font(.subheadline).frame(maxWidth: .infinity, alignment: .leading)
+                                        .padding(.vertical, 8)
+                                } label: {
+                                    Text("Подробнее о разборе").font(.subheadline.bold())
+                                        .foregroundStyle(Color.campPine).frame(minHeight: 44)
+                                }.tint(Color.campPine)
                                 Button("Удалить запись", role: .destructive) { deleting = true }.font(.subheadline)
                                     .foregroundStyle(Color(red: 0.62, green: 0.2, blue: 0.16))
                                     .frame(maxWidth: .infinity, minHeight: 44)
@@ -308,7 +295,8 @@ struct MealRecordView: View {
                     HStack {
                         if r.isReady {
                             CampButton(
-                                title: r.accepted?.assessment.tone == "unknown" ? "Уточнить состав" : "Уточнить",
+                                title: r.accepted?.summary.headline.needsCorrection == true
+                                    ? "Уточнить состав" : "Уточнить",
                                 icon: "icon-notes"
                             ) { editing = true }
                         }
@@ -370,6 +358,29 @@ struct MealRecordView: View {
                 if record == nil { nav.back() }
             }
         }
+    }
+}
+
+/// The headline of a result and the products the analysis named. Amounts never appear here.
+private struct MealSummaryPanel: View {
+    let summary: MealRules.Summary
+    private static let unclear = Color(red: 0.48, green: 0.37, blue: 0.16)
+    var body: some View {
+        let accent = summary.headline.needsCorrection ? Self.unclear : Color.campPine
+        VStack(alignment: .leading, spacing: 5) {
+            Text(summary.headline.title).campHeading(17).foregroundStyle(accent)
+            ForEach(summary.lists, id: \.caption) { list in
+                let caption = Text(list.caption).bold().foregroundStyle(
+                    list.products == summary.unclear ? Self.unclear : Color.campPine)
+                // The dot stays with the product before it when the line wraps.
+                Text("\(caption)  \(list.products.joined(separator: "\u{00a0}· "))")
+            }
+            if let hint = summary.headline.hint { Text(hint) }
+        }
+        .font(.subheadline).padding(12).padding(.leading, 3).frame(maxWidth: .infinity, alignment: .leading)
+        .campPanel()
+        .overlay(alignment: .leading) { accent.frame(width: 3) }
+        .clipShape(RoundedRectangle(cornerRadius: CampRadius.medium))
     }
 }
 

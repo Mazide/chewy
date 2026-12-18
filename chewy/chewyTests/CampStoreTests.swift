@@ -89,13 +89,17 @@ struct CampStoreTests {
         #expect(large.contribution.shares[.unsaturatedFats] == .init(amount: 37.5, sources: ["оливковое масло"]))
         #expect(large.evidence.components.last?.source == .user)
     }
-    @Test @MainActor func oldAnswersKeepTheirWords() throws {
+    @Test @MainActor func oldAnswersAreDescribedByTheRules() throws {
         try fixture("LegacyCamp").write(to: legacy)
         let meals = try store.load().meals
         #expect(
-            meals.prefix(5).map { $0.accepted?.assessment.label } == [
-                "Хорошо собрано", "Нужны детали", "Состав понятен частично", "Хорошо собрано", "Можно дополнить",
+            meals.prefix(5).map { $0.accepted?.summary.headline } == [
+                .varied, .needsDetails, .partial, .varied, .contributes,
             ])
+        #expect(meals[0].accepted?.summary.named == ["оливковое масло"])
+        #expect(meals[1].accepted?.summary.unclear == ["состав блюда"])
+        #expect(meals[2].accepted?.summary.unclear == ["заправка"])
+        #expect(meals[2].status == "Частичный разбор просмотрен")
         #expect(
             meals.prefix(5).map(\.title) == [
                 "Овощи с гарниром", "Каша с сиропом", "Овсянка с ягодами", "Овощи с гарниром", "Овсянка с ягодами",

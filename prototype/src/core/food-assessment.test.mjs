@@ -1,13 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dailyCampContributions, dayAssessment, mealAssessment, nutritionExampleMeals, nutritionSupplies, snapshotMealAssessment, validMealAssessment } from './food-assessment.js';
+import { dailyCampContributions, dayAssessment, mealAssessment, mealReading, nutritionExampleMeals, nutritionSupplies, snapshotMealAssessment, validMealAssessment } from './food-assessment.js';
 import { captureDay, completeDueCaptures, createCapture, reviseCapture } from './capture-session.js';
 
 test('an edited dish does not keep the confidence of its photo fixture', () => {
   const meal = { imageKey: 'meal', name: 'Овощи с гарниром' };
-  assert.equal(mealAssessment(meal).tone, 'good');
-  assert.equal(mealAssessment({ ...meal, name: 'Другое блюдо' }).tone, 'unknown');
-  assert.equal(mealAssessment({ ...meal, notes: 'Внутри мясо вместо нута' }).tone, 'unknown');
+  assert.equal(mealReading(meal).headline, 'varied');
+  for (const edited of [{ ...meal, name: 'Другое блюдо' }, { ...meal, notes: 'Внутри мясо вместо нута' }]) {
+    assert.equal(mealReading(edited).headline, 'needsDetails');
+    assert.deepEqual(mealAssessment(edited).components, []);
+  }
 });
 
 test('the first-day oil clarification uses a confirmed ingredient only for its authored dish', () => {
@@ -19,22 +21,23 @@ test('the first-day oil clarification uses a confirmed ingredient only for its a
 
 test('one meal without vegetables does not override vegetables elsewhere in the day', () => {
   const mixed = nutritionExampleMeals('mixed');
-  assert.equal(mealAssessment(mixed[2]).target, 'veg');
+  assert.equal(dayAssessment([mixed[2]]).key, 'vegetables');
+  assert.equal(dayAssessment(mixed).key, 'varied');
   assert.equal(dayAssessment(mixed).tone, 'good');
   assert.equal(dayAssessment(nutritionExampleMeals('vegetables')).tone, 'consider');
+  assert.equal(dayAssessment(nutritionExampleMeals('vegetables')).short, 'Можно добавить овощи');
 });
 
-test('potatoes count as neither the vegetable nor wholegrain part of the guide', () => {
+test('potatoes are named in the result and count as neither vegetables nor fiber-rich carbohydrates', () => {
   const chicken = nutritionExampleMeals('mixed')[2];
-  assert.equal(mealAssessment(chicken).groups.veg, 'missing');
-  assert.equal(mealAssessment(chicken).groups.wholegrain, 'missing');
+  assert.deepEqual(mealReading(chicken).seen, ['курица', 'картофель']);
+  assert.deepEqual(Object.keys(mealAssessment(chicken).supplies), ['protein']);
 });
 
 test('a fruit snack is a contribution, while missing data stays unknown', () => {
   const apple = mealAssessment({ preset: 'apple', name: 'Яблоко' });
-  assert.equal(apple.tone, 'good');
-  assert.equal(apple.groups.protein, undefined);
-  assert.equal(apple.groups.wholegrain, undefined);
+  assert.deepEqual(Object.keys(apple.supplies).sort(), ['carbs', 'plants']);
+  assert.equal(mealReading({ preset: 'apple', name: 'Яблоко' }).title, 'Есть вклад');
   assert.equal(dayAssessment([]).tone, 'unknown');
   assert.equal(dayAssessment(nutritionExampleMeals('unclear')).tone, 'unknown');
   assert.equal(dayAssessment([...nutritionExampleMeals('mixed'), { name: 'Неизвестно' }]).tone, 'unknown');
@@ -105,4 +108,34 @@ test('analysis snapshots are independent of the authored fixtures and the prior 
   const next = snapshotMealAssessment({ ...meal, assessment: prior });
   assert.equal(next.supplies.fats[1], 'оливковое масло');
   assert.equal(mealAssessment(meal).supplies.fats[1], 'оливковое масло');
+});
+
+test('the result lists what was seen, what the person named and what stays unclear', () => {
+  const meal = { imageKey: 'meal', name: 'Овощи с гарниром', notes: 'С оливковым маслом' };
+  const reading = mealReading(meal);
+  assert.equal(reading.title, 'Разные группы вместе');
+  assert.deepEqual(reading.seen, ['брокколи', 'морковь', 'кабачок', 'нут']);
+  assert.deepEqual(reading.named, ['оливковое масло']);
+  assert.deepEqual(reading.unclear, ['крупа']);
+  assert.equal(reading.hint, undefined);
+  const unknown = mealReading({ ...meal, name: 'Домашнее блюдо' });
+  assert.equal(unknown.title, 'Нужны детали');
+  assert.equal(unknown.hint, 'Укажи ингредиенты, чтобы разобрать блюдо.');
+  assert.deepEqual([unknown.seen, unknown.named], [[], []]);
+});
+
+test('answers saved with authored words still open, with the products their supplies name', () => {
+  const words = { label: 'Хорошо собрано', short: 'Разные группы вместе', reason: 'Прежний текст.', next: 'Прежний совет.', groups: { veg: 'present' }, qualities: ['Разные овощи'] };
+  const supplies = { protein: [30, 'нут'], carbs: [30, 'нут'], plants: [50, 'брокколи, морковь, кабачок'] };
+  const saved = { id: 'saved', name: 'Овощи с гарниром', imageKey: 'meal', assessment: { ...words, tone: 'good', supplies } };
+  assert.equal(validMealAssessment(saved.assessment), true);
+  assert.equal(mealReading(saved).headline, 'varied');
+  assert.deepEqual(mealReading(saved).seen, ['нут', 'брокколи', 'морковь', 'кабачок']);
+  assert.deepEqual(dailyCampContributions([saved]), { protein: true, carbs: true, fats: false, plants: true });
+  const partial = { ...saved, assessment: { ...words, tone: 'unknown', supplies } };
+  assert.equal(mealReading(partial).headline, 'partial');
+  assert.equal(dayAssessment([partial]).key, 'unclear');
+  const unknown = { ...saved, assessment: { ...words, tone: 'unknown' } };
+  assert.equal(mealReading(unknown).headline, 'needsDetails');
+  assert.deepEqual(mealReading(unknown).seen, []);
 });

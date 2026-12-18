@@ -21,13 +21,69 @@ extension MealInput {
 
 extension AcceptedResult {
     var title: String { input.name.isEmpty && !evidence.dishName.isEmpty ? evidence.dishName : input.title }
-    var assessment: StoryDesign.Assessment { StoryDesign.current.assessment(of: evidence) }
+    var summary: MealRules.Summary { MealRules.summary(of: evidence) }
 }
 
 extension [String] {
     /// «брокколи, голубика и ещё 3» for a small card.
     var shortList: String {
         count > 3 ? prefix(2).joined(separator: ", ") + " и ещё \(count - 2)" : joined(separator: ", ")
+    }
+}
+
+extension MealRules.Headline {
+    var title: String {
+        switch self {
+        case .varied: "Разные группы вместе"
+        case .contributes: "Есть вклад"
+        case .noted: "Еда записана"
+        case .partial: "Состав понятен частично"
+        case .needsDetails: "Нужны детали"
+        }
+    }
+    var hint: String? {
+        switch self {
+        case .partial: "Остальные ингредиенты можно уточнить."
+        case .needsDetails: "Укажи ингредиенты, чтобы разобрать блюдо."
+        case .varied, .contributes, .noted: nil
+        }
+    }
+}
+
+extension MealRules.Summary {
+    /// The lists that have products, with their captions.
+    var lists: [(caption: String, products: [String])] {
+        [("На фото", seen), ("С твоих слов", named), ("Неясно", unclear)].filter { !$0.1.isEmpty }
+    }
+}
+
+extension Direction {
+    var name: String {
+        switch self {
+        case .protein: "белок"
+        case .fiberRichCarbs: "углеводы с клетчаткой"
+        case .unsaturatedFats: "ненасыщенные жиры"
+        case .vegetablesFruit: "овощи и фрукты"
+        }
+    }
+}
+
+extension MealRules.DayVerdict {
+    var title: String {
+        switch key {
+        case .unclear: "Есть что уточнить"
+        case .vegetables: "Можно добавить овощи"
+        case .varied: "Разные группы на месте"
+        case .building: "День складывается"
+        }
+    }
+    var text: String {
+        switch key {
+        case .unclear: "Часть состава ещё неизвестна. Уточнения помогут собрать картину дня."
+        case .vegetables: "К следующему обеду можно добавить салат или овощной гарнир."
+        case .varied: "В записях есть \(directions.map(\.name).joined(separator: ", "))."
+        case .building: "Первые продукты уже в дневнике. Остальные записи помогут увидеть сочетание групп."
+        }
     }
 }
 
@@ -68,7 +124,12 @@ extension Meal {
         case .waitingToSend(offline: false), .analyzing: accepted == nil ? "Разбираем еду" : "Уточняем запись"
         case .failed: accepted == nil ? "Разбор ждёт повтора" : "Уточнение ждёт повтора"
         case .notFood: "Нужны детали"
-        case nil: isNew ? "Разбор готов" : "Разбор просмотрен"
+        case nil:
+            switch accepted?.summary.headline {
+            case .partial: isNew ? "Готов частичный разбор" : "Частичный разбор просмотрен"
+            case .needsDetails: isNew ? "Готово · нужны детали" : "Просмотрен · нужны детали"
+            default: isNew ? "Разбор готов" : "Разбор просмотрен"
+            }
         }
     }
     /// The clock of the place where the photo was taken, like the day of the meal.

@@ -11,7 +11,7 @@
 
 | Файл | Назначение |
 |---|---|
-| `StoryArt/StoryDesign.json` | Данные истории: блюда и разборы, компоненты и альтернативы, стоянки, сады, рамки раскладки |
+| `StoryArt/StoryDesign.json` | Данные истории: блюда-примеры с продуктами, компоненты и альтернативы, стоянки, сады, рамки раскладки |
 | `StoryArt/MirrorCatalog.json`, `StoryArt/MirrorLayers.pdf` | Каталог зеркала и векторные слои героя (506 × 1060, одна страница — один слой); экспорт — `tools/export_mirror_art.mjs`, `tools/export_mirror_hero.py` |
 | `StoryArt/tent.riv`, `campfire.riv`, `lantern.riv`, `daisies.riv` | Базовые компоненты: палатка, костёр, лампа, растения; вход `stage` 0–2 |
 | `StoryArt/paper-lantern.riv`, `firefly-jar.riv`, `kettle-fire.riv`, `tripod-pot.riv`, `flatbread-hearth.riv`, `vegetable-spit.riv`, `tomato-bed.riv`, `lettuce-bed.riv`, `wagon.riv`, `branch-hut.riv` | Альтернативные оформления компонентов (магазин) |

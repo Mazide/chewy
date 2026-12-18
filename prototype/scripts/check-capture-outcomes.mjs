@@ -179,18 +179,18 @@ try {
   const uncertainSave = await read(); const uncertainJob = uncertainSave.jobs.at(-1);
   await reload(); await complete();
   const uncertain = (await read()).jobs.at(-1);
-  assert.equal(uncertain.status, 'ready'); assert.equal(uncertain.result.assessment.tone, 'unknown');
+  assert.equal(uncertain.status, 'ready');
+  assert.deepEqual(uncertain.result.assessment.components.at(-1), { label: 'заправка', directions: ['unsaturatedFats'], certainty: 'uncertain' });
   assert.deepEqual(Object.keys(uncertain.result.assessment.supplies).sort(), ['carbs', 'plants', 'protein']);
   assert.deepEqual(identity(uncertain), identity(uncertainJob));
   assert.deepEqual(progress(await read()), progress(uncertainSave)); await components(knownContribution);
   await reload(); assert.deepEqual((await read()).jobs.at(-1), uncertain);
   await withToday(page, () => notice(uncertain.id).click()); await heading('Овощи с гарниром').waitFor();
   assert.equal(await page.locator('.nutrition-meal.nutrition-tone-unknown').isVisible(), true);
-  assert.equal(await page.locator('.nutrition-uncertainty-note').isVisible(), true);
-  const uncertaintyCopy = await page.locator('.nutrition-uncertainty-note').innerText();
-  assert.match(uncertaintyCopy, /Известные продукты учтены/);
-  assert.match(uncertaintyCopy, /нельзя уверенно определить/);
-  assert.match(uncertaintyCopy, /Вид масла пока не установлен/);
+  const uncertaintyCopy = await page.getByRole('complementary', { name: 'Состав понятен частично' }).innerText();
+  assert.match(uncertaintyCopy, /На фото\s+брокколи\s· морковь\s· кабачок\s· нут/);
+  assert.match(uncertaintyCopy, /Неясно\s+крупа\s· заправка/);
+  assert.match(uncertaintyCopy, /Остальные ингредиенты можно уточнить/);
   for (const device of ['compact', 'standard', 'large']) {
     await inspector(); await page.getByLabel('Размер телефона').selectOption(device);
     await assertControls(['Уточнить результат', 'В лагерь'], device);
@@ -201,7 +201,7 @@ try {
   assert.deepEqual((await read()).jobs.at(-1).result, uncertain.result);
   await complete(); await heading('Овощи с гарниром').waitFor();
   const clarified = (await read()).jobs.at(-1);
-  assert.equal(clarified.result.assessment.tone, 'good');
+  assert.match(await page.getByRole('complementary', { name: 'Разные группы вместе' }).innerText(), /С твоих слов\s+оливковое масло/);
   assert.equal(clarified.result.assessment.supplies.fats[1], 'оливковое масло');
   assert.deepEqual(identity(clarified), identity(uncertainJob));
   assert.equal((await read()).jobs.length, 2); assert.deepEqual(progress(await read()), progress(uncertainSave));

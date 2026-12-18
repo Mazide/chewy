@@ -82,7 +82,7 @@ nonisolated struct DemoAnalyzer: MealAnalyzer {
 
     private static func unrecognized(_ outcome: Evidence.Outcome) -> Evidence {
         Evidence(
-            schemaVersion: 1, outcome: outcome, dishName: "", components: [], unknowns: ["состав"],
+            schemaVersion: 1, outcome: outcome, dishName: "", components: [], unknowns: ["состав блюда"],
             assessment: .init(directions: .init(uniqueKeysWithValues: Direction.allCases.map { ($0, .unknown) })),
             provenance: provenance)
     }

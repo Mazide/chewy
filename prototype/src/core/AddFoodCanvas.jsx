@@ -5,7 +5,7 @@ import { CampSandbox } from './CampSandbox.jsx';
 import { createCampSupplyMoment } from './camp-supply-metaphors.js';
 import { MealFoodAssessment } from './FoodAssessment.jsx';
 import { SavedMealAlbum } from './SavedMealAlbum.jsx';
-import { CAPTURE_THEMES, CAPTURE_OUTCOMES, DEFAULT_CAPTURE_DELAY, localDayKey, captureAttention, captureJournalDay, capturePhotos, completeDueCaptures, createCapture, formatCaptureTime, reviseCapture } from './capture-session.js';
+import { CAPTURE_THEMES, CAPTURE_OUTCOMES, DEFAULT_CAPTURE_DELAY, localDayKey, captureAttention, captureJournalDay, capturePhotos, captureReading, completeDueCaptures, createCapture, formatCaptureTime, reviseCapture } from './capture-session.js';
 import { createDemoSession, sessionWithJobs, SESSION_WRITE_ERROR, WORKBENCH_STORAGE_KEY } from './demo-session.js';
 import { effectiveMultiplier } from './demo-rewards.js';
 import { dailyCampContributions } from './food-assessment.js';
@@ -95,7 +95,7 @@ export function AddFoodCanvas({ compact = false, appLayout = false, firstDayGuid
   const currentDevice = deviceOverride ?? deviceKey;
   const device = SANDBOX_DEVICES[currentDevice];
   const active = jobs.find(job => job.id === selectedId);
-  const uncertainResult = appLayout && active?.status === 'ready' && active.result?.assessment?.tone === 'unknown';
+  const uncertainResult = appLayout && active?.status === 'ready' && captureReading(active)?.needsCorrection;
   const firstUnrecognized = appLayout && active?.status === 'notFood' && !active.result && (active.attempt ?? 1) === 1;
   const submittedName = firstUnrecognized && active.dishName === samplePhoto(capturePhotos(active)[0].imageKey).name ? '' : active?.dishName;
   const resultDay = active && (active.dayKey ?? localDayKey(active.createdAt));

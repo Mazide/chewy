@@ -61,7 +61,7 @@ test('legacy dates join the earned route without retroactive reward or advanceme
 
 test('pending revision retains the saved answer in its original day without completing on view', () => {
   const old = readyCapture('2026-10-27', 'chicken');
-  old.result.assessment.reason = 'Ответ, сохранённый до уточнения.';
+  old.result.assessment.unknowns = ['вопрос, сохранённый до уточнения'];
   const revised = reviseCapture(old, { dishName: 'Овсянка с ягодами', notes: '', portion: 1,
     photos: [{ id: 'replacement', imageKey: 'breakfast', source: 'gallery' }] }, 20000, new Date('2026-10-29T12:00:00Z').getTime());
   const session = withJobs([revised], ['2026-10-27']);
@@ -72,7 +72,7 @@ test('pending revision retains the saved answer in its original day without comp
   assert.equal(row.meals[0].name, old.result.name);
   assert.equal(row.meals[0].imageKey, 'chicken');
   assert.strictEqual(row.meals[0].assessment, old.result.assessment);
-  assert.equal(row.meals[0].assessment.reason, 'Ответ, сохранённый до уточнения.');
+  assert.deepEqual(row.meals[0].assessment.unknowns, ['вопрос, сохранённый до уточнения']);
   assert.equal(JSON.stringify(session), before);
   const [completed] = sessionJourneyHistory({ ...session, jobs: completeDueCaptures(session.jobs, Infinity) });
   assert.equal(completed.dayKey, row.dayKey);

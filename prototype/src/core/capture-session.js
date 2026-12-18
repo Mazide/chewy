@@ -1,6 +1,6 @@
 import { CAMP_DAILY_OBJECTS, dailyCampStages } from './camp-daily-states.js';
 import { createId } from './create-id.js';
-import { demoMealName, mealAssessment, snapshotMealAssessment, snapshotUncertainAssessment, snapshotRandomAssessment, validMealAssessment } from './food-assessment.js';
+import { demoMealName, mealAssessment, mealReading, snapshotMealAssessment, snapshotUncertainAssessment, snapshotRandomAssessment, validMealAssessment } from './food-assessment.js';
 
 export const CAPTURE_STORAGE_KEY = 'chewy.capture-study.v1';
 export const localDayKey = (time = Date.now()) => {
@@ -45,6 +45,11 @@ const validResult = result => typeof result?.name === 'string' && typeof result?
 // Older saved examples have one imageKey. Keep them usable without a destructive reset.
 export function capturePhotos(job, result = false) {
   return (result ? job.result?.photos : job.photos) ?? [{ id: `${job.id}-cover`, imageKey: job.imageKey ?? 'meal', source: job.source ?? 'camera' }];
+}
+
+// What the rules say about the accepted answer of a task. Without one there is nothing to read.
+export function captureReading(job) {
+  return job?.result ? mealReading({ ...job.result, imageKey: capturePhotos(job, true)[0].imageKey }) : null;
 }
 
 // A response belongs to the submitted attempt, not whichever task happens to be

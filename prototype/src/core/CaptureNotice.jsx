@@ -1,7 +1,6 @@
 import { useContext } from 'react';
 import { StudyContentContext } from './StudyMedia.jsx';
-import { CAPTURE_FAILURE_COPY, capturePhotos, formatCaptureTime, localDayKey } from './capture-session.js';
-import { confirmedFoodSources } from './food-assessment.js';
+import { CAPTURE_FAILURE_COPY, capturePhotos, captureReading, formatCaptureTime, localDayKey } from './capture-session.js';
 import { CAMP_DAILY_OBJECTS } from './camp-daily-states.js';
 import { CampStageDrawing } from './CampStageDrawing.jsx';
 import { captureEntryTitle, samplePhoto } from './study-content.js';
@@ -26,7 +25,7 @@ export function captureNoticeTitle(job) {
   const ready = job.status === 'ready';
   const failed = job.status === 'failed';
   const notFood = job.status === 'notFood';
-  const uncertain = ready && job.result?.assessment?.tone === 'unknown';
+  const uncertain = ready && captureReading(job)?.needsCorrection;
   return notFood ? 'Не удалось узнать еду' : uncertain ? 'Есть что уточнить' : failed ? job.result ? 'Уточнение ждёт повтора' : 'Разбор ждёт повтора' : ready ? 'Результат готов' : job.result ? 'Уточняем разбор' : 'Разбираем еду';
 }
 
@@ -39,8 +38,9 @@ export function CaptureNotice({ job, onOpen, now = Date.now(), contextDay, campL
   const notFood = job.status === 'notFood';
   const viewed = journalEntry && ready && job.seen;
   const photoSet = content && (journalEntry || campLink) && photos.length > 1;
-  const partial = ready && job.result?.assessment?.tone === 'unknown';
-  const hasSources = partial && confirmedFoodSources(job.result.assessment).length > 0;
+  const reading = ready && captureReading(job);
+  const partial = reading?.needsCorrection;
+  const hasSources = reading?.headline === 'partial';
   const effect = job.campEffect;
   const changes = journalEntry && ready && effect ? CAMP_DAILY_OBJECTS.filter(({metric}) =>
     job.result?.assessment?.supplies?.[metric]?.[0] > 0 && effect.after[metric] > effect.before[metric]

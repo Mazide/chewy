@@ -1,20 +1,15 @@
 import Foundation
 
-/// Art, words and example dishes of the finished Storybook story.
+/// Art, names and example dishes of the finished Storybook story.
 nonisolated struct StoryDesign: Decodable, Sendable {
-    nonisolated struct Assessment: Decodable, Sendable {
-        let label, short, reason, next, tone: String
-        let groups: [String: String]
-        let qualities: [String]
-    }
     nonisolated struct Product: Decodable, Sendable {
         let label: String
         let directions: [Direction]
         let certainty: Evidence.Certainty
     }
+    /// An example photo and what the demo analysis names on it.
     nonisolated struct Dish: Decodable, Sendable {
         let key, name, label: String
-        let assessment: Assessment
         let components: [Product]
     }
     nonisolated struct Component: Decodable, Identifiable, Sendable {
@@ -41,7 +36,6 @@ nonisolated struct StoryDesign: Decodable, Sendable {
     let dishes: [Dish]
     let gardens: [Garden]
     let components, alternatives: [Component]
-    let unknown: Assessment
 
     static let current: Self = {
         guard let url = Bundle.main.url(forResource: "StoryDesign", withExtension: "json"),
@@ -50,21 +44,6 @@ nonisolated struct StoryDesign: Decodable, Sendable {
         return design
     }()
     func dish(_ key: String) -> Dish { dishes.first { $0.key == key } ?? dishes[0] }
-
-    /// Authored words for the example dishes, until the result screen describes the observations itself.
-    func assessment(of evidence: Evidence) -> Assessment {
-        switch MealRules.headline(of: evidence) {
-        case .needsDetails: unknown
-        case .partial:
-            Assessment(
-                label: "Состав понятен частично", short: "Есть что уточнить",
-                reason: "Известные продукты учтены. Остальную часть состава пока нельзя уверенно определить.",
-                next: "Можно уточнить ингредиенты и то, что осталось за кадром.", tone: "unknown", groups: [:],
-                qualities: [])
-        case .varied, .contributes, .noted:
-            dishes.first { $0.name == evidence.dishName }?.assessment ?? unknown
-        }
-    }
 }
 
 nonisolated extension CampSave {

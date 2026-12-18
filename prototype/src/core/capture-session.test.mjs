@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CAPTURE_STORAGE_KEY, captureDay, capturePhotos, completeDueCaptures, createCapture, readCaptureSession, reviseCapture, writeCaptureSession } from './capture-session.js';
-import { dailyCampContributions, mealAssessment, nutritionSupplies } from './food-assessment.js';
+import { dailyCampContributions, mealReading, nutritionSupplies } from './food-assessment.js';
 
 const storage = () => {
   const values = new Map();
@@ -131,13 +131,13 @@ test('completed gallery entries save distinct answers and contribute before thei
 test('a saved answer and its supplies survive storage without being inferred again from the cover', () => {
   const db = storage();
   const [ready] = completeDueCaptures([capture()], Infinity);
-  ready.result.assessment.reason = 'Сохранённый ответ демоанализа.';
+  ready.result.assessment.components[0].label = 'сохранённый продукт';
   writeCaptureSession(db, [ready]);
   const [loaded] = readCaptureSession(db);
   assert.deepEqual(loaded.result.assessment, ready.result.assessment);
   const [meal] = captureDay([loaded]).meals;
   assert.strictEqual(meal.assessment, loaded.result.assessment);
-  assert.equal(mealAssessment(meal).reason, 'Сохранённый ответ демоанализа.');
+  assert.equal(mealReading(meal).seen[0], 'сохранённый продукт');
   assert.deepEqual(nutritionSupplies([meal]), nutritionSupplies(captureDay([ready]).meals));
 });
 
@@ -175,7 +175,7 @@ test('legacy answers have a conservative fallback and malformed saved assessment
   const loaded = readCaptureSession(db);
   assert.deepEqual(dailyCampContributions(captureDay(loaded).meals), { protein: true, carbs: true, fats: false, plants: true });
   legacy.result.name = 'Неизвестное блюдо';
-  assert.equal(mealAssessment(captureDay([legacy]).meals[0]).tone, 'unknown');
+  assert.equal(mealReading(captureDay([legacy]).meals[0]).headline, 'needsDetails');
   assert.deepEqual(dailyCampContributions(captureDay([legacy]).meals), { protein: false, carbs: false, fats: false, plants: false });
   writeCaptureSession(db, [{ ...legacy, result: { ...legacy.result, assessment: { supplies: { fats: [30, 'масло'] } } } }]);
   assert.throws(() => readCaptureSession(db), /Invalid capture session/);
