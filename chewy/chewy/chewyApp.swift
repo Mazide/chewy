@@ -74,26 +74,9 @@ struct chewyApp: App {
     @Environment(\.scenePhase) private var phase
     var body: some Scene {
         WindowGroup {
-            NavigationStack(path: $navigation.path) {
-                StoryCampView(mirrorTransition: mirrorTransition)
-                    .navigationDestination(for: CampPage.self) { page in
-                        Group {
-                            switch page {
-                            case .journal(let day): CampJournal(archivedDay: day)
-                            case .capture:
-                                StoryCamera(continuing: session.save.draft, onExit: navigation.back)
-                            case .record(let id): MealRecordView(id: id)
-                            case .backpack: StoryBackpack()
-                            case .mirror:
-                                if reducedMotion { StoryMirror(save: session.save) }
-                                else { StoryMirror(save: session.save).navigationTransition(.zoom(sourceID: "camp-hero", in: mirrorTransition)) }
-                            case .path: StoryPath()
-                            case .vicinity: StoryVicinity()
-                            case .findings: StoryFindings()
-                            }
-                        }.toolbar(.hidden, for: .navigationBar)
-                    }
-                    .toolbar(.hidden, for: .navigationBar)
+            Group {
+                // Before the person's own camp: the first meeting with the hero.
+                if session.save.introduction != nil { StoryIntro() } else { camp }
             }
             .environment(session).environment(navigation)
             .environment(\.locale, CampCalendar.russian)
@@ -123,6 +106,30 @@ struct chewyApp: App {
                     try? await Task.sleep(for: .seconds(1))
                 }
             }
+        }
+    }
+
+    private var camp: some View {
+        NavigationStack(path: $navigation.path) {
+            StoryCampView(mirrorTransition: mirrorTransition)
+                .navigationDestination(for: CampPage.self) { page in
+                    Group {
+                        switch page {
+                        case .journal(let day): CampJournal(archivedDay: day)
+                        case .capture:
+                            StoryCamera(continuing: session.save.draft, onExit: navigation.back)
+                        case .record(let id): MealRecordView(id: id)
+                        case .backpack: StoryBackpack()
+                        case .mirror:
+                            if reducedMotion { StoryMirror(save: session.save) }
+                            else { StoryMirror(save: session.save).navigationTransition(.zoom(sourceID: "camp-hero", in: mirrorTransition)) }
+                        case .path: StoryPath()
+                        case .vicinity: StoryVicinity()
+                        case .findings: StoryFindings()
+                        }
+                    }.toolbar(.hidden, for: .navigationBar)
+                }
+                .toolbar(.hidden, for: .navigationBar)
         }
     }
 }

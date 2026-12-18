@@ -297,7 +297,7 @@ Health не подключён. Коэффициенты в `exploration-study.j
 
 | Область | Файлы в src/core |
 |---|---|
-| Первый день | OnboardingDraft.jsx, FirstDayJournal.jsx, ScreenStudy.jsx и demo-session.js. Отдельный вход задаёт Deferred.stories.jsx |
+| Первый день | OnboardingDraft.jsx, onboarding-words.js (слова, общие с iOS; onboarding-words.test.mjs), FirstDayJournal.jsx, ScreenStudy.jsx и demo-session.js. Отдельный вход задаёт Deferred.stories.jsx |
 | Общий shell, переходы, рюкзак, состояния | ScreenStudy.jsx, screen-study-data.js |
 | Общая сессия, сохранение, перенос старой очереди | demo-session.js, use-demo-session.js; проверки demo-session.test.mjs |
 | Единственный владелец записи между вкладками | demo-session-access.js; demo-session-access.test.mjs, demo-session-sharing.test.mjs и scripts/check-session-tabs.mjs |

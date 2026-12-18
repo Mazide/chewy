@@ -55,6 +55,16 @@ struct CampStoreTests {
         #expect(written.contains("\"version\":\(CampSave.currentVersion)"))
         #expect(!written.contains("\"version\":2"))
     }
+    @Test func campIsNewUntilAnyFileOfItExists() throws {
+        #expect(store.isNew)
+        try fixture("LegacyCamp").write(to: legacy)
+        #expect(!store.isNew, "the first version of the save is a camp too")
+        try FileManager.default.removeItem(at: legacy)
+        #expect(store.isNew)
+        try store.write(CampSave())
+        #expect(!store.isNew)
+        #expect(CampStore(url: store.url).isNew == false)
+    }
     @Test func campOfVersionThreeGainsNothingToTakeBack() throws {
         var camp = CampSave()
         _ = camp.add(photos("meal"), at: moment(5))

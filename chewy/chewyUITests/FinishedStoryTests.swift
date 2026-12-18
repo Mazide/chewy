@@ -451,8 +451,8 @@ final class FinishedStoryTests: XCTestCase {
         app.terminate()
         app.launch()
         tap("Открыть дневник еды за сегодня")
-        let meal = app.buttons.containing(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Блюдо", "5 фото"))
-            .firstMatch
+        let meal = app.buttons
+            .containing(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Блюдо", "5 фото")).firstMatch
         XCTAssertTrue(meal.waitForExistence(timeout: 6))
         capture("Own photos in the journal")
         meal.tap()
@@ -476,6 +476,70 @@ final class FinishedStoryTests: XCTestCase {
         tap("Удалить")
         // Deleting returns to the journal of the day.
         XCTAssertTrue(app.staticTexts["Пока нет записей"].waitForExistence(timeout: 6))
+    }
+
+    @MainActor func testIntroductionShowsAnExampleAndOpensTheCamp() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchEnvironment = ["CHEWY_TEST_SESSION": UUID().uuidString, "CHEWY_STORY_INTRO": "1"]
+        app.launch()
+        func tap(_ label: String) {
+            let button = app.buttons[label].firstMatch
+            XCTAssertTrue(button.waitForExistence(timeout: 6), label)
+            button.tap()
+        }
+        func capture(_ name: String) {
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        XCTAssertTrue(app.staticTexts["Привет, я Чуви!"].waitForExistence(timeout: 8))
+        XCTAssertFalse(app.buttons["Добавить еду"].exists)
+        capture("Intro welcome")
+        // Straight to the camp, and the introduction again at the next launch that asks for it.
+        tap("Сразу в лагерь")
+        XCTAssertTrue(app.buttons["Добавить еду"].waitForExistence(timeout: 6))
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Привет, я Чуви!"].waitForExistence(timeout: 8))
+
+        tap("Попробовать на примере")
+        XCTAssertTrue(app.staticTexts["Коснись нута"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.staticTexts["Выбери продукт и посмотри, что изменится в лагере."].exists)
+        capture("Intro example")
+        tap("Нут")
+        XCTAssertTrue(app.staticTexts["Нут и палатка"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.buttons["Нут"].isSelected)
+        XCTAssertFalse(app.buttons["Гарнир"].isSelected)
+        XCTAssertTrue(app.staticTexts["В нуте есть белок. Он помогает мне ставить палатку."].exists)
+        capture("Intro chickpeas")
+        tap("Гарнир")
+        XCTAssertTrue(app.staticTexts["Гарнир и костёр"].waitForExistence(timeout: 6))
+        capture("Intro grains")
+        tap("Овощи")
+        XCTAssertTrue(app.staticTexts["Овощи и ромашки"].waitForExistence(timeout: 6))
+        capture("Intro vegetables")
+
+        // Closed in the middle: the example goes on from the same product.
+        app.terminate()
+        app.launchEnvironment["CHEWY_STORY_INTRO"] = nil
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Овощи и ромашки"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["Овощи"].isSelected)
+        tap("Назад")
+        XCTAssertTrue(app.staticTexts["Привет, я Чуви!"].waitForExistence(timeout: 6))
+        tap("Попробовать на примере")
+        tap("В свой лагерь")
+
+        // The example left nothing in the person's own camp.
+        XCTAssertTrue(app.buttons["Добавить еду"].waitForExistence(timeout: 6))
+        tap("Открыть дневник еды за сегодня")
+        XCTAssertTrue(app.staticTexts["Пока нет записей"].waitForExistence(timeout: 6))
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.buttons["Добавить еду"].waitForExistence(timeout: 8))
+        XCTAssertFalse(app.staticTexts["Привет, я Чуви!"].exists)
     }
 
     /// The app asks a running `server/` with the mock provider instead of the demo. Skipped without its address:

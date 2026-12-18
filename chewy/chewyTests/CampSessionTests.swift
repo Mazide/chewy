@@ -280,6 +280,53 @@ private final class FakeAnalyzer: MealAnalyzer {
         #expect(session.save.meals.isEmpty)
     }
 
+    // MARK: Introduction
+
+    @Test func newCampStartsWithTheIntroductionAndKeepsItsPlace() {
+        let first = CampSession(store: store, analyzer: analyzer, introduces: true)
+        #expect(first.save.introduction == Introduction())
+        first.showExample()
+        first.chooseExample(.fiberRichCarbs)
+
+        // Closed in the middle: the example goes on where it was left.
+        let reopened = CampSession(store: store, analyzer: analyzer, introduces: true)
+        #expect(reopened.save.introduction == Introduction(step: .example, product: .fiberRichCarbs))
+        reopened.showWelcome()
+        #expect(reopened.save.introduction == Introduction(step: .welcome, product: .fiberRichCarbs))
+        reopened.finishIntroduction()
+        #expect(reopened.save.introduction == nil)
+        #expect(CampSession(store: store, analyzer: analyzer, introduces: true).save.introduction == nil, "once")
+    }
+    @Test func exampleLeavesNothingInTheCamp() {
+        let session = CampSession(store: store, analyzer: analyzer, introduces: true)
+        session.showExample()
+        for product in Direction.allCases { session.chooseExample(product) }
+        session.finishIntroduction()
+        #expect(session.save == CampSave(), "no entry, no coins, no day")
+        #expect(try! store.load() == CampSave())
+    }
+    @Test func campThatExistsIsNotIntroduced() throws {
+        #expect(session.save.introduction == nil, "nobody asked for an introduction")
+        // A camp saved before the introduction existed.
+        try store.write(CampSave())
+        #expect(CampSession(store: store, analyzer: analyzer, introduces: true).save.introduction == nil)
+        // A camp that cannot be read is not a new one either, and it is left alone.
+        let broken = Data("{broken".utf8)
+        try broken.write(to: store.url)
+        let unreadable = CampSession(store: store, analyzer: analyzer, introduces: true)
+        #expect(unreadable.save.introduction == nil)
+        unreadable.restartIntroduction()
+        #expect(unreadable.save.introduction == nil)
+        #expect(try Data(contentsOf: store.url) == broken)
+    }
+    @Test func introductionCanBeShownAgain() {
+        _ = addMeal()
+        session.restartIntroduction()
+        #expect(session.save.introduction == Introduction())
+        session.finishIntroduction()
+        #expect(session.save.meals.count == 1, "the camp is as it was")
+    }
+
     // MARK: Hero
 
     @Test func heroIsGladAboutAPhotoForAMinute() {

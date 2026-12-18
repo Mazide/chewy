@@ -2,19 +2,16 @@ import { useEffect, useRef } from 'react';
 import { CAMP_DAILY_OBJECTS } from './camp-daily-states.js';
 import { CampStageDrawing } from './CampStageDrawing.jsx';
 import { HeroAppearance } from './Headwear.jsx';
+import { INTRO_WORDS } from './onboarding-words.js';
 import { samplePhoto } from './study-content.js';
 import './onboarding-intro.css';
 import './onboarding-draft.css';
 
-const INGREDIENTS = [
-  { id: 'protein', food: 'Нут', title: 'Нут и палатка', explanation: 'В нуте есть белок. Он помогает мне ставить палатку.' },
-  { id: 'carbs', food: 'Гарнир', title: 'Гарнир и костёр', explanation: 'Зёрна в гарнире поддержали мой костёр. Видишь первое пламя?' },
-  { id: 'plants', food: 'Овощи', title: 'Овощи и ромашки', explanation: 'От овощей и фруктов в лагере растут ромашки. Сегодня появились бутоны.' },
-];
+const { welcome: WELCOME, example: EXAMPLE, products: INGREDIENTS } = INTRO_WORDS;
 
 function WelcomeScene() {
   const tent = CAMP_DAILY_OBJECTS.find(object => object.metric === 'protein');
-  return <div className="intro-forest" role="img" aria-label="Чуви встречает тебя на поляне возле палатки">
+  return <div className="intro-forest" role="img" aria-label={WELCOME.scene}>
     <span className="intro-forest-tent" aria-hidden="true">
       <CampStageDrawing board={tent.board} pose={tent.poses[1]} />
     </span>
@@ -23,29 +20,29 @@ function WelcomeScene() {
 }
 
 function ExamplePhoto({ ingredient, onIngredientChange }) {
-  return <div className="intro-photo" role="group" aria-label="Выбери продукт на учебном фото">
-    <img src={samplePhoto('meal').src} alt="Тарелка с нутом, зерновым гарниром и запечёнными овощами" />
-    <span className="intro-photo-label">Пример</span>
-    {INGREDIENTS.map(item => <button type="button" key={item.id}
-      className={`intro-photo-pin intro-pin-${item.id}`}
-      aria-pressed={ingredient === item.id}
-      onClick={() => onIngredientChange(item.id)}>
+  return <div className="intro-photo" role="group" aria-label={EXAMPLE.choice}>
+    <img src={samplePhoto('meal').src} alt={EXAMPLE.photo} />
+    <span className="intro-photo-label">{EXAMPLE.mark}</span>
+    {INGREDIENTS.map(item => <button type="button" key={item.metric}
+      className={`intro-photo-pin intro-pin-${item.metric}`}
+      aria-pressed={ingredient === item.metric}
+      onClick={() => onIngredientChange(item.metric)}>
       {item.food}
     </button>)}
   </div>;
 }
 
 function CampComparison({ selected }) {
-  const object = CAMP_DAILY_OBJECTS.find(item => item.metric === selected.id);
+  const object = CAMP_DAILY_OBJECTS.find(item => item.metric === selected.metric);
   return <div className="intro-comparison">
     <div className="intro-comparison-stages" role="group" aria-label={object.name}>
       {[0, 1].map(stage => <figure key={stage} className="intro-comparison-stage">
         <CampStageDrawing board={object.board} pose={object.poses[stage]} />
-        <figcaption><span>{stage === 0 ? 'Было' : 'Стало'}</span> {object.states[stage]}</figcaption>
+        <figcaption><span>{stage === 0 ? EXAMPLE.before : EXAMPLE.after}</span> {object.states[stage]}</figcaption>
       </figure>)}
       <span className="intro-comparison-arrow" aria-hidden="true">→</span>
     </div>
-    <p>{selected.explanation}</p>
+    <p>{selected.words}</p>
   </div>;
 }
 
@@ -53,7 +50,7 @@ export function OnboardingDraft({ step = 'welcome', onStepChange, ingredient = '
   const heading = useRef(null);
   const scroll = useRef(null);
   const example = step === 'example';
-  const selected = INGREDIENTS.find(item => item.id === ingredient);
+  const selected = INGREDIENTS.find(item => item.metric === ingredient);
 
   useEffect(() => {
     scroll.current?.scrollTo({ top: 0 });
@@ -67,26 +64,26 @@ export function OnboardingDraft({ step = 'welcome', onStepChange, ingredient = '
           <button type="button" className="intro-back" aria-label="Назад" onClick={() => onStepChange('welcome')}>←</button>
         </header>
         <div className="intro-example-content">
-          <h1 tabIndex={-1} ref={heading}>{selected?.title || 'Коснись нута'}</h1>
+          <h1 tabIndex={-1} ref={heading}>{selected?.title || EXAMPLE.title}</h1>
           <ExamplePhoto ingredient={ingredient} onIngredientChange={onIngredientChange} />
           <div className="intro-photo-response" role="status" aria-atomic="true">
-            {selected ? <CampComparison selected={selected} /> : <p>Выбери продукт и посмотри, что изменится в лагере.</p>}
+            {selected ? <CampComparison selected={selected} /> : <p>{EXAMPLE.text}</p>}
           </div>
         </div>
       </> : <>
         <WelcomeScene />
         <div className="intro-welcome-copy">
-          <h1 tabIndex={-1} ref={heading}>Привет, я Чуви!</h1>
-          <p>Заходи! Я как раз ставлю палатку. Тут даже нут пригодится.</p>
+          <h1 tabIndex={-1} ref={heading}>{WELCOME.title}</h1>
+          <p>{WELCOME.text}</p>
         </div>
       </>}
     </div>
     <footer className="intro-story-footer">
       {example
-        ? <button type="button" className="study-primary" onClick={onFinish}>В свой лагерь <span aria-hidden="true">→</span></button>
+        ? <button type="button" className="study-primary" onClick={onFinish}>{EXAMPLE.finish} <span aria-hidden="true">→</span></button>
         : <>
-          <button type="button" className="study-primary" onClick={() => onStepChange('example')}>Попробовать на примере <span aria-hidden="true">→</span></button>
-          <button type="button" className="intro-skip" onClick={onFinish}>Сразу в лагерь</button>
+          <button type="button" className="study-primary" onClick={() => onStepChange('example')}>{WELCOME.example} <span aria-hidden="true">→</span></button>
+          <button type="button" className="intro-skip" onClick={onFinish}>{WELCOME.skip}</button>
         </>}
     </footer>
   </section>;

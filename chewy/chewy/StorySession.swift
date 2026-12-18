@@ -25,15 +25,18 @@ import Observation
     /// Photos the camera has stored but the camp does not name yet.
     private var arriving: Set<UUID> = []
 
-    init(store: CampStore, analyzer: any MealAnalyzer, examples: Bool = true) {
+    /// - Parameter introduces: a camp nobody has had yet starts with the introduction.
+    init(store: CampStore, analyzer: any MealAnalyzer, examples: Bool = true, introduces: Bool = false) {
         self.store = store
         self.analyzer = analyzer
         self.examples = examples
         photos = store.photos
+        let new = store.isNew
         do { save = try store.load() } catch {
             canWrite = false
             self.error = "Не удалось открыть сохранённый лагерь."
         }
+        if introduces && new { save.introduction = Introduction() }
         // The app was closed after the last photo had been removed, so there is nothing to continue.
         if save.draft?.input.photos.isEmpty == true { save.draft = nil }
         tidyPhotos()
@@ -87,6 +90,16 @@ import Observation
         let tenths = RewardRules.multiplier(save.multiplierTenths, lastDay: save.days.max(), on: today)
         return (Double(tenths) / 10).formatted(.number.locale(CampCalendar.russian))
     }
+
+    // MARK: Introduction
+
+    func showExample() { change { $0.introduction?.step = .example } }
+    func showWelcome() { change { $0.introduction?.step = .welcome } }
+    func chooseExample(_ product: Direction) { change { $0.introduction?.product = product } }
+    /// The person's own camp starts here. The example leaves nothing in it.
+    func finishIntroduction() { change { $0.introduction = nil } }
+    /// From the first screen again, whatever the camp.
+    func restartIntroduction() { change { $0.introduction = Introduction() } }
 
     // MARK: Hero
 
@@ -303,8 +316,17 @@ import Observation
         let photos = store.photos
         var answers: any MealAnalyzer = analyzer
         if let server { answers = ServerAnalyzer(base: server, file: { photos.file(of: $0) }) }
-        let session = CampSession(store: store, analyzer: answers, examples: usesExamples)
         #if DEBUG
+            // UI tests with their own session start in the camp, as they did before the introduction existed.
+            let introduces = env["CHEWY_TEST_SESSION"] == nil
+        #else
+            let introduces = true
+        #endif
+        let session = CampSession(
+            store: store, analyzer: answers, examples: usesExamples, introduces: introduces)
+        #if DEBUG
+            // To look at the introduction again: it starts over at this launch, whatever the camp.
+            if env["CHEWY_STORY_INTRO"] == "1" { session.restartIntroduction() }
             // Storybook supplies sample activity from its inspector; the native review
             // accepts the same cumulative daily sample from the Xcode scheme.
             if let raw = env["CHEWY_STORY_ACTIVITY_TOTAL"], let amount = Int(raw) {

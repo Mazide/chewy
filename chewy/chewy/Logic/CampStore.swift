@@ -13,6 +13,11 @@ nonisolated struct CampStore: Sendable {
             path: url.deletingPathExtension().lastPathComponent + "-photos"))
     }
 
+    /// Nobody has had this camp yet: there is no file of any version.
+    var isNew: Bool {
+        ![url, legacyURL].contains { $0.map { FileManager.default.fileExists(atPath: $0.path) } ?? false }
+    }
+
     /// Files that cannot be read throw instead of turning into an empty camp.
     func load() throws -> CampSave {
         if FileManager.default.fileExists(atPath: url.path) {

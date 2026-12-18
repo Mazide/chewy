@@ -11,6 +11,7 @@ iOS-тамагочи про еду: юзер фоткает приём пищи,
 - В Debug для примерки других исходов в схеме Xcode можно задать `CHEWY_STORY_CAMERA=denied` или `CHEWY_STORY_OUTCOME=offline|error|timeout|notFood|uncertain`. Для проверки находки выбрать маршрут и при следующем запуске передать `CHEWY_STORY_ACTIVITY_TOTAL=2000` (накопленные демошаги за день).
 - В Debug `CHEWY_STORY_PHOTOS=examples|own` выбирает примеры блюд или свои снимки (без неё: симулятор — примеры, телефон — свои). `CHEWY_STORY_PICK=meal|breakfast|chicken` в режиме своих снимков подставляет пример вместо системной галереи: UI-тест не может ею управлять.
 - В Debug `CHEWY_ANALYSIS_SERVER=http://127.0.0.1:8787` отправляет записи на запущенный сервер анализа вместо демо. Только симулятор: сервер слушает loopback. Сквозные тесты с сервером (`chewyTests/ServerRoundTripTests` и UI-тест `testOwnPhotoIsAnalysedByTheLocalServer`) включаются переменной `TEST_RUNNER_CHEWY_ANALYSIS_SERVER=<адрес>` у `xcodebuild test`, без неё пропускаются.
+- В Debug `CHEWY_STORY_INTRO=1` показывает знакомство с Чуви заново при этом запуске. Без неё его видит только новый лагерь; UI-тесты со своей сессией начинают в лагере.
 - В Debug для сравнения теней можно задать освещение через `CHEWY_STORY_WEATHER=clear|cloudy|rain`.
 - UI-тесты схемы `chewy` используют отдельные сохраняемые сессии. Unit-тесты логики — таргет `chewyTests`: `xcodebuild test -project chewy/chewy.xcodeproj -scheme chewy -only-testing:chewyTests -destination 'platform=iOS Simulator,name=iPhone 17'`.
 - Storybook: `cd prototype && npm run dev`; тесты `npm test`, сборка `npm run build`. Телефон — `npm run mobile -- --sudo` (HTTPS через Tailscale), см. `prototype/README.md`.
@@ -47,6 +48,6 @@ iOS-тамагочи про еду: юзер фоткает приём пищи,
 
 - Доки на русском, код и коммиты на английском.
 - Тюнинг-цифры живут в коде (`chewy/chewy/Logic/GameConfig.swift` и `prototype/src/core/demo-config.js`). В доках на них только ссылаться, не дублировать.
-- Вклад еды и слова разбора одинаковы в iOS и Storybook: правило или текст меняется сразу в обоих, вместе с общими примерами `chewy/chewyTests/MealRuleCases.json`. Правила и реплики состояний Чуви — так же, с `chewy/chewyTests/HeroCases.json`.
+- Вклад еды и слова разбора одинаковы в iOS и Storybook: правило или текст меняется сразу в обоих, вместе с общими примерами `chewy/chewyTests/MealRuleCases.json`. Правила и реплики состояний Чуви — так же, с `chewy/chewyTests/HeroCases.json`; слова знакомства — с `chewy/chewyTests/IntroCases.json`.
 - Коммиты/пуши — только по явной команде.
 - Новые механики, финальные реплики и арт согласуются с владельцем.

@@ -13,6 +13,14 @@ nonisolated struct CampExploration: Codable, Equatable, Sendable {
     }
 }
 
+/// The first meeting with the hero. The camp keeps it only until it is over.
+nonisolated struct Introduction: Codable, Equatable, Sendable {
+    nonisolated enum Step: String, Codable, Sendable { case welcome, example }
+    var step = Step.welcome
+    /// The product of the example the person looked at last.
+    var product: Direction?
+}
+
 /// Everything that survives a relaunch. `CampStore` writes it as one file, so a meal,
 /// its day and its coins can never separate.
 nonisolated struct CampSave: Codable, Equatable, Sendable {
@@ -39,6 +47,8 @@ nonisolated struct CampSave: Codable, Equatable, Sendable {
     var exploration: CampExploration?
     /// When the person last had the app open. A long break makes the hero greet them.
     var lastSeenAt: Date?
+    /// Where the person is in the introduction. `nil` after it, and in every camp saved before it existed.
+    var introduction: Introduction?
     /// Cancelled requests and deleted meals the analysis has not been told about yet.
     /// They wait here through closing the app and a lost connection.
     private(set) var withdrawals: [Withdrawal]?
