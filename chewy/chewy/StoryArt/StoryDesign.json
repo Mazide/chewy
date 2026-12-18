@@ -439,22 +439,46 @@
         "qualities": [
           "Разные овощи",
           "Бобовые"
-        ],
-        "supplies": {
-          "protein": [
-            28,
-            "нут"
+        ]
+      },
+      "components": [
+        {
+          "label": "брокколи",
+          "directions": [
+            "vegetablesFruit"
           ],
-          "carbs": [
-            18,
-            "нут"
+          "certainty": "clear"
+        },
+        {
+          "label": "морковь",
+          "directions": [
+            "vegetablesFruit"
           ],
-          "plants": [
-            36,
-            "овощи"
-          ]
+          "certainty": "clear"
+        },
+        {
+          "label": "кабачок",
+          "directions": [
+            "vegetablesFruit"
+          ],
+          "certainty": "clear"
+        },
+        {
+          "label": "нут",
+          "directions": [
+            "protein",
+            "fiberRichCarbs"
+          ],
+          "certainty": "clear"
+        },
+        {
+          "label": "крупа",
+          "directions": [
+            "fiberRichCarbs"
+          ],
+          "certainty": "uncertain"
         }
-      }
+      ]
     },
     {
       "key": "breakfast",
@@ -478,18 +502,31 @@
         "qualities": [
           "Цельные злаки",
           "Ягоды"
-        ],
-        "supplies": {
-          "carbs": [
-            36,
-            "овсянка"
+        ]
+      },
+      "components": [
+        {
+          "label": "овсянка",
+          "directions": [
+            "fiberRichCarbs"
           ],
-          "plants": [
-            16,
-            "ягоды"
-          ]
+          "certainty": "clear"
+        },
+        {
+          "label": "клубника",
+          "directions": [
+            "vegetablesFruit"
+          ],
+          "certainty": "clear"
+        },
+        {
+          "label": "голубика",
+          "directions": [
+            "vegetablesFruit"
+          ],
+          "certainty": "clear"
         }
-      }
+      ]
     },
     {
       "key": "chicken",
@@ -513,54 +550,24 @@
         "qualities": [
           "Белковая часть есть"
         ],
-        "target": "veg",
-        "supplies": {
-          "protein": [
-            34,
-            "курица"
-          ]
+        "target": "veg"
+      },
+      "components": [
+        {
+          "label": "курица",
+          "directions": [
+            "protein"
+          ],
+          "certainty": "clear"
+        },
+        {
+          "label": "картофель",
+          "directions": [],
+          "certainty": "clear"
         }
-      }
-    }
-  ],
-  "oil": {
-    "names": [
-      "Овощи с гарниром"
-    ],
-    "tone": "good",
-    "label": "Хорошо собрано",
-    "short": "Разные группы вместе",
-    "reason": "Овощи занимают большую часть тарелки. Есть нут и зерновой гарнир.",
-    "next": "Осталось уточнить вид крупы: цельнозерновой вариант лучше подходит к ориентиру.",
-    "groups": {
-      "veg": "present",
-      "protein": "present",
-      "wholegrain": "unknown"
-    },
-    "qualities": [
-      "Разные овощи",
-      "Бобовые",
-      "Оливковое масло"
-    ],
-    "supplies": {
-      "protein": [
-        28,
-        "нут"
-      ],
-      "carbs": [
-        18,
-        "нут"
-      ],
-      "plants": [
-        36,
-        "овощи"
-      ],
-      "fats": [
-        30,
-        "оливковое масло"
       ]
     }
-  },
+  ],
   "unknown": {
     "tone": "unknown",
     "label": "Нужны детали",

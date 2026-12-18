@@ -1,6 +1,14 @@
 // Prototype fixtures only. These values do not define the final product economy.
 export const DEMO_CAMP_STAGE_BOUNDARIES = Object.freeze([25, 65]);
 
+// What one meal adds to one camp component. The app keeps the same numbers in GameConfig.swift.
+export const DEMO_CONTRIBUTION = Object.freeze({
+  firstProduct: 30,
+  nextProduct: 10,
+  mealLimit: 50,
+  portions: Object.freeze([0.75, 1, 1.25]),
+});
+
 export const DEMO_REWARDS = Object.freeze({
   baseCoins: 10,
   baseMultiplier: 1,

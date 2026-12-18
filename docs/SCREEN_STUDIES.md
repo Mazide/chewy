@@ -35,7 +35,8 @@
 ## Проверки
 
 `npm test` — 168+ тестов модели (сессия, награды, вклад, рюкзак, история, исходы, границы дня,
-окрестности, миграции). `npm run build` — сборка Storybook.
+окрестности, миграции). `meal-rules.test.mjs` сверяет вклад еды с iOS по общим примерам
+`chewy/chewyTests/MealRuleCases.json`. `npm run build` — сборка Storybook.
 
 Браузерные скрипты `prototype/scripts/`:
 

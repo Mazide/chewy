@@ -58,7 +58,7 @@ try {
   await page.waitForFunction(key => JSON.parse(localStorage.getItem(key)).jobs[0].status === 'ready', key);
   await components({ ...empty, protein: true });
   assert.equal((await read()).inventory.coins, rewarded.inventory.coins);
-  assert.deepEqual((await read()).jobs[0].result.assessment.supplies, { protein: [34, 'курица'] });
+  assert.deepEqual((await read()).jobs[0].result.assessment.supplies, { protein: [30, 'курица'] });
   await chooseFood('Завтрак'); await submit(); await complete();
   await components({ ...empty, protein: true, carbs: true, plants: true });
   await button('Открыть дневник еды за сегодня').click();

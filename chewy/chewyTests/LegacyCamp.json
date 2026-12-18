@@ -1,0 +1,499 @@
+{
+ "multiplierTenths": 12,
+ "coins": 37,
+ "records": [
+  {
+   "assessment": {
+    "short": "Разные группы вместе",
+    "groups": {
+     "veg": "present",
+     "protein": "present",
+     "wholegrain": "unknown"
+    },
+    "label": "Хорошо собрано",
+    "reason": "Овощи занимают большую часть тарелки. Есть нут и зерновой гарнир.",
+    "qualities": [
+     "Разные овощи",
+     "Бобовые",
+     "Оливковое масло"
+    ],
+    "supplies": {
+     "carbs": [
+      18,
+      "нут"
+     ],
+     "protein": [
+      28,
+      "нут"
+     ],
+     "plants": [
+      36,
+      "овощи"
+     ],
+     "fats": [
+      30,
+      "оливковое масло"
+     ]
+    },
+    "next": "Осталось уточнить вид крупы: цельнозерновой вариант лучше подходит к ориентиру.",
+    "tone": "good"
+   },
+   "reply": "success",
+   "before": {
+    "carbs": 0,
+    "protein": 0,
+    "fats": 0,
+    "plants": 0
+   },
+   "created": 819215867.208564,
+   "day": "2026-12-14",
+   "seen": true,
+   "submitted": {
+    "photos": [
+     "meal"
+    ],
+    "name": "Овощи с гарниром",
+    "notes": "С оливковым маслом",
+    "portion": 2
+   },
+   "id": "00000000-0000-0000-0000-000000000001",
+   "after": {
+    "protein": 1,
+    "carbs": 0,
+    "fats": 1,
+    "plants": 1
+   },
+   "accepted": {
+    "photos": [
+     "meal"
+    ],
+    "name": "Овощи с гарниром",
+    "notes": "С оливковым маслом",
+    "portion": 2
+   }
+  },
+  {
+   "assessment": {
+    "tone": "unknown",
+    "label": "Нужны детали",
+    "short": "Уточнить состав",
+    "reason": "По этой записи пока нельзя уверенно оценить состав блюда.",
+    "next": "Можно дописать ингредиенты и то, что осталось за кадром.",
+    "groups": {},
+    "qualities": []
+   },
+   "reply": "success",
+   "before": {
+    "protein": 0,
+    "carbs": 0,
+    "fats": 0,
+    "plants": 0
+   },
+   "created": 819215941.642063,
+   "day": "2026-12-14",
+   "seen": true,
+   "submitted": {
+    "photos": [
+     "breakfast"
+    ],
+    "name": "Каша с сиропом",
+    "notes": "",
+    "portion": 1
+   },
+   "id": "00000000-0000-0000-0000-000000000002",
+   "after": {
+    "protein": 0,
+    "carbs": 0,
+    "fats": 0,
+    "plants": 0
+   },
+   "accepted": {
+    "photos": [
+     "breakfast"
+    ],
+    "name": "Каша с сиропом",
+    "notes": "",
+    "portion": 1
+   }
+  },
+  {
+   "assessment": {
+    "short": "Злаки и ягоды",
+    "groups": {
+     "wholegrain": "present",
+     "veg": "present",
+     "protein": "unknown"
+    },
+    "label": "Состав понятен частично",
+    "reason": "Овсянка и ягоды дают злаки и фрукты. Белковая часть по снимку неясна.",
+    "qualities": [
+     "Цельные злаки",
+     "Ягоды"
+    ],
+    "supplies": {
+     "plants": [
+      16,
+      "ягоды"
+     ],
+     "carbs": [
+      36,
+      "овсянка"
+     ]
+    },
+    "next": "Если это основной завтрак, можно добавить подходящий йогурт или орехи.",
+    "tone": "unknown"
+   },
+   "reply": "uncertain",
+   "before": {
+    "fats": 0,
+    "plants": 1,
+    "carbs": 0,
+    "protein": 1
+   },
+   "created": 819216001.642063,
+   "day": "2026-12-14",
+   "seen": true,
+   "submitted": {
+    "photos": [
+     "breakfast"
+    ],
+    "name": "",
+    "notes": "",
+    "portion": 1
+   },
+   "id": "00000000-0000-0000-0000-000000000003",
+   "after": {
+    "fats": 0,
+    "plants": 1,
+    "protein": 1,
+    "carbs": 1
+   },
+   "accepted": {
+    "photos": [
+     "breakfast"
+    ],
+    "name": "",
+    "notes": "",
+    "portion": 1
+   }
+  },
+  {
+   "assessment": {
+    "short": "Разные группы вместе",
+    "groups": {
+     "veg": "present",
+     "protein": "present",
+     "wholegrain": "unknown"
+    },
+    "label": "Хорошо собрано",
+    "reason": "Овощи занимают большую часть тарелки. Есть нут и зерновой гарнир.",
+    "qualities": [
+     "Разные овощи",
+     "Бобовые"
+    ],
+    "supplies": {
+     "carbs": [
+      18,
+      "нут"
+     ],
+     "protein": [
+      28,
+      "нут"
+     ],
+     "plants": [
+      36,
+      "овощи"
+     ]
+    },
+    "next": "Осталось уточнить вид крупы: цельнозерновой вариант лучше подходит к ориентиру.",
+    "tone": "good"
+   },
+   "reply": "success",
+   "before": {
+    "carbs": 0,
+    "protein": 0,
+    "fats": 0,
+    "plants": 0
+   },
+   "created": 819215807.208564,
+   "day": "2026-12-17",
+   "seen": true,
+   "submitted": {
+    "photos": [
+     "meal"
+    ],
+    "name": "",
+    "notes": "",
+    "portion": 1
+   },
+   "id": "CEAEBB31-8735-4F9B-87A0-73CC3E821612",
+   "after": {
+    "carbs": 0,
+    "fats": 0,
+    "protein": 1,
+    "plants": 1
+   },
+   "accepted": {
+    "photos": [
+     "meal"
+    ],
+    "name": "",
+    "notes": "",
+    "portion": 1
+   }
+  },
+  {
+   "assessment": {
+    "short": "Злаки и ягоды",
+    "groups": {
+     "wholegrain": "present",
+     "veg": "present",
+     "protein": "unknown"
+    },
+    "label": "Можно дополнить",
+    "reason": "Овсянка и ягоды дают злаки и фрукты. Белковая часть по снимку неясна.",
+    "qualities": [
+     "Цельные злаки",
+     "Ягоды"
+    ],
+    "supplies": {
+     "plants": [
+      16,
+      "ягоды"
+     ],
+     "carbs": [
+      36,
+      "овсянка"
+     ]
+    },
+    "next": "Если это основной завтрак, можно добавить подходящий йогурт или орехи.",
+    "tone": "consider"
+   },
+   "reply": "success",
+   "before": {
+    "fats": 0,
+    "plants": 1,
+    "carbs": 0,
+    "protein": 1
+   },
+   "created": 819215821.642063,
+   "day": "2026-12-17",
+   "seen": true,
+   "submitted": {
+    "photos": [
+     "breakfast"
+    ],
+    "name": "",
+    "notes": "",
+    "portion": 1
+   },
+   "id": "9336F594-644F-41C2-A860-DD570629674F",
+   "after": {
+    "fats": 0,
+    "plants": 1,
+    "protein": 1,
+    "carbs": 1
+   },
+   "accepted": {
+    "photos": [
+     "breakfast"
+    ],
+    "name": "",
+    "notes": "",
+    "portion": 1
+   }
+  },
+  {
+   "assessment": {
+    "short": "Разные группы вместе",
+    "groups": {
+     "veg": "present",
+     "protein": "present",
+     "wholegrain": "unknown"
+    },
+    "label": "Хорошо собрано",
+    "reason": "Овощи занимают большую часть тарелки. Есть нут и зерновой гарнир.",
+    "qualities": [
+     "Разные овощи",
+     "Бобовые"
+    ],
+    "supplies": {
+     "carbs": [
+      18,
+      "нут"
+     ],
+     "protein": [
+      28,
+      "нут"
+     ],
+     "plants": [
+      36,
+      "овощи"
+     ]
+    },
+    "next": "Осталось уточнить вид крупы: цельнозерновой вариант лучше подходит к ориентиру.",
+    "tone": "good"
+   },
+   "reply": "success",
+   "before": {
+    "carbs": 0,
+    "protein": 0,
+    "fats": 0,
+    "plants": 0
+   },
+   "created": 819216047.208564,
+   "day": "2026-12-15",
+   "seen": false,
+   "submitted": {
+    "photos": [
+     "meal"
+    ],
+    "name": "Овощи с гарниром",
+    "notes": "Соус отдельно",
+    "portion": 1
+   },
+   "id": "00000000-0000-0000-0000-000000000004",
+   "after": {
+    "carbs": 0,
+    "fats": 0,
+    "protein": 1,
+    "plants": 1
+   },
+   "accepted": {
+    "photos": [
+     "meal"
+    ],
+    "name": "",
+    "notes": "",
+    "portion": 1
+   },
+   "due": 1719215807.208564
+  },
+  {
+   "reply": "success",
+   "before": {},
+   "created": 819216121.642063,
+   "day": "2026-12-17",
+   "seen": false,
+   "submitted": {
+    "photos": [
+     "breakfast"
+    ],
+    "name": "",
+    "notes": "",
+    "portion": 1
+   },
+   "id": "00000000-0000-0000-0000-000000000005",
+   "after": {},
+   "due": 1719215807.208564
+  },
+  {
+   "reply": "offline",
+   "before": {},
+   "created": 819216181.642063,
+   "day": "2026-12-17",
+   "seen": false,
+   "submitted": {
+    "photos": [
+     "chicken"
+    ],
+    "name": "",
+    "notes": "",
+    "portion": 1
+   },
+   "id": "00000000-0000-0000-0000-000000000006",
+   "after": {}
+  },
+  {
+   "reply": "error",
+   "before": {},
+   "created": 819216241.642063,
+   "day": "2026-12-17",
+   "seen": false,
+   "submitted": {
+    "photos": [
+     "chicken"
+    ],
+    "name": "",
+    "notes": "",
+    "portion": 1
+   },
+   "id": "00000000-0000-0000-0000-000000000007",
+   "after": {}
+  },
+  {
+   "reply": "timeout",
+   "before": {},
+   "created": 819216301.642063,
+   "day": "2026-12-17",
+   "seen": false,
+   "submitted": {
+    "photos": [
+     "chicken"
+    ],
+    "name": "",
+    "notes": "",
+    "portion": 1
+   },
+   "id": "00000000-0000-0000-0000-000000000008",
+   "after": {}
+  },
+  {
+   "reply": "notFood",
+   "before": {},
+   "created": 819216361.642063,
+   "day": "2026-12-17",
+   "seen": false,
+   "submitted": {
+    "photos": [
+     "chicken"
+    ],
+    "name": "",
+    "notes": "",
+    "portion": 1
+   },
+   "id": "00000000-0000-0000-0000-000000000009",
+   "after": {}
+  }
+ ],
+ "garden": "flowers",
+ "days": [
+  "2026-12-14",
+  "2026-12-15",
+  "2026-12-17"
+ ],
+ "owned": [
+  "garden-base",
+  "flowers",
+  "scenery-01-lake"
+ ],
+ "lighting": "День",
+ "mirror": {
+  "Оттенок кожи": "Персиковый",
+  "Пол": "Мальчик",
+  "Рубашка": "Молочный",
+  "Брюки": "Синий",
+  "Причёска": "Короткие"
+ },
+ "equipment": {
+  "background": "scenery-01-lake",
+  "starterHat": "hat-beanie"
+ },
+ "route": "Тихий берег",
+ "exploration": {
+  "progress": {
+   "Тихий берег": 2000
+  },
+  "dayPeaks": {
+   "2026-12-17": 2000
+  },
+  "origins": {
+   "Тихий берег": 1
+  },
+  "found": [
+   "Тихий берег"
+  ],
+  "seen": [],
+  "equipped": "Тихий берег"
+ }
+}

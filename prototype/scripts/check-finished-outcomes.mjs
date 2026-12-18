@@ -100,7 +100,7 @@ async function run(viewport) {
     await partialNotice.click();
     const partial = app.getByRole('complementary', { name: 'Состав понятен частично' });
     await partial.getByText('Вид масла по снимку неясен.').waitFor();
-    assert.match(await partial.innerText(), /нут · овощи/); assert.equal(await app.locator('[data-meal-contribution="fats"]').count(), 0);
+    assert.match(await partial.innerText(), /брокколи · морковь · кабачок · нут/); assert.equal(await app.locator('[data-meal-contribution="fats"]').count(), 0);
     const partialBox = await partial.boundingBox();
     assert.ok(partialBox.y >= 0 && partialBox.y + partialBox.height <= viewport.height); await snap('partial-result');
     await tap('В лагерь'); await tap('Открыть дневник еды за сегодня');

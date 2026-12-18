@@ -120,9 +120,10 @@ struct DishPhoto: View {
     let key: String
     var body: some View {
         GeometryReader { g in
+            // Clipping hides the rest of a tall photo, but it would still catch taps meant for its neighbours.
             Image(decorative: "dish-" + key).resizable().scaledToFill().frame(
                 width: g.size.width, height: g.size.height
-            ).clipped()
+            ).clipped().allowsHitTesting(false)
         }
     }
 }
@@ -156,26 +157,26 @@ struct GardenArt: View {
 }
 
 struct PhotoStack: View {
-    let photos: [String]
+    let photos: [MealPhoto]
     let size: CGFloat
     var body: some View {
         ZStack {
             if photos.count > 1 {
-                PhotoPrint(key: photos[1], size: size).rotationEffect(.degrees(9)).offset(x: 3, y: -2)
+                PhotoPrint(key: photos[1].demoKey, size: size).rotationEffect(.degrees(9)).offset(x: 3, y: -2)
             }
-            if let cover = photos.first { PhotoPrint(key: cover, size: size) }
+            if let cover = photos.first { PhotoPrint(key: cover.demoKey, size: size) }
         }.padding(2)
     }
 }
 
-/// Analysis state of a record: ready and new, ready and seen, or still in progress.
+/// Analysis state of a meal: ready and new, ready and seen, or still in progress.
 struct RecordStatus: View {
-    let record: CampRecord
+    let meal: Meal
     var body: some View {
         Label(
-            record.status,
-            systemImage: record.issue != nil
-                ? "exclamationmark.circle" : record.ready ? (record.seen ? "checkmark" : "circle.fill") : "clock"
+            meal.status,
+            systemImage: meal.issue != nil
+                ? "exclamationmark.circle" : meal.isReady ? (meal.isNew ? "circle.fill" : "checkmark") : "clock"
         ).font(.caption).labelStyle(.titleAndIcon)
     }
 }

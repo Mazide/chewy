@@ -97,7 +97,7 @@ struct CampLandscape: View {
     @Environment(CampSession.self) private var session
     @Environment(\.accessibilityReduceMotion) private var reduced
     @Environment(\.scenePhase) private var scenePhase
-    var locatedMetric: String? = nil
+    var located: Direction? = nil
     var previewSave: CampSave?
     var mirrorTransition: Namespace.ID?
     private func placedFrames(_ frames: [String: [Double]], components: [StoryDesign.Component], size: CGSize)
@@ -131,12 +131,12 @@ struct CampLandscape: View {
             let appearance = previewSave ?? session.save
             let components = appearance.campComponents
             let placed = placedFrames(frames, components: components, size: g.size)
-            let stages = CampSession.stages(session.entries(session.today))
+            let stages = session.save.stages(on: session.today)
             let hour = session.campHour
             let pet = appearance.equipment?["pet"] ?? "camp-pet"
             let backdrop = appearance.equipment?["background"] ?? "world-" + session.stop.biome
             let sky = CampSky.current
-            let night = hour < 6 || hour >= 21
+            let night = HeroRules.isNight(hour: hour)
             let evening = (17..<21).contains(hour)
             ZStack(alignment: .topLeading) {
                 if backdrop.hasPrefix("scenery-") {
@@ -202,7 +202,7 @@ struct CampLandscape: View {
                         ? appearance.garden : nil
                     if let f = placed[garden == nil ? component.zone : "gardenDecor"] {
                         CampGroundShadow(
-                            piece: component.asset, stage: stages[component.metric] ?? 0,
+                            piece: component.asset, stage: stages[component.direction] ?? 0,
                             hour: hour, sky: sky, decoratedGarden: garden != nil
                         )
                         .aspectRatio(
@@ -232,9 +232,11 @@ struct CampLandscape: View {
                                 GardenArt(id: appearance.garden).aspectRatio(
                                     GardenArt.aspectRatio(appearance.garden), contentMode: .fit
                                 ).saturation(
-                                    CampSession.amount(session.entries(session.today), "plants") > 0 ? 1 : 0)
+                                    MealRules.amount(
+                                        of: .vegetablesFruit, in: session.save.contributions(on: session.today)) > 0
+                                        ? 1 : 0)
                             } else if let c {
-                                CampObject(c, stage: stages[c.metric] ?? 0).id(c.id).aspectRatio(
+                                CampObject(c, stage: stages[c.direction] ?? 0).id(c.id).aspectRatio(
                                     c.ratio, contentMode: .fit)
                             } else if id == "pet" {
                                 // The poster and motion are bottom-aligned in the original scene.
@@ -259,7 +261,7 @@ struct CampLandscape: View {
                         .saturation(night && id != "fuel" ? 0.75 : 1)
                         .shadow(color: night && id == "fuel" ? .orange.opacity(0.34) : .clear, radius: 9)
                         .overlay {
-                            if let c, c.metric == locatedMetric {
+                            if let c, c.direction == located {
                                 Ellipse().stroke(Color.campGold, lineWidth: 2)
                                     .frame(width: min(75, w * f[2] * 0.78), height: 10)
                                     .frame(maxHeight: .infinity, alignment: .bottom)
@@ -280,33 +282,32 @@ struct StoryCampView: View {
     @Environment(CampSession.self) private var session
     @Environment(CampNavigation.self) private var nav
     var body: some View {
-        let located = session.campComponents.first { $0.metric == nav.locatedMetric }
+        let located = session.campComponents.first { $0.direction == nav.located }
         let attention =
-            session.save.records.last(where: { $0.ready && !$0.seen })
-            ?? session.save.records.last(where: { !$0.ready })
+            session.save.meals.last(where: \.isNew) ?? session.save.meals.last(where: { !$0.isReady })
         ZStack {
-            CampLandscape(locatedMetric: nav.locatedMetric ?? nav.moment?.metric, mirrorTransition: mirrorTransition)
+            CampLandscape(located: nav.located ?? nav.moment?.direction, mirrorTransition: mirrorTransition)
                 .ignoresSafeArea()
             VStack(spacing: 7) {
                 HStack(alignment: .top) {
                     if let located {
                         VStack(alignment: .leading) {
                             Button {
-                                nav.locatedMetric = nil
+                                nav.located = nil
                             } label: {
                                 HStack {
                                     VStack(alignment: .leading) {
                                         Text(located.name).campHeading(15)
                                         Text(
                                             located.states[
-                                                CampSession.stages(session.entries(session.today))[located.metric] ?? 0]
+                                                session.save.stages(on: session.today)[located.direction] ?? 0]
                                         ).font(.caption2)
                                     }
                                     Image(systemName: "xmark")
                                 }.padding(.horizontal, 10).frame(minHeight: 44).campPanel()
                             }
                             Button("К разбору") {
-                                nav.locatedMetric = nil
+                                nav.located = nil
                                 nav.path = nav.returnPath
                             }.font(.subheadline.bold()).padding(.horizontal, 12).frame(minHeight: 44).campPanel()
                         }
@@ -352,21 +353,21 @@ struct StoryCampView: View {
                     }
                 }
                 Spacer()
-                if let record = attention, located == nil {
+                if let meal = attention, located == nil {
                     Button {
-                        nav.open(.record(record.id))
+                        nav.open(.record(meal.id))
                     } label: {
                         HStack {
-                            PhotoStack(photos: record.submitted.photos, size: 35)
+                            PhotoStack(photos: meal.input.photos, size: 35)
                             VStack(alignment: .leading, spacing: 2) {
-                                RecordStatus(record: record).bold()
-                                Text(record.submitted.title).campHeading(15).lineLimit(1)
+                                RecordStatus(meal: meal).bold()
+                                Text(meal.title).campHeading(15).lineLimit(1)
                             }
                             Spacer()
                             Image(systemName: "chevron.right").font(.subheadline.bold())
                         }.padding(.horizontal, 10).padding(.vertical, 8)
-                            .foregroundStyle(record.ready ? Color.campCard : Color.campInk)
-                            .campPanel(record.ready ? Color.campPine : Color.campCard)
+                            .foregroundStyle(meal.isReady ? Color.campCard : Color.campInk)
+                            .campPanel(meal.isReady ? Color.campPine : Color.campCard)
                     }.buttonStyle(.plain)
                 }
                 if attention == nil, let moment = nav.moment {
@@ -411,7 +412,7 @@ struct StoryCampView: View {
     private var night: Bool { phaseName == "Ночь" }
     private var phaseName: String {
         let hour = session.campHour
-        return hour < 6 || hour >= 21 ? "Ночь" : hour < 10 ? "Утро" : hour < 17 ? "День" : "Вечер"
+        return HeroRules.isNight(hour: hour) ? "Ночь" : hour < 10 ? "Утро" : hour < 17 ? "День" : "Вечер"
     }
     private func navButton(_ text: String, _ icon: String, _ page: CampPage) -> some View {
         Button {
@@ -425,12 +426,4 @@ struct StoryCampView: View {
                 .campPanel(night ? Color.campNight.opacity(0.93) : Color.campCard.opacity(0.95))
         }
     }
-}
-
-extension CampRecord {
-    var time: String {
-        let parts = Calendar.current.dateComponents([.hour, .minute], from: created)
-        return String(format: "%02d:%02d", parts.hour ?? 0, parts.minute ?? 0)
-    }
-    var meta: String { time + " · \(submitted.photos.count) фото" }
 }

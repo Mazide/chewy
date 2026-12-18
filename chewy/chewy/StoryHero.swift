@@ -15,7 +15,7 @@ struct MirrorCatalog: Decodable {
     }()
 }
 
-extension CampSave {
+@MainActor extension CampSave {
     // Older native sessions stored translated labels. Resolve them once when reading the profile.
     var mirrorChoices: [String: String] {
         let catalog = MirrorCatalog.shared

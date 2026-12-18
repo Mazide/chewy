@@ -300,6 +300,7 @@ Health не подключён. Коэффициенты в `exploration-study.j
 | Разрешения, отмена/удаление, поздние ответы | CaptureConfirmation.jsx, capture-lifecycle.css; capture-lifecycle.test.mjs, scripts/check-capture-lifecycle.mjs |
 | Границы дня/зоны, поздние и несколько результатов | capture-boundaries.test.mjs, scripts/check-capture-boundaries.mjs; F4–F11 — в SCREEN_STUDIES |
 | Записи, сохранённый состав и дневной вклад | FoodJournal.jsx, FoodAssessment.jsx, food-assessment.js, daily-camp.css; scripts/check-daily-cycle.mjs |
+| Правило вклада, общее с iOS | meal-rules.js, demo-config.js; meal-rules.test.mjs и примеры chewy/chewyTests/MealRuleCases.json |
 | Условные состояния героя | HeroState.jsx, hero-state.js, hero-state.css, demo-config.js; hero-state.test.mjs |
 | Лагерь, слои и композиция | CampSandbox.jsx, camp-growth.js, sandbox-assets.js, sandbox-scene-layout.js; редактор CampCompositionCanvas.jsx |
 | Путь, история дней и свет | ForestPath.jsx, JourneyDay.jsx, journey-history.js, journey-fixtures.js, journey-world.js, WorldLighting.jsx; journey-history.test.mjs и scripts/check-journey-history.mjs |
@@ -308,7 +309,7 @@ Health не подключён. Коэффициенты в `exploration-study.j
 | Stories и локальное скрытие | Prototype.stories.jsx, States.stories.jsx, Workshop.stories.jsx, Deferred.stories.jsx; ReviewScreenPicker.jsx, review-archive.js; .storybook/manager.jsx |
 
 Старый src/data/game.js и CoreSkeleton используют прежний скоринг. Они не являются
-утверждённой спецификацией будущего GameConfig. CoreSkeleton убран из каталога, но
+спецификацией `GameConfig.swift`. CoreSkeleton убран из каталога, но
 остаётся запасным экраном переходов из редакторов CampSandbox; game.js также нужен
 подготовленным примерам дневника и прежним визуальным примерам. Их перенос
 требует отдельной проверки зависимостей. Основа общей сессии, награды, дневной вклад

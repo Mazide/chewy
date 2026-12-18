@@ -1,0 +1,91 @@
+import Foundation
+
+nonisolated enum AnalysisReply: Equatable, Sendable {
+    case working
+    case finished(Evidence)
+    case failed(Submission.Failure)
+}
+
+/// Where meals are analysed. The session does not know whether a demo or a server answers.
+nonisolated protocol MealAnalyzer: Sendable {
+    /// Starts an analysis and returns its job. The same request always gets the same job.
+    /// Throwing means that the request was not delivered; the session sends it again later.
+    func send(_ request: Submission, for meal: Meal) async throws -> String
+    /// Throwing means that the job could not be reached now; it keeps its state.
+    func reply(to request: Submission, job: String) async throws -> AnalysisReply
+}
+
+nonisolated enum DemoReply: String, Codable, Sendable { case success, uncertain, offline, error, timeout, notFood }
+
+/// Authored answers for the bundled example photos. It remembers nothing: the job says
+/// what to answer and when, so a request survives a relaunch like a real one.
+nonisolated struct DemoAnalyzer: MealAnalyzer {
+    var delay: TimeInterval = 2
+    /// Answer to new requests. Another try after a problem always succeeds.
+    var firstReply = DemoReply.success
+
+    func send(_ request: Submission, for meal: Meal) async throws -> String {
+        let reply = request.attempt == 1 ? firstReply : .success
+        guard reply != .offline else { throw URLError(.notConnectedToInternet) }
+        return "\(reply.rawValue)/\(Date.now.addingTimeInterval(delay).timeIntervalSinceReferenceDate)"
+    }
+
+    func reply(to request: Submission, job: String) async throws -> AnalysisReply {
+        let parts = job.split(separator: "/")
+        guard parts.count == 2, let reply = DemoReply(rawValue: String(parts[0])), let due = Double(parts[1])
+        else { return .failed(.error) }
+        guard Date.now.timeIntervalSinceReferenceDate >= due else { return .working }
+        switch reply {
+        case .success: return .finished(Self.evidence(for: request.input))
+        case .uncertain: return .finished(Self.evidence(for: request.input, partial: true))
+        case .notFood: return .finished(Self.unrecognized(.nonFood))
+        case .timeout: return .failed(.timeout)
+        case .error, .offline: return .failed(.error)
+        }
+    }
+
+    /// Only an unchanged dish keeps the products of its example photo.
+    static func evidence(for input: MealInput, partial: Bool = false) -> Evidence {
+        let dish = StoryDesign.current.dish(input.photos.first?.demoKey ?? "")
+        let note = input.notes.trimmingCharacters(in: .whitespacesAndNewlines)
+        let oil = dish.key == "meal" && note == "С оливковым маслом"
+        guard input.name.isEmpty || input.name == dish.name, note.isEmpty || note == "Соус отдельно" || oil
+        else { return unrecognized(.insufficient) }
+
+        let photos = input.photos.filter { $0.demoKey == dish.key }.map(\.id.uuidString)
+        var components = dish.components.map {
+            Evidence.Component(
+                label: $0.label, directions: $0.directions, photoIds: photos, source: .image, certainty: $0.certainty)
+        }
+        if oil {
+            components.append(
+                .init(
+                    label: "оливковое масло", directions: [.unsaturatedFats], photoIds: [], source: .user,
+                    certainty: .clear))
+        }
+        if partial {
+            components.append(
+                .init(
+                    label: "заправка", directions: [.unsaturatedFats], photoIds: photos, source: .image,
+                    certainty: .uncertain))
+        }
+        let presence = Direction.allCases.map { direction in
+            let found = components.filter { $0.directions.contains(direction) }
+            let clear = found.contains { $0.certainty == .clear }
+            return (direction, clear ? Evidence.Presence.present : found.isEmpty ? .notObserved : .unknown)
+        }
+        return Evidence(
+            schemaVersion: 1, outcome: .food, dishName: dish.name, components: components,
+            unknowns: components.filter { $0.certainty == .uncertain }.map(\.label),
+            assessment: .init(directions: .init(uniqueKeysWithValues: presence)), provenance: provenance)
+    }
+
+    private static func unrecognized(_ outcome: Evidence.Outcome) -> Evidence {
+        Evidence(
+            schemaVersion: 1, outcome: outcome, dishName: "", components: [], unknowns: ["состав"],
+            assessment: .init(directions: .init(uniqueKeysWithValues: Direction.allCases.map { ($0, .unknown) })),
+            provenance: provenance)
+    }
+    private static let provenance = Evidence.Provenance(
+        provider: "demo", model: "storybook", promptVersion: "demo", rulesVersion: "demo")
+}

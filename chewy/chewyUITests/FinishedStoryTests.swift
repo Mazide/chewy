@@ -305,6 +305,76 @@ final class FinishedStoryTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Пока нет записей"].exists)
     }
 
+    @MainActor func testMealWaitingForNetworkLeavesByItself() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchEnvironment = ["CHEWY_TEST_SESSION": UUID().uuidString, "CHEWY_STORY_OUTCOME": "offline"]
+        app.launch()
+        app.buttons["Добавить еду"].tap()
+        app.buttons["Снять блюдо"].tap()
+        app.buttons["Сохранить и разобрать  →"].tap()
+        let waiting = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Ждёт связи")).firstMatch
+        XCTAssertTrue(waiting.waitForExistence(timeout: 6))
+        waiting.tap()
+        XCTAssertTrue(app.staticTexts["Снимки сохранены. Отправим их сами, когда появится связь."].exists)
+        let screen = XCTAttachment(screenshot: app.screenshot())
+        screen.name = "Waiting for the network"
+        screen.lifetime = .keepAlways
+        add(screen)
+        app.terminate()
+        app.launchEnvironment["CHEWY_STORY_OUTCOME"] = nil
+        app.launch()
+        let ready = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Разбор готов")).firstMatch
+        XCTAssertTrue(ready.waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["11 монет"].exists)
+    }
+
+    @MainActor func testPhotosSurviveClosingBeforeSending() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchEnvironment["CHEWY_TEST_SESSION"] = UUID().uuidString
+        app.launch()
+        func tap(_ label: String) {
+            let button = app.buttons[label].firstMatch
+            XCTAssertTrue(button.waitForExistence(timeout: 6), label)
+            button.tap()
+        }
+        tap("Добавить еду")
+        tap("Галерея")
+        tap("Выбрать фото: Завтрак")
+        tap("Выбрать фото: Обед")
+        XCTAssertTrue(app.buttons["Выбрать фото: Обед"].isSelected, "a tall photo below must not take the tap")
+        XCTAssertFalse(app.buttons["Выбрать фото: Ужин"].isSelected)
+        tap("Добавить фото · 2")
+        tap("Детали")
+        tap("Большая")
+        tap("Готово")
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.buttons["11 монет"].waitForExistence(timeout: 6))
+        tap("Добавить еду")
+        XCTAssertTrue(app.buttons["Фото 2 из 2"].waitForExistence(timeout: 6))
+        let screen = XCTAttachment(screenshot: app.screenshot())
+        screen.name = "Continued entry"
+        screen.lifetime = .keepAlways
+        add(screen)
+        tap("Сохранить и разобрать  →")
+        let meal = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Овсянка с ягодами")).firstMatch
+        XCTAssertTrue(meal.waitForExistence(timeout: 6))
+        XCTAssertTrue(app.buttons["11 монет"].exists, "one reward for one meal")
+        meal.tap()
+        XCTAssertTrue(app.staticTexts["Вклад этого блюда"].waitForExistence(timeout: 8))
+        tap("В лагерь")
+
+        // Leaving on purpose drops the photos.
+        tap("Добавить еду")
+        tap("Снять блюдо")
+        tap("Назад")
+        tap("Выйти")
+        tap("Добавить еду")
+        XCTAssertTrue(app.buttons["Снять блюдо"].waitForExistence(timeout: 6))
+    }
+
     @MainActor func testFindingIsSavedAndCanBeWorn() throws {
         continueAfterFailure = false
         let app = XCUIApplication()

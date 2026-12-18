@@ -1,5 +1,5 @@
 import { nutritionSupplies } from './food-assessment.js';
-import { DEMO_CAMP_STAGE_BOUNDARIES } from './demo-config.js';
+import { campStage } from './meal-rules.js';
 
 export const CAMP_DAILY_OBJECTS = [
   { id: 'tent', metric: 'protein', zone: 'workshop', board: 'Tent', name: 'Палатка', mapping: 'Белок', widthFactor: 1.05, ratio: 689 / 391, ground: .955, states: ['Разложена', 'Поднят вход', 'Собрана'], poses: ['01-laid-out', '02-front-raised', '03-assembled'] },
@@ -12,8 +12,7 @@ export const CAMP_DAILY_OBJECTS = [
 // or persistence path; correction, deletion and history keep session semantics.
 export function dailyCampStages(meals) {
   const { values } = nutritionSupplies(meals);
-  return Object.fromEntries(Object.entries(values).map(([metric, { fill }]) =>
-    [metric, DEMO_CAMP_STAGE_BOUNDARIES.filter(boundary => fill >= boundary).length]));
+  return Object.fromEntries(Object.entries(values).map(([metric, { fill }]) => [metric, campStage(fill)]));
 }
 
 export function dailyCampObjectFrame(object, component) {

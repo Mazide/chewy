@@ -1,0 +1,164 @@
+{
+  "about": "Shared by chewyTests/MealRuleTests.swift and prototype/src/core/meal-rules.test.mjs: both apps must give these answers.",
+  "meals": [
+    {
+      "name": "one product", "outcome": "food", "portion": "regular",
+      "components": [
+        {"label": "яблоко", "directions": ["vegetablesFruit"], "certainty": "clear"}
+      ],
+      "contribution": {"vegetablesFruit": {"amount": 30, "sources": ["яблоко"]}},
+      "headline": "contributes"
+    },
+    {
+      "name": "three products of one direction", "outcome": "food", "portion": "regular",
+      "components": [
+        {"label": "помидоры", "directions": ["vegetablesFruit"], "certainty": "clear"},
+        {"label": "огурцы", "directions": ["vegetablesFruit"], "certainty": "clear"},
+        {"label": "салат", "directions": ["vegetablesFruit"], "certainty": "clear"}
+      ],
+      "contribution": {"vegetablesFruit": {"amount": 50, "sources": ["помидоры", "огурцы", "салат"]}},
+      "headline": "contributes"
+    },
+    {
+      "name": "more products stop at the limit", "outcome": "food", "portion": "regular",
+      "components": [
+        {"label": "помидоры", "directions": ["vegetablesFruit"], "certainty": "clear"},
+        {"label": "огурцы", "directions": ["vegetablesFruit"], "certainty": "clear"},
+        {"label": "салат", "directions": ["vegetablesFruit"], "certainty": "clear"},
+        {"label": "перец", "directions": ["vegetablesFruit"], "certainty": "clear"},
+        {"label": "редис", "directions": ["vegetablesFruit"], "certainty": "clear"}
+      ],
+      "contribution": {"vegetablesFruit": {"amount": 50, "sources": ["помидоры", "огурцы", "салат", "перец", "редис"]}},
+      "headline": "contributes"
+    },
+    {
+      "name": "the same product named twice", "outcome": "food", "portion": "regular",
+      "components": [
+        {"label": "Помидоры", "directions": ["vegetablesFruit"], "certainty": "clear"},
+        {"label": " помидоры ", "directions": ["vegetablesFruit"], "certainty": "clear"}
+      ],
+      "contribution": {"vegetablesFruit": {"amount": 30, "sources": ["Помидоры"]}},
+      "headline": "contributes"
+    },
+    {
+      "name": "one product in two directions", "outcome": "food", "portion": "regular",
+      "components": [
+        {"label": "чечевица", "directions": ["protein", "fiberRichCarbs"], "certainty": "clear"}
+      ],
+      "contribution": {"protein": {"amount": 30, "sources": ["чечевица"]}, "fiberRichCarbs": {"amount": 30, "sources": ["чечевица"]}},
+      "headline": "contributes"
+    },
+    {
+      "name": "small portion", "outcome": "food", "portion": "small",
+      "components": [
+        {"label": "яблоко", "directions": ["vegetablesFruit"], "certainty": "clear"}
+      ],
+      "contribution": {"vegetablesFruit": {"amount": 22.5, "sources": ["яблоко"]}},
+      "headline": "contributes"
+    },
+    {
+      "name": "large portion", "outcome": "food", "portion": "large",
+      "components": [
+        {"label": "помидоры", "directions": ["vegetablesFruit"], "certainty": "clear"},
+        {"label": "огурцы", "directions": ["vegetablesFruit"], "certainty": "clear"},
+        {"label": "салат", "directions": ["vegetablesFruit"], "certainty": "clear"}
+      ],
+      "contribution": {"vegetablesFruit": {"amount": 62.5, "sources": ["помидоры", "огурцы", "салат"]}},
+      "headline": "contributes"
+    },
+    {
+      "name": "an uncertain product is not counted", "outcome": "food", "portion": "regular",
+      "components": [
+        {"label": "рыба", "directions": ["protein"], "certainty": "clear"},
+        {"label": "соус", "directions": ["unsaturatedFats"], "certainty": "uncertain"}
+      ],
+      "contribution": {"protein": {"amount": 30, "sources": ["рыба"]}},
+      "headline": "partial"
+    },
+    {
+      "name": "only uncertain products", "outcome": "food", "portion": "regular",
+      "components": [
+        {"label": "котлета", "directions": ["protein"], "certainty": "uncertain"}
+      ],
+      "contribution": {},
+      "headline": "needsDetails"
+    },
+    {
+      "name": "food outside the four directions", "outcome": "food", "portion": "regular",
+      "components": [
+        {"label": "чёрный кофе", "directions": [], "certainty": "clear"}
+      ],
+      "contribution": {},
+      "headline": "noted"
+    },
+    {
+      "name": "unreadable photo", "outcome": "insufficient_evidence", "portion": "regular",
+      "components": [],
+      "contribution": {},
+      "headline": "needsDetails"
+    },
+    {
+      "name": "not food", "outcome": "non_food", "portion": "regular",
+      "components": [],
+      "contribution": {},
+      "headline": "needsDetails"
+    },
+    {
+      "name": "demo lunch", "dish": "meal", "outcome": "food", "portion": "regular",
+      "components": [
+        {"label": "брокколи", "directions": ["vegetablesFruit"], "certainty": "clear"},
+        {"label": "морковь", "directions": ["vegetablesFruit"], "certainty": "clear"},
+        {"label": "кабачок", "directions": ["vegetablesFruit"], "certainty": "clear"},
+        {"label": "нут", "directions": ["protein", "fiberRichCarbs"], "certainty": "clear"},
+        {"label": "крупа", "directions": ["fiberRichCarbs"], "certainty": "uncertain"}
+      ],
+      "contribution": {"protein": {"amount": 30, "sources": ["нут"]}, "fiberRichCarbs": {"amount": 30, "sources": ["нут"]}, "vegetablesFruit": {"amount": 50, "sources": ["брокколи", "морковь", "кабачок"]}},
+      "headline": "varied"
+    },
+    {
+      "name": "demo breakfast", "dish": "breakfast", "outcome": "food", "portion": "regular",
+      "components": [
+        {"label": "овсянка", "directions": ["fiberRichCarbs"], "certainty": "clear"},
+        {"label": "клубника", "directions": ["vegetablesFruit"], "certainty": "clear"},
+        {"label": "голубика", "directions": ["vegetablesFruit"], "certainty": "clear"}
+      ],
+      "contribution": {"fiberRichCarbs": {"amount": 30, "sources": ["овсянка"]}, "vegetablesFruit": {"amount": 40, "sources": ["клубника", "голубика"]}},
+      "headline": "contributes"
+    },
+    {
+      "name": "demo dinner", "dish": "chicken", "outcome": "food", "portion": "regular",
+      "components": [
+        {"label": "курица", "directions": ["protein"], "certainty": "clear"},
+        {"label": "картофель", "directions": [], "certainty": "clear"}
+      ],
+      "contribution": {"protein": {"amount": 30, "sources": ["курица"]}},
+      "headline": "contributes"
+    },
+    {
+      "name": "demo lunch with confirmed oil", "outcome": "food", "portion": "regular",
+      "components": [
+        {"label": "брокколи", "directions": ["vegetablesFruit"], "certainty": "clear"},
+        {"label": "морковь", "directions": ["vegetablesFruit"], "certainty": "clear"},
+        {"label": "кабачок", "directions": ["vegetablesFruit"], "certainty": "clear"},
+        {"label": "нут", "directions": ["protein", "fiberRichCarbs"], "certainty": "clear"},
+        {"label": "крупа", "directions": ["fiberRichCarbs"], "certainty": "uncertain"},
+        {"label": "оливковое масло", "directions": ["unsaturatedFats"], "certainty": "clear"}
+      ],
+      "contribution": {"protein": {"amount": 30, "sources": ["нут"]}, "fiberRichCarbs": {"amount": 30, "sources": ["нут"]}, "unsaturatedFats": {"amount": 30, "sources": ["оливковое масло"]}, "vegetablesFruit": {"amount": 50, "sources": ["брокколи", "морковь", "кабачок"]}},
+      "headline": "varied"
+    }
+  ],
+  "days": [
+    {"name": "no meals", "meals": [], "stages": {"protein": 0, "fiberRichCarbs": 0, "unsaturatedFats": 0, "vegetablesFruit": 0}},
+    {"name": "one small product is not enough for a stage", "meals": ["small portion"], "stages": {"protein": 0, "fiberRichCarbs": 0, "unsaturatedFats": 0, "vegetablesFruit": 0}},
+    {"name": "small portions add up", "meals": ["small portion", "small portion"], "stages": {"protein": 0, "fiberRichCarbs": 0, "unsaturatedFats": 0, "vegetablesFruit": 1}},
+    {"name": "one product opens the first stage", "meals": ["one product"], "stages": {"protein": 0, "fiberRichCarbs": 0, "unsaturatedFats": 0, "vegetablesFruit": 1}},
+    {"name": "two single products stay on it", "meals": ["one product", "one product"], "stages": {"protein": 0, "fiberRichCarbs": 0, "unsaturatedFats": 0, "vegetablesFruit": 1}},
+    {"name": "a fruit and a salad open the second stage", "meals": ["one product", "three products of one direction"], "stages": {"protein": 0, "fiberRichCarbs": 0, "unsaturatedFats": 0, "vegetablesFruit": 2}},
+    {"name": "one meal never opens the second stage", "meals": ["large portion"], "stages": {"protein": 0, "fiberRichCarbs": 0, "unsaturatedFats": 0, "vegetablesFruit": 1}},
+    {"name": "uncertain and unknown meals change nothing", "meals": ["only uncertain products", "unreadable photo", "not food"], "stages": {"protein": 0, "fiberRichCarbs": 0, "unsaturatedFats": 0, "vegetablesFruit": 0}},
+    {"name": "demo lunch", "meals": ["demo lunch"], "stages": {"protein": 1, "fiberRichCarbs": 1, "unsaturatedFats": 0, "vegetablesFruit": 1}},
+    {"name": "demo lunch and breakfast", "meals": ["demo lunch", "demo breakfast"], "stages": {"protein": 1, "fiberRichCarbs": 1, "unsaturatedFats": 0, "vegetablesFruit": 2}},
+    {"name": "demo day", "meals": ["demo breakfast", "demo lunch with confirmed oil", "demo dinner"], "stages": {"protein": 1, "fiberRichCarbs": 1, "unsaturatedFats": 1, "vegetablesFruit": 2}}
+  ]
+}

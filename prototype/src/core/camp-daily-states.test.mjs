@@ -17,11 +17,11 @@ test('a chosen camp object comes from this meal and keeps its own stage', () => 
 });
 test('the camp highlights a real stage change even when another ingredient contributed more', () => {
   const meal = { name: 'Овсянка с ягодами', imageKey: 'breakfast', notes: '', portion: 1 };
-  const before = { ...empty, carbs: 2 }, after = { ...before, plants: 1 };
+  const before = { ...empty, plants: 2 }, after = { ...before, carbs: 1 };
   const moment = createCampSupplyMoment(meal, { before, after }, after);
-  assert.equal(moment.metric, 'plants'); assert.equal(moment.beforeStage, 0); assert.equal(moment.stage, 1); assert.equal(moment.changed, true);
+  assert.equal(moment.metric, 'carbs'); assert.equal(moment.beforeStage, 0); assert.equal(moment.stage, 1); assert.equal(moment.changed, true);
   const steady = createCampSupplyMoment(meal, { before, after: before }, before);
-  assert.equal(steady.metric, 'carbs'); assert.equal(steady.beforeStage, 2); assert.equal(steady.stage, 2); assert.equal(steady.changed, false);
+  assert.equal(steady.metric, 'plants'); assert.equal(steady.beforeStage, 2); assert.equal(steady.stage, 2); assert.equal(steady.changed, false);
 });
 
 test('opening an earlier meal cannot announce a stale or unknown camp stage', () => {
@@ -77,20 +77,20 @@ test('a meal keeps its actual camp transition through later meals, out-of-order 
   const breakfastEffect = jobs[2].campEffect;
   assert.deepEqual(breakfastEffect, {
     before: { ...empty, protein:1 },
-    after: { ...empty, protein:1, carbs:1 },
+    after: { ...empty, protein:1, carbs:1, plants:1 },
   });
   assert.equal(captureAttention(jobs).id, second.id);
   deliver(first);
   assert.deepEqual(jobs[1].campEffect, {
     before: breakfastEffect.after,
-    after: { ...empty, protein:1, carbs:2, plants:1 },
+    after: { ...empty, protein:1, carbs:1, plants:2 },
   });
   assert.deepEqual(jobs[2].campEffect, breakfastEffect);
-  jobs[1] = reviseCapture(jobs[1], { dishName:'Курица с картофелем', portion:1, notes:'', photos:chicken.photos }, 20000, now);
+  jobs[1] = reviseCapture(jobs[1], { dishName:'Курица с картофелем', portion:2, notes:'', photos:chicken.photos }, 20000, now);
   deliver(jobs[1]);
   assert.deepEqual(jobs[1].campEffect, {
-    before: { ...empty, protein:1, carbs:2, plants:1 },
-    after: { ...empty, protein:2, carbs:1 },
+    before: { ...empty, protein:1, carbs:1, plants:2 },
+    after: { ...empty, protein:2, carbs:1, plants:1 },
   });
   assert.deepEqual(jobs[2].campEffect, breakfastEffect);
   validateCaptureJobs(JSON.parse(JSON.stringify(jobs)));

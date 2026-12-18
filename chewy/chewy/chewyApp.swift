@@ -9,7 +9,7 @@ enum CampPage: Hashable {
 
 struct CampMoment {
     let id = UUID()
-    let metric: String
+    let direction: Direction
     let title: String
     let image: String
     let message: String
@@ -17,47 +17,51 @@ struct CampMoment {
 
 @Observable final class CampNavigation {
     var path: [CampPage] = []
-    var locatedMetric: String?
+    var located: Direction?
     var returnPath: [CampPage] = []
     var moment: CampMoment?
     func open(_ page: CampPage) {
-        locatedMetric = nil
+        located = nil
         moment = nil
         path.append(page)
     }
     func back() { if !path.isEmpty { path.removeLast() } }
     func camp() {
         path = []
-        locatedMetric = nil
+        located = nil
         moment = nil
     }
-    func camp(after record: CampRecord, session: CampSession, announce: Bool) {
+    func camp(after meal: Meal, session: CampSession, announce: Bool) {
         camp()
-        guard announce, record.ready, record.day == session.today, let meal = record.accepted else { return }
-        let stages = CampSession.stages(session.entries(record.day))
+        guard announce, meal.isReady, meal.day == session.today, let result = meal.accepted else { return }
+        let stages = session.save.stages(on: meal.day)
         let components = session.campComponents
         let change = components.filter {
-            record.before[$0.metric] != record.after[$0.metric] && record.after[$0.metric] == stages[$0.metric]
+            let after = result.after[$0.direction]
+            return result.before[$0.direction] != after && after == stages[$0.direction]
         }
-        let supplies = record.assessment?.supplies ?? [:]
-        let candidates = change.isEmpty ? components.filter { supplies[$0.metric] != nil } : change
-        guard let c = candidates.max(by: { (supplies[$0.metric]?.amount ?? 0) < (supplies[$1.metric]?.amount ?? 0) })
+        let shares = result.contribution.shares
+        let candidates = change.isEmpty ? components.filter { shares[$0.direction] != nil } : change
+        guard
+            let c = candidates.max(by: {
+                (shares[$0.direction]?.amount ?? 0) < (shares[$1.direction]?.amount ?? 0)
+            })
         else { return }
-        let before = record.before[c.metric] ?? 0
-        let after = record.after[c.metric] ?? 0
+        let before = result.before[c.direction] ?? 0
+        let after = result.after[c.direction] ?? 0
         let message =
-            after != stages[c.metric]
+            after != stages[c.direction]
             ? "Вклад блюда"
             : before == after ? "Та же стадия · " + c.states[after] : c.states[before] + " → " + c.states[after]
         moment = CampMoment(
-            metric: c.metric, title: c.name + " · " + meal.title, image: c.image(stages[c.metric] ?? 0),
+            direction: c.direction, title: c.name + " · " + result.title, image: c.image(stages[c.direction] ?? 0),
             message: message)
     }
-    func locate(_ metric: String) {
+    func locate(_ direction: Direction) {
         moment = nil
         returnPath = path
         path = []
-        locatedMetric = metric
+        located = direction
     }
 }
 
@@ -65,7 +69,7 @@ struct CampMoment {
 struct chewyApp: App {
     @Namespace private var mirrorTransition
     @Environment(\.accessibilityReduceMotion) private var reducedMotion
-    @State private var session = CampSession()
+    @State private var session = CampSession.launch()
     @State private var navigation = CampNavigation()
     @Environment(\.scenePhase) private var phase
     var body: some Scene {
@@ -76,7 +80,8 @@ struct chewyApp: App {
                         Group {
                             switch page {
                             case .journal(let day): CampJournal(archivedDay: day)
-                            case .capture: StoryCamera(onExit: navigation.back)
+                            case .capture:
+                                StoryCamera(continuing: session.save.draft, onExit: navigation.back)
                             case .record(let id): MealRecordView(id: id)
                             case .backpack: StoryBackpack()
                             case .mirror:
@@ -104,6 +109,14 @@ struct chewyApp: App {
                 guard phase == .active else { return }
                 while !Task.isCancelled {
                     session.refresh()
+                    try? await Task.sleep(for: .seconds(1))
+                }
+            }
+            // Apart from the clock: a slow upload must not stop it.
+            .task(id: phase) {
+                guard phase == .active else { return }
+                while !Task.isCancelled {
+                    await session.sync()
                     try? await Task.sleep(for: .seconds(1))
                 }
             }

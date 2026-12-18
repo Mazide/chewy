@@ -129,7 +129,6 @@ function MealContributions({ meal, effect, illustrated, previous, dayLabel, onLo
     if (!fill && !changed) continue;
     if (illustrated) {
       const ingredients = fill ? sources.filter(Boolean).join(', ') : '';
-      const berriesOnLeaves = firstDayGuide && !changed && effect?.after?.[metric] === 0 && metric === 'plants' && ingredients === 'ягоды';
       const destination = <><small>В лагере</small><b>{name}{onLocate && <i aria-hidden="true"> ›</i>}</b></>;
       const list = fill ? rows : recalculated;
       const stageStyle = changed ? (effect.after[metric] < effect.before[metric] ? ' meal-stage-recalculated' : ' meal-object-transition') : '';
@@ -142,7 +141,7 @@ function MealContributions({ meal, effect, illustrated, previous, dayLabel, onLo
         {changed ? <StageComparison component={component} before={effect.before[metric]} after={effect.after[metric]} />
           : fill > 0 && <div className="meal-steady-state">
             {before && after && <CampStageDrawing board={board} pose={poses[effect.after[metric]]} />}
-            <div><strong>{berriesOnLeaves ? 'Ягоды учтены' : 'Вклад учтён'}</strong>{before && after && <p className="meal-stage-steady">{berriesOnLeaves ? 'У ромашек пока листья.' : `Та же стадия · ${after.toLocaleLowerCase('ru')}`}</p>}</div>
+            <div><strong>Вклад учтён</strong>{before && after && <p className="meal-stage-steady">Та же стадия · {after.toLocaleLowerCase('ru')}</p>}</div>
           </div>}
       </li>);
       continue;

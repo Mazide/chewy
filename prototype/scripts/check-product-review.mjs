@@ -57,8 +57,8 @@ try {
   await capture(); await contributions(breakfast); await viewResult();
   const repeated = await read(); assert.equal(repeated.jobs.length, 2); assert.equal(repeated.rewardEvents.length, 2); assert.equal(repeated.creditedDays.length, 1);
   assert.ok(repeated.inventory.coins > first.inventory.coins);
-  assert.equal(await page.locator('.review-app [data-rive-asset="campfire"]').getAttribute('data-rive-stage'), '2');
-  assert.equal(await page.locator('.review-app [data-rive-asset="plants"]').getAttribute('data-rive-stage'), '1');
+  assert.equal(await page.locator('.review-app [data-rive-asset="campfire"]').getAttribute('data-rive-stage'), '1');
+  assert.equal(await page.locator('.review-app [data-rive-asset="plants"]').getAttribute('data-rive-stage'), '2');
   await button('Рюкзак').click(); await button('Магазин').click(); await beat();
   await button(`Купить · ${DEMO_GARDEN_COSTS.flowers} монет`).click(); await button(`Купить за ${DEMO_GARDEN_COSTS.flowers} монет`).click();
   await button('Примерить').click(); await button('Применить').click(); await button('В лагерь').click(); await beat();

@@ -136,7 +136,7 @@ try {
 
   await galleryMeal('Завтрак', 'Овсянка с ягодами');
   assert.match(await page.locator('[data-meal-contribution="carbs"]').innerText(), /овсян|злак/i);
-  assert.match(await page.locator('[data-meal-contribution="plants"]').innerText(), /ягод/i);
+  assert.match(await page.locator('[data-meal-contribution="plants"]').innerText(), /клубника, голубика/i);
   assert.equal(await page.locator('[data-meal-contribution="fats"]').count(), 0);
   await tap('В лагерь');
   await today();

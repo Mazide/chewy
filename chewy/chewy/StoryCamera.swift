@@ -6,29 +6,35 @@ private enum PhotoScreen { case lens, tray, gallery, correction }
 struct StoryCamera: View {
     @Environment(CampSession.self) private var session
     @Environment(CampNavigation.self) private var nav
-    var original: CampRecord?
+    /// The meal being corrected. Without it the camera writes a new entry.
+    var original: Meal?
     let onExit: () -> Void
     @State private var screen: PhotoScreen
-    @State private var draft: MealDraft
+    @State private var draft: MealInput
     @State private var galleryBack: PhotoScreen = .lens
     @State private var selected = 0
     @State private var choices: [String] = []
     @State private var replacing = false
+    /// Coins for the first photo, until the next one is added.
     @State private var receipt: Int?
-    @State private var created = Date()
-    @State private var entryDay = CampCalendar.key(.now)
-    @State private var showReceipt = false
-    @State private var entryID = UUID()
     @State private var details = false
     @State private var exiting = false
-    @State private var removed: (Int, String)?
-    init(original: CampRecord? = nil, onExit: @escaping () -> Void) {
+    @State private var removed: (Int, MealPhoto)?
+    init(original: Meal, onExit: @escaping () -> Void) {
         self.original = original
         self.onExit = onExit
-        _draft = State(initialValue: original?.submitted ?? MealDraft())
-        _screen = State(initialValue: original == nil ? .lens : .correction)
+        _draft = State(initialValue: original.input)
+        _screen = State(initialValue: .correction)
     }
-    private var photo: String { draft.photos.indices.contains(selected) ? draft.photos[selected] : draft.cover }
+    /// Continues the entry that was open when the app closed, if there is one.
+    init(continuing saved: MealDraft?, onExit: @escaping () -> Void) {
+        self.onExit = onExit
+        _draft = State(initialValue: saved?.input ?? MealInput())
+        _screen = State(initialValue: saved == nil ? .lens : .tray)
+    }
+    private var photo: String {
+        draft.photos.indices.contains(selected) ? draft.photos[selected].demoKey : draft.cover
+    }
     private var galleryOnly: Bool {
         #if DEBUG
             if ProcessInfo.processInfo.environment["CHEWY_STORY_CAMERA"] == "denied" { return true }
@@ -68,12 +74,14 @@ struct StoryCamera: View {
         .alert(original == nil ? "Выйти из записи?" : "Отменить изменения?", isPresented: $exiting) {
             if original == nil && !draft.photos.isEmpty { Button("Сохранить и разобрать", action: submit) }
             Button("Продолжить", role: .cancel) {}
-            Button("Выйти", role: .destructive, action: onExit)
+            Button("Выйти", role: .destructive, action: exit)
         } message: {
             Text(
                 original == nil
                     ? "Снимки этой записи ещё не отправлены на разбор." : "Прежний разбор останется в дневнике.")
         }
+        // A new entry survives closing the app with everything added so far.
+        .onChange(of: draft) { if original == nil { session.updateDraft(draft) } }
     }
 
     private var camera: some View {
@@ -86,7 +94,7 @@ struct StoryCamera: View {
                         : draft.photos.count > 1 ? "Фото \(selected+1) из \(draft.photos.count)" : "Перед отправкой"
                 ).font(.headline)
                 Spacer()
-                if let receipt, showReceipt, !shooting {
+                if let receipt, !shooting {
                     Text("+\(CampCalendar.coins(receipt))").font(.subheadline.bold()).foregroundStyle(Color.campGold)
                         .accessibilityLabel("+\(CampCalendar.coins(receipt)) за запись")
                 }
@@ -148,7 +156,7 @@ struct StoryCamera: View {
                                 Button {
                                     selected = index
                                 } label: {
-                                    PhotoPrint(key: draft.photos[index], size: 44)
+                                    PhotoPrint(key: draft.photos[index].demoKey, size: 44)
                                         .overlay(alignment: .bottomTrailing) {
                                             Text("\(index+1)").font(.caption2.bold()).foregroundStyle(Color.campInk)
                                                 .padding(2).background(Color.campGold)
@@ -257,6 +265,7 @@ struct StoryCamera: View {
                                     .overlay(Circle().stroke(.white)).padding(6)
                                 }
                         }.accessibilityLabel("Выбрать фото: \(dish.label)")
+                            .accessibilityAddTraits(choices.contains(dish.key) ? .isSelected : [])
                     }
                 }.padding(.horizontal, 15)
             }
@@ -307,22 +316,23 @@ struct StoryCamera: View {
     }
     private func attach(_ keys: [String]) {
         guard !keys.isEmpty else { return }
-        if original == nil && receipt == nil {
-            let date = Date.now
-            guard let amount = session.startEntry(at: date) else { return }
-            receipt = amount
-            created = date
-            entryDay = CampCalendar.key(date)
-            showReceipt = true
+        let added = keys.map { MealPhoto(id: UUID(), demoKey: $0) }
+        var next = draft
+        var position = next.photos.count
+        if replacing, next.photos.indices.contains(selected) {
+            position = selected
+            next.photos[position] = added[0]
         } else {
-            showReceipt = false
+            next.photos.append(contentsOf: added)
         }
-        if replacing, draft.photos.indices.contains(selected) {
-            draft.photos[selected] = keys[0]
+        if original == nil && session.save.draft == nil {
+            guard let coins = session.startDraft(next) else { return }
+            receipt = coins
         } else {
-            selected = draft.photos.count
-            draft.photos.append(contentsOf: keys)
+            receipt = nil
         }
+        draft = next
+        selected = position
         screen = .tray
         removed = nil
         replacing = false
@@ -334,11 +344,11 @@ struct StoryCamera: View {
         if draft.photos.isEmpty { screen = original == nil ? .lens : .correction }
     }
     private func submit() {
-        guard
-            session.submit(
-                id: original?.id ?? entryID, created: original?.created ?? created, day: original?.day ?? entryDay,
-                draft: draft, revision: original != nil)
-        else { return }
+        guard original.map({ session.revise($0.id, with: draft) }) ?? session.submitDraft(draft) else { return }
+        onExit()
+    }
+    private func exit() {
+        if original == nil { session.discardDraft() }
         onExit()
     }
     private func leave() {
@@ -350,7 +360,7 @@ struct StoryCamera: View {
             replacing = false
             screen = .tray
         } else if draft.photos.isEmpty && draft.notes.isEmpty {
-            onExit()
+            exit()
         } else {
             exiting = true
         }
@@ -372,22 +382,20 @@ private struct Finder: Shape {
     }
 }
 private struct PortionPicker: View {
-    @Binding var value: Int
+    @Binding var value: Portion
     var body: some View {
         VStack(alignment: .leading) {
             Text("Порция").bold()
             Picker("Порция", selection: $value) {
-                ForEach(Array(["Небольшая", "Обычная", "Большая"].enumerated()), id: \.offset) { index, name in
-                    Text(name).tag(index)
-                }
+                ForEach(Portion.allCases, id: \.self) { Text($0.name).tag($0) }
             }.pickerStyle(.segmented)
         }
     }
 }
 private struct MealDetails: View {
     @Environment(\.dismiss) private var dismiss
-    @State var draft: MealDraft
-    let done: (MealDraft) -> Void
+    @State var draft: MealInput
+    let done: (MealInput) -> Void
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack {

@@ -1,5 +1,17 @@
 // Authored examples for visual review, not nutrition inference or a validated score.
 import { randomDemoContribution } from './camp-meal-demo.js';
+import { DEMO_CONTRIBUTION } from './demo-config.js';
+import { mealContribution } from './meal-rules.js';
+
+const METRICS = { protein: 'protein', fiberRichCarbs: 'carbs', unsaturatedFats: 'fats', vegetablesFruit: 'plants' };
+const plant = label => ({ label, directions: ['vegetablesFruit'], certainty: 'clear' });
+const oil = { label: 'оливковое масло', directions: ['unsaturatedFats'], certainty: 'clear' };
+
+// The products seen in a dish, as [amount, 'names'] for every camp metric at the usual portion.
+const suppliesFrom = components => Object.fromEntries(Object.entries(mealContribution({ components }))
+  .map(([direction, { amount, sources }]) => [METRICS[direction], [amount, sources.join(', ')]]));
+const productsOf = ([, names]) => names.split(', ');
+
 const UNKNOWN = {
   tone: 'unknown', label: 'Нужны детали', short: 'Уточнить состав',
   reason: 'По этой записи пока нельзя уверенно оценить состав блюда.',
@@ -14,7 +26,9 @@ const EXAMPLES = {
     next: 'Осталось уточнить вид крупы: цельнозерновой вариант лучше подходит к ориентиру.',
     groups: { veg: 'present', protein: 'present', wholegrain: 'unknown' },
     qualities: ['Разные овощи', 'Бобовые'],
-    supplies: { protein: [28, 'нут'], carbs: [18, 'нут'], plants: [36, 'овощи'] },
+    components: [plant('брокколи'), plant('морковь'), plant('кабачок'),
+      { label: 'нут', directions: ['protein', 'fiberRichCarbs'], certainty: 'clear' },
+      { label: 'крупа', directions: ['fiberRichCarbs'], certainty: 'uncertain' }],
   },
   breakfast: {
     names: ['Овсянка с ягодами'], tone: 'consider', label: 'Можно дополнить', short: 'Злаки и ягоды',
@@ -22,7 +36,7 @@ const EXAMPLES = {
     next: 'Если это основной завтрак, можно добавить подходящий йогурт или орехи.',
     groups: { veg: 'present', protein: 'unknown', wholegrain: 'present' },
     qualities: ['Цельные злаки', 'Ягоды'],
-    supplies: { carbs: [36, 'овсянка'], plants: [16, 'ягоды'] },
+    components: [{ label: 'овсянка', directions: ['fiberRichCarbs'], certainty: 'clear' }, plant('клубника'), plant('голубика')],
   },
   chicken: {
     names: ['Курица с картофелем'], tone: 'consider', label: 'Можно дополнить овощами', short: 'Можно добавить овощи',
@@ -30,28 +44,30 @@ const EXAMPLES = {
     next: 'К этому блюду подойдут салат или тушёные овощи. Картофель не заменяет овощную часть ориентира.',
     groups: { veg: 'missing', protein: 'present', wholegrain: 'missing' },
     qualities: ['Белковая часть есть'], target: 'veg',
-    supplies: { protein: [34, 'курица'] },
+    components: [{ label: 'курица', directions: ['protein'], certainty: 'clear' }, { label: 'картофель', directions: [], certainty: 'clear' }],
   },
   apple: {
     names: ['Яблоко'], tone: 'good', label: 'Фрукт к сегодняшнему дню', short: 'Фрукт к дню',
     reason: 'Яблоко добавляет фрукт. Перекусу не обязательно повторять состав целого обеда.',
     next: 'Общий баланс посмотрим по остальным записям.',
     groups: { veg: 'present' }, qualities: ['Цельный фрукт'],
-    supplies: { carbs: [10, 'цельное яблоко'], plants: [15, 'яблоко'] },
+    components: [{ label: 'яблоко', directions: ['fiberRichCarbs', 'vegetablesFruit'], certainty: 'clear' }],
   },
 };
 
 function assessDemoMeal(meal) {
   const key = meal?.imageKey ?? (meal?.preset === 'oatmeal' ? 'breakfast' : meal?.preset);
-  const example = EXAMPLES[key];
+  if (!EXAMPLES[key]) return UNKNOWN;
+  const { components, ...words } = EXAMPLES[key];
+  const example = { ...words, supplies: suppliesFrom(components) };
   const notes = meal?.notes?.trim() ?? '';
   // An edited dish must not inherit an assessment merely because its photo stayed the same.
-  if (!example || !example.names.includes(meal?.name)) return UNKNOWN;
+  if (!example.names.includes(meal?.name)) return UNKNOWN;
   // Explicit authored clarification, not an ingredient parser or photo inference.
   const oilClarifications = ['с оливковым маслом', 'в салате было оливковое масло', 'заправил оливковым маслом', 'заправила оливковым маслом'];
   if (key === 'meal' && oilClarifications.includes(notes.toLocaleLowerCase('ru').replace(/[.!]$/, ''))) return {
     ...example, qualities: [...example.qualities, 'Оливковое масло'],
-    supplies: { ...example.supplies, fats: [30, 'оливковое масло'] },
+    supplies: suppliesFrom([...components, oil]),
   };
   if (notes && notes !== 'Соус отдельно') return UNKNOWN;
   return example;
@@ -99,7 +115,7 @@ export function mealAssessment(meal) {
 
 export function confirmedFoodSources(assessment) {
   const contributions = Object.values(assessment?.supplies ?? {});
-  return [...new Set(contributions.filter(([amount]) => amount > 0).map(([, source]) => source))];
+  return [...new Set(contributions.filter(([amount]) => amount > 0).flatMap(productsOf))];
 }
 
 export function validMealAssessment(value) {
@@ -130,8 +146,8 @@ export function nutritionSupplies(meals) {
     for (const { meal, assessment } of rows) {
       const contribution = assessment.supplies?.[key];
       if (!contribution) continue;
-      fill += contribution[0] * ([0.75, 1, 1.25][meal.portion] ?? 1);
-      sources.add(contribution[1]);
+      fill += contribution[0] * (DEMO_CONTRIBUTION.portions[meal.portion] ?? 1);
+      productsOf(contribution).forEach(product => sources.add(product));
     }
     return [key, { fill: Math.min(100, fill), sources: [...sources] }];
   }));

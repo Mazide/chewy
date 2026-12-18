@@ -5,11 +5,11 @@ struct CampJournal: View {
     @Environment(CampNavigation.self) private var nav
     let archivedDay: String?
     private var day: String { archivedDay ?? session.today }
-    @State private var expandedMetric: String?
+    @State private var expanded: Direction?
     private var history: Bool { archivedDay != nil }
     var body: some View {
-        let entries = session.entries(day)
-        let past = Set(session.save.days + session.save.records.map(\.day)).filter { $0 < day }.sorted(by: >)
+        let entries = session.save.meals(on: day)
+        let past = Set(session.save.days + session.save.meals.map(\.day)).filter { $0 < day }.sorted(by: >)
         ZStack {
             CampLandscape().ignoresSafeArea()
             Color.black.opacity(0.34).ignoresSafeArea()
@@ -43,8 +43,8 @@ struct CampJournal: View {
                         recordRows(entries)
                         if entries.contains(where: { $0.accepted != nil }) { supplies(entries) }
                         if !history && !past.isEmpty {
-                            let earlier = session.save.records.reversed().filter {
-                                $0.day < day && (!$0.ready || !$0.seen)
+                            let earlier = session.save.meals.reversed().filter {
+                                $0.day < day && (!$0.isReady || $0.isNew)
                             }
                             if !earlier.isEmpty {
                                 Text("За прошлые дни").campHeading(17)
@@ -65,23 +65,23 @@ struct CampJournal: View {
                 .padding(10)
         }.buttonStyle(.plain)
     }
-    private func recordRows(_ records: [CampRecord]) -> some View {
-        ForEach(records) { record in
+    private func recordRows(_ meals: [Meal]) -> some View {
+        ForEach(meals) { meal in
             Button {
-                nav.open(.record(record.id))
+                nav.open(.record(meal.id))
             } label: {
                 HStack(spacing: 11) {
-                    PhotoStack(photos: record.submitted.photos, size: 45)
+                    PhotoStack(photos: meal.input.photos, size: 45)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(record.meta).font(.caption)
-                        Text(record.submitted.title).campHeading(16)
-                        RecordStatus(record: record).foregroundStyle(Color.campPine)
-                        if record.ready,
+                        Text(meal.meta).font(.caption)
+                        Text(meal.title).campHeading(16)
+                        RecordStatus(meal: meal).foregroundStyle(Color.campPine)
+                        if meal.isReady, let result = meal.accepted,
                             let c = session.campComponents.first(where: {
-                                record.before[$0.metric] != record.after[$0.metric]
+                                result.before[$0.direction] != result.after[$0.direction]
                             })
                         {
-                            Text(c.name + " → " + c.states[record.after[c.metric] ?? 0].lowercased())
+                            Text(c.name + " → " + c.states[result.after[c.direction] ?? 0].lowercased())
                                 .font(.caption2).foregroundStyle(Color.campPine)
                         }
                     }
@@ -89,9 +89,9 @@ struct CampJournal: View {
                     Image(systemName: "chevron.right").font(.caption.bold())
                 }.padding(10).campPanel()
             }
-            if record.issue != nil && record.reply != .notFood {
-                CampButton(title: record.accepted == nil ? "Повторить разбор" : "Повторить уточнение") {
-                    session.retry(record.id)
+            if meal.canRetry {
+                CampButton(title: meal.accepted == nil ? "Повторить разбор" : "Повторить уточнение") {
+                    session.retry(meal.id)
                 }
             }
         }
@@ -99,49 +99,47 @@ struct CampJournal: View {
     private var addButton: some View {
         CampButton(title: "Добавить еду", primary: true, icon: "icon-camera") { nav.open(.capture) }
     }
-    private func supplies(_ entries: [CampRecord]) -> some View {
+    private func supplies(_ entries: [Meal]) -> some View {
         let design = StoryDesign.current
-        let stages = CampSession.stages(entries)
-        let sequence = ["protein", "carbs", "fats", "plants"].compactMap { metric in
-            design.components.first { $0.metric == metric }
+        let stages = session.save.stages(on: day)
+        let sequence = Direction.allCases.compactMap { direction in
+            design.components.first { $0.direction == direction }
         }
         return VStack(alignment: .leading, spacing: 11) {
             Divider()
             Text(history ? "Запасы за этот день" : "Запасы за сегодня").campHeading(18)
             LazyVGrid(columns: [.init(.flexible()), .init(.flexible())], spacing: 7) {
                 ForEach(sequence) { c in
-                    let sources = entries.compactMap { $0.assessment?.supplies?[c.metric]?.source }
+                    let sources = entries.flatMap { $0.accepted?.contribution.shares[c.direction]?.sources ?? [] }
                     Button {
-                        expandedMetric = expandedMetric == c.metric ? nil : c.metric
+                        expanded = expanded == c.direction ? nil : c.direction
                     } label: {
                         HStack(spacing: 6) {
-                            Art(c.image(stages[c.metric] ?? 0)).frame(width: 44, height: 44).saturation(
+                            Art(c.image(stages[c.direction] ?? 0)).frame(width: 44, height: 44).saturation(
                                 sources.isEmpty ? 0.2 : 1)
                             VStack(alignment: .leading) {
                                 Text(c.mapping).font(.caption.bold())
-                                Text(
-                                    sources.isEmpty
-                                        ? "Пока без вклада" : Array(Set(sources)).sorted().joined(separator: ", ")
-                                ).font(.caption2)
+                                Text(sources.isEmpty ? "Пока без вклада" : Set(sources).sorted().shortList)
+                                    .font(.caption2).multilineTextAlignment(.leading)
                             }
                             Spacer(minLength: 0)
-                        }.padding(8).frame(maxWidth: .infinity, minHeight: 60).campPanel(
-                            expandedMetric == c.metric ? Color.campSage : Color.campCard)
+                        }.padding(8).frame(maxWidth: .infinity, minHeight: 60, maxHeight: .infinity).campPanel(
+                            expanded == c.direction ? Color.campSage : Color.campCard)
                     }
                 }
             }
-            if let c = sequence.first(where: { $0.metric == expandedMetric }) {
+            if let c = sequence.first(where: { $0.direction == expanded }) {
                 VStack(alignment: .leading, spacing: 7) {
-                    Text("\(c.name) · \(c.states[stages[c.metric] ?? 0])").bold()
-                    let records = entries.filter { $0.assessment?.supplies?[c.metric] != nil }
-                    if records.isEmpty { Text("Пока без подтверждённого вклада.").font(.caption) }
-                    ForEach(records) { r in
+                    Text("\(c.name) · \(c.states[stages[c.direction] ?? 0])").bold()
+                    let meals = entries.filter { $0.accepted?.contribution.shares[c.direction] != nil }
+                    if meals.isEmpty { Text("Пока без подтверждённого вклада.").font(.caption) }
+                    ForEach(meals) { meal in
                         Button {
-                            nav.open(.record(r.id))
+                            nav.open(.record(meal.id))
                         } label: {
                             HStack {
-                                PhotoPrint(key: r.accepted?.cover ?? r.submitted.cover, size: 31)
-                                Text(r.accepted?.title ?? r.submitted.title)
+                                PhotoPrint(key: (meal.accepted?.input ?? meal.input).cover, size: 31)
+                                Text(meal.accepted?.title ?? meal.title)
                                 Spacer()
                                 Text("›")
                             }.padding(4)
@@ -149,13 +147,13 @@ struct CampJournal: View {
                     }
                 }.padding(12).campPanel()
             }
-            let assessments = entries.compactMap(\.assessment)
+            let assessments = entries.compactMap { $0.accepted?.assessment }
             let vegMissing =
-                entries.contains { $0.accepted?.cover == "chicken" }
+                entries.contains { $0.accepted?.input.cover == "chicken" }
                 && !assessments.contains { $0.qualities.contains("Разные овощи") }
             let unknown = assessments.contains { $0.tone == "unknown" }
             let varied = ["veg", "protein", "wholegrain"].allSatisfy { key in
-                assessments.contains { $0.groups?[key] == "present" }
+                assessments.contains { $0.groups[key] == "present" }
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text(
@@ -188,12 +186,13 @@ struct MealRecordView: View {
     @State private var deleting = false
     @State private var cancelling = false
     @State private var detail = false
-    private var record: CampRecord? { session.save.records.first { $0.id == id } }
+    private var record: Meal? { session.save.meals.first { $0.id == id } }
     var body: some View {
         Group {
             if let r = record {
-                let waiting = !r.ready && !previous
-                let meal = waiting ? r.submitted : r.accepted ?? r.submitted
+                let waiting = !r.isReady && !previous
+                let meal = waiting ? r.input : r.accepted?.input ?? r.input
+                let title = waiting ? r.title : r.accepted?.title ?? r.title
                 VStack(spacing: 8) {
                     PageHeader(title: previous ? "Прежний разбор" : "Разбор еды", backLabel: "Назад") {
                         if previous { previous = false } else { nav.back() }
@@ -208,7 +207,7 @@ struct MealRecordView: View {
                                 }.accessibilityLabel("Открыть снимок блюда")
                                 VStack(alignment: .leading, spacing: 5) {
                                     if waiting { Text(r.meta).font(.caption) }
-                                    Text(meal.title).campHeading(21)
+                                    Text(title).campHeading(21)
                                     if !waiting { Text("Запись в " + r.time).font(.caption) }
                                     if meal.photos.count > 1 {
                                         Button("Снимки · \(meal.photos.count)  ›") { album = true }.font(
@@ -237,7 +236,7 @@ struct MealRecordView: View {
                                 if r.accepted != nil { CampButton(title: "Открыть прежний разбор") { previous = true } }
                                 DisclosureGroup("Детали записи", isExpanded: $detail) {
                                     VStack(alignment: .leading, spacing: 12) {
-                                        Text("Порция · " + ["Небольшая", "Обычная", "Большая"][meal.portion])
+                                        Text("Порция · " + meal.portion.name)
                                         if !meal.notes.isEmpty { Text(meal.notes) }
                                         CampButton(title: r.accepted == nil ? "Отменить разбор" : "Отменить уточнение") {
                                             cancelling = true
@@ -245,8 +244,9 @@ struct MealRecordView: View {
                                     }.font(.subheadline).frame(maxWidth: .infinity, alignment: .leading)
                                         .padding(.vertical, 8)
                                 }
-                            } else if let assessment = r.assessment {
-                                if previous && !r.ready {
+                            } else if let result = r.accepted {
+                                let assessment = result.assessment
+                                if previous && !r.isReady {
                                     Text("Прежний разбор · готовится уточнение").font(.caption.bold())
                                 }
                                 VStack(alignment: .leading, spacing: 5) {
@@ -259,12 +259,13 @@ struct MealRecordView: View {
                                 Text("Вклад этого блюда").campHeading(20)
                                 VStack(spacing: 0) {
                                     let rows = session.campComponents.filter {
-                                        assessment.supplies?[$0.metric] != nil || r.before[$0.metric] != r.after[$0.metric]
+                                        result.contribution.shares[$0.direction] != nil
+                                            || result.before[$0.direction] != result.after[$0.direction]
                                     }
                                     ForEach(rows) { c in
-                                        let supply = assessment.supplies?[c.metric]
-                                        let before = r.before[c.metric] ?? 0
-                                        let after = r.after[c.metric] ?? 0
+                                        let share = result.contribution.shares[c.direction]
+                                        let before = result.before[c.direction] ?? 0
+                                        let after = result.after[c.direction] ?? 0
                                         HStack(spacing: 11) {
                                             Art(c.image(after)).frame(width: 50, height: 50)
                                             VStack(alignment: .leading, spacing: 2) {
@@ -277,14 +278,14 @@ struct MealRecordView: View {
                                                     Text(c.states[after]).bold()
                                                 }.font(.caption)
                                                 Text(
-                                                    supply.map { $0.source.capitalized + " · " + c.mapping.lowercased() }
+                                                    share.map { $0.sourceList + " · " + c.mapping.lowercased() }
                                                         ?? "Прежний вклад снят"
                                                 ).font(.caption2).foregroundStyle(Color.campInk.opacity(0.7))
                                             }
                                             Spacer(minLength: 0)
                                             if r.day == session.today {
                                                 Button {
-                                                    nav.locate(c.metric)
+                                                    nav.locate(c.direction)
                                                 } label: {
                                                     Image(systemName: "scope").font(.body.weight(.medium))
                                                         .frame(width: 44, height: 44)
@@ -305,13 +306,13 @@ struct MealRecordView: View {
                         }.padding(.horizontal, 16).padding(.vertical, 8)
                     }
                     HStack {
-                        if r.ready {
+                        if r.isReady {
                             CampButton(
-                                title: r.assessment?.tone == "unknown" ? "Уточнить состав" : "Уточнить",
+                                title: r.accepted?.assessment.tone == "unknown" ? "Уточнить состав" : "Уточнить",
                                 icon: "icon-notes"
                             ) { editing = true }
                         }
-                        if previous && !r.ready { CampButton(title: "К уточнению") { previous = false } }
+                        if previous && !r.isReady { CampButton(title: "К уточнению") { previous = false } }
                         let fromHistory = nav.path.dropLast().contains { page in
                             if case .journal(.some) = page { return true }
                             return false
@@ -324,7 +325,7 @@ struct MealRecordView: View {
                             }
                         }
                         if waiting && r.issue != nil {
-                            if r.reply == .notFood {
+                            if !r.canRetry {
                                 CampButton(title: "Уточнить запись", primary: true) { editing = true }
                             } else {
                                 CampButton(
@@ -334,7 +335,9 @@ struct MealRecordView: View {
                         }
                     }.padding(.horizontal, 14).padding(.bottom, 5)
                 }
-                .sheet(isPresented: $album) { MealAlbum(meal: meal).presentationDragIndicator(.visible) }
+                .sheet(isPresented: $album) {
+                    MealAlbum(title: title, photos: meal.photos.map(\.demoKey)).presentationDragIndicator(.visible)
+                }
                 .fullScreenCover(isPresented: $editing) {
                     StoryCamera(original: r) {
                         editing = false
@@ -342,15 +345,13 @@ struct MealRecordView: View {
                     }
                 }
                 .onAppear {
-                    announceChange = r.ready && !r.seen
+                    announceChange = r.isNew
                     session.markSeen(id)
                 }
-                .onChange(of: r.due) {
-                    if r.ready {
-                        previous = false
-                        announceChange = true
-                        session.markSeen(id)
-                    }
+                .onChange(of: r.accepted?.submission) {
+                    previous = false
+                    announceChange = true
+                    session.markSeen(id)
                 }
             }
         }.frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.campPaper.ignoresSafeArea()).buttonStyle(
@@ -358,41 +359,43 @@ struct MealRecordView: View {
         )
         .alert("Удалить запись?", isPresented: $deleting) {
             Button("Оставить", role: .cancel) {}
-            Button("Удалить", role: .destructive) { if session.remove(id, cancelling: false) { nav.back() } }
+            Button("Удалить", role: .destructive) { if session.delete(id) { nav.back() } }
         } message: {
             Text("Еда и её вклад будут убраны из дневника. Монеты останутся.")
         }
         .alert(record?.accepted == nil ? "Отменить разбор?" : "Отменить уточнение?", isPresented: $cancelling) {
             Button("Продолжить разбор", role: .cancel) {}
             Button("Отменить", role: .destructive) {
-                if session.remove(id, cancelling: true), record == nil { nav.back() }
+                session.cancelPending(id)
+                if record == nil { nav.back() }
             }
         }
     }
 }
 
 private struct MealAlbum: View {
-    let meal: MealDraft
+    let title: String
+    let photos: [String]
     @Environment(\.dismiss) private var dismiss
     @State private var index = 0
     var body: some View {
         VStack {
             HStack {
-                Text("Фото \(index+1) из \(meal.photos.count)").font(.headline)
+                Text("Фото \(index+1) из \(photos.count)").font(.headline)
                 Spacer()
                 BackChip(label: "К записи", close: true) { dismiss() }
             }.padding()
             TabView(selection: $index) {
-                ForEach(meal.photos.indices, id: \.self) { i in Art("dish-" + meal.photos[i]).padding(12).tag(i) }
+                ForEach(photos.indices, id: \.self) { i in Art("dish-" + photos[i]).padding(12).tag(i) }
             }.tabViewStyle(.page(indexDisplayMode: .never))
-            Text(meal.title).campHeading()
+            Text(title).campHeading()
             ScrollView(.horizontal) {
                 HStack {
-                    ForEach(meal.photos.indices, id: \.self) { i in
+                    ForEach(photos.indices, id: \.self) { i in
                         Button {
                             index = i
                         } label: {
-                            PhotoPrint(key: meal.photos[i], size: 44).padding(4).border(
+                            PhotoPrint(key: photos[i], size: 44).padding(4).border(
                                 i == index ? Color.campPine : .clear)
                         }.accessibilityLabel("Фото \(i+1)")
                     }

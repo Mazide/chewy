@@ -12,7 +12,7 @@ struct StoryPath: View {
             let w = g.size.width * 1.6
             let h = w * 9
             let chosen = selection ?? session.progress
-            let days = Set(session.save.days + session.save.records.map(\.day)).filter { day in
+            let days = Set(session.save.days + session.save.meals.map(\.day)).filter { day in
                 min(stops.count - 1, session.save.days.filter { $0 <= day }.count) == chosen
             }.sorted(by: >)
             ZStack {

@@ -1,0 +1,150 @@
+import Foundation
+
+nonisolated struct CampExploration: Codable, Equatable, Sendable {
+    var progress: [String: Int] = [:]
+    var dayPeaks: [String: Int] = [:]
+    var origins: [String: Int] = [:]
+    var found: [String] = []
+    var seen: [String] = []
+    var equipped: String?
+    static let routes = ["Тихий берег", "Сосновая тропа"]
+    static func item(_ route: String) -> (name: String, asset: String) {
+        route == routes[0] ? ("Панама у берега", "brook") : ("Походная шляпа", "pines")
+    }
+}
+
+/// Everything that survives a relaunch. `CampStore` writes it as one file, so a meal,
+/// its day and its coins can never separate.
+nonisolated struct CampSave: Codable, Equatable, Sendable {
+    static let currentVersion = 2
+
+    private(set) var version = currentVersion
+    var meals: [Meal] = []
+    var draft: MealDraft?
+    var rewards: [Reward] = []
+    var coins = 0
+    var multiplierTenths = GameConfig.baseMultiplier
+    /// Days with at least one first photo. Each moves the camp one stop further.
+    var days: [String] = []
+    var owned = ["garden-base"]
+    var garden = "garden-base"
+    var equipment: [String: String]?
+    var lighting: String?
+    var mirror = [
+        "Пол": "Мальчик", "Оттенок кожи": "Персиковый", "Причёска": "Короткие", "Рубашка": "Молочный", "Брюки": "Синий",
+    ]
+    var route: String?
+    var exploration: CampExploration?
+}
+
+/// The life of a meal: draft → request → accepted answer. Every step is one change of the camp.
+nonisolated extension CampSave {
+    func meals(on day: String) -> [Meal] {
+        meals.filter { $0.day == day }.sorted { $0.firstPhotoAt > $1.firstPhotoAt }
+    }
+    func contributions(on day: String) -> [Contribution] {
+        meals.filter { $0.day == day }.compactMap { $0.accepted?.contribution }
+    }
+    func stages(on day: String) -> Stages { MealRules.stages(contributions(on: day)) }
+
+    // MARK: Entry
+
+    /// The first photo fixes the day and brings the coins. Neither depends on the analysis.
+    mutating func startDraft(_ input: MealInput, at date: Date) -> Reward? {
+        guard draft == nil else { return nil }
+        let entry = MealDraft(
+            id: UUID(), firstPhotoAt: date, day: CampCalendar.key(date), timeZone: TimeZone.current.identifier,
+            input: input)
+        let reward = RewardRules.reward(for: entry.id, on: entry.day, days: days, multiplier: multiplierTenths)
+        if !days.contains(entry.day) {
+            days.append(entry.day)
+            multiplierTenths = reward.multiplierTenths
+        }
+        coins += reward.coins
+        rewards.append(reward)
+        draft = entry
+        return reward
+    }
+
+    mutating func submitDraft(_ input: MealInput, at date: Date) {
+        guard let entry = draft, !input.photos.isEmpty else { return }
+        meals.append(
+            Meal(
+                id: entry.id, firstPhotoAt: entry.firstPhotoAt, day: entry.day, timeZone: entry.timeZone,
+                pending: Submission(id: UUID(), input: input, createdAt: date)))
+        draft = nil
+    }
+
+    /// A correction. The accepted answer stays in the journal until a new one arrives.
+    mutating func revise(_ id: UUID, with input: MealInput, at date: Date) {
+        guard !input.photos.isEmpty, let i = meals.firstIndex(where: { $0.id == id }) else { return }
+        let failed = meals[i].pending.flatMap { $0.hasProblem ? $0.attempt : nil } ?? 0
+        meals[i].pending = Submission(id: UUID(), input: input, createdAt: date, attempt: failed + 1)
+    }
+
+    /// Repeats a request that stopped. One that was never delivered keeps its ID:
+    /// the server may have it even though the answer was lost.
+    mutating func retry(_ id: UUID, at date: Date) {
+        guard let i = meals.firstIndex(where: { $0.id == id }), let old = meals[i].pending else { return }
+        switch old.state {
+        case .waitingToSend:
+            meals[i].pending?.attempt += 1
+            meals[i].pending?.state = .waitingToSend(offline: false)
+        case .failed:
+            meals[i].pending = Submission(id: UUID(), input: old.input, createdAt: date, attempt: old.attempt + 1)
+        case .analyzing, .notFood: break
+        }
+    }
+
+    /// Drops the request. Without an accepted answer the meal goes too; its coins and day stay.
+    mutating func cancelPending(_ id: UUID) {
+        guard let i = meals.firstIndex(where: { $0.id == id }), meals[i].pending != nil else { return }
+        guard meals[i].accepted != nil else {
+            meals.remove(at: i)
+            return
+        }
+        meals[i].pending = nil
+        meals[i].accepted?.seen = true
+    }
+
+    mutating func removeMeal(_ id: UUID) { meals.removeAll { $0.id == id } }
+
+    mutating func markSeen(_ id: UUID) {
+        guard let i = meals.firstIndex(where: { $0.id == id }), meals[i].isReady else { return }
+        meals[i].accepted?.seen = true
+    }
+
+    // MARK: Analysis
+    // An event names the request it belongs to. If the person has corrected, cancelled or deleted
+    // the meal meanwhile, no meal waits for that request and the late event changes nothing.
+
+    mutating func markSent(_ request: UUID, job: String) {
+        guard let i = meals.firstIndex(where: { $0.pending?.id == request }) else { return }
+        meals[i].pending?.state = .analyzing(job: job)
+    }
+    mutating func markUndelivered(_ request: UUID) {
+        guard let i = meals.firstIndex(where: { $0.pending?.id == request }) else { return }
+        meals[i].pending?.state = .waitingToSend(offline: true)
+    }
+    mutating func markFailed(_ request: UUID, _ reason: Submission.Failure) {
+        guard let i = meals.firstIndex(where: { $0.pending?.id == request }) else { return }
+        meals[i].pending?.state = .failed(reason: reason)
+    }
+    /// Replaces the previous answer, so a correction never adds its contribution twice.
+    mutating func accept(_ evidence: Evidence, for request: UUID) {
+        guard let i = meals.firstIndex(where: { $0.pending?.id == request }), let input = meals[i].pending?.input
+        else { return }
+        guard evidence.outcome != .nonFood else {
+            meals[i].pending?.state = .notFood
+            return
+        }
+        let day = meals[i].day
+        let before = stages(on: day)
+        let contribution = MealRules.contribution(of: evidence, portion: input.portion)
+        let others = meals.filter { $0.day == day && $0.id != meals[i].id }.compactMap { $0.accepted?.contribution }
+        meals[i].accepted = AcceptedResult(
+            submission: request, input: input, evidence: evidence, contribution: contribution,
+            before: before, after: MealRules.stages(others + [contribution]))
+        meals[i].pending = nil
+    }
+}

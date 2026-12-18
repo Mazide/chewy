@@ -1,0 +1,116 @@
+import Foundation
+import Testing
+
+@testable import chewy
+
+struct CampStoreTests {
+    private let store: CampStore
+    private let legacy: URL
+    init() throws {
+        let folder = URL.temporaryDirectory.appending(path: "camp-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        legacy = folder.appending(path: "old.json")
+        store = CampStore(url: folder.appending(path: "new/camp.json"), legacyURL: legacy)
+    }
+
+    @Test func emptyWithoutFiles() throws {
+        #expect(try store.load() == CampSave())
+        #expect(!FileManager.default.fileExists(atPath: store.url.path))
+    }
+    @Test func everyStateSurvivesARelaunch() throws {
+        var camp = CampSave()
+        let ids = (0..<6).map { camp.add(photos("meal", "chicken"), at: moment(5, 9 + $0)) }
+        camp.accept(evidence(["нут"], .protein), for: camp.request(of: ids[0]))
+        camp.markSent(camp.request(of: ids[1]), job: "job/1")
+        camp.markUndelivered(camp.request(of: ids[2]))
+        camp.markFailed(camp.request(of: ids[3]), .timeout)
+        camp.accept(evidence(.nonFood, []), for: camp.request(of: ids[4]))
+        _ = camp.startDraft(photos("breakfast"), at: moment(6))
+        try store.write(camp)
+        #expect(try store.load() == camp)
+    }
+    @Test(arguments: ["", "{", "{\"version\": 2}", "{\"version\": 3, \"meals\": []}"])
+    func unreadableFileIsAnErrorAndStays(_ content: String) throws {
+        try store.write(CampSave())
+        try Data(content.utf8).write(to: store.url)
+        try fixture("LegacyCamp").write(to: legacy)
+        #expect(throws: (any Error).self) { try store.load() }
+        #expect(try Data(contentsOf: store.url) == Data(content.utf8))
+    }
+
+    // MARK: Version 1
+
+    @Test func oldCampMovesOnceAndStaysAsABackup() throws {
+        let original = try fixture("LegacyCamp")
+        try original.write(to: legacy)
+        var camp = try store.load()
+        #expect(try Data(contentsOf: legacy) == original)
+        camp.coins += 1
+        try store.write(camp)
+        #expect(try store.load() == camp, "the old file is not read again")
+    }
+    @Test func oldBrokenCampIsNotReplaced() throws {
+        try Data("{}".utf8).write(to: legacy)
+        #expect(throws: (any Error).self) { try store.load() }
+        #expect(!FileManager.default.fileExists(atPath: store.url.path))
+    }
+    @Test func oldCampKeepsProgressAndThings() throws {
+        try fixture("LegacyCamp").write(to: legacy)
+        let camp = try store.load()
+        #expect(camp.version == 2)
+        #expect(camp.coins == 37)
+        #expect(camp.multiplierTenths == 12)
+        #expect(camp.days == ["2026-12-14", "2026-12-15", "2026-12-17"])
+        #expect(camp.owned == ["garden-base", "flowers", "scenery-01-lake"])
+        #expect(camp.garden == "flowers")
+        #expect(camp.equipment == ["background": "scenery-01-lake", "starterHat": "hat-beanie"])
+        #expect(camp.lighting == "День")
+        #expect(camp.mirror["Причёска"] == "Короткие")
+        #expect(camp.route == "Тихий берег")
+        #expect(camp.exploration?.found == ["Тихий берег"])
+        #expect(camp.exploration?.progress == ["Тихий берег": 2000])
+    }
+    @Test func oldDaysLookTheSame() throws {
+        try fixture("LegacyCamp").write(to: legacy)
+        let camp = try store.load()
+        #expect(camp.meals.count == 11)
+        // The old build counted 28, 18 + 36 and 36 + 16 for these two meals. The new rules would open
+        // the last stage of the plants.
+        #expect(
+            camp.stages(on: "2026-12-17")
+                == [.protein: 1, .fiberRichCarbs: 1, .unsaturatedFats: 0, .vegetablesFruit: 1])
+        let lunch = try #require(camp.meals[3].accepted)
+        #expect(lunch.contribution.shares[.protein] == .init(amount: 28, sources: ["нут"]))
+        #expect(lunch.contribution.rulesVersion == 0)
+        #expect(lunch.after == [.protein: 1, .fiberRichCarbs: 0, .unsaturatedFats: 0, .vegetablesFruit: 1])
+        #expect(lunch.seen)
+        let large = try #require(camp.meals[0].accepted)
+        #expect(large.contribution.shares[.protein]?.amount == 35)
+        #expect(large.contribution.shares[.unsaturatedFats] == .init(amount: 37.5, sources: ["оливковое масло"]))
+        #expect(large.evidence.components.last?.source == .user)
+    }
+    @Test @MainActor func oldAnswersKeepTheirWords() throws {
+        try fixture("LegacyCamp").write(to: legacy)
+        let meals = try store.load().meals
+        #expect(
+            meals.prefix(5).map { $0.accepted?.assessment.label } == [
+                "Хорошо собрано", "Нужны детали", "Состав понятен частично", "Хорошо собрано", "Можно дополнить",
+            ])
+        #expect(
+            meals.prefix(5).map(\.title) == [
+                "Овощи с гарниром", "Каша с сиропом", "Овсянка с ягодами", "Овощи с гарниром", "Овсянка с ягодами",
+            ])
+    }
+    @Test func oldUnfinishedRequestsContinue() throws {
+        try fixture("LegacyCamp").write(to: legacy)
+        let meals = try store.load().meals
+        #expect(
+            meals.map { $0.pending?.state } == [
+                nil, nil, nil, nil, nil, .waitingToSend(offline: false), .waitingToSend(offline: false),
+                .waitingToSend(offline: true), .failed(reason: .error), .failed(reason: .timeout), .notFood,
+            ])
+        #expect(meals[5].accepted != nil)
+        #expect(meals[5].input.notes == "Соус отдельно")
+        #expect(meals.dropFirst(6).allSatisfy { $0.accepted == nil })
+    }
+}

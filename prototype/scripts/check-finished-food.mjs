@@ -141,7 +141,7 @@ async function run(viewport) {
     assert.equal(await oats.locator('.journal-meal-change').count(), 0);
     assert.equal(await oats.locator('.capture-notice-set img').count(), 2);
     await close(); await page.clock.fastForward(21000); await ready().waitFor();
-    assert.deepEqual(await stages(), { protein: 1, carbs: 1, fats: 0, plants: 0 });
+    assert.deepEqual(await stages(), { protein: 1, carbs: 1, fats: 0, plants: 1 });
     await reachable(ready());
     const openResult = ready().locator('.capture-notice-state');
     await reachable(openResult);
@@ -165,14 +165,14 @@ async function run(viewport) {
     assert.match(await cards().last().innerText(), /Курица с картофелем[\s\S]*Разбор просмотрен/);
     const breakfastChange = oats.locator('.journal-meal-change');
     assert.equal(await breakfastChange.getAttribute('data-changed-metric'), 'carbs');
-    assert.equal(await breakfastChange.innerText(), 'Костёр → первое пламя');
+    assert.match(await breakfastChange.innerText(), /^Костёр → первое пламя\s+ещё 1$/);
     assert.match(await breakfastChange.locator('img').getAttribute('src'), /02-kindling[.]svg/);
     assert.equal(await cards().last().locator('.journal-meal-change').innerText(), 'Палатка → поднят вход');
     const supplies = app.locator('.food-journal-page .nutrition-supply-button');
     assert.deepEqual(await supplies.evaluateAll(els => els.map(el => el.dataset.confirmed)), ['true', 'true', 'false', 'true']);
     assert.match(await supplies.nth(0).innerText(), /курица/i);
     assert.match(await supplies.nth(1).innerText(), /овсянка/i);
-    assert.match(await supplies.nth(3).innerText(), /ягоды/i);
+    assert.match(await supplies.nth(3).innerText(), /клубника, голубика/i);
     const scrollArea = await app.locator('.food-journal-scroll').boundingBox();
     const lastSupply = await supplies.last().boundingBox();
     assert.ok(lastSupply.y + lastSupply.height <= scrollArea.y + scrollArea.height + 1, 'all four daily sources visible for two meals');
@@ -206,7 +206,7 @@ async function run(viewport) {
     await close(); await openResult.click();
     await app.getByRole('heading', { name: 'Овсянка с ягодами' }).waitFor();
     assert.deepEqual(await rows(), ['carbs', 'plants']);
-    for (const [metric, ingredient, group, object] of [['carbs', 'овсянка', 'Углеводы', 'Костёр'], ['plants', 'ягоды', 'Овощи и фрукты', 'Ромашки']]) {
+    for (const [metric, ingredient, group, object] of [['carbs', 'овсянка', 'Углеводы', 'Костёр'], ['plants', 'клубника, голубика', 'Овощи и фрукты', 'Ромашки']]) {
       const row = app.locator('[data-meal-contribution="' + metric + '"]');
       const source = row.locator('.meal-ingredient');
       assert.equal((await source.locator('strong').innerText()).toLocaleLowerCase('ru'), ingredient);
@@ -218,12 +218,9 @@ async function run(viewport) {
         return document.elementFromPoint(box.left + 4, box.top + box.height / 2)?.closest('.meal-locate') != null;
       }), 'the ingredient and the camp object share the same touch target');
     }
-    assert.deepEqual(await transition.locator('figcaption').allTextContents(), ['БылоТлеющие угли', 'СталоПервое пламя']);
-    assert.deepEqual(await transition.locator('img').evaluateAll(images => images.map(image => new URL(image.src).pathname)), ['/camp-svg/campfire/01-embers.svg', '/camp-svg/campfire/02-kindling.svg']);
-    assert.equal(await app.locator('[data-meal-contribution="plants"] figure').count(), 0, 'unchanged stage has one illustration');
-    assert.match(await app.locator('.meal-stage-steady').innerText(), /Та же стадия · листья/);
-    await app.locator('[data-meal-contribution="plants"]').getByText('Вклад учтён', {exact:true}).waitFor();
-    assert.equal(await app.locator('[data-meal-contribution="carbs"] .meal-steady-state').count(), 0);
+    assert.deepEqual(await transition.locator('figcaption').allTextContents(), ['БылоТлеющие угли', 'СталоПервое пламя', 'БылоЛистья', 'СталоБутоны']);
+    assert.deepEqual(await transition.locator('img').evaluateAll(images => images.map(image => new URL(image.src).pathname)), ['/camp-svg/campfire/01-embers.svg', '/camp-svg/campfire/02-kindling.svg', '/camp-svg/daisies/01-leaves.svg', '/camp-svg/daisies/02-buds.svg']);
+    assert.equal(await app.locator('.meal-steady-state').count(), 0);
     assert.equal(await app.locator('.nutrition-supplies').count(), 0); await snap('oatmeal');
     const albumLink = button(app, 'Снимки · 2');
     await albumLink.click();
@@ -249,13 +246,13 @@ async function run(viewport) {
     assert.equal(await cover.evaluate(el => el === document.activeElement), true);
     await tap('В лагерь'); assert.equal(await ready().count(), 0);
     const echo = app.locator('.camp-meal-change');
-    assert.match(await echo.locator('.camp-change-context').innerText(), /Костёр[\s\S]*Овсянка с ягодами/);
-    assert.match(await echo.locator('.camp-change-stages').innerText(), /Тлеющие угли[\s\S]*→[\s\S]*Первое пламя/);
-    assert.match(await echo.locator('img').getAttribute('src'), /02-kindling[.]svg/);
+    assert.match(await echo.locator('.camp-change-context').innerText(), /Ромашки[\s\S]*Овсянка с ягодами/);
+    assert.match(await echo.locator('.camp-change-stages').innerText(), /Листья[\s\S]*→[\s\S]*Бутоны/);
+    assert.match(await echo.locator('img').getAttribute('src'), /02-buds[.]svg/);
     assert.ok(!overlaps(await echo.boundingBox(), await app.locator('.food-journal-summary').boundingBox()));
     await snap('camp-return');
     await page.clock.fastForward(4500); assert.equal(await echo.count(), 0, 'camp explanation expires');
-    assert.equal(await app.locator('[data-camp-component="carbs"] > :first-child').evaluate(el => getComputedStyle(el).filter), 'none');
+    assert.equal(await app.locator('[data-camp-component="plants"] > :first-child').evaluate(el => getComputedStyle(el).filter), 'none');
     await journal(); await oats.getByRole('button').click(); await tap('Вернуться в дневник');
     assert.equal(await cards().count(), 2); await close();
     assert.deepEqual((await read()).rewardEvents, submitted.rewardEvents);
@@ -263,7 +260,7 @@ async function run(viewport) {
     assert.equal(await button(app, 'Показать в лагере · Палатка').count(), 0);
     const daisies = button(app, 'Показать в лагере · Ромашки'); await reachable(daisies); await daisies.click();
     const location = app.locator('.camp-location-label');
-    await location.getByText('Листья', { exact: true }).waitFor();
+    await location.getByText('Бутоны', { exact: true }).waitFor();
     assert.equal(await location.evaluate(el => el === document.activeElement), true);
     const marked = await app.locator('[data-camp-component="plants"]').boundingBox();
     const ring = app.locator('.camp-object-ring'); const ellipse = await ring.boundingBox();
@@ -364,6 +361,7 @@ async function run(viewport) {
     await button(app, 'Добавить еду').waitFor(); await page.clock.fastForward(21000);
     await ready().click(); assert.match(await app.locator('.meal-stage-steady').innerText(), /Та же стадия · собрана/);
     await app.locator('[data-meal-contribution="protein"]').getByText('Вклад учтён', {exact:true}).waitFor();
+    assert.equal(await app.locator('[data-meal-contribution="protein"] figure').count(), 0, 'unchanged stage has one illustration');
     await snap('meal-steady');
     await tap('В лагерь'); assert.match(await echo.locator('.camp-change-context').innerText(), /Палатка[\s\S]*Курица с картофелем/);
     const unchanged = await echo.locator('.camp-change-stages').innerText();

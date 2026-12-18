@@ -10,7 +10,7 @@ iOS-тамагочи про еду: юзер фоткает приём пищи,
 - Нативный вход воспроизводит историю «Чуви → Готовый дизайн» (`chewy--app`). SwiftUI показывает исходный арт, Rive управляет предметами лагеря. Камера, галерея и ответы берут примеры этой истории. Для запуска ключ не нужен.
 - В Debug для примерки других исходов в схеме Xcode можно задать `CHEWY_STORY_CAMERA=denied` или `CHEWY_STORY_OUTCOME=offline|error|timeout|notFood|uncertain`. Для проверки находки выбрать маршрут и при следующем запуске передать `CHEWY_STORY_ACTIVITY_TOTAL=2000` (накопленные демошаги за день).
 - В Debug для сравнения теней можно задать освещение через `CHEWY_STORY_WEATHER=clear|cloudy|rain`.
-- UI-тесты схемы `chewy` используют отдельные сохраняемые сессии.
+- UI-тесты схемы `chewy` используют отдельные сохраняемые сессии. Unit-тесты логики — таргет `chewyTests`: `xcodebuild test -project chewy/chewy.xcodeproj -scheme chewy -only-testing:chewyTests -destination 'platform=iOS Simulator,name=iPhone 17'`.
 - Storybook: `cd prototype && npm run dev`; тесты `npm test`, сборка `npm run build`. Телефон — `npm run mobile -- --sudo` (HTTPS через Tailscale), см. `prototype/README.md`.
 - Сервер анализа: `python3 -m server.app`; тесты `python3 -m unittest discover -s server -t .`.
 
@@ -20,6 +20,7 @@ iOS-тамагочи про еду: юзер фоткает приём пищи,
 |---|---|
 | [docs/STATUS.md](docs/STATUS.md) | Что сделано и работает сейчас |
 | [docs/DESIGN.md](docs/DESIGN.md) | Правила продукта |
+| [docs/APP_LOGIC.md](docs/APP_LOGIC.md) | Логика iOS: данные, хранение, анализ, правила, порядок работы |
 | [docs/USER_FLOW.md](docs/USER_FLOW.md) | Переходы, сохранение, проверенные сценарии |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Почему принято решение, одной строкой |
 | [docs/VALIDATION.md](docs/VALIDATION.md) | Метрики и пороги беты, заморожены |
@@ -43,6 +44,7 @@ iOS-тамагочи про еду: юзер фоткает приём пищи,
 ## Правила работы
 
 - Доки на русском, код и коммиты на английском.
-- Тюнинг-цифры живут в коде (`GameConfig.swift`, когда появится; сейчас — `StorySession.swift` и `prototype/src/core/demo-config.js`). В доках на них только ссылаться, не дублировать.
+- Тюнинг-цифры живут в коде (`chewy/chewy/Logic/GameConfig.swift` и `prototype/src/core/demo-config.js`). В доках на них только ссылаться, не дублировать.
+- Вклад еды считается одинаково в iOS и Storybook: правило меняется сразу в обоих, вместе с общими примерами `chewy/chewyTests/MealRuleCases.json`.
 - Коммиты/пуши — только по явной команде.
 - Новые механики, финальные реплики и арт согласуются с владельцем.
