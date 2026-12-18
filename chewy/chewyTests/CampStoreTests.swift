@@ -29,7 +29,7 @@ struct CampStoreTests {
         try store.write(camp)
         #expect(try store.load() == camp)
     }
-    @Test(arguments: ["", "{", "{\"version\": 2}", "{\"version\": 4, \"meals\": []}"])
+    @Test(arguments: ["", "{", "{\"version\": 2}", "{\"version\": \(CampSave.currentVersion + 1), \"meals\": []}"])
     func unreadableFileIsAnErrorAndStays(_ content: String) throws {
         try store.write(CampSave())
         try Data(content.utf8).write(to: store.url)
@@ -54,6 +54,33 @@ struct CampStoreTests {
         let written = try String(decoding: Data(contentsOf: store.url), as: UTF8.self)
         #expect(written.contains("\"version\":\(CampSave.currentVersion)"))
         #expect(!written.contains("\"version\":2"))
+    }
+    @Test func campOfVersionThreeGainsNothingToTakeBack() throws {
+        var camp = CampSave()
+        _ = camp.add(photos("meal"), at: moment(5))
+        try store.write(camp)
+        let current = try String(decoding: Data(contentsOf: store.url), as: UTF8.self)
+        #expect(!current.contains("withdrawals"), "an empty list is not written")
+        try Data(current.replacingOccurrences(of: "\"version\":\(CampSave.currentVersion)", with: "\"version\":3").utf8)
+            .write(to: store.url)
+        #expect(try store.load() == camp)
+    }
+    @Test func whatWasTakenBackSurvivesARelaunch() throws {
+        var camp = CampSave()
+        let accepted = camp.add(photos("meal"), at: moment(5)), deleted = camp.add(photos("chicken"), at: moment(5))
+        camp.accept(evidence(["нут"], .protein), for: camp.request(of: accepted))
+        camp.revise(accepted, with: photos("breakfast"), at: moment(5, 13))
+        camp.markSent(camp.request(of: accepted), job: "job-7")
+        camp.cancelPending(accepted)
+        camp.removeMeal(deleted)
+        camp.removeMeal(deleted)
+        #expect(camp.withdrawals == [.cancel(job: "job-7"), .forget(meal: deleted)])
+        try store.write(camp)
+        var loaded = try store.load()
+        #expect(loaded == camp)
+        loaded.markTold(.cancel(job: "job-7"))
+        loaded.markTold(.forget(meal: deleted))
+        #expect(loaded.withdrawals == nil)
     }
     @Test func ownPhotosAreNamedByEveryPartOfAMeal() {
         var camp = CampSave()

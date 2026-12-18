@@ -6,13 +6,24 @@ nonisolated enum AnalysisReply: Equatable, Sendable {
     case failed(Submission.Failure)
 }
 
+/// The analysis has the request and will never take it. Sending the same again changes nothing.
+nonisolated struct AnalysisRejected: Error, Equatable, Sendable {
+    let code: String
+}
+
 /// Where meals are analysed. The session does not know whether a demo or a server answers.
 nonisolated protocol MealAnalyzer: Sendable {
     /// Starts an analysis and returns its job. The same request always gets the same job.
-    /// Throwing means that the request was not delivered; the session sends it again later.
+    /// `AnalysisRejected` means that the request is refused for good. Any other error means
+    /// that it was not delivered; the session sends it again later.
     func send(_ request: Submission, for meal: Meal) async throws -> String
     /// Throwing means that the job could not be reached now; it keeps its state.
     func reply(to request: Submission, job: String) async throws -> AnalysisReply
+    /// Stops a job nobody waits for any more.
+    /// Throwing means that the analysis was not told; the session tells it again later.
+    func cancel(job: String) async throws
+    /// Removes a meal with its photos and answers from the analysis. Throwing as for `cancel`.
+    func forget(meal: UUID) async throws
 }
 
 nonisolated enum DemoReply: String, Codable, Sendable { case success, uncertain, offline, error, timeout, notFood }
@@ -43,6 +54,10 @@ nonisolated struct DemoAnalyzer: MealAnalyzer {
         case .error, .offline: return .failed(.error)
         }
     }
+
+    // The demo keeps nothing, so there is nothing to stop or to remove.
+    func cancel(job: String) async throws {}
+    func forget(meal: UUID) async throws {}
 
     /// Only an unchanged dish keeps the products of its example photo.
     /// The demo sees nothing on the person's own photos.

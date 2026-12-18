@@ -13,6 +13,8 @@ import Observation
     private let analyzer: any MealAnalyzer
     private var canWrite = true
     private var syncing = false
+    /// What the analysis refused to take back since this launch.
+    private var refused: Set<Withdrawal> = []
     /// Photos the camera has stored but the camp does not name yet.
     private var arriving: Set<UUID> = []
 
@@ -132,7 +134,10 @@ import Observation
             case .waitingToSend:
                 do {
                     let job = try await analyzer.send(request, for: meal)
-                    change { $0.markSent(request.id, job: job) }
+                    change { $0.markDelivered(request.id, of: id, job: job) }
+                } catch is AnalysisRejected {
+                    // The analysis has the request and will not take it. Only the person can change it.
+                    change { $0.markFailed(request.id, .error) }
                 } catch {
                     // Leaving the app stops a request too, but says nothing about the network.
                     guard !Task.isCancelled else { return }
@@ -146,6 +151,24 @@ import Observation
                 }
             case .failed, .notFood: break
             }
+        }
+        // What the person took back is told last: a request that has just left may be among it.
+        for note in save.withdrawals ?? [] where !refused.contains(note) {
+            do {
+                switch note {
+                case .cancel(let job): try await analyzer.cancel(job: job)
+                case .forget(let meal): try await analyzer.forget(meal: meal)
+                }
+            } catch is AnalysisRejected {
+                // The analysis answered and did not do it. Asking every second changes nothing:
+                // the note stays in the camp and is told again after the next launch.
+                refused.insert(note)
+                continue
+            } catch {
+                // Not reached. Everything left stays in the camp until the next time.
+                return
+            }
+            change { $0.markTold(note) }
         }
     }
 
@@ -202,6 +225,16 @@ import Observation
         #endif
     }
 
+    /// A Debug scheme can ask the local analysis server instead of the demo:
+    /// `CHEWY_ANALYSIS_SERVER=http://127.0.0.1:8787`, with `python3 -m server.app` running.
+    private static var server: URL? {
+        #if DEBUG
+            return ProcessInfo.processInfo.environment["CHEWY_ANALYSIS_SERVER"].flatMap { URL(string: $0) }
+        #else
+            return nil
+        #endif
+    }
+
     /// The session of the running app. Xcode can present the alternative Storybook examples
     /// through the environment without adding controls to the app.
     static func launch() -> CampSession {
@@ -220,7 +253,10 @@ import Observation
             }
             analyzer.firstReply = env["CHEWY_STORY_OUTCOME"].flatMap(DemoReply.init) ?? .success
         #endif
-        let session = CampSession(store: store, analyzer: analyzer, examples: usesExamples)
+        let photos = store.photos
+        var answers: any MealAnalyzer = analyzer
+        if let server { answers = ServerAnalyzer(base: server, file: { photos.file(of: $0) }) }
+        let session = CampSession(store: store, analyzer: answers, examples: usesExamples)
         #if DEBUG
             // Storybook supplies sample activity from its inspector; the native review
             // accepts the same cumulative daily sample from the Xcode scheme.

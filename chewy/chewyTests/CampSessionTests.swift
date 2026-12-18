@@ -7,6 +7,10 @@ private final class FakeAnalyzer: MealAnalyzer {
     @MainActor var online = true
     @MainActor var reply = AnalysisReply.working
     @MainActor private(set) var sent: [UUID] = []
+    /// The analysis refuses every request with this code.
+    @MainActor var refusal: String?
+    @MainActor private(set) var cancelled: [String] = []
+    @MainActor private(set) var forgotten: [UUID] = []
     /// What the person does while the request is on its way.
     @MainActor var meanwhile: () -> Void = {}
 
@@ -15,7 +19,24 @@ private final class FakeAnalyzer: MealAnalyzer {
         await Task.yield()
         meanwhile()
         guard online else { throw URLError(.notConnectedToInternet) }
+        if let refusal { throw AnalysisRejected(code: refusal) }
         return "job-\(sent.count)"
+    }
+    /// How many times the analysis was asked to take something back, answered or not.
+    @MainActor private(set) var asked = 0
+    @MainActor func cancel(job: String) async throws {
+        try await takeBack()
+        cancelled.append(job)
+    }
+    @MainActor func forget(meal: UUID) async throws {
+        try await takeBack()
+        forgotten.append(meal)
+    }
+    @MainActor private func takeBack() async throws {
+        await Task.yield()
+        asked += 1
+        guard online else { throw URLError(.notConnectedToInternet) }
+        if let refusal { throw AnalysisRejected(code: refusal) }
     }
     @MainActor func reply(to request: Submission, job: String) async throws -> AnalysisReply {
         await Task.yield()
@@ -106,6 +127,112 @@ private final class FakeAnalyzer: MealAnalyzer {
         await session.sync()
         #expect(session.save.meal(id)?.accepted?.input.photos.first?.demoKey == "chicken")
     }
+    @Test func refusedRequestWaitsForThePerson() async {
+        analyzer.refusal = "photo_too_large"
+        let id = addMeal()
+        for _ in 0..<3 { await session.sync() }
+        #expect(session.save.meal(id)?.pending?.state == .failed(reason: .error))
+        #expect(analyzer.sent.count == 1, "the same request is not sent again")
+        analyzer.refusal = nil
+        session.retry(id)
+        await session.sync()
+        #expect(session.save.meal(id)?.pending?.state == .analyzing(job: "job-2"))
+    }
+
+    // MARK: Taking back
+
+    /// A meal with an accepted answer and a correction that is being analysed.
+    private func correctedMeal() async -> UUID {
+        let id = addMeal()
+        analyzer.reply = answer
+        await session.sync()
+        await session.sync()
+        #expect(session.save.meal(id)?.isReady == true)
+        analyzer.reply = .working
+        #expect(session.revise(id, with: photos("chicken")))
+        return id
+    }
+    @Test func deletedMealIsForgottenByTheAnalysisEvenAfterTimeOffline() async {
+        let id = addMeal()
+        await session.sync()
+        analyzer.online = false
+        #expect(session.delete(id))
+        await session.sync()
+        #expect(analyzer.forgotten.isEmpty)
+        #expect(session.save.withdrawals == [.forget(meal: id)])
+
+        // The app is closed and opened again with a network.
+        analyzer.online = true
+        let reopened = CampSession(store: store, analyzer: analyzer)
+        #expect(reopened.save.withdrawals == [.forget(meal: id)])
+        await reopened.sync()
+        await reopened.sync()
+        #expect(analyzer.forgotten == [id], "told once")
+        #expect(reopened.save.withdrawals == nil)
+        #expect(try! store.load() == reopened.save)
+    }
+    @Test func cancelledCorrectionStopsItsJobAndKeepsTheAnswer() async {
+        let id = await correctedMeal()
+        await session.sync()
+        #expect(session.save.meal(id)?.pending?.state == .analyzing(job: "job-2"))
+        session.cancelPending(id)
+        await session.sync()
+        #expect(analyzer.cancelled == ["job-2"])
+        #expect(analyzer.forgotten.isEmpty)
+        #expect(session.save.withdrawals == nil)
+        #expect(session.save.meal(id)?.isReady == true)
+    }
+    @Test func correctionTakenBackOnItsWayIsStoppedWhenItArrives() async {
+        let id = await correctedMeal()
+        analyzer.meanwhile = { [session, analyzer] in
+            analyzer.meanwhile = {}
+            session.cancelPending(id)
+        }
+        await session.sync()
+        #expect(analyzer.sent.count == 2)
+        #expect(analyzer.cancelled == ["job-2"], "nobody waits for the job that has just been created")
+        #expect(session.save.meal(id)?.isReady == true)
+        #expect(session.save.withdrawals == nil)
+    }
+    @Test func cancellingTheFirstRequestForgetsTheWholeMeal() async {
+        let id = addMeal()
+        await session.sync()
+        session.cancelPending(id)
+        await session.sync()
+        #expect(analyzer.forgotten == [id])
+        #expect(analyzer.cancelled.isEmpty)
+        #expect(session.save.meals.isEmpty)
+    }
+    @Test func refusedTakingBackIsNotRepeatedEverySecond() async {
+        let first = addMeal(), second = addMeal("chicken")
+        await session.sync()
+        analyzer.refusal = "invalid_host"
+        #expect(session.delete(first))
+        for _ in 0..<5 { await session.sync() }
+        #expect(analyzer.asked == 1, "asked once, not with every pass")
+        #expect(session.save.withdrawals == [.forget(meal: first)], "and still not forgotten")
+
+        // Another note is not held back by the refused one.
+        analyzer.refusal = nil
+        #expect(session.delete(second))
+        await session.sync()
+        #expect(analyzer.forgotten == [second])
+        #expect(session.save.withdrawals == [.forget(meal: first)])
+
+        // After the next launch the analysis is asked again.
+        let reopened = CampSession(store: store, analyzer: analyzer)
+        await reopened.sync()
+        #expect(analyzer.forgotten == [second, first])
+        #expect(reopened.save.withdrawals == nil)
+    }
+    @Test func nothingIsTakenBackForADraft() async {
+        #expect(session.startDraft(photos("meal")) != nil)
+        session.discardDraft()
+        await session.sync()
+        #expect(session.save.withdrawals == nil)
+        #expect(analyzer.forgotten.isEmpty)
+    }
+
     @Test func mealDeletedBeforeItsTurnIsNotSent() async {
         _ = addMeal()
         let second = addMeal("chicken")

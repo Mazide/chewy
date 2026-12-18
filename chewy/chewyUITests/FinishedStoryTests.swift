@@ -473,6 +473,49 @@ final class FinishedStoryTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Пока нет записей"].waitForExistence(timeout: 6))
     }
 
+    /// The app asks a running `server/` with the mock provider instead of the demo. Skipped without its address:
+    /// `TEST_RUNNER_CHEWY_ANALYSIS_SERVER=http://127.0.0.1:8787 xcodebuild test …`
+    @MainActor func testOwnPhotoIsAnalysedByTheLocalServer() throws {
+        guard let server = ProcessInfo.processInfo.environment["CHEWY_ANALYSIS_SERVER"] else {
+            throw XCTSkip("The address of the analysis server is not given.")
+        }
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchEnvironment = [
+            "CHEWY_TEST_SESSION": UUID().uuidString, "CHEWY_STORY_PHOTOS": "own", "CHEWY_STORY_PICK": "chicken",
+            "CHEWY_ANALYSIS_SERVER": server,
+        ]
+        app.launch()
+        func tap(_ label: String) {
+            let button = app.buttons[label].firstMatch
+            XCTAssertTrue(button.waitForExistence(timeout: 6), label)
+            button.tap()
+        }
+        tap("Добавить еду")
+        tap("Выбрать из галереи")
+        XCTAssertTrue(app.staticTexts["+11 монет за запись"].waitForExistence(timeout: 8))
+        tap("Сохранить и разобрать  →")
+        // The server keeps the job, so the answer finds the meal after the app was closed.
+        app.terminate()
+        app.launch()
+        let ready = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Готово · нужны детали"))
+            .firstMatch
+        XCTAssertTrue(ready.waitForExistence(timeout: 15))
+        ready.tap()
+        XCTAssertTrue(app.staticTexts["Нужны детали"].waitForExistence(timeout: 6))
+        // The words of the server's mock, not of the demo.
+        let unknown = app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", "mock не распознаёт"))
+        XCTAssertTrue(unknown.firstMatch.exists)
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = "Answer of the local server"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        tap("Удалить запись")
+        tap("Удалить")
+        tap("Открыть дневник еды за сегодня")
+        XCTAssertTrue(app.staticTexts["Пока нет записей"].waitForExistence(timeout: 6))
+    }
+
     @MainActor func testPhotosSurviveClosingBeforeSending() {
         continueAfterFailure = false
         let app = XCUIApplication()

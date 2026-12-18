@@ -78,6 +78,14 @@ nonisolated struct Meal: Codable, Equatable, Identifiable, Sendable {
     var isNew: Bool { isReady && accepted?.seen == false }
 }
 
+/// Something the person took back while the analysis may still hold it.
+nonisolated enum Withdrawal: Codable, Hashable, Sendable {
+    /// A request nobody waits for any more.
+    case cancel(job: String)
+    /// A deleted meal. Its photos and answers go from the analysis too.
+    case forget(meal: UUID)
+}
+
 /// Photos that are not sent yet. The entry, its day and its coins already exist.
 nonisolated struct MealDraft: Codable, Equatable, Identifiable, Sendable {
     let id: UUID

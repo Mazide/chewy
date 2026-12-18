@@ -17,7 +17,8 @@ nonisolated struct CampExploration: Codable, Equatable, Sendable {
 /// its day and its coins can never separate.
 nonisolated struct CampSave: Codable, Equatable, Sendable {
     /// 3: a meal may have the person's own photos.
-    static let currentVersion = 3
+    /// 4: what the person took back waits until the analysis has been told.
+    static let currentVersion = 4
 
     private(set) var version = currentVersion
     var meals: [Meal] = []
@@ -36,6 +37,9 @@ nonisolated struct CampSave: Codable, Equatable, Sendable {
     ]
     var route: String?
     var exploration: CampExploration?
+    /// Cancelled requests and deleted meals the analysis has not been told about yet.
+    /// They wait here through closing the app and a lost connection.
+    private(set) var withdrawals: [Withdrawal]?
 
     /// A camp read from an older file is written in the current format from now on.
     var inCurrentFormat: CampSave {
@@ -112,16 +116,28 @@ nonisolated extension CampSave {
 
     /// Drops the request. Without an accepted answer the meal goes too; its coins and day stay.
     mutating func cancelPending(_ id: UUID) {
-        guard let i = meals.firstIndex(where: { $0.id == id }), meals[i].pending != nil else { return }
-        guard meals[i].accepted != nil else {
-            meals.remove(at: i)
-            return
-        }
+        guard let i = meals.firstIndex(where: { $0.id == id }), let request = meals[i].pending else { return }
+        guard meals[i].accepted != nil else { return removeMeal(id) }
+        if case .analyzing(let job) = request.state { withdraw(.cancel(job: job)) }
         meals[i].pending = nil
         meals[i].accepted?.seen = true
     }
 
-    mutating func removeMeal(_ id: UUID) { meals.removeAll { $0.id == id } }
+    /// The analysis may hold the meal even before any answer: a request can be on its way.
+    mutating func removeMeal(_ id: UUID) {
+        guard meals.contains(where: { $0.id == id }) else { return }
+        meals.removeAll { $0.id == id }
+        withdraw(.forget(meal: id))
+    }
+
+    private mutating func withdraw(_ note: Withdrawal) {
+        if withdrawals?.contains(note) != true { withdrawals = (withdrawals ?? []) + [note] }
+    }
+    /// The analysis knows now.
+    mutating func markTold(_ note: Withdrawal) {
+        withdrawals?.removeAll { $0 == note }
+        if withdrawals?.isEmpty == true { withdrawals = nil }
+    }
 
     mutating func markSeen(_ id: UUID) {
         guard let i = meals.firstIndex(where: { $0.id == id }), meals[i].isReady else { return }
@@ -135,6 +151,16 @@ nonisolated extension CampSave {
     mutating func markSent(_ request: UUID, job: String) {
         guard let i = meals.firstIndex(where: { $0.pending?.id == request }) else { return }
         meals[i].pending?.state = .analyzing(job: job)
+    }
+    /// The request reached the analysis. If the person has corrected or cancelled it meanwhile,
+    /// nobody waits for this job, so the analysis is asked to stop it.
+    /// A deleted meal is forgotten as a whole, with this job.
+    mutating func markDelivered(_ request: UUID, of meal: UUID, job: String) {
+        if meals.contains(where: { $0.pending?.id == request }) {
+            markSent(request, job: job)
+        } else if meals.contains(where: { $0.id == meal }) {
+            withdraw(.cancel(job: job))
+        }
     }
     mutating func markUndelivered(_ request: UUID) {
         guard let i = meals.firstIndex(where: { $0.pending?.id == request }) else { return }

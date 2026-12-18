@@ -121,6 +121,14 @@ extension MealPhoto {
     static func example(_ key: String) -> MealPhoto { MealPhoto(id: UUID(uuid: UUID_NULL), demoKey: key) }
 }
 
+nonisolated extension PhotoStore {
+    /// The file of a photo as the analysis takes it. An example dish travels like a photo the person took.
+    func file(of photo: MealPhoto) -> Data? {
+        guard let key = photo.demoKey else { return try? Data(contentsOf: url(of: photo.id)) }
+        return UIImage(named: "dish-" + key)?.jpegData(compressionQuality: 0.9).flatMap { Self.prepared($0) }
+    }
+}
+
 /// Small pictures and whole photos of the person, decoded once. Whole ones are heavy, so only a few stay.
 private let ownPictures: NSCache<NSString, UIImage> = {
     let cache = NSCache<NSString, UIImage>()
