@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 /// Art, names and example dishes of the finished Storybook story.
@@ -18,7 +19,8 @@ nonisolated struct StoryDesign: Decodable, Sendable {
         let ratio: CGFloat
         let states: [String]
         let file: String?
-        let sceneWidth: CGFloat?
+        /// Another look may bring its own width and centre, in parts of the screen width.
+        let size, x: CGFloat?
         var direction: Direction { metric.direction }
         var asset: String { file ?? board.lowercased() }
         func image(_ stage: Int) -> String { "\(asset)-\(stage)" }
@@ -31,7 +33,18 @@ nonisolated struct StoryDesign: Decodable, Sendable {
         let id, name, description: String
         let cost: Int
     }
-    let frames: [String: [String: [Double]]]
+    /// Where a zone of the camp is, as the Storybook scene «B · У костра» places it.
+    nonisolated struct Place: Decodable, Sendable {
+        /// Centre and ground line in parts of the screen, width in parts of its width.
+        let x, ground, size: CGFloat
+        /// Width and height of the room in any unit: only their proportion counts.
+        let shape: [CGFloat]
+        /// The ground line on a short screen.
+        let shortGround: CGFloat?
+        /// The piece looks the other way.
+        let mirrored: Bool?
+    }
+    let scene: [String: Place]
     let stops: [Stop]
     let dishes: [Dish]
     let gardens: [Garden]
@@ -44,6 +57,20 @@ nonisolated struct StoryDesign: Decodable, Sendable {
         return design
     }()
     func dish(_ key: String) -> Dish { dishes.first { $0.key == key } ?? dishes[0] }
+
+    /// The room of a zone on a screen: centred on its place and standing on its ground line.
+    /// A piece of the camp fills it in its own proportions.
+    func room(_ zone: String, of piece: Component? = nil, in screen: CGSize) -> CGRect? {
+        guard let place = scene[zone], place.shape.count == 2, place.shape[1] > 0 else { return nil }
+        let width = screen.width * (piece?.size ?? place.size)
+        let height = width / (piece?.ratio ?? place.shape[0] / place.shape[1])
+        let ground = screen.height * (screen.height <= Self.shortScreen ? place.shortGround ?? place.ground : place.ground)
+        // A wide piece near the edge stays on the screen.
+        let centre = max(width / 2, screen.width * (piece?.x ?? place.x))
+        return CGRect(x: centre - width / 2, y: ground - height, width: width, height: height)
+    }
+    /// Up to this height the scene is the short one, as in the story.
+    static let shortScreen: CGFloat = 720
 }
 
 nonisolated extension CampSave {

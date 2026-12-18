@@ -11,6 +11,13 @@ extension Color {
     /// Selected tab, tile or chip.
     static let campSage = Color(red: 0.87, green: 0.88, blue: 0.69)
     static let campNight = Color(red: 0.14, green: 0.24, blue: 0.29)
+    // The camp menu and what is written over the sky, from the Storybook camp.
+    static let campDock = Color(red: 1, green: 0.953, blue: 0.839)
+    static let campDockInk = Color(red: 0.145, green: 0.243, blue: 0.196)
+    static let campRim = Color(red: 0.408, green: 0.282, blue: 0.176)
+    static let campAmber = Color(red: 1, green: 0.733, blue: 0.345)
+    static let campSkyText = Color(red: 1, green: 0.961, blue: 0.843)
+    static let campSkyShade = Color(red: 0.094, green: 0.161, blue: 0.11)
 }
 
 /// Three corner radii for the whole app: chips, controls and cards, sheets.
@@ -90,17 +97,33 @@ struct PageHeader: View {
 }
 struct WalletChip: View {
     @Environment(CampSession.self) private var session
-    /// Over the night camp.
-    var dark = false
+    /// Over the camp: a pill with a coin, as the Storybook camp draws it.
+    var coin = false
     @State private var explain = false
     var body: some View {
         Button {
             explain = true
         } label: {
-            Text(CampCalendar.coins(session.save.coins)).font(.subheadline.bold())
+            if coin {
+                HStack(spacing: 6) {
+                    // A dark edge, a bright rim and a groove around the face of the coin.
+                    Circle().fill(Color(red: 0.933, green: 0.698, blue: 0.286))
+                        .padding(1).background(Color(red: 0.796, green: 0.514, blue: 0.176), in: Circle())
+                        .padding(2).background(Color(red: 1, green: 0.855, blue: 0.447), in: Circle())
+                        .padding(1).background(Color(red: 0.518, green: 0.333, blue: 0.161), in: Circle())
+                        .frame(width: 13, height: 13).accessibilityHidden(true)
+                    Text(CampCalendar.coins(session.save.coins)).font(.subheadline.bold())
+                }
                 .padding(.horizontal, 12).frame(minHeight: 44)
-                .foregroundStyle(dark ? Color.campCard : Color.campInk)
-                .campPanel(dark ? Color.campNight.opacity(0.93) : Color.campCard.opacity(0.94))
+                .foregroundStyle(Color(red: 0.161, green: 0.22, blue: 0.18))
+                .background(Color(red: 1, green: 0.949, blue: 0.812), in: Capsule())
+                .overlay { Capsule().strokeBorder(Color.campRim, lineWidth: 1.5) }
+                .background { Capsule().fill(Color.campRim).offset(y: 2) }
+            } else {
+                Text(CampCalendar.coins(session.save.coins)).font(.subheadline.bold())
+                    .padding(.horizontal, 12).frame(minHeight: 44)
+                    .foregroundStyle(Color.campInk).campPanel(Color.campCard.opacity(0.94))
+            }
         }.buttonStyle(.plain)
             .alert("Монеты за регулярность", isPresented: $explain) {
                 Button("Понятно") {}

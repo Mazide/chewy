@@ -13,73 +13,156 @@ enum CampSky: String {
         #endif
         return .clear
     }()
-
-    var diffusion: CGFloat {
-        switch self {
-        case .clear: 1
-        case .cloudy: 0.55
-        case .rain: 0.32
-        }
-    }
 }
 
-struct CampGroundShadow: View {
-    let piece: String
-    let stage: Int
-    let hour: Int
-    let sky: CampSky
-    var decoratedGarden = false
-
-    // Footprints use the same cropped artboard as the piece above them.
-    private var footprint: (x: CGFloat, y: CGFloat, width: CGFloat, height: CGFloat) {
-        switch piece {
-        case "hero": (0.5, 0.984, 0.84, 0.038)
-        case "tent": (0.51, 0.85, stage == 0 ? 0.72 : 0.83, 0.09)
-        case "wagon": (0.49, 0.9, 0.85, 0.08)
-        case "branch-hut": (0.50, 0.84, 0.86, 0.085)
-        case "firefly-jar": (0.50, 0.85, 0.58, 0.06)
-        case "paper-lantern": (0.77, 0.95, 0.44, 0.05)
-        case "tripod-pot", "vegetable-spit", "kettle-fire", "flatbread-hearth": (0.50, 0.914, 0.83, 0.07)
-        case "lantern": (0.51, 0.965, 0.79, 0.057)
-        case "campfire": (0.50, 0.875, 0.81, 0.08)
-        default: (0.50, decoratedGarden ? 0.978 : 0.956, decoratedGarden ? 0.72 : 0.58, 0.062)
-        }
+/// Soft round patches inside a box. Places and radii are parts of the box,
+/// the way CSS writes `radial-gradient(ellipse rx ry at x y, …)`.
+struct CampShade: View {
+    struct Patch {
+        var x: CGFloat = 0.5
+        var y: CGFloat = 0.5
+        /// The farthest corner by default: plain `radial-gradient(ellipse, …)`.
+        var rx: CGFloat = 0.5.squareRoot()
+        var ry: CGFloat = 0.5.squareRoot()
+        let stops: [Gradient.Stop]
     }
+    let patches: [Patch]
 
-    private var light: (offset: CGFloat, opacity: Double) {
-        switch hour {
-        case 6..<10: (0.065, 0.23)
-        case 10..<17: (-0.012, 0.20)
-        case 17..<21: (-0.075, 0.23)
-        default: (-0.007, 0.13)
-        }
-    }
-
-    // One slightly uneven brush shape, kept broad at the feet with a shallow tapered end.
-    private static let dab = Path { path in
-        path.move(to: CGPoint(x: 0, y: 0.59))
-        path.addQuadCurve(to: CGPoint(x: 0.29, y: 0.14), control: CGPoint(x: 0.035, y: 0.27))
-        path.addQuadCurve(to: CGPoint(x: 0.72, y: 0.16), control: CGPoint(x: 0.49, y: -0.06))
-        path.addQuadCurve(to: CGPoint(x: 1, y: 0.55), control: CGPoint(x: 0.87, y: 0.23))
-        path.addQuadCurve(to: CGPoint(x: 0.79, y: 0.78), control: CGPoint(x: 0.98, y: 0.69))
-        path.addQuadCurve(to: CGPoint(x: 0.36, y: 0.97), control: CGPoint(x: 0.63, y: 1.05))
-        path.addQuadCurve(to: CGPoint(x: 0, y: 0.59), control: CGPoint(x: 0.05, y: 0.95))
-        path.closeSubpath()
+    static func ink(_ hex: UInt32, _ alpha: Double, at location: CGFloat = 0) -> Gradient.Stop {
+        Gradient.Stop(
+            color: Color(
+                red: Double(hex >> 16 & 0xFF) / 255, green: Double(hex >> 8 & 0xFF) / 255,
+                blue: Double(hex & 0xFF) / 255
+            ).opacity(alpha), location: location)
     }
 
     var body: some View {
         Canvas { context, size in
-            let anchor = footprint
-            let width = size.width * anchor.width
-            let height = size.height * anchor.height
-            let offset = light.offset * sky.diffusion
-            context.translateBy(x: size.width * (anchor.x + offset), y: size.height * anchor.y)
-            context.scaleBy(x: offset > 0 ? width : -width, y: height)
-            context.translateBy(x: -0.5, y: -0.5)
-            context.opacity = light.opacity * (0.65 + 0.35 * sky.diffusion)
-            context.fill(Self.dab, with: .color(Color(red: 0.28, green: 0.25, blue: 0.18)))
+            for patch in patches {
+                var layer = context
+                layer.translateBy(x: size.width * patch.x, y: size.height * patch.y)
+                layer.scaleBy(x: size.width * patch.rx, y: size.height * patch.ry)
+                layer.fill(
+                    Path(ellipseIn: CGRect(x: -1, y: -1, width: 2, height: 2)),
+                    with: .radialGradient(Gradient(stops: patch.stops), center: .zero, startRadius: 0, endRadius: 1))
+            }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+/// What a piece of the camp leaves on the ground, as the Storybook scene «B · У костра» draws it.
+/// It fills the room of the piece, so it goes under the piece in the same frame.
+struct CampFootprint: View {
+    /// The art that stands here, or the zone when it is not a piece of the camp.
+    let piece: String
+    let stage: Int
+    var night = false
+
+    /// A strip along the ground line: overhang at each side, lift above the line and height,
+    /// all in parts of the room.
+    private struct Strip {
+        var side: CGFloat = 0
+        var lift: CGFloat = 0
+        var height: CGFloat = 0.12
+        let patches: [CampShade.Patch]
+    }
+    private static let plain = [
+        CampShade.Patch(stops: [
+            CampShade.ink(0x332911, 0.333), CampShade.ink(0x333308, 0.133, at: 0.54), CampShade.ink(0x333308, 0, at: 0.72),
+        ])
+    ]
+    private var strip: Strip {
+        switch piece {
+        case "wagon":
+            Strip(
+                height: 0.14,
+                patches: [.init(stops: [CampShade.ink(0x342919, 0.44), CampShade.ink(0x342919, 0, at: 0.71)])])
+        case "branch-hut":
+            // One patch under each pole and a broad one under the roof.
+            Strip(
+                lift: 0.03, height: 0.28,
+                patches: [
+                    .init(
+                        x: 0.50, y: 0.43, rx: 0.49, ry: 0.45,
+                        stops: [
+                            CampShade.ink(0x362711, 0.5), CampShade.ink(0x463317, 0.26, at: 0.73),
+                            CampShade.ink(0x463317, 0, at: 1),
+                        ]),
+                    .init(
+                        x: 0.90, y: 0.39, rx: 0.08, ry: 0.12,
+                        stops: [CampShade.ink(0x392716, 0.533), CampShade.ink(0x392716, 0, at: 1)]),
+                    .init(
+                        x: 0.11, y: 0.45, rx: 0.09, ry: 0.12,
+                        stops: [CampShade.ink(0x392716, 0.533), CampShade.ink(0x392716, 0, at: 1)]),
+                    .init(
+                        x: 0.51, y: 0.82, rx: 0.06, ry: 0.10,
+                        stops: [CampShade.ink(0x392716, 0.6), CampShade.ink(0x392716, 0, at: 1)]),
+                ])
+        case "tripod-pot", "kettle-fire", "vegetable-spit", "flatbread-hearth":
+            // Bare earth around a cooking fire.
+            Strip(
+                side: 0.15, lift: -0.03, height: 0.29,
+                patches: [
+                    .init(stops: [
+                        CampShade.ink(0x392312, 0.6), CampShade.ink(0xAB8054, 0.733, at: 0.51),
+                        CampShade.ink(0xAB8054, 0, at: 0.70),
+                    ])
+                ])
+        case "firefly-jar": Strip(lift: 0.11, patches: Self.plain)
+        default: Strip(patches: Self.plain)
+        }
+    }
+
+    var body: some View {
+        GeometryReader { g in
+            let w = g.size.width
+            let h = g.size.height
+            switch piece {
+            case "tent":
+                // The contact edge follows the cropped artboard of the tent.
+                Image(decorative: "camp-tent-ground").resizable().frame(width: w, height: h)
+                if stage == 0 {
+                    // The canvas on the ground shades a little more at its far end.
+                    CampShade(patches: [
+                        .init(stops: [CampShade.ink(0x3B2B18, 0.467), CampShade.ink(0x3B2B18, 0, at: 0.72)])
+                    ])
+                    .frame(width: w * 0.43, height: h * 0.07)
+                    .rotationEffect(.degrees(-7))
+                    .position(x: w * 0.705, y: h * 0.925)
+                }
+            case "campfire":
+                Image(decorative: "camp-fire-ground").resizable()
+                    .colorMultiply(Color(white: night ? 0.75 : 1)).saturation(night ? 0.85 : 1)
+                    .frame(width: w * 1.5, height: h).position(x: w / 2, y: h / 2)
+            default:
+                let band = strip
+                CampShade(patches: band.patches)
+                    .frame(width: w * (1 + 2 * band.side), height: h * band.height)
+                    .position(x: w / 2, y: h * (1 - band.lift - band.height / 2))
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The warm light a burning fire throws around itself at night. It fills the room of the fire.
+struct CampFireGlow: View {
+    var body: some View {
+        GeometryReader { g in
+            CampShade(patches: [
+                .init(
+                    x: 0.5, y: 0.56, rx: 0.5, ry: 0.44,
+                    stops: [
+                        CampShade.ink(0xFFA429, 0.25), CampShade.ink(0xFFAC35, 0.10, at: 0.58),
+                        CampShade.ink(0xFFAC35, 0, at: 1),
+                    ])
+            ])
+            .frame(width: g.size.width * 2.24, height: g.size.height * 1.12)
+            .position(x: g.size.width / 2, y: g.size.height * 0.78)
+        }
+        .blendMode(.screen)
     }
 }

@@ -51,6 +51,7 @@ node scripts/check-session-tabs.mjs  # несколько вкладок, пер
 node scripts/check-review-ui.mjs  # дата уведомления и выбранная стоянка при смене размера
 node scripts/check-exploration.mjs  # активность, находки-шляпы, сохранение и перенос сессии
 node scripts/check-onboarding.mjs  # знакомство, имя, пропуск, первый снимок и изоляция
+node scripts/check-camp-scene.mjs  # места предметов в истории «B · У костра»: общие примеры с iOS
 ```
 
 storybook / build-storybook — алиасы dev / build. В аудите 28 октября тесты и

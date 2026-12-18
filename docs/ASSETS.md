@@ -11,13 +11,13 @@
 
 | Файл | Назначение |
 |---|---|
-| `StoryArt/StoryDesign.json` | Данные истории: блюда-примеры с продуктами, компоненты и альтернативы, стоянки, сады, рамки раскладки |
+| `StoryArt/StoryDesign.json` | Данные истории: места сцены лагеря, блюда-примеры с продуктами, компоненты и альтернативы, стоянки, сады |
 | `StoryArt/MirrorCatalog.json`, `StoryArt/MirrorLayers.pdf` | Каталог зеркала и векторные слои героя (506 × 1060, одна страница — один слой); экспорт — `tools/export_mirror_art.mjs`, `tools/export_mirror_hero.py` |
 | `StoryArt/tent.riv`, `campfire.riv`, `lantern.riv`, `daisies.riv` | Базовые компоненты: палатка, костёр, лампа, растения; вход `stage` 0–2 |
 | `StoryArt/paper-lantern.riv`, `firefly-jar.riv`, `kettle-fire.riv`, `tripod-pot.riv`, `flatbread-hearth.riv`, `vegetable-spit.riv`, `tomato-bed.riv`, `lettuce-bed.riv`, `wagon.riv`, `branch-hut.riv` | Альтернативные оформления компонентов (магазин) |
 | `StoryArt/laketerrain.riv`, `*details.riv` (conifers, meadow, grove, desert, alpine, beach, coast) | Фоны и детали биомов |
 | `StoryArt/camp-pet-motion`, `variant-*.apng` | Ёжик и анимированные варианты питомцев (капибара, утёнок, лягушка, поросёнок, кролик), тихое озеро |
-| `StoryArt/CampArt` | Растровые слои лагеря |
+| `StoryArt/CampArt` | Растровые слои лагеря. `camp-tent-ground`, `camp-fire-ground` — земля под палаткой и костром, растр из `prototype/src/core/camp-tent-ground.svg` и `camp-fire-ground.svg` |
 | `Assets.xcassets/hero.spriteatlas`, `background.spriteatlas` | Ранний нативный спайк: 121 кадр героя 506 × 1060, 242 кадра фона. Не используются текущим входом |
 
 ## Storybook (`prototype/public/assets/`)

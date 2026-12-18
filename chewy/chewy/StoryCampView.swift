@@ -93,6 +93,19 @@ private struct CampPet: UIViewRepresentable {
     func updateUIView(_ view: UIImageView, context: Context) {}
 }
 
+/// The glow of a burning fire at night.
+private struct FireLight: ViewModifier {
+    let lit: Bool
+    func body(content: Content) -> some View {
+        // A shadow without colour would hide the Rive view, so by day there is none at all.
+        if lit {
+            content.shadow(color: Color(red: 1, green: 0.686, blue: 0.243).opacity(0.4), radius: 5)
+        } else {
+            content
+        }
+    }
+}
+
 struct CampLandscape: View {
     @Environment(CampSession.self) private var session
     @Environment(\.accessibilityReduceMotion) private var reduced
@@ -100,18 +113,18 @@ struct CampLandscape: View {
     var located: Direction? = nil
     var previewSave: CampSave?
     var mirrorTransition: Namespace.ID?
-    private func placedFrames(_ frames: [String: [Double]], components: [StoryDesign.Component], size: CGSize)
-        -> [String: [Double]]
-    {
-        var placed = frames
-        for c in components {
-            guard let targetWidth = c.sceneWidth, let f = frames[c.zone] else { continue }
-            let width = targetWidth / 390
-            let height = width * size.width / (c.ratio * size.height)
-            let center = min(1 - width / 2 - 0.01, max(width / 2 + 0.01, f[0] + f[2] / 2))
-            placed[c.zone] = [center - width / 2, f[1] + f[3] - height, width, height]
-        }
-        return placed
+    /// Back to front, as the scene stacks them.
+    private static let zones = ["workshop", "provisions", "garden", "hero", "pet", "fuel"]
+    private var stages: Stages {
+        #if DEBUG
+            // The Storybook scene shows every piece on one stage for review; so does this one.
+            if let stage = ProcessInfo.processInfo.environment["CHEWY_STORY_STAGE"].flatMap({ Int($0) }),
+                (0...2).contains(stage)
+            {
+                return Dictionary(uniqueKeysWithValues: Direction.allCases.map { ($0, stage) })
+            }
+        #endif
+        return session.save.stages(on: session.today)
     }
     private func skyMask(for backdrop: String) -> String {
         if backdrop.hasPrefix("scenery-") {
@@ -127,11 +140,9 @@ struct CampLandscape: View {
             let w = g.size.width
             let h = g.size.height
             let design = StoryDesign.current
-            let frames = design.frames[w < 360 || h < 720 ? "compact" : "standard"] ?? [:]
             let appearance = previewSave ?? session.save
             let components = appearance.campComponents
-            let placed = placedFrames(frames, components: components, size: g.size)
-            let stages = session.save.stages(on: session.today)
+            let stages = self.stages
             let hour = session.campHour
             let pet = appearance.equipment?["pet"] ?? "camp-pet"
             let backdrop = appearance.equipment?["background"] ?? "world-" + session.stop.biome
@@ -196,78 +207,56 @@ struct CampLandscape: View {
                     Image(decorative: skyMask(for: backdrop)).resizable()
                         .scaledToFill().frame(width: w, height: h).clipped()
                 }
-                ForEach(components) { component in
-                    let garden =
-                        component.zone == "garden" && appearance.garden != "garden-base"
-                        ? appearance.garden : nil
-                    if let f = placed[garden == nil ? component.zone : "gardenDecor"] {
-                        CampGroundShadow(
-                            piece: component.asset, stage: stages[component.direction] ?? 0,
-                            hour: hour, sky: sky, decoratedGarden: garden != nil
-                        )
-                        .aspectRatio(
-                            garden == nil ? component.ratio : GardenArt.aspectRatio(appearance.garden),
-                            contentMode: .fit
-                        )
-                        .frame(width: w * f[2], height: h * f[3], alignment: .bottom)
-                        .position(x: w * (f[0] + f[2] / 2), y: h * (f[1] + f[3] / 2))
-                    }
-                }
-                if let f = frames["hero"] {
-                    CampGroundShadow(
-                        piece: "hero", stage: 0, hour: hour, sky: sky
-                    )
-                    .aspectRatio(StoryHero.aspect, contentMode: .fit)
-                    .frame(width: w * f[2], height: h * f[3], alignment: .bottom)
-                    .position(x: w * (f[0] + f[2] / 2), y: h * (f[1] + f[3] / 2))
-                }
-                ForEach(["workshop", "provisions", "garden", "hero", "pet", "fuel"], id: \.self) {
-                    id in
-                    if let f = placed[
-                        id == "garden" && appearance.garden != "garden-base" ? "gardenDecor" : id]
-                    {
-                        let c = components.first { $0.zone == id }
+                ForEach(Self.zones, id: \.self) { zone in
+                    let piece = components.first { $0.zone == zone }
+                    let decor = zone == "garden" && appearance.garden != "garden-base"
+                    if let room = design.room(decor ? "gardenDecor" : zone, of: decor ? nil : piece, in: g.size) {
+                        let stage = piece.flatMap { stages[$0.direction] } ?? 0
+                        let fire = zone == "fuel"
                         ZStack(alignment: .bottom) {
-                            if id == "garden", appearance.garden != "garden-base" {
+                            CampFootprint(
+                                piece: decor ? "decor" : piece?.asset ?? zone, stage: stage, night: night)
+                            if decor {
                                 GardenArt(id: appearance.garden).aspectRatio(
                                     GardenArt.aspectRatio(appearance.garden), contentMode: .fit
                                 ).saturation(
                                     MealRules.amount(
                                         of: .vegetablesFruit, in: session.save.contributions(on: session.today)) > 0
                                         ? 1 : 0)
-                            } else if let c {
-                                CampObject(c, stage: stages[c.direction] ?? 0).id(c.id).aspectRatio(
-                                    c.ratio, contentMode: .fit)
-                            } else if id == "pet" {
+                            } else if let piece {
+                                CampObject(piece, stage: stage).id(piece.id).aspectRatio(piece.ratio, contentMode: .fit)
+                                    .modifier(FireLight(lit: night && fire && stage > 0))
+                            } else if zone == "pet" {
                                 // The poster and motion are bottom-aligned in the original scene.
                                 if reduced || scenePhase != .active {
                                     Art(pet).aspectRatio(1, contentMode: .fit)
                                 } else {
                                     CampPet(name: pet).id(pet).aspectRatio(1, contentMode: .fit)
                                 }
-                            } else if id == "hero" {
-                                let hero = StoryHero(appearance, animated: previewSave == nil && !reduced && scenePhase == .active)
+                            } else if zone == "hero" {
+                                let hero = StoryHero(
+                                    appearance, animated: previewSave == nil && !reduced && scenePhase == .active)
                                 if let mirrorTransition {
                                     hero.matchedTransitionSource(id: "camp-hero", in: mirrorTransition)
                                 } else {
                                     hero
                                 }
-                            } else {
-                                Art("camp-" + id)
                             }
+                            if night, fire, stage > 0 { CampFireGlow() }
                         }
-                        .frame(width: w * f[2], height: h * f[3], alignment: .bottom)
-                        .colorMultiply(Color(white: night ? (id == "fuel" ? 0.90 : 0.62) : evening ? 0.88 : 1))
-                        .saturation(night && id != "fuel" ? 0.75 : 1)
-                        .shadow(color: night && id == "fuel" ? .orange.opacity(0.34) : .clear, radius: 9)
+                        .frame(width: room.width, height: room.height, alignment: .bottom)
+                        .scaleEffect(x: design.scene[zone]?.mirrored == true ? -1 : 1)
+                        // The fire keeps its own light at night.
+                        .colorMultiply(Color(white: night ? (fire ? 1 : 0.62) : evening ? 0.88 : 1))
+                        .saturation(night && !fire ? 0.75 : 1)
                         .overlay {
-                            if let c, c.direction == located {
+                            if let piece, piece.direction == located {
                                 Ellipse().stroke(Color.campGold, lineWidth: 2)
-                                    .frame(width: min(75, w * f[2] * 0.78), height: 10)
+                                    .frame(width: min(75, room.width * 0.78), height: 10)
                                     .frame(maxHeight: .infinity, alignment: .bottom)
-                                    .padding(.bottom, h * f[3] * 0.045)
+                                    .padding(.bottom, room.height * 0.045)
                             }
-                        }.position(x: w * (f[0] + f[2] / 2), y: h * (f[1] + f[3] / 2))
+                        }.position(x: room.midX, y: room.midY)
                     }
                 }
                 LinearGradient(colors: [.clear, .black.opacity(0.31)], startPoint: .top, endPoint: .bottom)
@@ -285,117 +274,112 @@ struct StoryCampView: View {
         let located = session.campComponents.first { $0.direction == nav.located }
         let attention =
             session.save.meals.last(where: \.isNew) ?? session.save.meals.last(where: { !$0.isReady })
-        ZStack {
-            CampLandscape(located: nav.located ?? nav.moment?.direction, mirrorTransition: mirrorTransition)
-                .ignoresSafeArea()
-            VStack(spacing: 7) {
-                HStack(alignment: .top) {
-                    if let located {
-                        VStack(alignment: .leading) {
-                            Button {
-                                nav.located = nil
-                            } label: {
-                                HStack {
-                                    VStack(alignment: .leading) {
-                                        Text(located.name).campHeading(15)
-                                        Text(
-                                            located.states[
-                                                session.save.stages(on: session.today)[located.direction] ?? 0]
-                                        ).font(.caption2)
-                                    }
-                                    Image(systemName: "xmark")
-                                }.padding(.horizontal, 10).frame(minHeight: 44).campPanel()
-                            }
-                            Button("К разбору") {
-                                nav.located = nil
-                                nav.path = nav.returnPath
-                            }.font(.subheadline.bold()).padding(.horizontal, 12).frame(minHeight: 44).campPanel()
-                        }
-                    } else {
-                        Menu {
-                            Picker(
-                                "Время суток",
-                                selection: Binding(
-                                    get: { session.save.lighting ?? "Авто" },
-                                    set: { value in _ = session.change { $0.lighting = value == "Авто" ? nil : value } }
-                                )
-                            ) {
-                                ForEach(["Авто", "Утро", "День", "Вечер", "Ночь"], id: \.self) { Text($0).tag($0) }
-                            }
-                        } label: {
-                            HStack(spacing: 4) {
-                                Text("\(backgroundName) · \(phaseName)")
-                                Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold))
-                            }.font(.caption.bold()).padding(.horizontal, 12).frame(minHeight: 44)
-                                .foregroundStyle(night ? Color.campCard : Color.campInk)
-                                .campPanel(night ? Color.campNight.opacity(0.93) : Color.campCard.opacity(0.94))
-                        }.accessibilityLabel("Время суток").accessibilityValue(phaseName)
-                    }
-                    Spacer()
-                    WalletChip(dark: night)
-                }
-                HStack(alignment: .top) {
-                    if session.exploration.found != session.exploration.seen {
-                        Button {
-                            nav.open(.findings)
-                        } label: {
-                            VStack(alignment: .leading) {
-                                Text("Чуви нашёл новую шляпу").font(.subheadline.bold())
-                                Text("Посмотреть находки").font(.caption)
-                            }.padding(10).campPanel()
-                        }
-                    }
-                    Spacer()
-                    VStack(spacing: 7) {
-                        navButton("Путь", "camp-map", .path)
-                        navButton("Рюкзак", "camp-backpack", .backpack)
-                        navButton("Зеркало", "camp-mirror", .mirror)
-                    }
-                }
-                Spacer()
-                if let meal = attention, located == nil {
-                    Button {
-                        nav.open(.record(meal.id))
-                    } label: {
+        GeometryReader { g in
+            let screen = g.size.height + g.safeAreaInsets.top + g.safeAreaInsets.bottom
+            ZStack {
+                CampLandscape(located: nav.located ?? nav.moment?.direction, mirrorTransition: mirrorTransition)
+                    .ignoresSafeArea()
+                VStack(spacing: 7) {
+                    Group {
                         HStack {
-                            PhotoStack(photos: meal.input.photos, size: 35)
-                            VStack(alignment: .leading, spacing: 2) {
-                                RecordStatus(meal: meal).bold()
-                                Text(meal.title).campHeading(15).lineLimit(1)
+                            if let located {
+                                VStack(alignment: .leading) {
+                                    Button {
+                                        nav.located = nil
+                                    } label: {
+                                        HStack {
+                                            VStack(alignment: .leading) {
+                                                Text(located.name).campHeading(15)
+                                                Text(
+                                                    located.states[
+                                                        session.save.stages(on: session.today)[located.direction] ?? 0]
+                                                ).font(.caption2)
+                                            }
+                                            Image(systemName: "xmark")
+                                        }.padding(.horizontal, 10).frame(minHeight: 44).campPanel()
+                                    }
+                                    Button("К разбору") {
+                                        nav.located = nil
+                                        nav.path = nav.returnPath
+                                    }.font(.subheadline.bold()).padding(.horizontal, 12).frame(minHeight: 44).campPanel()
+                                }
+                            } else {
+                                Menu {
+                                    Picker(
+                                        "Время суток",
+                                        selection: Binding(
+                                            get: { session.save.lighting ?? "Авто" },
+                                            set: { value in
+                                                _ = session.change { $0.lighting = value == "Авто" ? nil : value }
+                                            }
+                                        )
+                                    ) {
+                                        ForEach(["Авто", "Утро", "День", "Вечер", "Ночь"], id: \.self) { Text($0).tag($0) }
+                                    }
+                                } label: {
+                                    // Written on the sky itself, so the shade keeps it readable over any backdrop.
+                                    VStack(alignment: .leading, spacing: 0) {
+                                        Text("chewy").font(.system(size: 29, weight: .heavy))
+                                        HStack(spacing: 4) {
+                                            Text("\(backgroundName) · \(phaseName)").lineLimit(1).minimumScaleFactor(0.7)
+                                            Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold))
+                                        }.font(.caption.weight(.semibold))
+                                    }
+                                    .foregroundStyle(Color.campSkyText)
+                                    .shadow(color: Color.campSkyShade, radius: 1.5, y: 2)
+                                    .shadow(color: Color.campSkyShade, radius: 3.5)
+                                    .frame(minHeight: 44)
+                                }.accessibilityLabel("Время суток").accessibilityValue(phaseName)
                             }
                             Spacer()
-                            Image(systemName: "chevron.right").font(.subheadline.bold())
-                        }.padding(.horizontal, 10).padding(.vertical, 8)
-                            .foregroundStyle(meal.isReady ? Color.campCard : Color.campInk)
-                            .campPanel(meal.isReady ? Color.campPine : Color.campCard)
-                    }.buttonStyle(.plain)
-                }
-                if attention == nil, let moment = nav.moment {
-                    HStack {
-                        Art(moment.image).frame(width: 38, height: 38)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(moment.title).campHeading(15)
-                            Text(moment.message).font(.caption)
+                            WalletChip(coin: true)
+                        }
+                        if session.exploration.found != session.exploration.seen {
+                            Button {
+                                nav.open(.findings)
+                            } label: {
+                                VStack(alignment: .leading) {
+                                    Text("Чуви нашёл новую шляпу").font(.subheadline.bold())
+                                    Text("Посмотреть находки").font(.caption)
+                                }.padding(10).campPanel()
+                            }.frame(maxWidth: .infinity, alignment: .leading)
                         }
                         Spacer()
-                    }.padding(10).campPanel()
+                        if let meal = attention, located == nil {
+                            Button {
+                                nav.open(.record(meal.id))
+                            } label: {
+                                HStack {
+                                    PhotoStack(photos: meal.input.photos, size: 35)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        RecordStatus(meal: meal).bold()
+                                        Text(meal.title).campHeading(15).lineLimit(1)
+                                    }
+                                    Spacer()
+                                    Image(systemName: "chevron.right").font(.subheadline.bold())
+                                }.padding(.horizontal, 10).padding(.vertical, 8)
+                                    .foregroundStyle(meal.isReady ? Color.campCard : Color.campInk)
+                                    .campPanel(meal.isReady ? Color.campPine : Color.campCard)
+                            }.buttonStyle(.plain)
+                        }
+                        if attention == nil, let moment = nav.moment {
+                            HStack {
+                                Art(moment.image).frame(width: 38, height: 38)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(moment.title).campHeading(15)
+                                    Text(moment.message).font(.caption)
+                                }
+                                Spacer()
+                            }.padding(10).campPanel()
+                        }
+                    }.padding(.horizontal, g.size.width * 0.05)
+                    CampDock(width: g.size.width, active: attention != nil)
                 }
-                HStack(spacing: 8) {
-                    Button {
-                        nav.open(.journal(nil))
-                    } label: {
-                        HStack {
-                            Art("icon-notes").frame(width: 29, height: 34)
-                            Text("Сегодня").font(.subheadline.bold())
-                            Spacer(minLength: 0)
-                        }.padding(.horizontal, 10).frame(maxWidth: .infinity, minHeight: 54).campPanel()
-                    }.accessibilityLabel("Открыть дневник еды за сегодня")
-                    CampButton(title: "Добавить еду", primary: true, icon: "icon-camera", height: 54) {
-                        nav.open(.capture)
-                    }
-
-                }
-            }.padding(.horizontal, 14).padding(.vertical, 6)
+                // The story keeps the header a twentieth of the screen from the top
+                // and the menu 18 points from the bottom, unless the safe area asks for more.
+                .padding(.top, max(screen * 0.05 - g.safeAreaInsets.top, 0))
+                .padding(.bottom, max(18 - g.safeAreaInsets.bottom, 0))
+            }
         }.buttonStyle(.plain)
             .task(id: nav.moment?.id) {
                 guard nav.moment != nil else { return }
@@ -409,21 +393,76 @@ struct StoryCampView: View {
         guard let chosen = session.save.equipment?["background"] else { return session.stop.place }
         return CampShopItem.items.first { $0.id == chosen }?.name ?? session.stop.place
     }
-    private var night: Bool { phaseName == "Ночь" }
     private var phaseName: String {
         let hour = session.campHour
         return HeroRules.isNight(hour: hour) ? "Ночь" : hour < 10 ? "Утро" : hour < 17 ? "День" : "Вечер"
     }
-    private func navButton(_ text: String, _ icon: String, _ page: CampPage) -> some View {
+}
+
+/// The camp menu: four pages around the camera, as the story «Лагерь · Камера в центре» lays it out.
+private struct CampDock: View {
+    @Environment(CampNavigation.self) private var nav
+    /// Of the whole screen: every place in the menu is a part of it.
+    let width: CGFloat
+    /// A record waits in today's journal.
+    let active: Bool
+    private static let bar: CGFloat = 72
+    /// Room for the camera, which rises above the bar, and for the ring around it.
+    static let height: CGFloat = 92
+
+    var body: some View {
+        let lens = min(width * 0.2, 74)
+        ZStack(alignment: .bottom) {
+            RoundedRectangle(cornerRadius: 26).fill(Color.campDock)
+                .overlay { RoundedRectangle(cornerRadius: 26).strokeBorder(Color.campRim, lineWidth: 1.5) }
+                .background { RoundedRectangle(cornerRadius: 26).fill(Color.campRim).offset(y: 3) }
+                .shadow(color: Color(red: 0.125, green: 0.204, blue: 0.11).opacity(0.2), radius: 6, y: 6)
+                .frame(height: Self.bar).padding(.horizontal, width * 0.025)
+            HStack(spacing: 0) {
+                page("Путь", "camp-map", .path)
+                Button {
+                    nav.open(.journal(nil))
+                } label: {
+                    item("Сегодня", "icon-notes").overlay(alignment: .topTrailing) {
+                        if active {
+                            Circle().fill(Color(red: 0.78, green: 0.341, blue: 0.149))
+                                .overlay { Circle().strokeBorder(Color.campDock, lineWidth: 2) }
+                                .frame(width: 9, height: 9).padding(.top, 6).padding(.trailing, width * 0.18 * 0.14)
+                        }
+                    }
+                }.accessibilityLabel("Открыть дневник еды за сегодня")
+                Color.clear.frame(width: width * 0.22, height: 1)
+                page("Рюкзак", "camp-backpack", .backpack)
+                page("Зеркало", "camp-mirror", .mirror)
+            }.padding(.bottom, 5)
+            Button {
+                nav.open(.capture)
+            } label: {
+                Circle().fill(Color.campAmber)
+                    .overlay { Circle().strokeBorder(Color.campRim, lineWidth: 2) }
+                    .overlay { Art("icon-camera").frame(width: 34, height: 34) }
+                    .frame(width: lens, height: lens)
+                    .background { Circle().fill(Color.campRim).offset(y: 3) }
+                    .background { Circle().fill(Color.campDock).padding(-5) }
+            }.accessibilityLabel("Добавить еду").padding(.bottom, 13)
+        }
+        .frame(height: Self.height, alignment: .bottom)
+        // The places are fixed parts of the screen, so the words grow only as far as they fit.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+    private func page(_ title: String, _ icon: String, _ page: CampPage) -> some View {
         Button {
             nav.open(page)
         } label: {
-            VStack(spacing: 1) {
-                Art(icon).frame(width: 31, height: 27)
-                Text(text).font(.caption2.bold())
-            }.frame(width: 58, height: 52)
-                .foregroundStyle(night ? Color.campCard : Color.campInk)
-                .campPanel(night ? Color.campNight.opacity(0.93) : Color.campCard.opacity(0.95))
+            item(title, icon)
         }
+    }
+    private func item(_ title: String, _ icon: String) -> some View {
+        VStack(spacing: 3) {
+            Art(icon).frame(height: 30)
+            Text(title).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .foregroundStyle(Color.campDockInk)
+        .frame(width: width * 0.18, height: 64).contentShape(Rectangle())
     }
 }
