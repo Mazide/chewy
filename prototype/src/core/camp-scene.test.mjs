@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-// The camp stands the same in the story «B · У костра» and in the app. The stylesheet places the pieces,
+// The camp stands the same in the story «B · В стиле Чуви» and in the app. The stylesheet places the pieces,
 // StoryDesign.json carries the same places to iOS, and CampSceneCases.json holds what the browser lays out
 // (scripts/check-camp-scene.mjs measures it). chewy/chewyTests/CampSceneTests.swift reads the same cases.
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -39,8 +39,11 @@ function place(zone) {
   const [base] = find('.hearth ' + selector);
   const [box] = find('.scene-trial ' + selector);
   const [short] = find('.hearth ' + selector, `(max-height: ${shortScreen}px)`);
+  // A drawing of the style may bring its own proportion, as the pet does.
+  const [style] = find('.art-v1 ' + selector);
   return {
-    x: part(base.body, 'x'), ground: part(base.body, 'ground'), size: part(base.body, 'size'), shape: shape(box.body),
+    x: part(base.body, 'x'), ground: part(base.body, 'ground'), size: part(base.body, 'size'),
+    shape: (style && shape(style.body)) ?? shape(box.body),
     ...(short && { shortGround: part(short.body, 'ground') }),
     ...(/scaleX\(-1\)/.test(base.body) && { mirrored: true }),
   };

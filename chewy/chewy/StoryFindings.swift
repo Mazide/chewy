@@ -46,7 +46,7 @@ struct StoryFindings: View {
                             }
                         }
                     } else {
-                        Art("camp-backpack").frame(height: 105).frame(maxWidth: .infinity).padding(.vertical, 35)
+                        Art(StyleV1.icon("backpack")).frame(height: 105).frame(maxWidth: .infinity).padding(.vertical, 35)
                         Text("Здесь будут находки").campHeading()
                         Text("В окрестностях встречаются вещи, которые можно взять с собой. Посмотрим, что найдётся?")
                             .font(.subheadline)

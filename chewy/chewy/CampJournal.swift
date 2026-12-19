@@ -27,7 +27,7 @@ struct CampJournal: View {
                     VStack(alignment: .leading, spacing: 10) {
                         if entries.isEmpty {
                             VStack(spacing: 9) {
-                                Art("icon-camera").padding(12).frame(width: 75, height: 72).campPanel().rotationEffect(
+                                Art(StyleV1.icon("camera")).padding(12).frame(width: 75, height: 72).campPanel().rotationEffect(
                                     .degrees(-4))
                                 Text(past.isEmpty ? "Пока нет записей" : "Сегодня пока без записей").campHeading(22)
                                 if past.isEmpty {
@@ -97,7 +97,7 @@ struct CampJournal: View {
         }
     }
     private var addButton: some View {
-        CampButton(title: "Добавить еду", primary: true, icon: "icon-camera") { nav.open(.capture) }
+        CampButton(title: "Добавить еду", primary: true, icon: StyleV1.icon("camera")) { nav.open(.capture) }
     }
     private func supplies(_ entries: [Meal]) -> some View {
         let design = StoryDesign.current
@@ -115,7 +115,7 @@ struct CampJournal: View {
                         expanded = expanded == c.direction ? nil : c.direction
                     } label: {
                         HStack(spacing: 6) {
-                            Art(c.image(stages[c.direction] ?? 0)).frame(width: 44, height: 44).saturation(
+                            Art(c.drawing(stages[c.direction] ?? 0)).frame(width: 44, height: 44).saturation(
                                 sources.isEmpty ? 0.2 : 1)
                             VStack(alignment: .leading) {
                                 Text(c.mapping).font(.caption.bold())
@@ -242,7 +242,7 @@ struct MealRecordView: View {
                                         let before = result.before[c.direction] ?? 0
                                         let after = result.after[c.direction] ?? 0
                                         HStack(spacing: 11) {
-                                            Art(c.image(after)).frame(width: 50, height: 50)
+                                            Art(c.drawing(after)).frame(width: 50, height: 50)
                                             VStack(alignment: .leading, spacing: 2) {
                                                 Text(c.name).campHeading(16)
                                                 HStack(spacing: 5) {
@@ -297,7 +297,7 @@ struct MealRecordView: View {
                             CampButton(
                                 title: r.accepted?.summary.headline.needsCorrection == true
                                     ? "Уточнить состав" : "Уточнить",
-                                icon: "icon-notes"
+                                icon: StyleV1.icon("notes")
                             ) { editing = true }
                         }
                         if previous && !r.isReady { CampButton(title: "К уточнению") { previous = false } }

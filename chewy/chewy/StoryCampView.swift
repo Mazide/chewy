@@ -10,11 +10,6 @@ private struct CampObject: View {
     @State private var instance: ViewModelInstance?
     private static let worker = Task { @MainActor in try await Worker() }
 
-    init(_ component: StoryDesign.Component, stage: Int) {
-        file = component.asset
-        poster = component.image(stage)
-        self.stage = stage
-    }
     init(file: String, poster: String, stage: Int) {
         self.file = file
         self.poster = poster
@@ -56,7 +51,7 @@ private struct CampObject: View {
     }
 }
 private struct CampPet: UIViewRepresentable {
-    var name = "camp-pet"
+    let name: String
     var fill = false
     private static let cache = NSCache<NSString, UIImage>()
     private static func motion(_ name: String) -> UIImage? {
@@ -64,7 +59,7 @@ private struct CampPet: UIViewRepresentable {
 
         guard
             let url = Bundle.main.url(
-                forResource: name == "camp-pet" ? "camp-pet-motion" : name, withExtension: "apng"),
+                forResource: name, withExtension: "apng"),
             let source = CGImageSourceCreateWithURL(url as CFURL, nil)
         else { return nil }
         var duration: Double = 0
@@ -93,13 +88,12 @@ private struct CampPet: UIViewRepresentable {
     func updateUIView(_ view: UIImageView, context: Context) {}
 }
 
-/// The glow of a burning fire at night.
+/// The glow of a burning fire at night: a drop shadow of 9 px in #ffa742 at a third, as `.art-v1` has it.
 private struct FireLight: ViewModifier {
     let lit: Bool
     func body(content: Content) -> some View {
-        // A shadow without colour would hide the Rive view, so by day there is none at all.
         if lit {
-            content.shadow(color: Color(red: 1, green: 0.686, blue: 0.243).opacity(0.4), radius: 5)
+            content.shadow(color: Color(red: 1, green: 0.655, blue: 0.259).opacity(0.333), radius: 4.5)
         } else {
             content
         }
@@ -149,6 +143,7 @@ struct CampLandscape: View {
             let sky = CampSky.current
             let night = HeroRules.isNight(hour: hour)
             let evening = (17..<21).contains(hour)
+            let moving = !reduced && scenePhase == .active
             ZStack(alignment: .topLeading) {
                 if backdrop.hasPrefix("scenery-") {
                     let slug = String(backdrop.dropFirst("scenery-".count))
@@ -224,15 +219,10 @@ struct CampLandscape: View {
                                         of: .vegetablesFruit, in: session.save.contributions(on: session.today)) > 0
                                         ? 1 : 0)
                             } else if let piece {
-                                CampObject(piece, stage: stage).id(piece.id).aspectRatio(piece.ratio, contentMode: .fit)
+                                StylePiece(asset: piece.asset, stage: stage, moving: moving).id(piece.id)
                                     .modifier(FireLight(lit: night && fire && stage > 0))
                             } else if zone == "pet" {
-                                // The poster and motion are bottom-aligned in the original scene.
-                                if reduced || scenePhase != .active {
-                                    Art(pet).aspectRatio(1, contentMode: .fit)
-                                } else {
-                                    CampPet(name: pet).id(pet).aspectRatio(1, contentMode: .fit)
-                                }
+                                StylePet(name: StyleV1.pet(pet), moving: moving).id(pet)
                             } else if zone == "hero" {
                                 let hero = StoryHero(
                                     appearance, animated: previewSave == nil && !reduced && scenePhase == .active)
@@ -419,11 +409,11 @@ private struct CampDock: View {
                 .shadow(color: Color(red: 0.125, green: 0.204, blue: 0.11).opacity(0.2), radius: 6, y: 6)
                 .frame(height: Self.bar).padding(.horizontal, width * 0.025)
             HStack(spacing: 0) {
-                page("Путь", "camp-map", .path)
+                page("Путь", StyleV1.icon("map"), .path)
                 Button {
                     nav.open(.journal(nil))
                 } label: {
-                    item("Сегодня", "icon-notes").overlay(alignment: .topTrailing) {
+                    item("Сегодня", StyleV1.icon("notes")).overlay(alignment: .topTrailing) {
                         if active {
                             Circle().fill(Color(red: 0.78, green: 0.341, blue: 0.149))
                                 .overlay { Circle().strokeBorder(Color.campDock, lineWidth: 2) }
@@ -432,15 +422,15 @@ private struct CampDock: View {
                     }
                 }.accessibilityLabel("Открыть дневник еды за сегодня")
                 Color.clear.frame(width: width * 0.22, height: 1)
-                page("Рюкзак", "camp-backpack", .backpack)
-                page("Зеркало", "camp-mirror", .mirror)
+                page("Рюкзак", StyleV1.icon("backpack"), .backpack)
+                page("Зеркало", StyleV1.icon("mirror"), .mirror)
             }.padding(.bottom, 5)
             Button {
                 nav.open(.capture)
             } label: {
                 Circle().fill(Color.campAmber)
                     .overlay { Circle().strokeBorder(Color.campRim, lineWidth: 2) }
-                    .overlay { Art("icon-camera").frame(width: 34, height: 34) }
+                    .overlay { Art(StyleV1.icon("camera")).frame(width: 34, height: 34) }
                     .frame(width: lens, height: lens)
                     .background { Circle().fill(Color.campRim).offset(y: 3) }
                     .background { Circle().fill(Color.campDock).padding(-5) }

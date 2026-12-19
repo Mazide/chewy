@@ -1,6 +1,8 @@
-// Writes the drawings of Chewy Art Style v1 for the iOS app: each stage of a camp
-// piece with its idle loops, the transition into the stage from the one before,
-// the pets and the menu icons. The app plays these files as they are.
+// Writes the drawings of Chewy Art Style v1 for the iOS app. For each stage of a
+// camp piece: the drawing itself (`v1-<piece>-<stage>`), the drawing with its idle
+// loops (`-motion`) and the transition into it from the stage before (`-arrive`).
+// The same for the pets (`v1-pet-<pet>`), and the menu icons (`v1-icon-<icon>`).
+// The app draws these files as they are: chewy/chewy/VectorArt.swift.
 //
 //   node scripts/export-style-art.mjs [origin] [folder]
 //
@@ -27,16 +29,21 @@ try {
     const {collection,artUrl}=await import('/src/core/chewy-style.js');
     const {pets,petPath,controls}=await import('/src/core/style-catalog.js');
     const text=url=>decodeURIComponent(url.slice(url.indexOf(',')+1));
+    const still=async path=>(await fetch(artUrl(path))).text();
     const out={};
     for(const item of collection){
-      item.stages.forEach(([pose],stage)=>{
+      for(const [stage,[pose]] of item.stages.entries()){
         const path=item.id+'/'+pose;
-        out['v1-'+item.id+'-'+stage]=text(motionSource(path));
+        out['v1-'+item.id+'-'+stage]=await still(path);
+        out['v1-'+item.id+'-'+stage+'-motion']=text(motionSource(path));
         if(stage)out['v1-'+item.id+'-'+stage+'-arrive']=text(motionSource(path,item.id+'/'+item.stages[stage-1][0]));
-      });
+      }
     }
-    for(const id of Object.keys(pets))out['v1-pet-'+id]=text(motionSource(petPath(id)));
-    for(const id of Object.keys(controls))out['v1-icon-'+id]=await (await fetch(artUrl('icons/'+id))).text();
+    for(const id of Object.keys(pets)){
+      out['v1-pet-'+id]=await still(petPath(id));
+      out['v1-pet-'+id+'-motion']=text(motionSource(petPath(id)));
+    }
+    for(const id of Object.keys(controls))out['v1-icon-'+id]=await still('icons/'+id);
     return out;
   });
   assert.deepEqual(errors,[]);

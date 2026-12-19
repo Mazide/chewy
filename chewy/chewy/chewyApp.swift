@@ -54,7 +54,7 @@ struct CampMoment {
             ? "Вклад блюда"
             : before == after ? "Та же стадия · " + c.states[after] : c.states[before] + " → " + c.states[after]
         moment = CampMoment(
-            direction: c.direction, title: c.name + " · " + result.title, image: c.image(stages[c.direction] ?? 0),
+            direction: c.direction, title: c.name + " · " + result.title, image: c.drawing(stages[c.direction] ?? 0),
             message: message)
     }
     func locate(_ direction: Direction) {

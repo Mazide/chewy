@@ -56,7 +56,7 @@ struct StoryPath: View {
                                 VStack(spacing: 1) {
                                     if current {
                                         HStack(alignment: .bottom, spacing: -5) {
-                                            Art("tent-2").frame(width: 68)
+                                            Art(StyleV1.piece("tent", 2)).frame(width: 68)
                                             StoryHero(session.save).frame(height: 72)
                                         }
                                     } else {

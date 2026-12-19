@@ -13,10 +13,9 @@
 |---|---|
 | `StoryArt/StoryDesign.json` | Данные истории: места сцены лагеря, блюда-примеры с продуктами, компоненты и альтернативы, стоянки, сады |
 | `StoryArt/MirrorCatalog.json`, `StoryArt/MirrorLayers.pdf` | Каталог зеркала и векторные слои героя (506 × 1060, одна страница — один слой); экспорт — `tools/export_mirror_art.mjs`, `tools/export_mirror_hero.py` |
-| `StoryArt/tent.riv`, `campfire.riv`, `lantern.riv`, `daisies.riv` | Базовые компоненты: палатка, костёр, лампа, растения; вход `stage` 0–2 |
-| `StoryArt/paper-lantern.riv`, `firefly-jar.riv`, `kettle-fire.riv`, `tripod-pot.riv`, `flatbread-hearth.riv`, `vegetable-spit.riv`, `tomato-bed.riv`, `lettuce-bed.riv`, `wagon.riv`, `branch-hut.riv` | Альтернативные оформления компонентов (магазин) |
+| `StoryArt/StyleV1/*.svg` | Рисунки стиля v1: стадии предметов лагеря во всех обликах (`v1-<предмет>-<стадия>`, с движением — `-motion`, переход в стадию — `-arrive`), шесть питомцев (`v1-pet-*`), значки меню (`v1-icon-*`). Выгрузка из Storybook — `prototype/scripts/export-style-art.mjs`, рисует `VectorArt.swift` |
 | `StoryArt/laketerrain.riv`, `*details.riv` (conifers, meadow, grove, desert, alpine, beach, coast) | Фоны и детали биомов |
-| `StoryArt/camp-pet-motion`, `variant-*.apng` | Ёжик и анимированные варианты питомцев (капибара, утёнок, лягушка, поросёнок, кролик), тихое озеро |
+| `StoryArt/variant-quiet-lake.apng` | Анимированный фон «Озеро в движении» |
 | `StoryArt/CampArt` | Растровые слои лагеря. `camp-tent-ground`, `camp-fire-ground` — земля под палаткой и костром, растр из `prototype/src/core/camp-tent-ground.svg` и `camp-fire-ground.svg` |
 | `Assets.xcassets/hero.spriteatlas`, `background.spriteatlas` | Ранний нативный спайк: 121 кадр героя 506 × 1060, 242 кадра фона. Не используются текущим входом |
 
@@ -43,7 +42,7 @@
 
 | Проект | Что внутри | Где используется |
 |---|---|---|
-| `camp-daily-states` | Четыре `.riv` (палатка, костёр, растения, лампа), три ступени, редактируемые RML-мастера | Storybook лагерь, native `StoryArt` |
+| `camp-daily-states` | Четыре `.riv` (палатка, костёр, растения, лампа), три ступени, редактируемые RML-мастера | Storybook лагерь |
 | `chewy-camp` | Векторный Чуви 506 × 1060 по `art-review/camp-svg-v1/chewy/chewy.svg`: обычный цикл, 10 жестов, 3 походки | Примерка лагеря, `workshop--chewy-camp` |
 | `camp-svg-idles` | Rive-проект движения предметов по SVG из `art-review/camp-svg-v1` | Галерея `camp-svg--animated` |
 | `hero-actions` | Управляемый риг Чуви: `action`, `outfit`, `prop`, `rootX/Y`, `facing`; два комплекта одежды, палочка | Стенд `workshop--hero-actions` |

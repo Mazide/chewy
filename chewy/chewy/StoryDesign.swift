@@ -23,7 +23,8 @@ nonisolated struct StoryDesign: Decodable, Sendable {
         let size, x: CGFloat?
         var direction: Direction { metric.direction }
         var asset: String { file ?? board.lowercased() }
-        func image(_ stage: Int) -> String { "\(asset)-\(stage)" }
+        /// The drawing of a stage in the style v1.
+        func drawing(_ stage: Int) -> String { StyleV1.piece(asset, stage) }
     }
     nonisolated struct Stop: Decodable, Sendable {
         let name, biome, place: String

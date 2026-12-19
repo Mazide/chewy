@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { chromium, webkit } from 'playwright';
 
-// The story «B · У костра» lays the camp out as chewy/chewyTests/CampSceneCases.json says.
+// The story «B · В стиле Чуви» lays the camp out as chewy/chewyTests/CampSceneCases.json says.
 // The app and `npm test` read the same file. After moving a piece, copy the measured rooms
 // that this script prints into the file and into chewy/chewy/StoryArt/StoryDesign.json.
 const origin = process.argv[2] ?? 'http://localhost:6006';
@@ -14,7 +14,7 @@ try {
     const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true, locale: 'ru-RU' });
     const page = await context.newPage();
     page.setDefaultTimeout(30000);
-    await page.goto(`${origin}/iframe.html?id=${cases.story}&viewMode=story&args=stage:2`);
+    await page.goto(`${origin}/iframe.html?id=${cases.story}&viewMode=story&args=${cases.args}`);
     await page.locator('[data-scene-object="fuel"]').waitFor();
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const measured = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-scene-object]')].map(piece => {

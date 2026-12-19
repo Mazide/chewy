@@ -112,10 +112,12 @@ struct CampShopItem: Identifiable {
                     .frame(width: width, height: scaledHeight)
                     .offset(y: -(scaledHeight - height) * 0.32)
             }.clipShape(RoundedRectangle(cornerRadius: CampRadius.small))
+        } else if zone == "pet", let image {
+            Art(StyleV1.pet(image))
         } else if let image {
             Art(image)
         } else if let component {
-            Art(component.image(2))
+            Art(component.drawing(2))
         } else {
             GardenArt(id: id)
         }

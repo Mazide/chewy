@@ -235,7 +235,7 @@ struct StoryCamera: View {
                         }.padding(2)
                     }
                         if draft.room > 0 { tool("Галерея", "icon-gallery") { openGallery() } }
-                        tool("Детали", "icon-notes") { details = true }
+                        tool("Детали", StyleV1.icon("notes")) { details = true }
                     }
                     if draft.room == 0 {
                         Text("В одной записи до \(GameConfig.mealPhotos) снимков.").font(.caption)
@@ -247,7 +247,7 @@ struct StoryCamera: View {
                         } else if galleryOnly {
                             tool("Ещё из галереи", "icon-gallery") { openGallery() }
                         } else {
-                            tool("Ещё фото этого блюда", "icon-camera") {
+                            tool("Ещё фото этого блюда", StyleV1.icon("camera")) {
                                 replacing = false
                                 screen = .lens
                             }
@@ -266,7 +266,7 @@ struct StoryCamera: View {
                         Spacer()
                         Button(action: shoot) {
                             VStack {
-                                Art("icon-camera").padding(12).frame(width: 61, height: 61).background(
+                                Art(StyleV1.icon("camera")).padding(12).frame(width: 61, height: 61).background(
                                     Color.campGold, in: Circle()
                                 ).overlay(Circle().strokeBorder(Color.campPine, lineWidth: 3))
                                 Text(draft.photos.isEmpty ? "Снять блюдо" : "Снять кадр").font(.caption.bold())
@@ -274,9 +274,9 @@ struct StoryCamera: View {
                         }.disabled(!(session.examples || feed != nil))
                         Spacer()
                         if draft.photos.isEmpty {
-                            tool("Детали", "icon-notes") { details = true }
+                            tool("Детали", StyleV1.icon("notes")) { details = true }
                         } else {
-                            tool("К записи", "icon-notes") {
+                            tool("К записи", StyleV1.icon("notes")) {
                                 replacing = false
                                 screen = .tray
                             }

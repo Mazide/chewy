@@ -97,7 +97,7 @@ struct StoryIntro: View {
                     }
                     .clipped()
                     .overlay(alignment: .bottomLeading) {
-                        Art("tent-1").frame(width: w * 0.48, height: h * 0.37, alignment: .bottom)
+                        Art(StyleV1.piece("tent", 1)).frame(width: w * 0.48, height: h * 0.37, alignment: .bottom)
                             .offset(x: w * 0.03, y: -h * 0.19)
                     }
                     .overlay(alignment: .bottomLeading) {
@@ -206,7 +206,7 @@ struct StoryIntro: View {
 
     private func stage(_ object: StoryDesign.Component, _ index: Int, _ caption: String) -> some View {
         VStack(spacing: 5) {
-            Art(object.image(index)).frame(height: 66)
+            Art(object.drawing(index)).frame(height: 66)
             VStack(spacing: 1) {
                 Text(caption).font(.caption2).foregroundStyle(Color.campPine.opacity(0.85))
                 Text(object.states[index]).font(.caption)

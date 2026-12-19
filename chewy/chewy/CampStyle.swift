@@ -137,7 +137,10 @@ struct WalletChip: View {
 struct Art: View {
     let name: String
     init(_ name: String) { self.name = name }
-    var body: some View { Image(decorative: name).resizable().scaledToFit() }
+    var body: some View {
+        // The drawings of the style are vector files; the rest are images of the asset catalogue.
+        if name.hasPrefix("v1-") { StyleArt(name) } else { Image(decorative: name).resizable().scaledToFit() }
+    }
 }
 extension MealPhoto {
     /// A bundled example dish, only to draw it.
