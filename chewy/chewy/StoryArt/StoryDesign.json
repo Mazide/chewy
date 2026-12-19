@@ -66,6 +66,214 @@
       ]
     }
   },
+  "backdrop": {
+    "biomes": {
+      "forest": "08-conifers",
+      "lake": "01-lake",
+      "grove": "02-grove",
+      "meadow": "03-meadow",
+      "coast": "04-coast",
+      "canyon": "06-desert",
+      "alpine": "05-alpine"
+    },
+    "horizons": {
+      "01-lake": 403,
+      "02-grove": 361,
+      "03-meadow": 362,
+      "04-coast": 377,
+      "05-alpine": 164,
+      "06-desert": 295,
+      "07-beach": 347,
+      "08-conifers": 365
+    },
+    "waterDepth": {
+      "01-lake": 44,
+      "04-coast": 66,
+      "07-beach": 95
+    },
+    "sunriseX": 195,
+    "skyColors": {
+      "morning": {
+        "clear": [
+          "#a4b9d1",
+          "#e4caca",
+          "#f4c295"
+        ],
+        "cloudy": [
+          "#a6b3c3",
+          "#d5c7c6",
+          "#edccb0"
+        ],
+        "rain": [
+          "#8998a7",
+          "#b5b4b7",
+          "#cfc2ae"
+        ]
+      },
+      "day": {
+        "clear": [
+          "#83b9d9",
+          "#b5d9e7",
+          "#d4e8e7"
+        ],
+        "cloudy": [
+          "#a1b9c7",
+          "#c3d1d4",
+          "#dbe1d9"
+        ],
+        "rain": [
+          "#7d929e",
+          "#a5b4bc",
+          "#bfc9c7"
+        ]
+      },
+      "evening": {
+        "clear": [
+          "#9198ba",
+          "#d9adae",
+          "#f3b37e"
+        ],
+        "cloudy": [
+          "#999bad",
+          "#c4aab0",
+          "#dcbaa0"
+        ],
+        "rain": [
+          "#768495",
+          "#9e9ca7",
+          "#bda8a1"
+        ]
+      },
+      "night": {
+        "clear": [
+          "#263752",
+          "#415978",
+          "#657d8b"
+        ],
+        "cloudy": [
+          "#323f56",
+          "#4c5c6f",
+          "#6c7880"
+        ],
+        "rain": [
+          "#293749",
+          "#415062",
+          "#586772"
+        ]
+      }
+    },
+    "stars": [
+      [
+        96,
+        80
+      ],
+      [
+        166,
+        149
+      ],
+      [
+        233,
+        55
+      ],
+      [
+        307,
+        206
+      ],
+      [
+        370,
+        66
+      ],
+      [
+        429,
+        105
+      ],
+      [
+        349,
+        284
+      ],
+      [
+        107,
+        232
+      ],
+      [
+        252,
+        129
+      ],
+      [
+        485,
+        257
+      ]
+    ],
+    "cloud": "M0 32 Q7 22 24 22 Q31 11 49 15 C59 -4 91 -4 107 11 Q124 7 135 19 Q158 16 170 31 Q189 30 197 38 C147 41 91 37 56 39 Q12 42 0 36 Z",
+    "cloudBanks": [
+      [
+        -77,
+        51,
+        1.45
+      ],
+      [
+        218,
+        22,
+        1.08
+      ],
+      [
+        426,
+        86,
+        1.2
+      ],
+      [
+        52,
+        156,
+        0.98
+      ],
+      [
+        287,
+        203,
+        1.34
+      ]
+    ],
+    "clouds": {
+      "day": [
+        "#e2e6db",
+        "#98afa9"
+      ],
+      "morning": [
+        "#eddfd2",
+        "#b4a8a1"
+      ],
+      "evening": [
+        "#d9bbbb",
+        "#9e8791"
+      ],
+      "night": [
+        "#546581",
+        "#394c64"
+      ],
+      "rain": [
+        "#a5b4bc",
+        "#70818d"
+      ],
+      "nightRain": [
+        "#455369",
+        "#354356"
+      ]
+    },
+    "rain": {
+      "day": "#c5dcdf",
+      "night": "#afc8dd"
+    },
+    "tints": {
+      "backdrop": {
+        "evening": "brightness(.87) sepia(.14)",
+        "night": "brightness(.49) saturate(.66)"
+      },
+      "pieces": {
+        "morning": "sepia(.07) brightness(1.02)",
+        "evening": "sepia(.15) brightness(.88)",
+        "night": "brightness(.62) saturate(.75)"
+      }
+    }
+  },
   "stops": [
     {
       "name": "Начало тропинки",

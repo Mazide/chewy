@@ -180,16 +180,25 @@ struct VectorCanvas: View {
     let art: VectorArt
     var since: Date?
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.campTint) private var tint
 
     var body: some View {
         Group {
             if let since, art.moves {
                 TimelineView(.animation(minimumInterval: 1.0 / 30, paused: scenePhase != .active)) { timeline in
                     let time = max(timeline.date.timeIntervalSince(since), 0)
-                    Canvas { context, size in art.draw(in: context, size: size, at: time) }
+                    Canvas { context, size in
+                        var context = context
+                        context.tint(tint)
+                        art.draw(in: context, size: size, at: time)
+                    }
                 }
             } else {
-                Canvas { context, size in art.draw(in: context, size: size, at: nil) }
+                Canvas { context, size in
+                    var context = context
+                    context.tint(tint)
+                    art.draw(in: context, size: size, at: nil)
+                }
             }
         }
         .aspectRatio(art.size.width / art.size.height, contentMode: .fit)
@@ -525,6 +534,13 @@ nonisolated private struct VectorStyle {
 }
 
 // MARK: - Path data
+
+nonisolated extension VectorArt {
+    /// The path that an SVG `d` attribute writes.
+    static func path(_ d: String) -> Path? {
+        VectorPathData(d).map { VectorPathData.path($0.commands, $0.numbers) }
+    }
+}
 
 nonisolated private struct VectorPathData {
     /// One letter per segment, as written; a repeated command is written out again.

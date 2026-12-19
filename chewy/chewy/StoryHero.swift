@@ -62,6 +62,7 @@ struct MirrorCatalog: Decodable {
 struct MirrorVector: View {
     let keys: [String]
     var viewport: CGRect?
+    @Environment(\.campTint) private var tint
     private static let document: CGPDFDocument = {
         guard let url = Bundle.main.url(forResource: "MirrorLayers", withExtension: "pdf"),
             let doc = CGPDFDocument(url as CFURL)
@@ -77,6 +78,8 @@ struct MirrorVector: View {
         }
         let box = viewport ?? pages[0].getBoxRect(.mediaBox)
         Canvas { context, size in
+            var context = context
+            context.tint(tint)
             context.withCGContext { cg in
                 cg.scaleBy(x: size.width / box.width, y: size.height / box.height)
                 cg.translateBy(x: -box.minX, y: -box.minY)

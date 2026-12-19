@@ -1,55 +1,6 @@
 import ImageIO
-import RiveRuntime
 import SwiftUI
 
-private struct CampObject: View {
-    let file, poster: String
-    let stage: Int
-    @Environment(\.accessibilityReduceMotion) private var reduced
-    @State private var animation: Rive?
-    @State private var instance: ViewModelInstance?
-    private static let worker = Task { @MainActor in try await Worker() }
-
-    init(file: String, poster: String, stage: Int) {
-        self.file = file
-        self.poster = poster
-        self.stage = stage
-    }
-    var body: some View {
-        Group {
-            if let animation, !reduced {
-                RiveUIViewRepresentable(rive: animation)
-                    .onAppear { updateStage() }
-                    .onChange(of: stage) { updateStage() }
-            } else {
-                Art(poster)
-            }
-        }
-        .task(id: reduced) {
-            guard !reduced, animation == nil else { return }
-            do {
-                let file = try await RiveRuntime.File(
-                    source: .local(self.file, .main), worker: Self.worker.value)
-                let artboard = try await file.createArtboard()
-                let machine = try await artboard.createStateMachine()
-                let binding = try await file.createViewModelInstance(
-                    .viewModelDefault(from: .artboardDefault(artboard)))
-                try await machine.bindViewModelInstances(main: binding)
-                let player = try await Rive(file: file, artboard: artboard, stateMachine: machine)
-                try Task.checkCancellation()
-                instance = binding
-                animation = player
-            } catch {
-                // A bundled still shows the same stage when the renderer is unavailable.
-                animation = nil
-            }
-        }
-        .allowsHitTesting(false)
-    }
-    private func updateStage() {
-        instance?.setValue(of: NumberProperty(path: "stage"), to: Float(stage))
-    }
-}
 private struct CampPet: UIViewRepresentable {
     let name: String
     var fill = false
@@ -120,11 +71,8 @@ struct CampLandscape: View {
         #endif
         return session.save.stages(on: session.today)
     }
+    /// The stencil of the open sky over a picture that has no scene in style v1.
     private func skyMask(for backdrop: String) -> String {
-        if backdrop.hasPrefix("scenery-") {
-            return "sky-" + backdrop.dropFirst("scenery-".count)
-        }
-        if backdrop == "world-forest" { return "camp-sky-mask" }
         if backdrop == "variant-quiet-lake" { return "camp-sky-quiet-lake" }
         return "camp-sky-" + backdrop.dropFirst("world-".count)
     }
@@ -141,66 +89,42 @@ struct CampLandscape: View {
             let pet = appearance.equipment?["pet"] ?? "camp-pet"
             let backdrop = appearance.equipment?["background"] ?? "world-" + session.stop.biome
             let sky = CampSky.current
-            let night = HeroRules.isNight(hour: hour)
-            let evening = (17..<21).contains(hour)
+            let phase = CampPhase(hour: hour)
+            let night = phase == .night
             let moving = !reduced && scenePhase == .active
             ZStack(alignment: .topLeading) {
-                if backdrop.hasPrefix("scenery-") {
-                    let slug = String(backdrop.dropFirst("scenery-".count))
-                    let lake = slug == "01-lake"
-                    let file = lake ? "laketerrain" : String(slug.dropFirst(3)) + "details"
-                    ZStack {
-                        if lake {
-                            Color(red: 0.65, green: 0.81, blue: 0.88)
-                        } else {
-                            Image(decorative: "terrain-" + slug).resizable()
-                        }
-                        CampObject(
-                            file: file, poster: lake ? backdrop : "detail-" + slug,
-                            stage: sky == .rain && slug != "02-grove" && !lake ? 1 : 0
-                        ).id(file)
-                    }
-                    .aspectRatio(600 / 1297.0, contentMode: .fill).frame(width: w, height: h).clipped()
-                } else if backdrop == "variant-quiet-lake", !reduced, scenePhase == .active {
-                    CampPet(name: backdrop, fill: true).id(backdrop).frame(width: w, height: h)
+                if let scene = design.backdrop.scene(of: backdrop) {
+                    StyleBackdrop(scene: scene, phase: phase, weather: sky, moving: moving).frame(width: w, height: h)
                 } else {
-                    Image(decorative: backdrop).resizable().scaledToFill().frame(
-                        width: w, height: h
-                    )
-                    .clipped()
-                }
-                if night {
-                    Color(red: 0.06, green: 0.14, blue: 0.28).opacity(0.61)
-                } else if evening || hour < 10 {
-                    LinearGradient(
-                        colors: [.orange.opacity(evening ? 0.34 : 0.19), .clear], startPoint: .top,
-                        endPoint: .bottom)
-                }
-                ZStack(alignment: .topLeading) {
-                    Color.clear
-                    if night {
-                        Image(decorative: "camp-night-sky").resizable().frame(width: w, height: h * 0.45)
-                    } else if (evening || hour < 10) && sky == .clear {
-                        Circle().fill(Color.campGold).frame(width: w * 0.1, height: w * 0.1)
-                            .shadow(color: .orange.opacity(0.35), radius: 14)
-                            .position(x: w * (evening ? 0.74 : 0.325), y: h * (evening ? 0.265 : 0.185))
+                    // A picture without a scene in style v1 keeps its earlier light.
+                    if backdrop == "variant-quiet-lake", moving {
+                        CampPet(name: backdrop, fill: true).id(backdrop).frame(width: w, height: h)
+                    } else {
+                        Image(decorative: backdrop).resizable().scaledToFill().frame(width: w, height: h).clipped()
                     }
-                    if backdrop == "world-forest" {
-                        TimelineView(
-                            .animation(minimumInterval: 1 / 12, paused: reduced || scenePhase != .active)
-                        ) {
-                            tick in
-                            let t =
-                                tick.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 55) / 55
-                            Art("camp-cloud").opacity(0.53).frame(width: w * 0.28, height: h * 0.07)
-                                .position(x: w * (reduced ? 0.38 : (1.4 * t - 0.16)), y: h * 0.175)
+                    if night {
+                        Color(red: 0.06, green: 0.14, blue: 0.28).opacity(0.61)
+                    } else if phase == .evening || phase == .morning {
+                        LinearGradient(
+                            colors: [.orange.opacity(phase == .evening ? 0.34 : 0.19), .clear], startPoint: .top,
+                            endPoint: .bottom)
+                    }
+                    ZStack(alignment: .topLeading) {
+                        Color.clear
+                        if night {
+                            Image(decorative: "camp-night-sky").resizable().frame(width: w, height: h * 0.45)
+                        } else if phase != .day && sky == .clear {
+                            Circle().fill(Color.campGold).frame(width: w * 0.1, height: w * 0.1)
+                                .shadow(color: .orange.opacity(0.35), radius: 14)
+                                .position(
+                                    x: w * (phase == .evening ? 0.74 : 0.325), y: h * (phase == .evening ? 0.265 : 0.185))
                         }
                     }
-                }
-                .frame(width: w, height: h)
-                .mask {
-                    Image(decorative: skyMask(for: backdrop)).resizable()
-                        .scaledToFill().frame(width: w, height: h).clipped()
+                    .frame(width: w, height: h)
+                    .mask {
+                        Image(decorative: skyMask(for: backdrop)).resizable()
+                            .scaledToFill().frame(width: w, height: h).clipped()
+                    }
                 }
                 ForEach(Self.zones, id: \.self) { zone in
                     let piece = components.first { $0.zone == zone }
@@ -212,12 +136,15 @@ struct CampLandscape: View {
                             CampFootprint(
                                 piece: decor ? "decor" : piece?.asset ?? zone, stage: stage, night: night)
                             if decor {
+                                // A picture from the shop: the closest view filters to the story's light.
                                 GardenArt(id: appearance.garden).aspectRatio(
                                     GardenArt.aspectRatio(appearance.garden), contentMode: .fit
                                 ).saturation(
                                     MealRules.amount(
                                         of: .vegetablesFruit, in: session.save.contributions(on: session.today)) > 0
                                         ? 1 : 0)
+                                .colorMultiply(Color(white: phase == .night ? 0.62 : phase == .evening ? 0.88 : 1))
+                                .saturation(phase == .night ? 0.75 : 1)
                             } else if let piece {
                                 StylePiece(asset: piece.asset, stage: stage, moving: moving).id(piece.id)
                                     .modifier(FireLight(lit: night && fire && stage > 0))
@@ -236,9 +163,8 @@ struct CampLandscape: View {
                         }
                         .frame(width: room.width, height: room.height, alignment: .bottom)
                         .scaleEffect(x: design.scene[zone]?.mirrored == true ? -1 : 1)
-                        // The fire keeps its own light at night.
-                        .colorMultiply(Color(white: night ? (fire ? 1 : 0.62) : evening ? 0.88 : 1))
-                        .saturation(night && !fire ? 0.75 : 1)
+                        // The light of the time of day, as the story's CSS filters it; the fire keeps its own at night.
+                        .environment(\.campTint, night && fire ? nil : design.backdrop.tint("pieces", at: phase))
                         .overlay {
                             if let piece, piece.direction == located {
                                 Ellipse().stroke(Color.campGold, lineWidth: 2)

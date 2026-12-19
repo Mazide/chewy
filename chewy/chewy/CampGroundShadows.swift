@@ -36,8 +36,12 @@ struct CampShade: View {
             ).opacity(alpha), location: location)
     }
 
+    @Environment(\.campTint) private var tint
+
     var body: some View {
         Canvas { context, size in
+            var context = context
+            context.tint(tint)
             for patch in patches {
                 var layer = context
                 layer.translateBy(x: size.width * patch.x, y: size.height * patch.y)

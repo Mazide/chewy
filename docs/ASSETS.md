@@ -14,7 +14,7 @@
 | `StoryArt/StoryDesign.json` | Данные истории: места сцены лагеря, блюда-примеры с продуктами, компоненты и альтернативы, стоянки, сады |
 | `StoryArt/MirrorCatalog.json`, `StoryArt/MirrorLayers.pdf` | Каталог зеркала и векторные слои героя (506 × 1060, одна страница — один слой); экспорт — `tools/export_mirror_art.mjs`, `tools/export_mirror_hero.py` |
 | `StoryArt/StyleV1/*.svg` | Рисунки стиля v1: стадии предметов лагеря во всех обликах (`v1-<предмет>-<стадия>`, с движением — `-motion`, переход в стадию — `-arrive`), шесть питомцев (`v1-pet-*`), значки меню (`v1-icon-*`). Выгрузка из Storybook — `prototype/scripts/export-style-art.mjs`, рисует `VectorArt.swift` |
-| `StoryArt/laketerrain.riv`, `*details.riv` (conifers, meadow, grove, desert, alpine, beach, coast) | Фоны и детали биомов |
+| `StoryArt/CampArt.xcassets`: `v1-terrain-*`, `v1-details-*`, `v1-ground-*` | Фоны стиля v1: местность без неба, детали и маска земли для утреннего света, 1320 × 2854, восемь сцен. Выгрузка из Storybook — `prototype/scripts/export-style-backdrops.mjs`; небо и свет времени суток рисует `StyleBackdrop.swift` |
 | `StoryArt/variant-quiet-lake.apng` | Анимированный фон «Озеро в движении» |
 | `StoryArt/CampArt` | Растровые слои лагеря. `camp-tent-ground`, `camp-fire-ground` — земля под палаткой и костром, растр из `prototype/src/core/camp-tent-ground.svg` и `camp-fire-ground.svg` |
 | `Assets.xcassets/hero.spriteatlas`, `background.spriteatlas` | Ранний нативный спайк: 121 кадр героя 506 × 1060, 242 кадра фона. Не используются текущим входом |

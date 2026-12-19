@@ -53,6 +53,7 @@ node scripts/check-exploration.mjs  # активность, находки-шл�
 node scripts/check-onboarding.mjs  # знакомство, имя, пропуск, первый снимок и изоляция
 node scripts/check-camp-scene.mjs  # места предметов в истории «B · В стиле Чуви»: общие примеры с iOS
 node scripts/export-style-art.mjs  # рисунки стиля v1 с движением для iOS: chewy/chewy/StoryArt/StyleV1
+node scripts/export-style-backdrops.mjs  # плиты фонов стиля v1 для iOS: chewy/chewy/StoryArt/CampArt.xcassets, без сервера
 ```
 
 storybook / build-storybook — алиасы dev / build. В аудите 28 октября тесты и

@@ -45,7 +45,31 @@ nonisolated struct StoryDesign: Decodable, Sendable {
         /// The piece looks the other way.
         let mirrored: Bool?
     }
+    /// The camp backdrop of style v1, as `CampBackdrop.jsx` draws it: the numbers of its sky in the
+    /// 600 × 1297 box of its SVG layers, and the filters of the time of day from the story's CSS.
+    nonisolated struct Backdrop: Decodable, Sendable {
+        /// The scene that stands for a biome of the journey. A biome without one keeps its own picture.
+        let biomes: [String: String]
+        /// Height of the eastern skyline at the sunrise position in each scene.
+        let horizons: [String: CGFloat]
+        /// Visible depth of water below the skyline in the reflected sun's path.
+        let waterDepth: [String: CGFloat]
+        let sunriseX: CGFloat
+        /// Top, middle and skyline colours of the sky by phase, then by weather.
+        let skyColors: [String: [String: [String]]]
+        let stars: [[CGFloat]]
+        /// The outline of a cloud, and where each cloud stands: x, y and scale.
+        let cloud: String
+        let cloudBanks: [[CGFloat]]
+        /// Fill and outline of the clouds by phase; `rain` and `nightRain` replace them in rain.
+        let clouds: [String: [String]]
+        /// The colour of the drops by day and at night.
+        let rain: [String: String]
+        /// CSS filters by layer (`backdrop`, `pieces`) and phase.
+        let tints: [String: [String: String]]
+    }
     let scene: [String: Place]
+    let backdrop: Backdrop
     let stops: [Stop]
     let dishes: [Dish]
     let gardens: [Garden]
