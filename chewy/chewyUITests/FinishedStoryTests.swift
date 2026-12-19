@@ -251,6 +251,11 @@ final class FinishedStoryTests: XCTestCase {
         tap("Сохранить и разобрать  →")
         tap("Рюкзак")
         tap("Магазин")
+        // The supplies and the lights are looks of one piece of the camp.
+        tap("Припасы или свет")
+        let lantern = app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", "Масляный фонарь")).firstMatch
+        XCTAssertTrue(lantern.waitForExistence(timeout: 6))
+        saveShot("Припасы или свет")
         tap("Фоны")
         let lake = app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@ AND NOT (label CONTAINS %@)", "Тихое озеро", "тропа")).firstMatch
         XCTAssertTrue(lake.waitForExistence(timeout: 6))
@@ -364,7 +369,7 @@ final class FinishedStoryTests: XCTestCase {
         XCTAssertTrue(app.staticTexts[products("Неясно", "крупа", "заправка")].exists)
         XCTAssertTrue(app.staticTexts["Остальные ингредиенты можно уточнить."].exists)
         XCTAssertTrue(app.buttons["Показать в лагере · Палатка"].exists)
-        XCTAssertFalse(app.buttons["Показать в лагере · Фонарь"].exists, "an unclear product adds nothing to the camp")
+        XCTAssertFalse(app.buttons["Показать в лагере · Корзинка с припасами"].exists, "an unclear product adds nothing to the camp")
         capture("Partial result")
 
         tap("Уточнить состав")
@@ -376,7 +381,7 @@ final class FinishedStoryTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Разные группы вместе"].waitForExistence(timeout: 8))
         XCTAssertTrue(app.staticTexts[products("С твоих слов", "оливковое масло")].exists)
         XCTAssertTrue(app.staticTexts[products("Неясно", "крупа", "заправка")].exists)
-        XCTAssertTrue(app.buttons["Показать в лагере · Фонарь"].exists)
+        XCTAssertTrue(app.buttons["Показать в лагере · Корзинка с припасами"].exists)
         XCTAssertTrue(app.buttons["Уточнить"].exists)
         capture("Result with a named product")
         tap("Подробнее о разборе")

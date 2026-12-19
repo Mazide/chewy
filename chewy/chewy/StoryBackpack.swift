@@ -56,7 +56,7 @@ struct CampShopItem: Identifiable {
     var category: String {
         switch zone {
         case "workshop": "Укрытие"
-        case "provisions": "Свет"
+        case "provisions": "Припасы или свет"
         case "fuel": "Очаг"
         case "pet": "Питомцы"
         case "background": "Фоны"

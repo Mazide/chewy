@@ -47,6 +47,15 @@ struct CampSceneTests {
         let fire = try #require(design.room("fuel", of: spit, in: phone))
         #expect(abs(fire.width - phone.width * 0.34) < 0.01)
         #expect(abs(fire.midX - phone.width * 0.54) < 0.01)
+
+        // The supplies stand in a wider room of their own; the lantern, now another look, keeps the zone's.
+        let basket = try #require(design.components.first { $0.zone == "provisions" })
+        #expect(basket.id == "provisions-basket")
+        let lantern = try #require(design.alternatives.first { $0.id == "lantern" })
+        let light = try #require(design.room("provisions", of: lantern, in: phone))
+        #expect(abs(light.width - phone.width * 0.09) < 0.01)
+        #expect(abs(light.midX - phone.width * 0.82) < 0.01)
+        #expect(abs(light.maxY - phone.height * 0.57) < 0.01)
     }
 
     @Test func widePieceAtTheEdgeStaysOnTheScreen() throws {

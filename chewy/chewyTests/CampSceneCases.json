@@ -1,13 +1,13 @@
 {
   "story": "chewy--style-camp-v-1",
-  "args": "stage:2;light:lantern;motion:!false",
+  "args": "stage:2;light:provisions-basket;motion:!false",
   "screens": [
     {
       "width": 402,
       "height": 874,
       "rooms": {
         "workshop": [134.66, 271.25, 261.3, 148.28],
-        "provisions": [311.54, 426.83, 36.17, 71.36],
+        "provisions": [276.38, 432.27, 82.41, 65.92],
         "garden": [2.02, 395.05, 84.41, 85.66],
         "hero": [64.31, 271.56, 128.63, 279.06],
         "pet": [271.35, 511.17, 68.33, 56.94],
@@ -19,7 +19,7 @@
       "height": 667,
       "rooms": {
         "workshop": [125.63, 181.86, 243.75, 138.31],
-        "provisions": [290.63, 313.63, 33.75, 66.58],
+        "provisions": [257.81, 318.7, 76.88, 61.5],
         "garden": [1.88, 286.95, 78.75, 79.91],
         "hero": [60, 146.53, 120, 260.34],
         "pet": [253.13, 380.44, 63.75, 53.13],

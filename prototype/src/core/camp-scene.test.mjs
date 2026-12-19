@@ -55,16 +55,34 @@ test('the app carries the places of the camp scene', () => {
   assert.ok(sheet.some(rule => rule.media === `(max-height: ${shortScreen}px)`));
 });
 
+// The story's Controls put a look in each slot, and a look may bring its own width, centre and proportion.
+const slots = { workshop: 'shelter', provisions: 'light', garden: 'garden', fuel: 'fire' };
+const chosen = Object.fromEntries(cases.args.split(';').map(pair => pair.split(':')));
+function look(zone) {
+  const id = chosen[slots[zone]];
+  return id && find(`.art-v1[data-${slots[zone]}="${id}"] [data-scene-object="${zone}"]`)[0];
+}
+
+test('the shared cases measure the looks the app shows by default', () => {
+  for (const [zone, slot] of Object.entries(slots)) {
+    if (chosen[slot]) assert.equal(design.components.find(item => item.zone === zone)?.id, chosen[slot], zone);
+  }
+});
+
 test('the places give the rooms the browser lays out', () => {
   assert.ok(cases.screens.some(screen => screen.height <= shortScreen));
   assert.ok(cases.screens.some(screen => screen.height > shortScreen));
   for (const { width, height, rooms } of cases.screens) {
     for (const zone of zones) {
       const at = place(zone);
-      const wide = width * at.size;
-      const tall = wide * at.shape[1] / at.shape[0];
+      const own = look(zone);
+      const size = (own && part(own.body, 'size')) ?? at.size;
+      const x = (own && part(own.body, 'x')) ?? at.x;
+      const [across, high] = (own && shape(own.body)) ?? at.shape;
+      const wide = width * size;
+      const tall = wide * high / across;
       const ground = height * (height <= shortScreen ? at.shortGround ?? at.ground : at.ground);
-      const room = [width * at.x - wide / 2, ground - tall, wide, tall];
+      const room = [width * x - wide / 2, ground - tall, wide, tall];
       room.forEach((value, i) => assert.ok(Math.abs(value - rooms[zone][i]) < .5, `${zone} on ${width} × ${height}: ${room}`));
     }
   }
