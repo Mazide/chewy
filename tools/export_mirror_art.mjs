@@ -9,13 +9,13 @@ import { fileURLToPath } from 'node:url';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const require = createRequire(join(root, 'prototype/package.json'));
-const revision = process.argv[2] || '87c7c30a49d9df0514d02f453466bb0cd9d6bd4b';
+const revision = process.argv[2] || execFileSync('git', ['rev-parse', 'HEAD'], {cwd: root, encoding: 'utf8'}).trim();
 const dir = mkdtempSync(join(tmpdir(), 'mirror-vectors-'));
 const source = name => execFileSync('git', ['show', revision + ':' + name], {cwd: root, encoding: 'utf8'});
 const art = join(root, 'chewy/chewy/StoryArt');
 const browser = await require('playwright').chromium.launch();
 try {
-  for (const name of ['CustomChewy.jsx','ChewyOutfits.jsx','MirrorEyewear.jsx','HatArtwork.jsx','hero-appearance.js','exploration-study.js']) {
+  for (const name of ['CustomChewy.jsx','ChewyOutfits.jsx','MirrorEyewear.jsx','HatArtwork.jsx','hero-appearance.js','exploration-study.js','ChewyFace.jsx','camp-stride.js']) {
     let code = source('prototype/src/core/' + name);
     if (name === 'CustomChewy.jsx') {
       code = code.replace(/^import masterSvg .*$/m, 'const masterSvg = ' + JSON.stringify(source('content-pipeline/art-review/camp-svg-v1/chewy/chewy.svg')) + ';')
@@ -66,10 +66,11 @@ try {
         const defs = head.querySelector('defs')?.outerHTML ?? '';
         const shapes = [...head.children].filter(n=>n.tagName!=='defs');
         // The collar is between the neck and the front hair. Keep the original hair clip on both sides.
-        if (shapes.length !== (hatted ? 6 : 5)) throw Error('Head layer order changed');
+        // The gaze groups the eyes and the smile with the marks and glasses that move with it.
+        if (shapes.length !== (hatted ? 5 : 4) || !shapes[3].classList.contains('chewy-gaze')) throw Error('Head layer order changed');
         const key = [hair,skin,hatted?'hat':'bare'].join('/');
         pages['neck/'+key] = upper(defs+shapes.slice(0,2).map(n=>n.outerHTML).join(''));
-        const [frontHair, eyes, smile] = shapes.slice(2, 5);
+        const frontHair = shapes[2], [eyes, smile] = [...shapes[3].children];
         if (!eyes.classList.contains('custom-chewy-eyes')) throw Error('Missing independent eye layer');
         pages['fringe/'+key] = upper(defs + frontHair.outerHTML);
         pages['eyes/'+skin] = upper(eyes.outerHTML);
@@ -88,6 +89,8 @@ try {
     for (const base of keys('base')) for (const topStyle of keys('topStyle')) for (const shirt of keys('shirt')) {
       const look={...defaults,base,topStyle,shirt}, fabric=color('shirt',shirt);
       pages[['upper',topStyle,base,shirt].join('/')] = upper(r('UpperBody',{look,fabric}));
+      // Without sleeves and hands, for arms that do something: JourneyLife.jsx draws them.
+      pages[['torso',topStyle,base,shirt].join('/')] = upper(r('UpperBody',{look,fabric,customArms:()=>null}));
       tile('topStyle',topStyle,look,base+'/'+shirt);
     }
     for (const shirt of keys('shirt')) pages['collar/'+shirt] = upper(r('SweaterCollar',{fabric:color('shirt',shirt)}));
@@ -113,6 +116,7 @@ try {
     pages.stick=upper('<g transform="translate(382 552) rotate(-20.626)">'+gear.stick+'</g>');
     return {pages, options, tabs:A.tabs.map(([id,name])=>[id,name]),defaults};
   },legacy);
+  if (process.env.MIRROR_PAGES) writeFileSync(process.env.MIRROR_PAGES, JSON.stringify(pages));
   const files=[], ids=new Map(), index={};
   for (const [key,svg] of Object.entries(pages)) {
     if (!ids.has(svg)) {

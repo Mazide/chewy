@@ -12,7 +12,7 @@
 | Файл | Назначение |
 |---|---|
 | `StoryArt/StoryDesign.json` | Данные истории: места сцены лагеря, блюда-примеры с продуктами, компоненты и альтернативы, стоянки, сады |
-| `StoryArt/MirrorCatalog.json`, `StoryArt/MirrorLayers.pdf` | Каталог зеркала и векторные слои героя (506 × 1060, одна страница — один слой); экспорт — `tools/export_mirror_art.mjs`, `tools/export_mirror_hero.py` |
+| `StoryArt/MirrorCatalog.json`, `StoryArt/MirrorLayers.pdf` | Каталог зеркала и векторные слои героя (506 × 1060, одна страница — один слой); `torso/*` — торс без рукавов и кистей для рук занятий из `JourneyLife.jsx`. Экспорт — `tools/export_mirror_art.mjs` (по умолчанию текущий коммит), `tools/export_mirror_hero.py` |
 | `StoryArt/StyleV1/*.svg` | Рисунки стиля v1: стадии предметов лагеря во всех обликах и фонарей (`v1-<предмет>-<стадия>`, с движением — `-motion`, переход в стадию — `-arrive`), шесть питомцев (`v1-pet-*`), значки меню (`v1-icon-*`). Выгрузка из Storybook — `prototype/scripts/export-style-art.mjs`, рисует `VectorArt.swift` |
 | `StoryArt/Journey/journey-stop-*.svg` | Земля 27 стоянок путешествия из `JourneyBackdrop.jsx` с движением травы, ряби и мельницы в SMIL. Выгрузка — `prototype/scripts/export-journey-backdrops.mjs`, рисует `VectorArt.swift` (растягивает на весь экран), небо и воздух — `JourneyBackdrop.swift` |
 | `StoryArt/CampArt.xcassets`: `v1-terrain-*`, `v1-details-*`, `v1-ground-*` | Фоны стиля v1: местность без неба, детали и маска земли для утреннего света, 1320 × 2854, восемь сцен. Выгрузка из Storybook — `prototype/scripts/export-style-backdrops.mjs`; небо и свет времени суток рисует `StyleBackdrop.swift` |
