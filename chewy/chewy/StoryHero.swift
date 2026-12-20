@@ -110,15 +110,18 @@ struct StoryHero: View {
     /// What Chewy does at the stop: the face, the head and the arms follow it. While he walks, they rest.
     private var action = "idle"
     private var walking = false
+    /// On his way, his legs step with the walk.
+    private var travel: CampTravel?
 
     init(
         _ save: CampSave, tryingHat: String? = nil, animated: Bool = false, living: Bool = false, action: String = "idle",
-        walking: Bool = false
+        walking: Bool = false, travel: CampTravel? = nil
     ) {
         self.animated = animated
         self.living = living
         self.action = action
-        self.walking = walking
+        self.walking = walking || travel != nil
+        self.travel = travel
         look = save.mirrorChoices
         hat = tryingHat.map(CampSave.findingHat) ?? save.wornHat
         stick = save.equipment?["prop"] == "prop-stick"
@@ -171,8 +174,26 @@ struct StoryHero: View {
                 let asleep = !walking && actions.asleep.contains(action)
                 // While he holds a can or a nut, or cheers, the torso has no sleeves: the arms are drawn apart.
                 let arms = !walking && actions.arms.contains(action) && top != "trail"
+                // The trail outfit has no legs of its own to step with: it glides.
+                let stepping = travel != nil && bottom != "trail" && shoes != "trail"
+                TimelineView(.animation(minimumInterval: 1.0 / 60, paused: !stepping)) { timeline in
+                let frame = travel.flatMap { walk -> CampStride.Frame? in
+                    guard stepping else { return nil }
+                    let t = walk.time(at: timeline.date)
+                    return CampStride.frame(
+                        at: t * t * (3 - 2 * t), steps: walk.steps, dx: -walk.shift.width, dy: -walk.shift.height,
+                        width: walk.to.width)
+                }
+                // The upper body leans to the way and bobs with each step: `translate(facing*9-1 -6.5-rise*turn*12)`.
+                let sway = frame.map { CGSize(width: $0.facing * 9, height: -$0.rise * $0.turn * 12) } ?? .zero
                 ZStack {
-                    MirrorVector(keys: lower)
+                    if let frame {
+                        HeroStep(
+                            frame: frame, base: lower[0], shoes: lower[1], cut: bottom,
+                            fill: bottom == "shorts" ? Self.paint("skin", skin) : Self.paint("trousers", trousers))
+                    } else {
+                        MirrorVector(keys: lower)
+                    }
                     ZStack {
                         if arms {
                             MirrorVector(keys: ["torso/\(top)/\(base)/\(shirt)"])
@@ -191,9 +212,14 @@ struct StoryHero: View {
                             moustache: look["moustache"] == "true", deep: skin == "deep", moving: animated && !walking,
                             action: walking ? nil : action, asleep: asleep)
                     }.modifier(Breathing(active: animated && !asleep && !walking))
+                    .visualEffect { content, proxy in
+                        content.offset(
+                            x: sway.width * proxy.size.width / 506, y: sway.height * proxy.size.width / 506)
+                    }
                 }
                 .aspectRatio(Self.aspect, contentMode: .fit)
                 .modifier(Hop(active: animated && !walking && action == "joy", hop: actions.hop))
+                }
             } else if animated {
                 ZStack {
                     MirrorVector(keys: lower)

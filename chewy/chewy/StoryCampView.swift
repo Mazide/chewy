@@ -106,10 +106,14 @@ struct CampLandscape: View {
         #endif
         return session.save.stages(on: session.today)
     }
-    /// The story picks an activity in its controls; so may a review of the app.
+    /// The story picks an activity in its controls; so may a review of the app. `CHEWY_STORY_WALK` starts
+    /// idle and sends Chewy to its activity two seconds later, to watch him walk.
+    @State private var reviewWalked = false
     private var reviewAction: String? {
         #if DEBUG
-            return ProcessInfo.processInfo.environment["CHEWY_STORY_ACTION"]
+            let environment = ProcessInfo.processInfo.environment
+            if let walk = environment["CHEWY_STORY_WALK"] { return reviewWalked ? walk : "idle" }
+            return environment["CHEWY_STORY_ACTION"]
         #else
             return nil
         #endif
@@ -239,7 +243,7 @@ struct CampLandscape: View {
                             } else if zone == "hero", travel != nil || !CampRoutine.inShelter(pose) {
                                 let hero = StoryHero(
                                     appearance, animated: previewSave == nil && !reduced && scenePhase == .active,
-                                    living: stop != nil, action: pose, walking: travel != nil)
+                                    living: stop != nil, action: pose, travel: travel)
                                 if let mirrorTransition {
                                     hero.matchedTransitionSource(id: "camp-hero", in: mirrorTransition)
                                 } else {
@@ -296,6 +300,13 @@ struct CampLandscape: View {
                     entering: CampRoutine.inShelter(next.target), fromDoor: fromDoor)
             }
             .onChange(of: key) { clock = CampRoutine.Clock() }
+            #if DEBUG
+                .task {
+                    guard ProcessInfo.processInfo.environment["CHEWY_STORY_WALK"] != nil else { return }
+                    try? await Task.sleep(for: .seconds(2))
+                    reviewWalked = true
+                }
+            #endif
             .onChange(of: moving) { if !moving { travel = nil } }
             .task(id: travel?.start) {
                 guard let walk = travel else { return }
