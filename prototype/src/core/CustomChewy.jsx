@@ -139,7 +139,7 @@ function UpperBody({ look, fabric, skin, customArms }) {
   return <g transform={fitted ? 'translate(19.5 0) scale(.925 1)' : undefined}>
     {!customArms && <><MasterPath layer="left-sleeve" fill={underlayer} />
     <MasterPath layer="right-sleeve" fill={underlayer} /></>}
-    {look.topStyle === 'frog' ? <FrogRaincoat fitted={fitted} fabric={fabric} /> : fitted ? <><path d={fittedTorso} fill={underlayer} stroke="none" />
+    {look.topStyle === 'frog' ? <FrogRaincoat fitted={fitted} fabric={fabric} customArms={customArms} /> : fitted ? <><path d={fittedTorso} fill={underlayer} stroke="none" />
       <path d={fittedHem} fill="none" />
       {look.topStyle === 'shirt' && <path fill="none" strokeWidth="2.7"
         d="M189 577Q207 554 213 527M329 575Q312 554 307 529" />}</> : <>
@@ -149,7 +149,7 @@ function UpperBody({ look, fabric, skin, customArms }) {
     </>}
     {look.topStyle === 'sweater' && <Sweater fitted={fitted} fabric={fabric} customArms={customArms} />}
     {look.topStyle === 'vest' && <Vest fitted={fitted} fabric={fabric} />}
-    {look.topStyle === 'lava' && <LavaJacket fitted={fitted} fabric={fabric} />}
+    {look.topStyle === 'lava' && <LavaJacket fitted={fitted} fabric={fabric} customArms={customArms} />}
     {customArms && customArms({skin,fabric:underlayer})}
     {skin && !customArms && ['left', 'right'].map(side => <g key={side}>
       <MasterPath layer={side + '-hand'} fill={skin} />

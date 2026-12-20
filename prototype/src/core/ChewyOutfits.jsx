@@ -16,7 +16,8 @@ function LavaSeam({ d }) {
   </g>;
 }
 
-export function LavaJacket({ fitted, fabric }) {
+// With arms of its own (CustomChewy's customArms), a coat leaves out the cuffs that the resting hands wear.
+export function LavaJacket({ fitted, fabric, customArms }) {
   return <g>
     <path fill={basalt} d="M214 374Q225 407 247 438L249 580L202 587Q172 563 180 524Q194 490 188 460L170 421Q188 409 181 394Z M307 374Q295 409 267 438L265 580L312 587Q343 554 333 516Q322 481 331 456L351 419Q329 410 343 392Z" />
     <path fill={fabric} d="M210 378L228 388L249 439L224 424L209 430L194 402Z M306 378L290 388L266 439L292 423L305 429L319 399Z" />
@@ -27,12 +28,12 @@ export function LavaJacket({ fitted, fabric }) {
     <LavaSeam d="M193 430L204 457L198 470L219 497L215 518L229 535M198 470L186 481 M322 449L309 467L315 482L292 510L300 530L282 554M315 482L327 490" />
     <path fill="none" stroke="#d1b7a1" strokeWidth="3" d="M243 451L241 574M274 451L273 574" />
     <path fill={honey} strokeWidth="2.6" d="M239 455L247 455L247 468L239 468Z" />
-    <path fill={basalt} d="M94 515Q112 528 129 535L113 569Q94 559 80 548Z M395 535Q413 527 428 515L442 545Q428 558 411 569Z" />
-    <path fill="none" stroke={ember} strokeWidth="5" d="M93 544L103 535L111 540L120 535M405 541L414 536L421 542L431 533" />
+    {!customArms && <><path fill={basalt} d="M94 515Q112 528 129 535L113 569Q94 559 80 548Z M395 535Q413 527 428 515L442 545Q428 558 411 569Z" />
+    <path fill="none" stroke={ember} strokeWidth="5" d="M93 544L103 535L111 540L120 535M405 541L414 536L421 542L431 533" /></>}
   </g>;
 }
 
-export function FrogRaincoat({ fitted, fabric }) {
+export function FrogRaincoat({ fitted, fabric, customArms }) {
   const sides = fitted
     ? 'M174 423Q177 447 184 464Q196 491 184 517Q163 570 135 636Q190 663 258 646Q330 664 386 637Q351 555 330 507Q320 478 340 449L350 423'
     : 'M174 423Q176 467 170 504Q160 563 140 637Q197 660 258 647Q326 663 381 637Q363 568 352 506Q346 464 350 423';
@@ -46,8 +47,8 @@ export function FrogRaincoat({ fitted, fabric }) {
     <g fill="#faf0cb" strokeWidth="2.6"><ellipse cx="214" cy="511" rx="10" ry="11" /><ellipse cx="301" cy="511" rx="10" ry="11" /></g>
     <g fill="#3d5246" stroke="none"><circle cx="216" cy="511" r="4.3" /><circle cx="299" cy="511" r="4.3" /></g>
     <path fill="none" stroke={reed} strokeWidth="4" d="M214 538Q258 562 301 537" />
-    <path fill={leaf} d="M97 518L129 535L112 569L82 550Z M395 535L426 518L439 548L411 569Z" />
-    <g fill={butter} strokeWidth="2"><circle cx="105" cy="542" r="4" /><circle cx="418" cy="542" r="4" /></g>
+    {!customArms && <><path fill={leaf} d="M97 518L129 535L112 569L82 550Z M395 535L426 518L439 548L411 569Z" />
+    <g fill={butter} strokeWidth="2"><circle cx="105" cy="542" r="4" /><circle cx="418" cy="542" r="4" /></g></>}
   </g>;
 }
 
