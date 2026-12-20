@@ -1,12 +1,14 @@
+import {collection} from "./style-series.js";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CAMP_ART } from './camp-art.js';
 
 const read = name => readFileSync(new URL('../../../content-pipeline/art-review/chewy-style-v1/' + name + '.svg', import.meta.url), 'utf8');
-const basket = { id: 'provisions-basket', poses: ['01-empty', '02-nuts', '03-full'] };
+import {supplyArt} from './supply-art.js';
+const [basket]=supplyArt;
 test('each camp skin has three different poses sharing an artboard and the Chewy ink', () => {
-  for (const {id, poses} of [...CAMP_ART, basket]) {
+  for (const {id, poses} of collection) {
     const drawings = poses.map(pose => read(id + '/' + pose));
     assert.equal(new Set(drawings).size, 3, id);
     assert.equal(new Set(drawings.map(svg => svg.match(/viewBox="([^"]+)"/)[1])).size, 1, id);
@@ -34,7 +36,7 @@ test('the review catalogue maps every drawing to one editable SVG', () => {
   const paths = poses.map(pose=>pose.path);
   assert.equal(new Set(paths).size,paths.length);
   const expected = [
-    ...[...CAMP_ART,basket].flatMap(item=>item.poses.map(name=>item.id+'/'+name)),
+    ...collection.flatMap(item=>item.poses.map(name=>item.id+'/'+name)),
     ...Object.keys(pets).map(petPath), ...Object.keys(controls).map(id=>'icons/'+id),
   ];
   assert.deepEqual(paths.sort(),expected.sort());
@@ -58,9 +60,9 @@ test('the four approved studies are used unmodified at full progress', () => {
 });
 
 test('stages keep each drawing anchored and use distinct component IDs', () => {
-  const anchors = {'branch-hut':'front','tomato-bed':'stake','kettle-fire':'stand',
+  const anchors = {tipi:"poles",hammock:"posts",strawberries:"soil",sunflowers:"soil",'branch-hut':'front','tomato-bed':'stake','kettle-fire':'stand',
     'paper-lantern':'stand','tripod-pot':'tripod','vegetable-spit':'supports','flatbread-hearth':'plate'};
-  for (const {id,poses} of CAMP_ART) {
+  for (const {id,poses} of collection) {
     const drawings=poses.map(pose=>read(id+'/'+pose));
     for (const svg of drawings) {
       const ids = [...svg.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);

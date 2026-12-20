@@ -66,11 +66,10 @@ const skyColors = {
   night:   { clear: ['#263752', '#415978', '#657d8b'], cloudy: ['#323f56', '#4c5c6f', '#6c7880'], rain: ['#293749', '#415062', '#586772'] },
 };
 
-function Sky({id, phase, weather}) {
+export function Sky({id, phase, weather, horizon = horizons[id], children}) {
   const paintId = useId();
   const ramp = paintId + '-sky';
   const glow = paintId + '-glow';
-  const horizon = horizons[id];
   const morning = phase === 'morning';
   const evening = phase === 'evening';
   const night = phase === 'night';
@@ -116,6 +115,7 @@ function Sky({id, phase, weather}) {
         <path d="M13 34 Q39 31 60 33 Q88 34 111 32 Q142 29 175 35 Q138 35 107 36 Q56 38 13 34Z" fill="var(--cloud-line)" opacity=".25"/>
       </g>
     </g>)}
+    {children}
   </svg>;
 }
 
@@ -140,7 +140,7 @@ function Rain() {
   </svg>;
 }
 
-export function CampBackdrop({id,label,phase='day',weather='clear',paused=false,animation,stage=0,foreground,prepared,plateUrl=backgroundUrl}) {
+export function CampBackdrop({id,label,phase='day',weather='clear',paused=false,animation,stage=0,foreground,skyContent,prepared,plateUrl=backgroundUrl}) {
   const captionId = useId();
   const backdrop = useRef(null);
   // The lake Rive artboard carries its own terrain. All other plates have a separate detail overlay.
@@ -153,7 +153,7 @@ export function CampBackdrop({id,label,phase='day',weather='clear',paused=false,
   const groundMask = prepared ? `url("${prepared.groundMask.src}")` : maskUrl('ground');
   return <div ref={backdrop} className="camp-backdrop" style={{'--camp-ground-mask': groundMask}} data-phase={phase} data-weather={weather} data-paused={paused} role={foreground ? 'group' : 'img'} aria-labelledby={captionId}>
     <span hidden id={captionId}>{label}</span>
-    <Sky id={id} phase={phase} weather={weather}/>
+    <Sky id={id} phase={phase} weather={weather}>{skyContent}</Sky>
     <div key={id} className="camp-backdrop-base">
       {separateDetails && terrain}
       {animation ? <RiveCampObject component={animation} label={animation.label} stage={stage} paused={paused} placeholder={still} errorLayer={backdrop}/> : still}

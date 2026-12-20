@@ -1,0 +1,134 @@
+.journey-air {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.journey-fly {filter:drop-shadow(0 0 4px #fff474)}
+@media (prefers-reduced-motion:no-preference) {
+  [data-live=true] .journey-birds {animation:journey-cross 29s linear infinite}
+  [data-live=true] .journey-grass {animation:journey-sway 4s ease-in-out infinite alternate}
+  [data-live=true] .journey-fall {animation:journey-fall linear infinite}
+  [data-live=true] .journey-fly {animation:journey-fly ease-in-out infinite alternate}
+}
+@keyframes journey-cross {from{transform:translate(-155px,16px)}to{transform:translate(580px,-55px)}}
+@keyframes journey-sway {from{transform:skewX(-7deg)}to{transform:skewX(14deg)}}
+@keyframes journey-fall {0%{opacity:0}20%,75%{opacity:.85}50%{transform:translate(-26px,75px) rotate(100deg)}100%{opacity:0;transform:translate(16px,160px) rotate(260deg)}}
+@keyframes journey-fly {0%{opacity:.15}50%{opacity:1;transform:translate(12px,-19px)}100%{opacity:.2;transform:translate(-9px,-27px)}}
+
+.art-v1[data-stop] [data-scene-object=hero] svg {overflow:visible}
+.art-v1[data-variant="1"] [data-scene-object=pet] {--x:82%;--ground:69%}
+.art-v1[data-variant="2"] [data-scene-object=pet] {--x:86%;--ground:66%}
+.art-v1[data-variant="2"] [data-scene-object=garden] {--ground:59%}
+.art-v1[data-stop][data-atmosphere=true]:not([data-stage="0"]) :is(.sandbox-time-evening,.sandbox-time-night) [data-scene-object=hero] {
+  filter:brightness(.86) sepia(.18) drop-shadow(2px 3px 3px #ffb65266);
+}
+.art-v1[data-stop][data-atmosphere=true]:not([data-stage="0"]) :is(.sandbox-time-evening,.sandbox-time-night) [data-scene-object=provisions] {
+  filter:brightness(.82) sepia(.17) drop-shadow(-2px 3px 3px #ffb65266);
+}
+.journey-garland {position:absolute;bottom:3%;right:1%;width:41%;overflow:visible}
+.journey-charm {position:absolute;top:13%;left:47%;width:24%}
+.journey-charm[data-pet=rabbit] {top:31%;left:54%}
+.journey-charm[data-pet=duckling] {top:11%;left:43%}
+.journey-charm[data-pet=frog] {top:10%;left:42%}
+.journey-inside {position:absolute;width:19%;left:55%;top:45%;height:39%;overflow:hidden;clip-path:ellipse(50% 65% at 50% 60%)}
+.journey-inside svg {position:absolute;top:0;width:100%;height:auto}
+.journey-asleep .custom-chewy-eyes {transform-box:fill-box;transform-origin:center;transform:scale(2,.22)}
+[data-action=sleep] .journey-inside {top:55%;height:28%;transform:rotate(-12deg)}
+[data-action=rest] .journey-inside {top:38%;left:57%;width:22%;height:25%;transform:rotate(18deg)}
+.art-v1[data-action=water] [data-scene-object=hero] {--x:35%;--ground:60%;z-index:2}
+.art-v1[data-action=warm] [data-scene-object=hero] {--ground:75%;--x:31%;--size:27%;z-index:2}
+.art-v1[data-action=stock] [data-scene-object=hero] {--x:51%;--ground:59%;--size:27%;z-index:2}
+.art-v1[data-action=pet] [data-scene-object=hero] {--x:33%;--ground:63%;z-index:2}
+.art-v1[data-action=pet] [data-scene-object=pet] {--x:50%;--ground:58%}
+@media (prefers-reduced-motion:no-preference) {
+  [data-live=true] .journey-water {animation:journey-water .65s linear infinite}
+  [data-live=true] .journey-warm {transform-origin:265px 420px;animation:journey-warm 1.8s ease-in-out infinite alternate}
+  [data-live=true] .journey-pat {transform-origin:358px 475px;animation:journey-pat 1.35s ease-in-out infinite alternate}
+  [data-live=true] .journey-inside svg {animation:journey-doze 3s ease-in-out infinite alternate}
+  [data-action=peek][data-live=true] .journey-inside svg {animation:journey-peek 5s ease-in-out infinite}
+}
+@keyframes journey-water {to{stroke-dashoffset:-62}}
+@keyframes journey-pat {from{transform:rotate(-7deg)}to{transform:rotate(6deg)}}
+@keyframes journey-warm {from{transform:rotate(-3deg)}to{transform:rotate(7deg)}}
+@keyframes journey-doze {to{transform:translateY(3%)}}
+@keyframes journey-peek {0%,50%,100%{transform:translateY(0)}72%,78%{transform:translateY(57%)}}
+.journey-atlas {background:#faf6e9;color:#254336;min-height:100vh;font:16px system-ui;padding:0 max(14px,calc(50vw - 500px)) 60px}
+.journey-atlas header {position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:7px;flex-wrap:wrap;background:#faf6e9;padding:18px 0;border-bottom:1px solid #d9d7c6}
+.journey-atlas h1 {font-size:26px;margin:0 auto 0 0}
+.journey-atlas button {cursor:pointer;background:#e9ead8;border:0;color:inherit;font:inherit;border-radius:22px;padding:7px 12px}
+.journey-atlas button[aria-pressed=true] {background:#254336;color:white}
+.journey-atlas section {display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.journey-atlas h2 {grid-column:1/-1;font-size:20px;margin:30px 0 0}
+.journey-atlas a {text-decoration:none;color:inherit;font-weight:500}
+.journey-atlas a>div {aspect-ratio:1.15;overflow:hidden;border-radius:16px;margin-bottom:8px}
+.journey-atlas a:hover>div {outline:3px solid #e7ab42}
+@media(max-width:600px){.journey-atlas{font-size:13px}.journey-atlas section{gap:7px}.journey-atlas button{padding:6px}.journey-atlas h1{width:100%}}
+@media(prefers-reduced-motion:no-preference){
+  [data-live=true] .journey-mill {animation:journey-turn 24s linear infinite}
+}
+@keyframes journey-turn {to{transform:rotate(360deg)}}
+.art-v1[data-stop] .sandbox-ground-grass {display:none}
+.art-v1[data-stop] .journey-view[data-phase=night] .camp-backdrop-base {filter:brightness(.62) saturate(.74)}
+.journey-atlas nav {display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.journey-atlas nav a {border-radius:10px;padding:8px 12px;background:#f3e4c2}
+.journey-atlas nav a:hover {background:#f0c677}
+@media(max-height:740px){
+  .art-v1[data-stop] [data-scene-object=hero] {--size:27%}
+  .art-v1[data-stop] [data-scene-object=fuel] {width:min(30%,var(--size))!important}
+  .art-v1[data-action=pet] [data-scene-object=pet] {--x:47%;--ground:59%}
+  .art-v1[data-action=water] [data-scene-object=hero] {--x:33%}
+}
+
+/* The shelter and fire stay on their footprint when the target changes. */
+.art-v1[data-stop] [data-scene-object=fuel] {--ground:79%;--x:56%}
+.art-v1[data-stop][data-variant="1"] [data-scene-object=fuel] {--x:54%}
+.art-v1[data-stop][data-variant="2"] [data-scene-object=fuel] {--x:59%}
+.art-v1[data-stop]:is([data-action=peek],[data-action=sleep],[data-action=rest]) [data-scene-object=hero] {
+  --x:75%;--ground:46%;--size:17%;opacity:0;
+}
+.art-v1[data-stop][data-walking=true] [data-scene-object=hero] {z-index:3}
+.art-v1[data-stop][data-action=rest] [data-scene-object=hero] {--x:70%;--ground:43%}
+.art-v1[data-stop] [data-scene-object=hero]::before {inset:auto 5% 0;height:8%}
+.art-v1[data-stop][data-action=pet] [data-scene-object=pet] {z-index:1}
+.journey-hit {position:absolute;inset:0;width:100%;height:100%;padding:0;cursor:pointer;background:transparent;pointer-events:auto;border:0;border-radius:25%;z-index:4}
+.journey-hit:focus-visible {outline:2px solid #fff2b5;outline-offset:2px}
+[data-scene-object=hero] .journey-hit {width:54%;left:23%;height:68%;top:12%}
+[data-scene-object=workshop] .journey-hit {inset:14% 10% 0;width:80%;height:86%}
+.journey-garland,.journey-inside,.journey-charm {pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+  [data-live=true] .journey-ripple {animation:journey-ripple 4s ease-in-out infinite alternate}
+  .art-v1[data-live=true][data-stop] [data-scene-object=pet] {transition:left .7s ease-in-out,bottom .7s ease-in-out}
+  [data-live=true] .journey-inside {animation:journey-emerge .42s ease-out both}
+  [data-live=true] .journey-can,[data-live=true] .journey-nut {animation:journey-lift .22s ease-out both}
+}
+@keyframes journey-ripple {to{opacity:.28;transform:translate(7px,1px)}}
+@keyframes journey-emerge {from{opacity:0;translate:0 8px}}
+@keyframes journey-lift {from{opacity:0;translate:0 28px}}
+.art-v1[data-variant="2"][data-action=water] [data-scene-object=hero] {--ground:64%}
+.art-v1[data-action=stock] .journey-nut {transform-origin:510px 556px}
+.art-v1[data-stop][data-action=warm]:is([data-fire=tripod-pot],[data-fire=kettle-fire]) [data-scene-object=hero] {--x:30%}
+.art-v1[data-stop][data-action=warm][data-atmosphere=true] .sandbox-time-night .journey-warm {filter:drop-shadow(5px 3px 6px #ffbb56)}
+
+/* Head and shoulder pivots are in the shared 506 × 1060 master. */
+.art-v1[data-stop] .chewy-head {transform-origin:257px 362px}
+.art-v1[data-stop] .chewy-gaze {transform-origin:253px 225px}
+.art-v1[data-stop] .chewy-shoulders {transform-origin:255px 580px}
+.art-v1[data-stop] .chewy-fringe {transform-origin:249px 164px}
+.art-v1[data-stop] [data-swing],.chewy-cheer {transform-origin:183px 405px}
+.art-v1[data-stop]:is([data-action=stock],[data-action=warm],[data-action=pet]) {
+  --turn:6deg;--sight:34px;--down:18px;--fringe:5px;
+}
+.art-v1[data-stop][data-action=water] {--turn:-6deg;--sight:-35px;--down:19px;--fringe:-6px}
+.art-v1[data-stop][data-action=joy] {--turn:-4deg;--down:-4px}
+.art-v1[data-stop][data-walking=false] .chewy-head {transform:rotate(var(--turn,0deg))}
+.art-v1[data-stop][data-walking=false] .chewy-gaze {transform:translate(var(--sight,0px),var(--down,0px)) scaleX(.96)}
+.art-v1[data-stop][data-walking=false] .chewy-fringe {transform:translateX(var(--fringe,0px))}
+@media(prefers-reduced-motion:no-preference){
+  [data-stop][data-live=true][data-walking=false] :is(.chewy-head,.chewy-gaze,.chewy-fringe){transition:transform .36s ease-out}
+  [data-stop][data-live=true][data-walking=false][data-action=idle] .chewy-gaze {animation:chewy-watch 8s ease-in-out infinite}
+  [data-stop][data-live=true][data-walking=false][data-action=idle] .chewy-head {animation:chewy-glance 8s ease-in-out infinite}
+  [data-stop][data-live=true][data-walking=false] .chewy-fringe {animation:chewy-tuft 3.8s ease-in-out infinite}
+  [data-stop][data-live=true][data-walking=false][data-action=joy] .custom-chewy {animation:chewy-hop .86s ease-in-out}
+  [data-stop][data-live=true] .chewy-cheer {animation:chewy-cheer .65s ease-in-out 3 alternate}
+}
+@keyframes chewy-glance {0%,24%,49%,72%,96%,100%{transform:rotate(0)}32%,42%{transform:rotate(4deg)}80%,89%{transform:rotate(-3deg)}}
+@keyframes chewy-watch {0%,20%,47%,69%,94%,100%{transform:translate(0,0)}28%,40%{transform:translate(23px,10px)}76%,88%{transform:translate(-18px,6px)}}
+@keyframes chewy-tuft {0%,100%{rotate:0deg}40%{rotate:-1.4deg}68%{rotate:1deg}}
+@keyframes chewy-hop {0%,100%{translate:0 0}16%{translate:0 1%}44%{translate:0 -6%}75%{translate:0 .7%}}
+@keyframes chewy-cheer {to{transform:rotate(13deg)}}

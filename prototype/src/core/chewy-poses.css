@@ -1,0 +1,52 @@
+.chewy-board{padding:20px max(14px,calc((100vw - 1040px)/2)) 48px;font:15px system-ui;background:#f9f4e6;color:#284733}
+.chewy-board h1,.chewy-board h2{font-size:22px}
+.chewy-board header,.chewy-board label,.pose-pair{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.chewy-board button{cursor:pointer;background:#eee7d2;color:inherit;border:0;border-radius:12px;font:inherit;padding:10px 16px}
+.chewy-board header button,.chewy-board button[aria-pressed=true]{background:#2f573c;color:white}
+.chewy-board input{flex:1;accent-color:#426249}
+.chewy-board label{margin:16px 0}
+.chewy-board b{width:42px}
+.pose-stage,.pose-pair{background:#a2b174;border-radius:20px;padding:64px 0 16px;height:310px}
+.pose-stage svg{display:block;width:150px;margin:auto;height:100%}
+.chewy-board section{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.chewy-board section button{padding:16px 0 12px;font-size:13px}
+.chewy-board section svg{height:166px;width:80px;margin:0 auto 10px;display:block}
+.chewy-board .pose-list{grid-template-columns:repeat(5,1fr)}
+.chewy-board .pose-list button{padding-top:38px}
+.pose-pair{padding-top:20px;justify-content:center;gap:40px}
+.pose-pair svg{width:145px;height:306px}
+@media(max-width:850px){.chewy-board section{grid-template-columns:repeat(4,1fr)}.chewy-board .pose-list{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){.chewy-board section svg{height:118px;width:55px}.chewy-board section button{font-size:10px}.chewy-board section{gap:4px}.pose-stage{height:235px}.chewy-board h1{font-size:18px}}
+.pose-stage {touch-action:pan-y;cursor:grab;user-select:none}.pose-stage:active{cursor:grabbing}
+.chewy-drawings,.chewy-angles{display:flex;justify-content:center;align-items:center;background:#fffdf5;border-radius:18px;padding:20px 0}
+.chewy-drawings{overflow-x:auto;justify-content:safe center}
+.chewy-drawings button{background:transparent;padding:6px;font-size:14px;min-width:max-content}
+.chewy-drawings button:hover{background:#eee7d2}
+.chewy-drawings img{height:min(38vw,380px);min-height:210px;display:block;margin:0 auto 12px}
+.chewy-angles{margin-top:16px;gap:5%}
+.chewy-angles img{height:min(80vw,420px)}
+/* Align the planted boot across the different transparent margins. */
+:is(.chewy-drawings,.chewy-angles) img[src*="chewy-back"]{translate:0 2%}
+:is(.chewy-drawings,.chewy-angles) img[src*="chewy-quarter"]{translate:0 -1%}
+:is(.chewy-drawings,.chewy-angles) img[src*="chewy-rear-quarter"]{scale:.98}
+.fitting{min-height:100vh;box-sizing:border-box}
+.fitting-row{display:flex;justify-content:space-evenly;background:#fffdf5;border-radius:20px;padding:44px 0 16px}
+.fitting figure{margin:0;text-align:center;font-size:clamp(12px,2vw,15px)}
+.fitting figure :is(img,svg){display:block;height:min(58vw,53vh,510px);margin:auto auto 14px}
+.fitting fieldset{border:0;padding:0;margin:20px 0 0;display:flex;gap:8px;flex-wrap:wrap}
+.fitting legend{padding:0;margin-bottom:10px;font-weight:600}
+.fitting button{font-size:14px;padding:10px 12px}
+.pivot-stage{display:grid;place-items:center;background:#fffdf5;border-radius:20px;padding:34px 0 10px}
+.pivot-stage svg{height:min(45vh,440px);width:auto;overflow:visible}
+.pivot-tools{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.pivot-tools button:first-child{background:#2f573c;color:white}
+.fitting header a{color:inherit}
+.fitting input{min-width:0}
+.pivot-tools{flex-wrap:wrap}
+.motion-lab :is(canvas,video){display:block;background:#1e1e1e;margin:auto;width:100%;height:min(54vh,570px);object-fit:contain;border-radius:22px}
+.motion-lab button:disabled{cursor:default;opacity:.55}
+.motion-preview{display:grid;place-items:center}
+.motion-preview>*{grid-area:1/1}
+.motion-preview span{color:#fffdf5}
+.motion-preview canvas[data-live]+span{display:none}
+.motion-lab canvas[width="1152"],.motion-lab video{height:min(54vh,72vw,570px)}

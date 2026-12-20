@@ -67,6 +67,24 @@ class NanoBananaTests(unittest.TestCase):
             code = nano_banana.main([str(a) for a in arguments])
         return code, output.getvalue(), errors.getvalue()
 
+    def test_keyposes_one_call_per_sheet(self):
+        for count, ratio in [(4, "1:1"), (8, "2:1")]:
+            brief = "\n".join(f"Pose {i}" for i in range(count))
+            code, _, _ = self.cli("keyposes", "--master", self.dir / "master.png",
+                                  "--brief", brief, "--out", self.dir / f"poses-{count}")
+            self.assertEqual(code, 0)
+            body, _ = self.sent[-1]
+            self.assertEqual(body["generationConfig"]["imageConfig"]["aspectRatio"], ratio)
+            image, prompt = body["contents"][0]["parts"]
+            self.assertIn("inlineData", image)
+            self.assertIn(f"{count}. Pose {count-1}", prompt["text"])
+        self.assertEqual(len(self.sent), 2)
+
+    def test_keyposes_invalid_count_is_free(self):
+        with self.assertRaises(nano_banana.NanoBananaError):
+            nano_banana.keyposes_request(self.dir / "master.png", "Only one pose")
+        self.assertFalse(self.sent)
+
     def test_sprite_sends_style_prompt_references_and_transparent_background(self):
         code, output, _ = self.cli("sprite", "--brief", BRIEF, "--style-reference", self.dir / "accepted.png",
                                    "--out", self.dir / "out" / "03-ripe")

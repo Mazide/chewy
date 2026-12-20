@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CampSupplyIcon } from './CampSupplyIcon.jsx';
 import { CampStageDrawing } from './CampStageDrawing.jsx';
-import { CAMP_SUPPLY_METAPHORS } from './camp-supply-metaphors.js';
-import { CAMP_DAILY_OBJECTS } from './camp-daily-states.js';
+import {useCampIllustrations} from './useCampIllustrations';
 import './camp-supply-moment.css';
 
 export function CampSupplyMoment({ moment, objects, device, appLayout = false, showCaption = true, stages }) {
@@ -15,13 +14,14 @@ export function CampSupplyMoment({ moment, objects, device, appLayout = false, s
     const timer = window.setTimeout(() => setVisible(false), remaining);
     return () => window.clearTimeout(timer);
   }, [moment]);
-  const metaphor = CAMP_SUPPLY_METAPHORS[moment?.metric];
+  const {objects:drawings,metaphors}=useCampIllustrations();
+  const metaphor = metaphors[moment?.metric];
   const target = objects.find(object => object.id === metaphor?.zone);
   const hero = objects.find(object => object.id === 'hero');
   if (!visible || !target || !hero) return null;
   const [x,y,w,h] = target.frame;
   if (appLayout) {
-    const object = CAMP_DAILY_OBJECTS.find(item => item.metric === moment.metric);
+    const object = drawings.find(item => item.metric === moment.metric);
     const current = moment.stage != null && stages?.[moment.metric] === moment.stage;
     const changed = current && moment.changed && object.states[moment.beforeStage] != null;
     const leftEdge = Math.max(3, x), rightEdge = Math.min(device.width - 3, x + w);

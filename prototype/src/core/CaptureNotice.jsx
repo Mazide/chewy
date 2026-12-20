@@ -1,7 +1,7 @@
 import { useContext } from 'react';
 import { StudyContentContext } from './StudyMedia.jsx';
 import { CAPTURE_FAILURE_COPY, capturePhotos, captureReading, formatCaptureTime, localDayKey } from './capture-session.js';
-import { CAMP_DAILY_OBJECTS } from './camp-daily-states.js';
+import {useCampIllustrations} from './useCampIllustrations';
 import { CampStageDrawing } from './CampStageDrawing.jsx';
 import { captureEntryTitle, samplePhoto } from './study-content.js';
 import { moveCapturePhoto } from './capture-motion.js';
@@ -31,6 +31,7 @@ export function captureNoticeTitle(job) {
 
 export function CaptureNotice({ job, onOpen, now = Date.now(), contextDay, campLink = false, journalEntry = false, separateAction = false }) {
   const content = useContext(StudyContentContext);
+  const {objects}=useCampIllustrations();
   if (!job) return null;
   const photos = capturePhotos(job, job.status === 'ready');
   const ready = job.status === 'ready';
@@ -42,7 +43,7 @@ export function CaptureNotice({ job, onOpen, now = Date.now(), contextDay, campL
   const partial = reading?.needsCorrection;
   const hasSources = reading?.headline === 'partial';
   const effect = job.campEffect;
-  const changes = journalEntry && ready && effect ? CAMP_DAILY_OBJECTS.filter(({metric}) =>
+  const changes = journalEntry && ready && effect ? objects.filter(({metric}) =>
     job.result?.assessment?.supplies?.[metric]?.[0] > 0 && effect.after[metric] > effect.before[metric]
   ) : [];
   const firstChange = changes[0];

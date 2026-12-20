@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="132" height="144" viewBox="0 0 132 144" stroke="#24241b" stroke-linejoin="round" stroke-linecap="round">
+<g id="sack">
+<path d="M49 39L83 36C91 60 117 58 121 105Q123 120 115 126L119 133Q91 139 64 135Q33 140 11 132L16 124C-1 97 24 68 33 62Z" fill="#e9c691" stroke-width="1.8"/><path d="M90 70Q129 93 111 123L115 131Q95 135 71 132C103 129 111 95 90 70Z" fill="#dba66e" stroke-width="0"/><path d="M17 124L28 127M115 125L103 129M86 131Q71 133 50 131M28 90L24 99M105 102Q111 114 100 119" fill="none" stroke-width="1.35"/><path d="M39 90Q54 86 70 94L69 117Q52 119 37 112Z" fill="#9baa70" stroke-width="1.4"/><path d="M44 94L44 97M64 96L66 99M41 106L42 110M62 113L65 111M48 106Q47 98 54 97Q55 103 48 106ZM51 109Q55 102 61 104Q57 110 51 109ZM93 79Q112 103 91 124" fill="none" stroke-width="1.35"/><path d="M48 40Q47 29 31 12Q36 4 52 13Q60 2 73 13Q92 4 97 13Q81 30 84 40Z" fill="#dbac72" stroke-width="1.8"/><path d="M55 19L61 37M79 16L71 36M45 60L60 42M77 40L88 60M66 44L63 64" fill="none" stroke-width="1.35"/><path d="M44 35Q63 39 86 33L87 41Q67 47 43 42Z" fill="#647655" stroke-width="1.8"/><path d="M49 39L75 39" fill="none" stroke-width="1.35"/>
+</g>
+<g id="ribbon" transform="translate(73 41) rotate(0) scale(1)">
+<path d="M0 0C-25 -19 -32 8 -1 3C25 13 30 -13 0 0ZM0 2Q0 14 -14 21L-13 14L-22 14Q-6 9 -4 1ZM4 1Q6 15 18 24L18 17L25 18Q13 11 9 0Z" fill="#647655" stroke-width="1.55"/><ellipse cx="1" cy="1" rx="5" ry="5" fill="#9baa70" stroke-width="1.6"/>
+</g>
+</svg>

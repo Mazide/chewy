@@ -105,6 +105,26 @@ def request_body(parts: list, *, image_config: dict | None = None, modalities=("
     return {"contents": [{"parts": parts}], "generationConfig": config}
 
 
+def keyposes_request(master: Path, brief: str) -> tuple[dict, list[Path], str]:
+    images = [input_image(master)]
+    poses = [line.strip() for line in brief.splitlines() if line.strip()]
+    if len(poses) not in (4, 8):
+        raise NanoBananaError("Provide four or eight poses, one per line")
+    columns = len(poses) // 2
+    instructions = (
+        f"Draw a character animation reference sheet with {columns} columns and 2 rows. "
+        "Use the attached character as the sole design reference. Keep the proportions, "
+        "costume, flat palette, hand-drawn line weight and identity identical across cells. "
+        "Keep the camera, crop, scale and ground line fixed. Fit the entire subject in each cell. "
+        "White background, no text, grid lines, decorations, props or frame numbers. "
+        "Draw these key poses in reading order, left to right, top to bottom.\n"
+    )
+    text = instructions + "\n".join(f"{i}. {pose}" for i, pose in enumerate(poses, 1))
+    config = {"aspectRatio": "2:1" if columns == 4 else "1:1"}
+    body = request_body([image_part(images[0]), {"text": text}], image_config=config)
+    return body, images, text
+
+
 def sprite_request(brief: str, style_reference: Path, master: Path | None = None) -> tuple[dict, list[Path], str]:
     images = [input_image(SCENE_REFERENCE), input_image(style_reference)] + ([input_image(master)] if master else [])
     text = style_text(brief)
@@ -256,7 +276,9 @@ def save(out: Path, files: list[tuple[str, bytes]], body: dict, images: list[Pat
 
 def run(args: argparse.Namespace) -> list[Path]:
     base = None
-    if args.command == "sprite":
+    if args.command == "keyposes":
+        body, images, text = keyposes_request(args.master, args.brief)
+    elif args.command == "sprite":
         body, images, text = sprite_request(args.brief, args.style_reference)
     elif args.command == "stage":
         body, images, text = sprite_request(stage_brief(args.brief, args.change), args.style_reference, args.master)
@@ -294,6 +316,9 @@ def parser() -> argparse.ArgumentParser:
         return sub
 
     brief_help = "Four brief lines starting with 'Asset and stage:', or @file"
+    poses = command("keyposes", "One reference sheet with four or eight character poses")
+    poses.add_argument("--master", required=True, type=Path)
+    poses.add_argument("--brief", required=True, type=brief_argument, help="One pose per line or @file")
     sprite = command("sprite", "One transparent sprite from the shared camp style prompt")
     sprite.add_argument("--brief", required=True, type=brief_argument, help=brief_help)
     sprite.add_argument("--style-reference", default=STYLE_REFERENCE, type=Path, help="Override Chewy Art Style v1 sheet")

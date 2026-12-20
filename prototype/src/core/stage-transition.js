@@ -65,8 +65,71 @@ export function stageTransition(previous,next,id,to){
     grow(node,x,y,start,dur,from,axis);
     fade(node,start,Math.min(.24,dur*.42));
   }
+  if(id==='tipi'){
+    if(first) appear(one('#canvas'),80,26,.08,1,.05,'y');
+    else {
+      appear(one('#flaps'),80,26,.04,.78,.05,'x');
+      fade(one('#paint'),.68,.66);
+    }
+  }
+  if(id==='hammock'){
+    if(first){
+      appear(one('#sling'),100,45,.04,.85,.06,'y');
+      appear(one('#edge'),100,45,.04,.85,.06,'y');
+    }else{
+      leave('#ribbons','#awning');
+      appear(one('#awning'),102,20,.08,.71,.06,'y');
+      drop(one('#pillow'),13,.48,.61);
+      appear(one('#blanket'),84,66,.72,.69,.08,'y');
+    }
+  }
+  if(id==='strawberries'){
+    all('[id^="fruit-"]').forEach((node,i)=>{
+      const start=.08+i*.18;
+      if(!first) leave('#'+node.id,'#'+node.id,start,.28);
+      appear(node,...pin(node),start,.7);
+    });
+  }
+  if(id==='sunflowers'){
+    all('[id^="stem-"]').forEach((stem,i)=>{
+      if(first){
+        grow(stem.querySelector('path'),0,0,.06+i*.14,.84,.26,'y',1);
+        appear(one('#top-'+i),0,-12,.06+i*.14,.84,.05);
+      }else{
+        leave('#head-'+i,'#head-'+i,.1+i*.2,.35);
+        appear(one('#head-'+i),0,0,.12+i*.2,.94);
+      }
+    });
+  }
   if(id==='provisions-basket'){
     drop(one(first?'#nuts':'#oil'),first?12:6,.12,.83,first?-5:3);
+  }
+  if(id==='provisions-shelf' || id==='provisions-crate'){
+    const shelf=id==='provisions-shelf';
+    const order=first?(shelf?['seeds','kernels']:['half','walnut','hazelnut']):
+      (shelf?['flask','wedge','hazelnut']:['flask','wedge']);
+    order.forEach((key,i)=>drop(one('#'+key),first?17:10,.09+i*.24,.74,i%2?5:-5));
+  }
+  if(id==='provisions-sack'){
+    leave('#sack','#sack',.13,.42);
+    leave('#ribbon','#ribbon',.04,.24);
+    appear(one('#sack'),65,134,.11,.86,first?.35:.76,'y');
+    const tie=one('#ribbon');
+    const [x,y]=pin(tie);
+    appear(tie,x,y,.68,.55,.05);
+  }
+  if(id==='provisions-picnic'){
+    if(first){
+      leave('#linen','#linen',.04,.31);
+      leave('#corner','#corner',.04,.31);
+      appear(one('#linen'),99,95,.05,.62,.46);
+      fade(one('#corner'),.47,.23);
+      drop(one('#board'),33,.62,.68);
+    }else{
+      drop(one('#flask'),15,.04,.74,6);
+      drop(one('#walnut'),29,.46,.6,-6);
+      drop(one('#hazelnut'),22,.68,.56,4);
+    }
   }
   if(id==='branch-hut'){
     if(!first){

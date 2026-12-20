@@ -5,8 +5,8 @@ import './food-assessment.css';
 import './nutrition-compact.css';
 import { CampSupplyIcon } from './CampSupplyIcon.jsx';
 import { CampStageDrawing } from './CampStageDrawing.jsx';
-import { CAMP_DAILY_OBJECTS, dailyCampStages } from './camp-daily-states.js';
-import { CAMP_SUPPLY_METAPHORS } from './camp-supply-metaphors.js';
+import { dailyCampStages } from './camp-daily-states.js';
+import {useCampIllustrations} from './useCampIllustrations';
 import { samplePhoto } from './study-content.js';
 import { formatCaptureTime } from './capture-session.js';
 
@@ -63,7 +63,7 @@ function SourceMeals({ meals, metric, onOpen }) {
 }
 
 function DayCampObject({ meals, metric, historical }) {
-  const object = CAMP_DAILY_OBJECTS.find(item => item.metric === metric);
+  const object = useCampIllustrations().objects.find(item => item.metric === metric);
   const stage = dailyCampStages(meals)[metric];
   return <figure className="nutrition-day-object">
     <CampStageDrawing board={object.board} pose={object.poses[stage]} />
@@ -74,6 +74,7 @@ function DayCampObject({ meals, metric, historical }) {
 }
 
 export function DayFoodAssessment({ meals, binaryContributions = false, historical = false, sourceSummary = false, onOpenSource, initialMetric }) {
+  const {metaphors}=useCampIllustrations();
   const assessment = dayAssessment(meals);
   const [expanded, setExpanded] = useState(initialMetric ?? null);
   const trigger = useRef(null);
@@ -93,7 +94,7 @@ export function DayFoodAssessment({ meals, binaryContributions = false, historic
   const nextToSupplies = sourceSummary && expanded !== 'assessment';
   const details = <section ref={detail} id={detailId} className="nutrition-detail" hidden={!expanded} aria-label={selectedMetric?.label ?? 'Об оценке дня'}>
     {expanded && <><header><h4>{selectedMetric?.label ?? (historical ? 'Об этом дне' : 'О сегодняшнем дне')}</h4><button type="button" aria-label="Свернуть пояснение" onClick={closeDetail}>×</button></header>
-      {selectedMetric ? <>{sourceSummary ? <DayCampObject meals={meals} metric={selectedMetric.key} historical={historical} /> : <p className="nutrition-metaphor"><CampSupplyIcon metric={selectedMetric.key} /><span>{CAMP_SUPPLY_METAPHORS[selectedMetric.key].detail}</span></p>}
+      {selectedMetric ? <>{sourceSummary ? <DayCampObject meals={meals} metric={selectedMetric.key} historical={historical} /> : <p className="nutrition-metaphor"><CampSupplyIcon metric={selectedMetric.key} /><span>{metaphors[selectedMetric.key].detail}</span></p>}
         {onOpenSource && sources.length ? <SourceMeals meals={meals} metric={selectedMetric.key} onOpen={onOpenSource} /> : <p>{sources.length ? `${historical ? 'Из записей за этот день' : 'Из записей сегодня'}: ${sources.join(', ')}.` : meals.length ? 'В записях пока нет подтверждённого источника. Можно открыть блюдо и уточнить состав.' : historical ? 'За этот день пока нет готовых записей еды.' : 'Источники появятся с первой записью еды.'}</p>}</> : <p>{assessment.reason}</p>}
       <AssessmentMethod binaryContributions={binaryContributions} />
     </>}
@@ -119,10 +120,11 @@ function StageComparison({ component, before, after }) {
 function MealContributions({ meal, effect, illustrated, previous, dayLabel, onLocate, firstDayGuide }) {
   const { values } = nutritionSupplies([meal]);
   const rows = [], recalculated = [];
-  for (const component of CAMP_DAILY_OBJECTS) {
+  const {objects,metaphors}=useCampIllustrations();
+  for (const component of objects) {
     const { metric, states, board, poses } = component;
     const mapping = firstDayGuide ? NUTRITION_METRICS.find(item => item.key === metric).label : component.mapping;
-    const name = firstDayGuide && metric === 'fats' ? CAMP_SUPPLY_METAPHORS.fats.label : component.name;
+    const name = firstDayGuide && metric === 'fats' ? metaphors.fats.label : component.name;
     const { fill, sources } = values[metric];
     const before = states[effect?.before?.[metric]];
     const after = states[effect?.after?.[metric]];

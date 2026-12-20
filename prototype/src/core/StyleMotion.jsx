@@ -201,10 +201,22 @@ function light({id,stage,one,many}){
     });
   }
 }
-function supplies({stage,one}){
+function supplies({id,stage,one}){
+  if(id!=='provisions-basket'){
+    sway(one('#twine'),21,72,12,.4,4);
+    sway(one('#tag'),40,58,8,.2,6);
+    sway(one('#olive-sprig'),-2,-36,10,.5,4);
+    // The ribbon and the napkin corner already have translated local origins.
+    sway(one('#ribbon'),0,0,stage===2?7:4,.3,4);
+    sway(one('#corner'),0,0,10,.4,4);
+    for(const sel of ['#seeds','#kernels','#flask']){
+      animate(one(sel+' > path[fill="#fffae1"],'+sel+' > path[fill="#fff7d9"]'),'opacity',[.36,1,.65,.36],3);
+    }
+    return;
+  }
   // Keep both handle ends in the rim. A loose handle rocks less when loaded.
   bend(one('#handle path'),6,(x,y,t)=>{
-    const free=Math.max(0,34-y)/44;
+    const free=Math.max(0,30-y)/40;
     return [free*wind(t)*(3-stage),free*(1-cos(t))*(2-stage*.8)];
   });
   if(stage===1) glow(one('#nuts path:nth-child(4)'),'fill','#f4c277',6);
@@ -245,7 +257,27 @@ function motionDocument(path){
   if(['tent','wagon','branch-hut'].includes(id)) shelter(scene);
   if(['daisies','lettuce-bed','tomato-bed'].includes(id)) garden(scene);
   if(['lantern','paper-lantern','firefly-jar'].includes(id)) light(scene);
-  if(id==='provisions-basket') supplies(scene);
+  if(id==='tipi') sway(scene.one('#tie'),83,25,10);
+  if(id==='hammock'){
+    sway(scene.one('#ribbons'),103,31,3);
+    sway(scene.one('#blanket'),84,70,4);
+    scene.many('#sling path[fill],#edge path').forEach(node=>{
+      // Keep both knots fixed while the centre of the sling settles.
+      bend(node,4,(x,y,t)=>[0,1.6*sin(t)*Math.max(0,1-((x-101)/58)**2)]);
+    });
+    for(const part of ['#pillow','#blanket']){
+      animate(scene.one(part),'transform',samples(t=>'0 '+(1.3*sin(t)).toFixed(2)),4,{type:'translate',additive:'sum'});
+    }
+  }
+  if(id==='strawberries'){
+    scene.many('[id^="leaf-"]').forEach((node,i)=>sway(node,0,0,5,i*.45));
+    scene.many('[id^="fruit-"]').forEach((node,i)=>sway(node,0,-7,8,i*.45));
+  }
+  if(id==='sunflowers'){
+    scene.many('[id^="stem-"]').forEach((node,i)=>sway(node,0,0,3,i*.65));
+    scene.many('[id^="head-"]').forEach((node,i)=>sway(node,0,5,6,.4+i*.65));
+  }
+  if(id.startsWith('provisions-')) supplies(scene);
   if(id==='companions'||id==='pet') companion(scene);
   return svg;
 }

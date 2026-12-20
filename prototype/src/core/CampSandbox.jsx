@@ -68,6 +68,8 @@ export function CampSandbox({ previewArt, appLayout = false, initialDevice = 'st
   const [editing, setEditing] = useState(initialEditing);
   const [journalDay, setJournalDay] = useState('day');
   const [journalOpen, setJournalOpen] = useState(initialJournalOpen);
+  const reportJournal=previewArt?.reportJournal;
+  useEffect(()=>{reportJournal?.(journalOpen);},[journalOpen,reportJournal]);
   const [placements, setPlacements] = useState(() => {
     const preset = defaultPlacements();
     if (!persistPlacements) return preset;
@@ -200,6 +202,7 @@ export function CampSandbox({ previewArt, appLayout = false, initialDevice = 'st
           background={worldBackground ?? background.src} motion={motionVariants.background}>
           <CampLife clouds={!motionVariants.background && (!worldBackground || worldBackground === background.src)} paused={editing} />
         </WorldLighting>}
+        {!blocks && previewArt?.decor}
         {objects.map((object) => {
           const layer = layers.find((entry) => entry.id === object.id);
           const replacement = previewArt?.[object.id] ?? (object.id === 'provisions' && objectReplacements.provisions);

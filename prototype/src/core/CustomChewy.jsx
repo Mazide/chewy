@@ -1,3 +1,4 @@
+import {ExpressiveHead} from './ChewyFace.jsx';
 import { useId } from 'react';
 import masterSvg from '../../../content-pipeline/art-review/camp-svg-v1/chewy/chewy.svg?raw';
 import { HatArtwork } from './HatArtwork.jsx';
@@ -5,6 +6,7 @@ import { BunnySlipper, CargoTrousers, FrogRaincoat, FrogWellie, LavaHighTop, Lav
 import { MirrorEyewear } from './MirrorEyewear.jsx';
 import { HERO_OPTIONS, normalizeHeroAppearance } from './hero-appearance.js';
 import './custom-chewy.css';
+import {legContour} from './camp-stride';
 
 const ink = '#24241b';
 const gold = '#ddb84f';
@@ -66,33 +68,40 @@ function SweaterCollar({ fabric }) {
   </g>;
 }
 
-function Head({ look, skin, fabric, headwearId }) {
+function Head({ look, skin, fabric, headwearId, expression, animated }) {
   const clipId = useId();
   const clip = headwearId ? `url(#${clipId})` : undefined;
-  return <g>
+  const drawing=features=><g className="chewy-head">
     {headwearId && <defs><clipPath id={clipId}>
       <path d="M12 155Q76 164 118 132Q255 74 392 132Q437 160 500 159V394H12Z" />
     </clipPath></defs>}
     <g clipPath={clip}><Hair style={look.hair} back /></g>
     <MasterPath layer="face-and-neck" fill={skin} />
     {look.topStyle === 'sweater' && <SweaterCollar fabric={fabric} />}
-    <g clipPath={clip}><Hair style={look.hair} /></g>
+    <g clipPath={clip}><g className="chewy-fringe"><Hair style={look.hair} /></g></g>
+    <g className="chewy-gaze">
+    {features??<>
     <g fill={look.skin === 'deep' ? '#16110c' : '#20241b'} stroke="none" className="custom-chewy-eyes">
       <ellipse cx="196" cy="218" rx="6.5" ry="11.5" /><ellipse cx="310" cy="218" rx="6.5" ry="11.5" />
     </g>
     <MasterPath layer="easy-smile" stroke={look.skin === 'deep' ? '#16110c' : ink} />
+    </>}
     <FaceDetails freckles={look.freckles} moustache={look.moustache} darkSkin={['deep', 'brown'].includes(look.skin)} />
     <MirrorEyewear style={look.eyewear} />
+    </g>
     {headwearId && <g transform={headwearId === 'hat-cap' ? 'translate(7 4) scale(3.29 2.42)' : 'translate(25 -2) scale(3.24 2.42)'}>
       <HatArtwork id={headwearId} />
     </g>}
   </g>;
+  if(!expression)return drawing(null);
+  return <ExpressiveHead name={expression} animated={animated} ink={look.skin==='deep'?'#16110c':ink}
+    moustache={look.moustache}>{drawing}</ExpressiveHead>;
 }
 
 const fittedTorso = 'M217 373Q251 368 303 372Q330 377 347 392Q354 407 350 423C342 452 319 476 330 506Q346 546 382 587Q350 612 317 605Q263 624 205 607Q163 616 139 590Q168 553 186 506Q201 478 178 446L174 423Q168 403 183 389Q199 375 217 373Z';
 const fittedHem = 'M174 423L178 446Q201 478 186 506Q168 553 139 590Q163 616 205 607Q263 624 317 605Q350 612 382 587Q346 546 330 506C319 476 342 452 350 423';
 
-function Sweater({ fitted, fabric }) {
+function Sweater({ fitted, fabric, customArms }) {
   return <g>
     <path fill={fabric} d={fitted
       ? 'M144 583Q260 608 377 580L383 593Q276 632 138 598Z'
@@ -103,9 +112,11 @@ function Sweater({ fitted, fabric }) {
         return <path key={x} d={`M${x} ${hem}v${fitted ? 9 : 15}`} />;
       })}
     </g>
-    <path fill={fabric} d="M98 517Q112 528 129 535L113 568Q89 558 81 549Z M394 535Q409 530 426 517L442 546Q428 559 410 569Z" />
+    {!customArms && <><path fill={fabric} d="M98 517Q112 528 129 535L113 568Q89 558 81 549Z M394 535Q409 530 426 517L442 546Q428 559 410 569Z" />
     <g fill="none" strokeWidth="2.2" stroke="#716755">
       <path d="M101 526L90 548M109 530L98 553M117 534L106 558M403 537L414 557M411 531L424 552M421 526L433 546" />
+    </g></>}
+    <g fill="none" strokeWidth="2.2" stroke="#716755">
       <path d="M202 464l12 9 12-9 13 9 13-9 13 9 13-9 13 9 13-9 13 9M202 478l12 9 12-9 13 9 13-9 13 9 13-9 13 9 13-9 13 9" />
     </g>
   </g>;
@@ -122,12 +133,12 @@ function Vest({ fitted, fabric }) {
   </g>;
 }
 
-function UpperBody({ look, fabric, skin }) {
+function UpperBody({ look, fabric, skin, customArms }) {
   const fitted = look.base === 'girl';
   const underlayer = look.topStyle === 'vest' ? linen : fabric;
   return <g transform={fitted ? 'translate(19.5 0) scale(.925 1)' : undefined}>
-    <MasterPath layer="left-sleeve" fill={underlayer} />
-    <MasterPath layer="right-sleeve" fill={underlayer} />
+    {!customArms && <><MasterPath layer="left-sleeve" fill={underlayer} />
+    <MasterPath layer="right-sleeve" fill={underlayer} /></>}
     {look.topStyle === 'frog' ? <FrogRaincoat fitted={fitted} fabric={fabric} /> : fitted ? <><path d={fittedTorso} fill={underlayer} stroke="none" />
       <path d={fittedHem} fill="none" />
       {look.topStyle === 'shirt' && <path fill="none" strokeWidth="2.7"
@@ -136,10 +147,11 @@ function UpperBody({ look, fabric, skin }) {
       <MasterPath layer="shirt-side-and-hem" />
       {look.topStyle === 'shirt' && <><MasterPath layer="shirt-hem-left" /><MasterPath layer="shirt-hem-right" /></>}
     </>}
-    {look.topStyle === 'sweater' && <Sweater fitted={fitted} fabric={fabric} />}
+    {look.topStyle === 'sweater' && <Sweater fitted={fitted} fabric={fabric} customArms={customArms} />}
     {look.topStyle === 'vest' && <Vest fitted={fitted} fabric={fabric} />}
     {look.topStyle === 'lava' && <LavaJacket fitted={fitted} fabric={fabric} />}
-    {skin && ['left', 'right'].map(side => <g key={side}>
+    {customArms && customArms({skin,fabric:underlayer})}
+    {skin && !customArms && ['left', 'right'].map(side => <g key={side}>
       <MasterPath layer={side + '-hand'} fill={skin} />
       <MasterPath layer={side + '-fingers'} /><MasterPath layer={side + '-knuckles'} />
     </g>)}
@@ -279,18 +291,32 @@ export function MirrorItemArt({ field, option, appearance }) {
   }
 }
 
-export function CustomChewy({ appearance, headwearId = null, className = '', animated = false, ...svgProps }) {
+export function CustomChewy({ stride, happy=false, expression, customArms, appearance, headwearId = null, className = '', animated = false, ...svgProps }) {
   const look = normalizeHeroAppearance(appearance);
   const skin = colorOf('skin', look.skin);
   const fabric = colorOf('shirt', look.shirt);
+  const id=useId();
+  const pants=colorOf('trousers',look.trousers);
+  const cut=look.bottomStyle;
+  const hem=cut==='shorts'?747:690;
+  const base=<LowerBody look={look} color={pants} skin={skin}/>;
+  const shoes=<Footwear shoes={look.shoes}/>;
+  const legs=stride?<g data-stride="step">
+    <clipPath id={id+'hip'}><rect width="506" height={hem}/></clipPath>
+    {stride.legs.map((leg,i)=><path key={i} d={legContour(leg,i,cut)} fill={cut==='shorts'?skin:pants}/>)}
+    <g clipPath={'url(#'+id+'hip)'}>{base}</g>
+    {stride.legs.map((leg,i)=><g key={i} style={{transform:leg.boot,transformOrigin:(i?361:150)+'px 925px'}}>
+      <clipPath id={id+i}><rect x={i*253} width="253" height="1060"/></clipPath>
+      <g clipPath={'url(#'+id+i+')'}>{shoes}</g>
+    </g>)}
+  </g>:<>{base}{shoes}</>;
   return <svg viewBox="0 0 506 1060" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Чуви"
     className={'custom-chewy ' + className} data-animated={animated || undefined} {...svgProps}>
     <g stroke={ink} strokeWidth="3.8" strokeLinecap="round" strokeLinejoin="round">
-      <LowerBody look={look} color={colorOf('trousers', look.trousers)} skin={skin} />
-      <Footwear shoes={look.shoes} />
-      <g transform="translate(-1 -6.5)"><g className="custom-chewy-breath">
-        <UpperBody look={look} fabric={fabric} skin={skin} />
-        <Head look={look} skin={skin} fabric={fabric} headwearId={headwearId} />
+      {legs}
+      <g transform={stride?`translate(${stride.facing*9-1} ${-6.5-stride.rise*stride.turn*12})`:"translate(-1 -6.5)"}><g className="custom-chewy-breath">
+        <g className="chewy-shoulders"><UpperBody look={look} fabric={fabric} skin={skin} customArms={customArms} /></g>
+        <Head look={look} skin={skin} fabric={fabric} headwearId={headwearId} expression={expression??(happy?"happy":undefined)} animated={animated} />
       </g></g>
     </g>
   </svg>;

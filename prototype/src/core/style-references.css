@@ -94,3 +94,18 @@
   .stage-sheet .ref-tools button {font-size:12px;padding:6px}
   .stage-sheet .ref-tools {gap:4px}
 }
+.supply-table {display:grid;grid-template-columns:1fr repeat(3,1.25fr);gap:10px;align-items:center;text-align:center}
+.supply-table section {display:contents}
+.supply-table h2 {margin:0;font-size:21px;text-align:left}
+.supply-table a {background:#acb972;color:#213e32;border-radius:15px;text-decoration:none;font-size:13px;padding:10px 0;display:grid;gap:5px}
+.supply-table[data-paper=true] a {background:#fffaf0}
+.supply-table a:hover {box-shadow:0 0 0 2px #46613a}
+.supply-table img {display:block;width:100%;height:clamp(78px,11vw,124px);object-fit:contain}
+@media(max-width:650px) {
+ .supply-table {grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;font-size:12px}
+ .supply-table h2 {grid-column:1/-1;margin:14px 0 4px;font-size:19px}
+ .supply-table b:first-child {display:none}
+ .supply-table a {height:100%;box-sizing:border-box;font-size:11px}
+}
+.supply-table[data-compare=true] img {width:min(100%,var(--camp-width));height:148px;margin:auto;object-position:center bottom}
+.supply-table[data-compare=true] h2 small {font-size:13px;color:#647655}

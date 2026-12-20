@@ -1,3 +1,4 @@
+import { outdoorArt } from './style-series';
 import {transitionDuration} from './stage-transition';
 import {stylePlate} from './chewy-style';
 import { pets,petPath,controls,scenes } from './style-catalog';
@@ -225,7 +226,7 @@ export const Series = {
     <header><div><small>CHEWY　 /　 ART STYLE V1</small><h1>Лагерь в течение дня</h1></div>
       <a href="?id=chewy--style-camp-v-1&viewMode=story">В лагерь →</a>
     </header>
-    {[collection.at(-1), ...collection.slice(0,-1)].map(item =>
+    {collection.map(item =>
       <section key={item.id}>
         <h2>{item.name}</h2>
         <div className="series-row">{item.stages.map(([file, label], stage) =>
@@ -345,7 +346,7 @@ function CampCollection() {
         <button onClick={()=>setMotion(!motion)}>{motion?'Пауза':'Оживить'}</button>
       </div>
     </header>
-    <p><a href="/?path=/story/style-references--motion" target="_top">Все стадии в движении</a> · Нажми на рисунок, чтобы оставить комментарий. Выбери место в нижнем ряду, чтобы увидеть лагерь целиком.</p>
+    <p><a href="/?path=/story/style-references--provisions" target="_top">Походные припасы</a> · <a href="/?path=/story/style-references--motion" target="_top">Все стадии в движении</a> · Нажми на рисунок, чтобы оставить комментарий. Выбери место в нижнем ряду, чтобы увидеть лагерь целиком.</p>
     <div className="art-tiles">
       <div className="art-hero"><img src="/camp-svg/chewy/chewy.svg" alt="Чуви"/><span>Чуви</span></div>
       {collection.map(item=>tile(item.id,item.name,item.id+'/'+item.stages[stage][0]))}
@@ -475,7 +476,7 @@ function MotionSheet(){
 }
 export const Motion = {name:'Анимации · все стадии',render:()=><MotionSheet/>};
 
-function TransitionSheet(){
+function TransitionSheet({series=collection}){
   const sheet=useRef(null);
   const time=useRef(0);
   const slider=useRef(null);
@@ -514,7 +515,7 @@ function TransitionSheet(){
       <input ref={slider} aria-label="Время перехода" type="range" min="0" max={end} step=".01" defaultValue="0" onInput={e=>{play(false);seek(Number(e.currentTarget.value))}}/>
       <div className="transition-labels"><strong>1 → 2</strong><strong>2 → 3</strong></div>
     </header>
-    {collection.map(item=><section key={item.id}>
+    {series.map(item=><section key={item.id}>
       <h2>{item.name}</h2>
       <div className="series-row">{[1,2].map(to=>{
         const path=i=>item.id+'/'+item.stages[i][0];
@@ -529,3 +530,41 @@ function TransitionSheet(){
   </main>;
 }
 export const Transitions={name:'Переходы между стадиями',render:()=><TransitionSheet/>};
+
+const outdoorRefs={tipi:'tent',hammock:'branch-hut',strawberries:'tomato-bed',sunflowers:'daisies'};
+function SkinSheet({series,metric,title,transitions,references}){
+  const [compare,setCompare]=useState(false);
+  const rows=compare?series.flatMap(item=>[collection.find(ref=>ref.id===references[item.id]),item]):series;
+  const [paper,setPaper]=useState(true);
+  const [motion,setMotion]=useState(true);
+  return <main className="style-ref supplies-sheet" lang="ru">
+    <header><div><small>CHEWY　 /　 {metric}</small><h1>{title}</h1></div>
+      <div className="ref-tools">
+        {references && <button aria-pressed={compare} onClick={()=>setCompare(!compare)}>{compare?'Скрыть эталоны':'Сравнить с эталонами'}</button>}
+        <button onClick={()=>setPaper(!paper)}>{paper?'На траве':'На бумаге'}</button>
+        <button onClick={()=>setMotion(!motion)}>{motion?'Пауза':'Оживить'}</button>
+      </div>
+    </header>
+    <p><a href={'/?path=/story/style-references--'+transitions} target="_top">Переходы между стадиями</a> · Нажми на рисунок, чтобы увидеть эту стадию в лагере.</p>
+    <div className="supply-table" data-paper={paper} data-compare={compare}>
+      <b>Оформление</b><b>Начало дня</b><b>В процессе</b><b>Всё готово</b>
+      {rows.map(({id,name,stages,slot,sceneWidth},index)=>
+        <section key={id}><h2>{compare && index%2===0 && <small>Эталон<br/></small>}{name}</h2>
+          {stages.map(([file,label],stage)=>
+            <a key={file} style={compare?{'--camp-width':(widths[id]??({'branch-hut':191,'tomato-bed':82})[id]??sceneWidth)+'px'}:undefined}
+              href={'/?path=/story/chewy--style-camp-v-1&args='+slot+':'+id+';stage:'+stage+';phase:day'} target="_top">
+              <StyleMotion path={id+'/'+file} label={label} enabled={motion}/>
+              <span>{label}</span>
+            </a>)}
+        </section>)}
+    </div>
+  </main>;
+}
+const supplies=collection.filter(item=>item.slot==='supplies');
+export const Provisions={name:'Припасы · пять оформлений',render:()=><SkinSheet series={supplies} metric="ЖИРЫ" title="Походные припасы" transitions="supply-transitions"/>};
+
+export const SupplyTransitions={name:'Припасы · переходы',render:()=><TransitionSheet series={supplies}/>};
+
+export const Outdoor={name:'Жильё и растения · новые серии',render:()=>
+  <SkinSheet references={outdoorRefs} series={outdoorArt} metric="ЖИЛЬЁ И РАСТЕНИЯ" title="Новые серии" transitions="outdoor-transitions"/>};
+export const OutdoorTransitions={name:'Жильё и растения · переходы',render:()=><TransitionSheet series={outdoorArt}/>};

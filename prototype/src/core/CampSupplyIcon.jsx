@@ -3,7 +3,7 @@ import { ArtPreview } from './ArtPreview';
 // Field-journal objects shared by the result and its arrival in camp.
 export function CampSupplyIcon({ metric, ...props }) {
   const art = useContext(ArtPreview);
-  const id = {protein:'tent',carbs:'campfire',fats:'lantern',plants:'daisies'}[metric];
+  const id = {protein:'tent',carbs:'campfire',fats:'supplies',plants:'daisies'}[metric];
   if (art && id) return <svg viewBox="0 0 48 48" aria-hidden="true" {...props}>
     <image href={art[id]} width="48" height="48"/>
   </svg>;

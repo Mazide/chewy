@@ -182,9 +182,7 @@
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom;
 }
 .art-v1 [data-scene-object="pet"] { --shape: 66/55; }
-.art-v1[data-light="provisions-basket"] [data-scene-object="provisions"] { --size: 20.5%; --shape: 80/64; --x: 79%; }
-.art-v1[data-light="firefly-jar"] [data-scene-object="provisions"] { --size: 17%; --shape: 1; }
-.art-v1[data-light="paper-lantern"] [data-scene-object="provisions"] { --size: 16%; --shape: 62/84; }
+.art-v1[data-supplies="provisions-basket"] [data-scene-object="provisions"] { --size: 20.5%; --shape: 80/68; --x: 79%; }
 .art-v1[data-shelter="wagon"] [data-scene-object="workshop"] { --size: 41%; --shape: 155/139; --x: 69%; }
 .art-v1[data-shelter="branch-hut"] [data-scene-object="workshop"] { --size: 49%; --shape: 171/122; --x: 69%; }
 .art-v1:not([data-shelter="tent"]) [data-scene-object="workshop"]::before {
@@ -212,6 +210,70 @@
     radial-gradient(ellipse 8% 12% at 90% 39%, #39271688, transparent),
     radial-gradient(ellipse 49% 45% at 50% 43%, #36271180, #46331742 73%, transparent);
 }
-.art-v1[data-light="firefly-jar"] [data-scene-object="provisions"]::before { bottom: 11%; }
 .art-v1[data-garden="lettuce-bed"] [data-scene-object="garden"] { --shape:365/292; }
 .art-v1 .art-still { display:block; width:100%; height:100%; object-fit:contain; object-position:center bottom; }
+.art-v1[data-supplies="provisions-shelf"] [data-scene-object="provisions"] { --x:80%; --size:22%; --shape:1; --ground:57.5% }
+/* Footprints use the same local coordinates as the supply drawings. */
+.art-v1[data-supplies] [data-scene-object="provisions"]::before {
+  inset:0; height:auto;
+  background:radial-gradient(ellipse 38% 6% at 51% 92%, #34211185,transparent),
+    radial-gradient(ellipse 51% 10% at 52% 91%,#38251557,transparent);
+}
+.art-v1[data-supplies="provisions-shelf"] [data-scene-object="provisions"]::before {
+  background:
+    radial-gradient(ellipse 9% 3% at 11% 89%,#332112ab,transparent),
+    radial-gradient(ellipse 9% 3% at 77% 96%,#332112ab,transparent),
+    radial-gradient(ellipse 7% 3% at 20% 84%,#3321128c,transparent),
+    radial-gradient(ellipse 7% 3% at 90% 89%,#3321128c,transparent),
+    radial-gradient(ellipse 51% 10% at 52% 89%,#39271570,transparent);
+}
+.art-v1[data-supplies="provisions-crate"] [data-scene-object="provisions"]::before {
+  background: radial-gradient(ellipse 52% 14% at 50% 82%,#33220e99,transparent),
+    radial-gradient(ellipse 19% 5% at 69% 94%,#36261599,transparent),
+    radial-gradient(ellipse 18% 5% at 14% 84%,#36261599,transparent);
+}
+.art-v1[data-supplies="provisions-picnic"] [data-scene-object="provisions"]::before {
+  background:#37241466; clip-path:polygon(3% 74%,33% 41%,96% 56%,71% 97%,12% 85%);
+}
+.art-v1[data-supplies="provisions-picnic"] [data-scene-object="provisions"][data-daily-stage="0"]::before {
+  clip-path:polygon(18% 74%,42% 59%,81% 77%,59% 94%);
+}
+.art-v1[data-supplies="provisions-sack"] [data-scene-object="provisions"][data-daily-stage="0"]::before {
+  background:radial-gradient(ellipse 45% 7% at 50% 87%,#33220e88,transparent);
+  transform:skewY(-7deg);
+}
+.art-v1[data-supplies="provisions-crate"] [data-scene-object="provisions"] { --size:22%; --shape:168/125; --x:79% }
+.art-v1[data-supplies="provisions-sack"] [data-scene-object="provisions"] { --size:18.5%; --shape:132/144; --x:79% }
+.art-v1[data-supplies="provisions-picnic"] [data-scene-object="provisions"] { --size:27%; --shape:200/120; --x:79% }
+.art-v1 .camp-decor {position:absolute;left:54%;bottom:45%;width:8%;pointer-events:none}
+.art-v1 .camp-decor[data-light="paper-lantern"] {width:13%;left:51%}
+.art-v1 .camp-decor[data-light="firefly-jar"] {width:15%;left:51%}
+.art-v1 .camp-decor img {display:block;width:100%;position:relative}
+.art-v1 .camp-decor::before {content:'';position:absolute;inset:auto -12% -3%;height:14%;background:radial-gradient(ellipse,#35230f66,transparent 72%)}
+.art-v1 .sandbox-time-night .camp-decor {filter:drop-shadow(0 0 10px #ffc65575)}
+
+.art-v1[data-shelter="tipi"] [data-scene-object="workshop"] { --size:40.5%; --shape:158/148; --x:68%; }
+.art-v1[data-shelter="hammock"] [data-scene-object="workshop"] { --size:48%; --shape:198/124; --x:70%; }
+.art-v1[data-shelter="tipi"] [data-scene-object="workshop"]::before {
+  inset:auto 0 0; height:22%;
+  background:radial-gradient(ellipse 44% 37% at 49% 63%, #37251499, #39271666 74%, transparent),
+    radial-gradient(ellipse 47% 45% at 49% 59%, #39271677, transparent);
+}
+.art-v1[data-shelter="hammock"] [data-scene-object="workshop"]::before {
+  inset:auto 0 0; height:24%;
+  background:radial-gradient(ellipse 8% 15% at 16% 74%, #392716bb, transparent),
+    radial-gradient(ellipse 8% 15% at 85% 38%, #392716bb, transparent),
+    radial-gradient(ellipse 46% 43% at 50% 56%, #39271666, transparent);
+}
+.art-v1:is([data-garden="strawberries"],[data-garden="sunflowers"]) [data-scene-object="garden"] { --shape:82/96; }
+.art-v1:is([data-garden="strawberries"],[data-garden="sunflowers"]) [data-scene-object="garden"]::before {
+  content:""; position:absolute; inset:auto -4% -1%; height:18%;
+  background:radial-gradient(ellipse, #39271699, transparent 71%);
+}
+.art-v1[data-shelter="tipi"] [data-scene-object="workshop"][data-daily-stage="0"]::before {
+  background:radial-gradient(ellipse 7% 12% at 9% 60%, #39271699, transparent),
+    radial-gradient(ellipse 7% 12% at 23% 86%, #39271699, transparent),
+    radial-gradient(ellipse 7% 12% at 64% 86%, #39271699, transparent),
+    radial-gradient(ellipse 7% 12% at 89% 51%, #39271699, transparent),
+    radial-gradient(ellipse 49% 40% at 50% 60%, #39271655, transparent);
+}

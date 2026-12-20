@@ -1,22 +1,22 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { CampStageDrawing } from './CampStageDrawing.jsx';
-import { CAMP_DAILY_OBJECTS } from './camp-daily-states.js';
-import { CAMP_SUPPLY_METAPHORS } from './camp-supply-metaphors.js';
+import {useCampIllustrations} from './useCampIllustrations';
 
 const EXPLANATIONS = {
+  fats: 'Ненасыщенные жиры, например из оливкового масла, дают масло для лампы.',
   protein: 'Белок из нута помогает Чуви ставить палатку.',
   carbs: 'Углеводы с клетчаткой, например из овсянки, поддерживают огонь.',
   plants: 'Овощи, фрукты и ягоды помогают ромашкам расти.',
-  fats: 'Ненасыщенные жиры, например из оливкового масла, дают масло для лампы.',
 };
 
 export function FirstDayCampGuide() {
+  const {objects,metaphors}=useCampIllustrations();
   return <details className="journal-first-day-guide">
     <summary>Как еда меняет лагерь</summary>
     <p>Лагерь меняется от блюд в сегодняшнем дневнике. Одно блюдо может поддержать сразу несколько предметов.</p>
-    <ul>{CAMP_DAILY_OBJECTS.map(({ metric, board, poses }) => <li key={metric}>
+    <ul>{objects.map(({ metric, board, poses }) => <li key={metric}>
       <CampStageDrawing board={board} pose={poses[1]} />
-      <div><strong>{CAMP_SUPPLY_METAPHORS[metric].label}</strong><p>{EXPLANATIONS[metric]}</p></div>
+      <div><strong>{metaphors[metric].label}</strong><p>{metaphors[metric].guide ?? EXPLANATIONS[metric]}</p></div>
     </li>)}</ul>
   </details>;
 }

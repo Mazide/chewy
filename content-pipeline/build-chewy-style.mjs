@@ -1,3 +1,6 @@
+import {collection} from '../prototype/src/core/style-series.js';
+import {outdoorDrawings} from './outdoor-art.mjs';
+import {supplyDrawings} from './supply-art.mjs';
 import {buildLandscapes} from './style-landscapes.mjs';
 import './build-style-four.mjs';
 import { series as drawingsById,rabbit } from './camp-series.mjs';
@@ -6,7 +9,6 @@ import { icons } from './camp-icons.mjs';
 import { fromLayers } from './camp-paint.mjs';
 // Run with node content-pipeline/build-chewy-style.mjs. Paths are in game pixels.
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
-import { CAMP_ART } from '../prototype/src/core/camp-art.js';
 const root = new URL('art-review/chewy-style-v1/', import.meta.url);
 const wood = '#976b49', bark = '#76523c', straw = '#d7a56e', gold = '#ddb84f';
 const green = '#77864c', sage = '#9baa70', pine = '#647655', linen = '#efeacf';
@@ -29,16 +31,16 @@ function basket(s) {
     path('M42 37Q39 30 46 25L67 27Q72 30 70 36Z',gold,'stroke="none"')+
     line('M54 15L65 19M52 20L59 22')+path('M44 32Q45 26 49 26','none','stroke="#fff4c5" stroke-width="1.8"')+
     path('M63 20Q59 18 54 23Q60 24 63 20Q57 25 61 31Q66 26 63 20Z',green);
-  const handle=path('M10 34C8 -10 65 -7 66 33L61 33C60 0 14 -2 15 34Z',cutColor);
-  return svg(80,68,group('handle',handle)+oval(40,35,36,7,bark)+
-    (s===2?group('oil',oil):'')+(s?group('nuts',nuts):'')+
-    group('willow',path('M6 38Q38 43 74 37L68 58Q60 66 13 60Z',cutColor)+
-      path('M9 41Q29 44 46 43L45 51L12 50ZM53 51L68 49L66 57L54 60Z',straw,'stroke="none"')+
-      line('M10 49Q40 56 71 48M17 41L18 50M29 42L30 51M46 42L45 51M60 40L59 50M23 51L24 60M37 52L38 61M53 51L53 60')+
-      path('M4 34Q31 41 75 33Q81 37 74 40Q43 47 6 41Q0 40 4 34ZM13 58Q37 64 68 57Q71 60 66 62Q42 67 13 61Q10 60 13 58Z',straw)));
+  const handle=path('M13 30C6 -9 60 -8 65 38L60 39C56 1 13 0 18 31Z',cutColor);
+  return svg(80,68,group('handle',handle)+oval(40,34,36,10,bark)+
+    (s===2?group('oil',oil,'translate(0 2)'):'')+(s?group('nuts',nuts,'translate(0 2)'):'')+
+    group('willow',path('M5 35Q38 47 75 35L68 57C62 66 20 66 13 58Z',cutColor)+
+      path('M9 42Q29 48 44 46L43 53L12 49ZM51 53L66 49L63 57L51 60Z',straw,'stroke="none"')+
+      line('M10 48C19 55 59 56 71 48M15 42L17 51M28 45L29 53M44 46L43 54M59 44L57 52M22 52L23 60M35 54L36 62M51 53L50 61M66 50L64 58')+
+      path('M4 33C9 43 67 45 76 33Q81 38 73 41C59 48 16 48 6 40Q1 37 4 33ZM13 57C22 63 60 64 68 56Q71 59 66 61C57 67 22 67 13 61Q10 59 13 57Z',straw)));
 }
-const series={...drawingsById,'provisions-basket':basket};
-for (const {id, poses} of [...CAMP_ART, {id:'provisions-basket',poses:['01-empty','02-nuts','03-full']}]) {
+const series={...outdoorDrawings,...drawingsById,...supplyDrawings,'provisions-basket':basket};
+for (const {id, poses} of collection) {
   mkdirSync(new URL(id+'/',root),{recursive:true});
   poses.forEach((pose,s) => writeFileSync(new URL(id+'/'+pose+'.svg',root),series[id] ? series[id](s) : fromLayers(id,s)));
 }

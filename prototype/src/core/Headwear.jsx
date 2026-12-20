@@ -15,7 +15,7 @@ export function Headwear({ id, className = '' }) {
   </svg>;
 }
 
-export function HeroAppearance({ appearance, headwearId = null, className = '', viewBox, animated = false }) {
+export function HeroAppearance({ expression, appearance, headwearId = null, className = '', viewBox, animated = false }) {
   const content = useContext(StudyContentContext);
   const savedAppearance = useContext(HeroAppearanceContext);
   const hat = headwearId && heroHeadwearLabel(headwearId);
@@ -23,7 +23,7 @@ export function HeroAppearance({ appearance, headwearId = null, className = '', 
   // The mirror always previews the artwork, including in the layout workbench.
   const showArt = content || appearance !== undefined;
   return <div className={`study-media study-media-hero hero-appearance${showArt ? ' study-media-content' : ''} ${className}`} role="img" aria-label={label} data-headwear={hat ? headwearId : 'none'}>
-    {showArt ? <CustomChewy appearance={appearance ?? savedAppearance} headwearId={headwearId} animated={animated}
+    {showArt ? <CustomChewy expression={expression} appearance={appearance ?? savedAppearance} headwearId={headwearId} animated={animated}
       {...(viewBox ? { viewBox } : {})} aria-hidden="true" /> : <span>{label}</span>}
   </div>;
 }
