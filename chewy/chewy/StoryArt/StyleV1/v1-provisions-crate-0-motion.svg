@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="168" height="125" viewBox="0 0 168 125" stroke="#24241b" stroke-linejoin="round" stroke-linecap="round">
+<g id="back">
+<path d="M7 55L40 35L161 46L154 94L120 117L11 101Z" fill="#76523c" stroke-width="1.8"/><path d="M7 55L40 35L42 78L10 99Z" fill="#a97449" stroke-width="1.8"/><path d="M7 55L40 35L161 46L154 50L42 40L14 58Z" fill="#dbac72" stroke-width="1.8"/><path d="M42 40L43 69M51 48L83 51M140 52L147 53" fill="none" stroke-width="1.35"/>
+</g>
+<g id="slats">
+<path d="M7 55Q62 59 123 68L121 90L9 76ZM10 79L121 93L119 116Q61 110 12 101Z" fill="#dbac72" stroke-width="1.8"/><path d="M123 68L161 46L158 67L121 90ZM121 93L158 71L154 95L119 116Z" fill="#a97449" stroke-width="1.8"/><path d="M11 53L22 54L27 107L16 106ZM109 64L123 65L121 120L107 119Z" fill="#a97449" stroke-width="1.8"/><path d="M123 65L131 61L129 115L121 120ZM150 50L159 45L154 97L146 102Z" fill="#76523c" stroke-width="1.8"/><path d="M134 75L135 69L147 62L146 68Z" fill="#513821" stroke-width="1.5"/><path d="M31 68Q47 70 58 69M63 77L96 81M83 98L103 100M29 95L56 98M64 94Q72 89 77 96Q70 99 64 94ZM132 100L143 93" fill="none" stroke-width="1.35"/><ellipse cx="17" cy="61" rx="1.6" ry="1.6" fill="#24241b" stroke-width="0.4"/><ellipse cx="21" cy="98" rx="1.6" ry="1.6" fill="#24241b" stroke-width="0.4"/><ellipse cx="116" cy="73" rx="1.6" ry="1.6" fill="#24241b" stroke-width="0.4"/><ellipse cx="114" cy="110" rx="1.6" ry="1.6" fill="#24241b" stroke-width="0.4"/><ellipse cx="152" cy="90" rx="1.6" ry="1.6" fill="#24241b" stroke-width="0.4"/>
+</g>
+<g id="tag">
+<path d="M34 61L40 57L46 65L46 80L32 79Z" fill="#f4ebcc" stroke-width="1.35"/><path d="M38 62Q37 52 41 54L42 62" fill="none" stroke-width="1.35"/><path d="M36 75Q36 67 43 67Q43 73 36 75Z" fill="#647655" stroke-width="1"/>
+<animateTransform attributeName="transform" values="-1.43 40 58;0.97 40 58;3.39 40 58;5.27 40 58;6.23 40 58;6.22 40 58;5.57 40 58;4.78 40 58;4.27 40 58;4.15 40 58;4.25 40 58;4.21 40 58;3.77 40 58;2.93 40 58;1.95 40 58;1.21 40 58;0.92 40 58;1.01 40 58;1.12 40 58;0.78 40 58;-0.31 40 58;-2.12 40 58;-4.25 40 58;-6.14 40 58;-7.34 40 58;-7.69 40 58;-7.37 40 58;-6.75 40 58;-6.10 40 58;-5.48 40 58;-4.66 40 58;-3.36 40 58;-1.43 40 58" dur="6s" repeatCount="indefinite" type="rotate" additive="sum"/></g>
+</svg>

@@ -56,6 +56,28 @@ struct CampShade: View {
     }
 }
 
+/// A flat shade in the shape of a cloth on the grass, the way CSS clips a background to `polygon(…)`.
+/// The corners are parts of the box.
+struct CampCloth: View {
+    let corners: [(CGFloat, CGFloat)]
+    let color: Color
+
+    @Environment(\.campTint) private var tint
+
+    var body: some View {
+        Canvas { context, size in
+            var context = context
+            context.tint(tint)
+            var path = Path()
+            path.addLines(corners.map { CGPoint(x: $0.0 * size.width, y: $0.1 * size.height) })
+            path.closeSubpath()
+            context.fill(path, with: .color(color))
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
 /// What a piece of the camp leaves on the ground, as the Storybook scene «B · У костра» draws it.
 /// It fills the room of the piece, so it goes under the piece in the same frame.
 struct CampFootprint: View {
@@ -115,9 +137,80 @@ struct CampFootprint: View {
                     ])
                 ])
         case "firefly-jar": Strip(lift: 0.11, patches: Self.plain)
+        // The supplies shade in the coordinates of their drawings, over the whole room.
+        case "provisions-shelf":
+            // Under each leg, and a wide shade under the shelves.
+            Strip(
+                height: 1,
+                patches: [
+                    .init(x: 0.52, y: 0.89, rx: 0.51, ry: 0.10, stops: Self.fade(0x392715, 0x70)),
+                    .init(x: 0.90, y: 0.89, rx: 0.07, ry: 0.03, stops: Self.fade(0x332112, 0x8C)),
+                    .init(x: 0.20, y: 0.84, rx: 0.07, ry: 0.03, stops: Self.fade(0x332112, 0x8C)),
+                    .init(x: 0.77, y: 0.96, rx: 0.09, ry: 0.03, stops: Self.fade(0x332112, 0xAB)),
+                    .init(x: 0.11, y: 0.89, rx: 0.09, ry: 0.03, stops: Self.fade(0x332112, 0xAB)),
+                ])
+        case "provisions-crate":
+            Strip(
+                height: 1,
+                patches: [
+                    .init(x: 0.14, y: 0.84, rx: 0.18, ry: 0.05, stops: Self.fade(0x362615, 0x99)),
+                    .init(x: 0.69, y: 0.94, rx: 0.19, ry: 0.05, stops: Self.fade(0x362615, 0x99)),
+                    .init(x: 0.50, y: 0.82, rx: 0.52, ry: 0.14, stops: Self.fade(0x33220E, 0x99)),
+                ])
+        case "provisions-basket", "provisions-sack":
+            Strip(height: 1, patches: Self.supplies)
+        case "tipi" where stage == 0:
+            // The poles lie on the ground, each with its own shade.
+            Strip(
+                height: 0.22,
+                patches: [
+                    .init(x: 0.50, y: 0.60, rx: 0.49, ry: 0.40, stops: Self.fade(0x392716, 0x55)),
+                    .init(x: 0.89, y: 0.51, rx: 0.07, ry: 0.12, stops: Self.fade(0x392716, 0x99)),
+                    .init(x: 0.64, y: 0.86, rx: 0.07, ry: 0.12, stops: Self.fade(0x392716, 0x99)),
+                    .init(x: 0.23, y: 0.86, rx: 0.07, ry: 0.12, stops: Self.fade(0x392716, 0x99)),
+                    .init(x: 0.09, y: 0.60, rx: 0.07, ry: 0.12, stops: Self.fade(0x392716, 0x99)),
+                ])
+        case "tipi":
+            Strip(
+                height: 0.22,
+                patches: [
+                    .init(x: 0.49, y: 0.59, rx: 0.47, ry: 0.45, stops: Self.fade(0x392716, 0x77)),
+                    .init(
+                        x: 0.49, y: 0.63, rx: 0.44, ry: 0.37,
+                        stops: [
+                            CampShade.ink(0x372514, 0.6), CampShade.ink(0x392716, 0.4, at: 0.74),
+                            CampShade.ink(0x392716, 0, at: 1),
+                        ]),
+                ])
+        case "hammock":
+            // Under each post, and a soft shade under the hammock.
+            Strip(
+                height: 0.24,
+                patches: [
+                    .init(x: 0.50, y: 0.56, rx: 0.46, ry: 0.43, stops: Self.fade(0x392716, 0x66)),
+                    .init(x: 0.85, y: 0.38, rx: 0.08, ry: 0.15, stops: Self.fade(0x392716, 0xBB)),
+                    .init(x: 0.16, y: 0.74, rx: 0.08, ry: 0.15, stops: Self.fade(0x392716, 0xBB)),
+                ])
+        case "strawberries", "sunflowers":
+            Strip(
+                side: 0.04, lift: -0.01, height: 0.18,
+                patches: [.init(stops: [CampShade.ink(0x392716, 0.6), CampShade.ink(0x392716, 0, at: 0.71)])])
+        case "light":
+            Strip(
+                side: 0.12, lift: -0.03, height: 0.14,
+                patches: [.init(stops: [CampShade.ink(0x35230F, 0.4), CampShade.ink(0x35230F, 0, at: 0.72)])])
         default: Strip(patches: Self.plain)
         }
     }
+    /// `radial-gradient(…, #rrggbbaa, transparent)`.
+    private static func fade(_ hex: UInt32, _ alpha: UInt32) -> [Gradient.Stop] {
+        [CampShade.ink(hex, Double(alpha) / 255), CampShade.ink(hex, 0, at: 1)]
+    }
+    /// What the supplies leave on the ground unless a look has its own.
+    private static let supplies: [CampShade.Patch] = [
+        .init(x: 0.52, y: 0.91, rx: 0.51, ry: 0.10, stops: fade(0x382515, 0x57)),
+        .init(x: 0.51, y: 0.92, rx: 0.38, ry: 0.06, stops: fade(0x342111, 0x85)),
+    ]
 
     var body: some View {
         GeometryReader { g in
@@ -140,6 +233,20 @@ struct CampFootprint: View {
                 Image(decorative: "camp-fire-ground").resizable()
                     .colorMultiply(Color(white: night ? 0.75 : 1)).saturation(night ? 0.85 : 1)
                     .frame(width: w * 1.5, height: h).position(x: w / 2, y: h / 2)
+            case "provisions-picnic":
+                // The cloth itself shades the grass: folded, then spread out.
+                CampCloth(
+                    corners: stage == 0
+                        ? [(0.18, 0.74), (0.42, 0.59), (0.81, 0.77), (0.59, 0.94)]
+                        : [(0.03, 0.74), (0.33, 0.41), (0.96, 0.56), (0.71, 0.97), (0.12, 0.85)],
+                    color: CampShade.ink(0x372414, 0.4).color
+                ).frame(width: w, height: h)
+            case "provisions-sack" where stage == 0:
+                // The rolled-up sack lies askew: `skewY(-7deg)` about the middle of the room.
+                let slant = tan(-7 * CGFloat.pi / 180)
+                CampShade(patches: [.init(x: 0.50, y: 0.87, rx: 0.45, ry: 0.07, stops: Self.fade(0x33220E, 0x88))])
+                    .frame(width: w, height: h)
+                    .transformEffect(CGAffineTransform(a: 1, b: slant, c: 0, d: 1, tx: 0, ty: -w / 2 * slant))
             default:
                 let band = strip
                 CampShade(patches: band.patches)

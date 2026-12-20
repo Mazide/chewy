@@ -10,7 +10,7 @@ const cases = JSON.parse(readFileSync(new URL('../../chewy/chewyTests/CampSceneC
 const browser = await (process.env.CHEWY_BROWSER === 'webkit' ? webkit : chromium).launch();
 
 try {
-  for (const { width, height, rooms } of cases.screens) {
+  for (const { width, height, rooms, lights } of cases.screens) {
     const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true, locale: 'ru-RU' });
     const page = await context.newPage();
     page.setDefaultTimeout(30000);
@@ -25,6 +25,16 @@ try {
     assert.deepEqual(Object.keys(measured).sort(), Object.keys(rooms).sort(), report);
     for (const [zone, room] of Object.entries(rooms)) {
       room.forEach((value, i) => assert.ok(Math.abs(value - measured[zone][i]) < .6, `${zone} moved. ${report}`));
+    }
+    // A light only decorates: Controls put it up in the middle of the clearing, behind the pieces.
+    for (const [id, room] of Object.entries(lights)) {
+      await page.goto(`${origin}/iframe.html?id=${cases.story}&viewMode=story&args=${cases.args};light:${id}`);
+      await page.locator('[data-scene-object="fuel"]').waitFor();
+      await page.waitForFunction(() => document.querySelector('.camp-decor img')?.complete);
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const box = await page.evaluate(() => document.querySelector('.camp-decor').getBoundingClientRect().toJSON());
+      const light = [box.left, box.top, box.width, box.height].map(value => +value.toFixed(2));
+      room.forEach((value, i) => assert.ok(Math.abs(value - light[i]) < .6, `${id} moved on ${width} × ${height}: ${light}`));
     }
     await context.close();
   }

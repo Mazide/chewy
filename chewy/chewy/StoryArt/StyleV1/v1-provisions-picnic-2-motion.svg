@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="120" viewBox="0 0 200 120" stroke="#24241b" stroke-linejoin="round" stroke-linecap="round">
+<g id="linen">
+<path d="M6 84Q34 68 64 47L126 53L190 65Q174 84 139 113L95 104L43 99L9 92Z" fill="#f4ebcc" stroke-width="1.8"/><path d="M39 65L51 56L179 77L169 86ZM10 83L25 74L159 94L147 105Z" fill="#e5a47d" stroke-width="0"/><path d="M22 94L81 50L95 52L41 97ZM68 100L121 54L135 56L85 102ZM118 107L163 61L179 64L135 111Z" fill="#cf7051" stroke-width="0"/><path d="M17 88L27 90M41 95L46 95M98 100L108 102M166 83L179 70M93 54L119 57" fill="none" stroke-width="1.35"/>
+</g>
+<g id="board">
+<ellipse cx="74" cy="80" rx="44" ry="14" fill="#a97449" stroke-width="1.6"/><ellipse cx="74" cy="77" rx="44" ry="13" fill="#dbac72" stroke-width="1.6"/><path d="M42 79L52 81M88 83L102 81" fill="none" stroke-width="1.35"/><g id="wedge" transform="translate(70 78) rotate(5) scale(1.23)">
+<path d="M-23 -4L-22 -21Q-13 -31 2 -28L24 -17L23 -10Q17 -8 23 -5L22 0L-21 -1Z" fill="#eaa03c" stroke-width="1.8"/><path d="M-22 -21Q-14 -33 2 -28L24 -17L2 -15Z" fill="#ffda75" stroke-width="1.8"/><path d="M-22 -21L2 -15L2 0L-22 -1L-22 -7Q-15 -8 -22 -12Z" fill="#ffca52" stroke-width="1.8"/><ellipse cx="-7" cy="-8" rx="3.4" ry="3.6" fill="#d78e33" stroke-width="1"/><ellipse cx="10" cy="-10" rx="2.4" ry="2.3" fill="#b96e2d" stroke-width="1"/><ellipse cx="-4" cy="-23" rx="4" ry="1.7" fill="#df9936" stroke-width="1"/>
+</g>
+
+</g>
+<g id="flask" transform="translate(136 77) rotate(0) scale(1.07)">
+<path d="M-7 -42L-9 -57Q0 -61 9 -57L7 -42Z" fill="#a97449" stroke-width="1.8"/><path d="M8 -35C27 -52 32 -23 15 -16L13 -21Q29 -36 10 -30Z" fill="#f4ebcc" stroke-width="1.8"/><path d="M-6 -43Q-14 -46 -9 -50Q-1 -48 9 -50Q14 -47 7 -43L8 -35C24 -24 18 -7 13 -2Q0 2 -13 -2C-20 -11 -22 -24 -7 -35Z" fill="#f4ebcc" stroke-width="1.8"/><path d="M-14 -24Q0 -21 15 -25Q20 -11 12 -3Q0 0 -12 -3Q-19 -14 -14 -24Z" fill="#efb742" stroke-width="0"/><path d="M-7 -43Q0 -41 7 -43M-7 -36Q1 -34 8 -36M-2 -55L3 -55" fill="none" stroke-width="1.35"/><path d="M-13 -11Q-14 -22 -8 -26L-6 -24Q-10 -19 -10 -11Z" fill="#fff7d9" stroke-width="0"><animate attributeName="opacity" values="0.36;1;0.65;0.36" dur="3s" repeatCount="indefinite"/></path><g id="olive-sprig">
+<path d="M-2 -36Q-11 -49 -22 -38Q-13 -31 -2 -36Q-13 -35 -11 -23Q-1 -25 -2 -36Z" fill="#647655" stroke-width="1.5"/>
+<animateTransform attributeName="transform" values="-5.16 -2 -36;-3.16 -2 -36;-0.42 -2 -36;2.68 -2 -36;5.47 -2 -36;7.32 -2 -36;7.92 -2 -36;7.45 -2 -36;6.48 -2 -36;5.61 -2 -36;5.21 -2 -36;5.24 -2 -36;5.33 -2 -36;5.07 -2 -36;4.26 -2 -36;3.07 -2 -36;1.94 -2 -36;1.26 -2 -36;1.17 -2 -36;1.37 -2 -36;1.31 -2 -36;0.46 -2 -36;-1.37 -2 -36;-3.90 -2 -36;-6.51 -2 -36;-8.51 -2 -36;-9.50 -2 -36;-9.50 -2 -36;-8.87 -2 -36;-8.05 -2 -36;-7.27 -2 -36;-6.42 -2 -36;-5.16 -2 -36" dur="4s" repeatCount="indefinite" type="rotate" additive="sum"/></g>
+
+</g>
+<g id="walnut" transform="translate(103 88) rotate(0) scale(0.91)">
+<path d="M-14 -9Q-15 -15 -10 -16Q-7 -25 0 -21Q7 -24 10 -16Q16 -13 13 -7Q13 1 3 0Q-3 3 -9 -1Q-14 -2 -14 -9Z" fill="#dbac72" stroke-width="1.8"/><path d="M-10 -10Q-5 -10 -5 -15L-1 -17M-5 -2Q-6 -10 2 -11Q6 -13 4 -17M1 -2Q0 -7 8 -9" fill="none" stroke-width="1.35"/>
+</g>
+<g id="hazelnut" transform="translate(117 98) rotate(0) scale(0.92)">
+<path d="M-12 -9C-11 -17 -4 -18 -2 -21Q0 -24 3 -20Q13 -15 11 -7Q9 2 -1 0Q-12 1 -12 -9Z" fill="#ad6238" stroke-width="1.8"/><path d="M-9 -16Q-6 -19 -2 -20Q0 -24 3 -20L9 -15Q4 -16 3 -13Q0 -16 -3 -13Q-4 -16 -9 -16Z" fill="#dbac72" stroke-width="1.2"/><path d="M6 -11Q9 -7 5 -4" fill="none" stroke-width="1.35"/>
+</g>
+<g id="corner" transform="translate(123 105) rotate(0) scale(1)">
+<path d="M0 0Q8 -3 19 -6L18 1Q25 4 19 6Q10 4 0 0Z" fill="#cb6647" stroke-width="1.35"/><path d="M21 4L26 4M18 2L24 0" fill="none" stroke-width="1.35"/>
+<animateTransform attributeName="transform" values="-4.24 0 0;-1.84 0 0;1.16 0 0;4.19 0 0;6.56 0 0;7.78 0 0;7.78 0 0;6.98 0 0;5.99 0 0;5.34 0 0;5.19 0 0;5.31 0 0;5.26 0 0;4.72 0 0;3.68 0 0;2.46 0 0;1.52 0 0;1.15 0 0;1.26 0 0;1.41 0 0;1.00 0 0;-0.36 0 0;-2.60 0 0;-5.26 0 0;-7.64 0 0;-9.15 0 0;-9.61 0 0;-9.23 0 0;-8.45 0 0;-7.64 0 0;-6.86 0 0;-5.85 0 0;-4.24 0 0" dur="4s" repeatCount="indefinite" type="rotate" additive="sum"/></g>
+</svg>

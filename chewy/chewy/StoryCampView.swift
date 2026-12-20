@@ -51,6 +51,18 @@ private struct FireLight: ViewModifier {
     }
 }
 
+/// A light of the camp glows at night: `drop-shadow(0 0 10px #ffc65575)`.
+private struct DecorLight: ViewModifier {
+    let lit: Bool
+    func body(content: Content) -> some View {
+        if lit {
+            content.shadow(color: Color(red: 1, green: 0.776, blue: 0.333).opacity(0.459), radius: 5)
+        } else {
+            content
+        }
+    }
+}
+
 struct CampLandscape: View {
     @Environment(CampSession.self) private var session
     @Environment(\.accessibilityReduceMotion) private var reduced
@@ -125,6 +137,17 @@ struct CampLandscape: View {
                         Image(decorative: skyMask(for: backdrop)).resizable()
                             .scaledToFill().frame(width: w, height: h).clipped()
                     }
+                }
+                if let light = design.lights.first(where: { $0.id == appearance.light }) {
+                    // A light only decorates: it stands behind the pieces, and no hour of the day dims it.
+                    let room = design.room(of: light, in: g.size)
+                    ZStack(alignment: .bottom) {
+                        CampFootprint(piece: "light", stage: StoryDesign.Light.stage)
+                        StylePiece(asset: light.id, stage: StoryDesign.Light.stage, moving: moving).id(light.id)
+                    }
+                    .frame(width: room.width, height: room.height, alignment: .bottom)
+                    .modifier(DecorLight(lit: night))
+                    .position(x: room.midX, y: room.midY)
                 }
                 ForEach(Self.zones, id: \.self) { zone in
                     let piece = components.first { $0.zone == zone }

@@ -12,6 +12,7 @@ struct CampSceneTests {
         struct Screen: Decodable {
             let width, height: CGFloat
             let rooms: [String: [CGFloat]]
+            let lights: [String: [CGFloat]]
         }
         let screens: [Screen]
     }
@@ -48,14 +49,59 @@ struct CampSceneTests {
         #expect(abs(fire.width - phone.width * 0.34) < 0.01)
         #expect(abs(fire.midX - phone.width * 0.54) < 0.01)
 
-        // The supplies stand in a wider room of their own; the lantern, now another look, keeps the zone's.
+        // The supplies stand in a wider room of their own; the shelf stands a little lower than the basket.
         let basket = try #require(design.components.first { $0.zone == "provisions" })
         #expect(basket.id == "provisions-basket")
-        let lantern = try #require(design.alternatives.first { $0.id == "lantern" })
-        let light = try #require(design.room("provisions", of: lantern, in: phone))
-        #expect(abs(light.width - phone.width * 0.09) < 0.01)
-        #expect(abs(light.midX - phone.width * 0.82) < 0.01)
-        #expect(abs(light.maxY - phone.height * 0.57) < 0.01)
+        let shelf = try #require(design.alternatives.first { $0.id == "provisions-shelf" })
+        let shelves = try #require(design.room("provisions", of: shelf, in: phone))
+        #expect(abs(shelves.width - phone.width * 0.22) < 0.01)
+        #expect(abs(shelves.midX - phone.width * 0.8) < 0.01)
+        #expect(abs(shelves.maxY - phone.height * 0.575) < 0.01)
+        let supplies = try #require(design.room("provisions", of: basket, in: phone))
+        #expect(abs(supplies.maxY - phone.height * 0.57) < 0.01)
+    }
+
+    @Test func everyLookHasItsDrawingsAndTheSuppliesHaveFive() {
+        let looks = (design.components + design.alternatives).filter { $0.zone == "provisions" }.map(\.id)
+        #expect(looks == ["provisions-basket", "provisions-shelf", "provisions-crate", "provisions-sack", "provisions-picnic"])
+        for look in design.components + design.alternatives {
+            #expect(look.states.count == 3, "\(look.id)")
+            for stage in 0..<3 { #expect(VectorArt.named(look.drawing(stage)) != nil, "\(look.drawing(stage))") }
+        }
+        // No light is a look of the supplies any more: lights only decorate.
+        #expect(Set(design.lights.map(\.id)) == CampSave.lights)
+        #expect(Set(design.lights.map(\.id)).isDisjoint(with: looks))
+    }
+
+    @Test func lightsStandWhereTheStoryPutsThemUp() throws {
+        let cases = try JSONDecoder().decode(Cases.self, from: fixture("CampSceneCases"))
+        for screen in cases.screens {
+            let size = CGSize(width: screen.width, height: screen.height)
+            #expect(Set(screen.lights.keys) == Set(design.lights.map(\.id)))
+            for light in design.lights {
+                let room = design.room(of: light, in: size)
+                let expected = try #require(screen.lights[light.id])
+                for (actual, value) in zip([room.minX, room.minY, room.width, room.height], expected) {
+                    #expect(abs(actual - value) < 0.5, "\(light.id) on a screen \(Int(screen.width)) × \(Int(screen.height))")
+                }
+                #expect(VectorArt.named(StyleV1.piece(light.id, StoryDesign.Light.stage)) != nil, "\(light.id)")
+            }
+        }
+    }
+
+    @Test func aLightStandingForTheSuppliesBecomesDecor() {
+        var old = CampSave()
+        old.equipment = ["provisions": "paper-lantern", "pet": "variant-frog"]
+        let save = old.inCurrentFormat
+        #expect(save.equipment == ["light": "paper-lantern", "pet": "variant-frog"])
+        #expect(save.light == "paper-lantern")
+        #expect(save.campComponents.first { $0.zone == "provisions" }?.id == "provisions-basket")
+
+        // A camp that already has a light keeps it and only loses the old look of the supplies.
+        old.equipment = ["provisions": "lantern", "light": "firefly-jar"]
+        #expect(old.inCurrentFormat.equipment == ["light": "firefly-jar"])
+        old.equipment = ["provisions": "provisions-crate"]
+        #expect(old.inCurrentFormat.equipment == ["provisions": "provisions-crate"])
     }
 
     @Test func widePieceAtTheEdgeStaysOnTheScreen() throws {

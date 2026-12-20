@@ -499,9 +499,7 @@
       "board": "Tent",
       "name": "Палатка",
       "mapping": "Белок",
-      "widthFactor": 1.05,
       "ratio": 1.762148337595908,
-      "ground": 0.955,
       "states": [
         "Разложена",
         "Поднят вход",
@@ -520,9 +518,7 @@
       "board": "Campfire",
       "name": "Костёр",
       "mapping": "Углеводы",
-      "widthFactor": 0.54,
       "ratio": 0.8945147679324894,
-      "ground": 0.945,
       "states": [
         "Тлеющие угли",
         "Первое пламя",
@@ -541,9 +537,7 @@
       "board": "Daisies",
       "name": "Ромашки",
       "mapping": "Овощи и фрукты",
-      "widthFactor": 0.92,
       "ratio": 0.9854014598540146,
-      "ground": 0.967,
       "states": [
         "Листья",
         "Бутоны",
@@ -560,9 +554,9 @@
       "metric": "fats",
       "zone": "provisions",
       "board": "provisions-basket",
-      "name": "Корзинка с припасами",
+      "name": "Корзинка",
       "mapping": "Жиры",
-      "ratio": 1.25,
+      "ratio": 1.1764705882352942,
       "size": 0.205,
       "x": 0.79,
       "states": [
@@ -680,7 +674,7 @@
       "metric": "protein",
       "mapping": "Белок",
       "board": "Wagon",
-      "ratio": 1.1201923076923077,
+      "ratio": 1.1151079136690647,
       "file": "wagon",
       "states": [
         "Открытые дуги",
@@ -697,7 +691,7 @@
       "metric": "protein",
       "mapping": "Белок",
       "board": "BranchHut",
-      "ratio": 1.4070080862533694,
+      "ratio": 1.401639344262295,
       "file": "branch-hut",
       "states": [
         "Каркас",
@@ -708,51 +702,36 @@
       "x": 0.69
     },
     {
-      "id": "lantern",
-      "name": "Масляный фонарь",
-      "zone": "provisions",
-      "metric": "fats",
-      "mapping": "Жиры",
-      "board": "Lantern",
-      "ratio": 0.5068493150684932,
-      "file": "lantern",
+      "id": "tipi",
+      "name": "Типи",
+      "zone": "workshop",
+      "metric": "protein",
+      "mapping": "Белок",
+      "board": "tipi",
+      "ratio": 1.0675675675675675,
+      "size": 0.405,
+      "x": 0.68,
       "states": [
-        "Погашен",
-        "Малый огонь",
-        "Яркий огонь"
+        "Связанные жерди",
+        "Полотно",
+        "Расписной типи"
       ]
     },
     {
-      "id": "firefly-jar",
-      "name": "Банка со светлячками",
-      "zone": "provisions",
-      "metric": "fats",
-      "mapping": "Жиры",
-      "board": "FireflyJar",
-      "ratio": 1,
-      "file": "firefly-jar",
+      "id": "hammock",
+      "name": "Гамак",
+      "zone": "workshop",
+      "metric": "protein",
+      "mapping": "Белок",
+      "board": "hammock",
+      "ratio": 1.596774193548387,
+      "size": 0.48,
+      "x": 0.7,
       "states": [
-        "Пустая банка",
-        "Один светлячок",
-        "Четыре светлячка"
-      ],
-      "size": 0.17
-    },
-    {
-      "id": "paper-lantern",
-      "name": "Бумажный фонарик",
-      "zone": "provisions",
-      "metric": "fats",
-      "mapping": "Жиры",
-      "board": "PaperLantern",
-      "ratio": 0.7393939393939394,
-      "file": "paper-lantern",
-      "states": [
-        "Погашен",
-        "Слабый свет",
-        "Яркий свет"
-      ],
-      "size": 0.16
+        "Стойки",
+        "Гамак",
+        "Навес и постель"
+      ]
     },
     {
       "id": "tomato-bed",
@@ -785,13 +764,106 @@
       ]
     },
     {
+      "id": "strawberries",
+      "name": "Клубника",
+      "zone": "garden",
+      "metric": "plants",
+      "mapping": "Овощи и фрукты",
+      "board": "strawberries",
+      "ratio": 0.8541666666666666,
+      "states": [
+        "Листья",
+        "Белые цветы",
+        "Спелые ягоды"
+      ]
+    },
+    {
+      "id": "sunflowers",
+      "name": "Подсолнухи",
+      "zone": "garden",
+      "metric": "plants",
+      "mapping": "Овощи и фрукты",
+      "board": "sunflowers",
+      "ratio": 0.8541666666666666,
+      "states": [
+        "Ростки",
+        "Бутоны",
+        "Подсолнухи"
+      ]
+    },
+    {
+      "id": "provisions-shelf",
+      "name": "Полка из веток",
+      "zone": "provisions",
+      "metric": "fats",
+      "mapping": "Жиры",
+      "board": "provisions-shelf",
+      "ratio": 1.0,
+      "size": 0.22,
+      "x": 0.8,
+      "ground": 0.575,
+      "states": [
+        "Пустая полка",
+        "Банки с семечками",
+        "Масло, сыр и орехи"
+      ]
+    },
+    {
+      "id": "provisions-crate",
+      "name": "Деревянный ящик",
+      "zone": "provisions",
+      "metric": "fats",
+      "mapping": "Жиры",
+      "board": "provisions-crate",
+      "ratio": 1.344,
+      "size": 0.22,
+      "x": 0.79,
+      "states": [
+        "Пустой ящик",
+        "Авокадо и орехи",
+        "Сыр и масло"
+      ]
+    },
+    {
+      "id": "provisions-sack",
+      "name": "Походный мешок",
+      "zone": "provisions",
+      "metric": "fats",
+      "mapping": "Жиры",
+      "board": "provisions-sack",
+      "ratio": 0.9166666666666666,
+      "size": 0.185,
+      "x": 0.79,
+      "states": [
+        "Свёрнут",
+        "Орехи в мешке",
+        "Наполнен и завязан"
+      ]
+    },
+    {
+      "id": "provisions-picnic",
+      "name": "Пикник",
+      "zone": "provisions",
+      "metric": "fats",
+      "mapping": "Жиры",
+      "board": "provisions-picnic",
+      "ratio": 1.6666666666666667,
+      "size": 0.27,
+      "x": 0.79,
+      "states": [
+        "Сложенная скатерть",
+        "Сыр на скатерти",
+        "Пикник готов"
+      ]
+    },
+    {
       "id": "tripod-pot",
       "name": "Тренога с котелком",
       "zone": "fuel",
       "metric": "carbs",
       "mapping": "Углеводы",
       "board": "TripodPot",
-      "ratio": 0.8264150943396227,
+      "ratio": 0.8270676691729323,
       "file": "tripod-pot",
       "states": [
         "Угли",
@@ -807,7 +879,7 @@
       "metric": "carbs",
       "mapping": "Углеводы",
       "board": "KettleFire",
-      "ratio": 0.8357142857142857,
+      "ratio": 0.8270676691729323,
       "file": "kettle-fire",
       "states": [
         "Угли",
@@ -823,7 +895,7 @@
       "metric": "carbs",
       "mapping": "Углеводы",
       "board": "VegetableSpit",
-      "ratio": 1.2113636363636364,
+      "ratio": 1.2123893805309736,
       "file": "vegetable-spit",
       "states": [
         "Пустой вертел",
@@ -838,13 +910,42 @@
       "metric": "carbs",
       "mapping": "Углеводы",
       "board": "FlatbreadHearth",
-      "ratio": 1.4876712328767123,
+      "ratio": 1.4823529411764707,
       "file": "flatbread-hearth",
       "states": [
         "Камень прогревается",
         "Тесто на камне",
         "Лепёшка готова"
       ]
+    }
+  ],
+  "lights": [
+    {
+      "id": "lantern",
+      "name": "Масляный фонарь",
+      "pose": "Яркий огонь",
+      "ratio": 0.5068493150684932,
+      "size": 0.08,
+      "x": 0.58,
+      "ground": 0.55
+    },
+    {
+      "id": "firefly-jar",
+      "name": "Банка со светлячками",
+      "pose": "Четыре светлячка",
+      "ratio": 1,
+      "size": 0.15,
+      "x": 0.585,
+      "ground": 0.55
+    },
+    {
+      "id": "paper-lantern",
+      "name": "Бумажный фонарик",
+      "pose": "Яркий свет",
+      "ratio": 0.7396449704142012,
+      "size": 0.13,
+      "x": 0.575,
+      "ground": 0.55
     }
   ]
 }

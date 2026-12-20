@@ -19,12 +19,23 @@ nonisolated struct StoryDesign: Decodable, Sendable {
         let ratio: CGFloat
         let states: [String]
         let file: String?
-        /// Another look may bring its own width and centre, in parts of the screen width.
-        let size, x: CGFloat?
+        /// Another look may bring its own width and centre, in parts of the screen width,
+        /// and its own ground line, in parts of the screen height.
+        let size, x, ground: CGFloat?
         var direction: Direction { metric.direction }
         var asset: String { file ?? board.lowercased() }
         /// The drawing of a stage in the style v1.
         func drawing(_ stage: Int) -> String { StyleV1.piece(asset, stage) }
+    }
+    /// A light that only decorates the camp, as `.camp-decor` does in the story: it stands in the
+    /// middle of the clearing behind the pieces, always lit, and food does not change it.
+    nonisolated struct Light: Decodable, Identifiable, Sendable {
+        let id, name: String
+        /// The name of its lit drawing.
+        let pose: String
+        /// Width over height of the drawing; its width, centre and ground line in parts of the screen.
+        let ratio, size, x, ground: CGFloat
+        static let stage = 2
     }
     nonisolated struct Stop: Decodable, Sendable {
         let name, biome, place: String
@@ -74,6 +85,7 @@ nonisolated struct StoryDesign: Decodable, Sendable {
     let dishes: [Dish]
     let gardens: [Garden]
     let components, alternatives: [Component]
+    let lights: [Light]
 
     static let current: Self = {
         guard let url = Bundle.main.url(forResource: "StoryDesign", withExtension: "json"),
@@ -89,10 +101,18 @@ nonisolated struct StoryDesign: Decodable, Sendable {
         guard let place = scene[zone], place.shape.count == 2, place.shape[1] > 0 else { return nil }
         let width = screen.width * (piece?.size ?? place.size)
         let height = width / (piece?.ratio ?? place.shape[0] / place.shape[1])
-        let ground = screen.height * (screen.height <= Self.shortScreen ? place.shortGround ?? place.ground : place.ground)
+        let line = screen.height <= Self.shortScreen ? place.shortGround ?? place.ground : place.ground
+        let ground = screen.height * (piece?.ground ?? line)
         // A wide piece near the edge stays on the screen.
         let centre = max(width / 2, screen.width * (piece?.x ?? place.x))
         return CGRect(x: centre - width / 2, y: ground - height, width: width, height: height)
+    }
+    /// Where a light stands: its drawing, centred on its place and standing on its ground line.
+    func room(of light: Light, in screen: CGSize) -> CGRect {
+        let width = screen.width * light.size
+        let height = width / light.ratio
+        return CGRect(
+            x: screen.width * light.x - width / 2, y: screen.height * light.ground - height, width: width, height: height)
     }
     /// Up to this height the scene is the short one, as in the story.
     static let shortScreen: CGFloat = 720

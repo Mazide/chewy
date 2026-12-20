@@ -12,15 +12,26 @@ struct CampShopItem: Identifiable {
         let gardens = design.gardens.map {
             Self(id: $0.id, name: $0.name, description: $0.description, zone: "garden", cost: $0.cost)
         }
+        // The camp starts with its own pieces; every other look costs coins.
+        let base = Set(design.components.map(\.id))
         let gear = (design.components.filter { $0.zone != "garden" } + design.alternatives).map { c in
             Self(
                 id: c.id, name: c.name, description: c.states.joined(separator: " · "), zone: c.zone,
-                cost: c.file == nil ? 0 : 5, component: c)
+                cost: base.contains(c.id) ? 0 : 5, component: c)
         }
         var extras = [Self]()
-        func add(_ id: String, _ name: String, _ zone: String, _ image: String, cost: Int = 5, finding: String? = nil) {
+        func add(
+            _ id: String, _ name: String, _ zone: String, _ image: String, cost: Int = 5, finding: String? = nil,
+            description: String = ""
+        ) {
             extras.append(
-                Self(id: id, name: name, description: "", zone: zone, cost: cost, image: image, finding: finding))
+                Self(
+                    id: id, name: name, description: description, zone: zone, cost: cost, image: image,
+                    finding: finding))
+        }
+        add("light-none", "Без фонаря", "light", StyleV1.piece("lantern", 0), cost: 0)
+        for light in design.lights {
+            add(light.id, light.name, "light", StyleV1.piece(light.id, StoryDesign.Light.stage), description: light.pose)
         }
         add("pet-base", "Ёжик", "pet", "camp-pet", cost: 0)
         for (slug, name) in [
@@ -56,7 +67,8 @@ struct CampShopItem: Identifiable {
     var category: String {
         switch zone {
         case "workshop": "Укрытие"
-        case "provisions": "Припасы или свет"
+        case "provisions": "Припасы"
+        case "light": "Свет"
         case "fuel": "Очаг"
         case "pet": "Питомцы"
         case "background": "Фоны"
@@ -86,7 +98,7 @@ struct CampShopItem: Identifiable {
                 save.mirror[field] = id == "outfit-trail" ? "trail" : normal[field]
             }
         }
-        if (image != nil && cost > 0) || component?.file != nil {
+        if cost > 0 && (image != nil || component != nil) {
             gear[zone] = id
         } else {
             gear.removeValue(forKey: zone)

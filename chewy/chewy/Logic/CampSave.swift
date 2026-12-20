@@ -57,8 +57,17 @@ nonisolated struct CampSave: Codable, Equatable, Sendable {
     var inCurrentFormat: CampSave {
         var save = self
         save.version = Self.currentVersion
+        // Until 20 December 2026 a light stood in the place of the supplies. It is decor of its own now.
+        if let look = save.equipment?["provisions"], Self.lights.contains(look) {
+            save.equipment?["provisions"] = nil
+            if save.equipment?["light"] == nil { save.equipment?["light"] = look }
+        }
         return save
     }
+    /// The lights of StoryDesign.json, as older camps may name them.
+    static let lights: Set = ["lantern", "firefly-jar", "paper-lantern"]
+    /// The light that decorates the camp, if the person put one up.
+    var light: String? { equipment?["light"] }
 }
 
 /// The life of a meal: draft → request → accepted answer. Every step is one change of the camp.

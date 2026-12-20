@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="132" height="144" viewBox="0 0 132 144" stroke="#24241b" stroke-linejoin="round" stroke-linecap="round">
+<g id="sack">
+<path d="M10 120Q5 97 22 90L96 72Q118 72 121 98Q126 116 103 119L25 133Q14 133 10 120Z" fill="#e9c691" stroke-width="1.8"/><path d="M15 111Q19 97 34 99L103 86Q120 90 114 106L30 122Q14 120 15 111Z" fill="#dbac72" stroke-width="1.8"/><path d="M30 99Q11 101 20 119Q31 131 40 116Q43 103 30 105Q23 106 27 115Q30 118 32 112M105 94L88 97" fill="none" stroke-width="1.35"/><path d="M48 84Q67 93 61 126L71 125Q76 94 58 81Z" fill="#647655" stroke-width="1.8"/>
+</g>
+<g id="ribbon" transform="translate(62 94) rotate(0) scale(0.8)">
+<path d="M0 0C-25 -19 -32 8 -1 3C25 13 30 -13 0 0ZM0 2Q0 14 -14 21L-13 14L-22 14Q-6 9 -4 1ZM4 1Q6 15 18 24L18 17L25 18Q13 11 9 0Z" fill="#647655" stroke-width="1.55"/><ellipse cx="1" cy="1" rx="5" ry="5" fill="#9baa70" stroke-width="1.6"/>
+<animateTransform attributeName="transform" values="-1.25 0 0;-0.14 0 0;1.10 0 0;2.21 0 0;2.94 0 0;3.17 0 0;2.98 0 0;2.59 0 0;2.24 0 0;2.08 0 0;2.10 0 0;2.13 0 0;2.02 0 0;1.70 0 0;1.22 0 0;0.77 0 0;0.50 0 0;0.47 0 0;0.55 0 0;0.52 0 0;0.17 0 0;-0.56 0 0;-1.58 0 0;-2.62 0 0;-3.42 0 0;-3.80 0 0;-3.80 0 0;-3.54 0 0;-3.21 0 0;-2.90 0 0;-2.56 0 0;-2.05 0 0;-1.25 0 0" dur="4s" repeatCount="indefinite" type="rotate" additive="sum"/></g>
+</svg>
