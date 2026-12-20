@@ -202,7 +202,8 @@ struct CampLandscape: View {
                                 StylePet(name: StyleV1.pet(pet), moving: moving).id(pet)
                             } else if zone == "hero" {
                                 let hero = StoryHero(
-                                    appearance, animated: previewSave == nil && !reduced && scenePhase == .active)
+                                    appearance, animated: previewSave == nil && !reduced && scenePhase == .active,
+                                    living: stop != nil)
                                 if let mirrorTransition {
                                     hero.matchedTransitionSource(id: "camp-hero", in: mirrorTransition)
                                 } else {

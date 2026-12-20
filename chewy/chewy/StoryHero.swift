@@ -59,10 +59,12 @@ struct MirrorCatalog: Decodable {
 
 // Each PDF page contains an original vector component. All figure layers use
 // the same 506 × 1060 artboard, while tile pages keep their authored crop.
-struct MirrorVector: View {
+struct MirrorVector: View, Equatable {
     let keys: [String]
     var viewport: CGRect?
     @Environment(\.campTint) private var tint
+    // Equal layers keep their drawing while a living head moves them.
+    static func == (a: Self, b: Self) -> Bool { a.keys == b.keys && a.viewport == b.viewport }
     private static let document: CGPDFDocument = {
         guard let url = Bundle.main.url(forResource: "MirrorLayers", withExtension: "pdf"),
             let doc = CGPDFDocument(url as CFURL)
@@ -102,9 +104,15 @@ struct StoryHero: View {
     let stick: Bool
     var portrait = false
     private var animated = false
+    /// At a stop of the journey the head lives: it glances, the gaze wanders and the face takes the
+    /// expression, as in the story «Путешествие · Живой лагерь».
+    private var living = false
+    private var expression = "idle"
 
-    init(_ save: CampSave, tryingHat: String? = nil, animated: Bool = false) {
+    init(_ save: CampSave, tryingHat: String? = nil, animated: Bool = false, living: Bool = false, expression: String = "idle") {
         self.animated = animated
+        self.living = living
+        self.expression = expression
         look = save.mirrorChoices
         hat = tryingHat.map(CampSave.findingHat) ?? save.wornHat
         stick = save.equipment?["prop"] == "prop-stick"
@@ -118,7 +126,7 @@ struct StoryHero: View {
 
     // The exported pages include the upper group's SVG translation (-1, -6.5).
     // Breathing pivots at 50%, 59% of the artboard; blinking pivots at the eyes' center.
-    nonisolated private static let breathOrigin = UnitPoint(x: 252 / 506, y: 618.9 / 1060)
+    nonisolated fileprivate static let breathOrigin = UnitPoint(x: 252 / 506, y: 618.9 / 1060)
     nonisolated private static let eyeCenter = UnitPoint(x: 252 / 506, y: 211.5 / 1060)
 
     var body: some View {
@@ -152,7 +160,19 @@ struct StoryHero: View {
         ].compactMap { $0 }
 
         Group {
-            if animated {
+            if living {
+                ZStack {
+                    MirrorVector(keys: lower)
+                    ZStack {
+                        MirrorVector(keys: Array(upper.prefix { !$0.hasPrefix("neck/") }))
+                        HeroHead(
+                            neck: ["neck/" + head] + (top == "sweater" ? ["collar/" + shirt] : []), fringe: ["fringe/" + head],
+                            marks: Array(features.dropFirst().filter { !$0.hasPrefix("hat/") }),
+                            hat: features.filter { $0.hasPrefix("hat/") }, expression: expression,
+                            moustache: look["moustache"] == "true", deep: skin == "deep", moving: animated)
+                    }.modifier(Breathing(active: animated))
+                }.aspectRatio(Self.aspect, contentMode: .fit)
+            } else if animated {
                 ZStack {
                     MirrorVector(keys: lower)
                     ZStack {
@@ -169,14 +189,7 @@ struct StoryHero: View {
                                 }
                             }
                         MirrorVector(keys: features)
-                    }.keyframeAnimator(initialValue: CGFloat(0)) { content, breath in
-                        content.scaleEffect(x: 1 + 0.008 * breath, y: 1 + 0.01 * breath, anchor: Self.breathOrigin)
-                    } keyframes: { _ in
-                        KeyframeTrack {
-                            LinearKeyframe(1, duration: 2, timingCurve: .easeInOut)
-                            LinearKeyframe(0, duration: 2, timingCurve: .easeInOut)
-                        }
-                    }
+                    }.modifier(Breathing(active: true))
                 }.aspectRatio(Self.aspect, contentMode: .fit)
             } else {
                 MirrorVector(
@@ -185,5 +198,24 @@ struct StoryHero: View {
             }
         }
         .accessibilityElement(children: .ignore).accessibilityLabel("Чуви").accessibilityAddTraits(.isImage)
+    }
+}
+
+/// The breath of the upper body and the head: `chewy-dressed-breath`, 4 s.
+private struct Breathing: ViewModifier {
+    let active: Bool
+    func body(content: Content) -> some View {
+        if active {
+            content.keyframeAnimator(initialValue: CGFloat(0)) { content, breath in
+                content.scaleEffect(x: 1 + 0.008 * breath, y: 1 + 0.01 * breath, anchor: StoryHero.breathOrigin)
+            } keyframes: { _ in
+                KeyframeTrack {
+                    LinearKeyframe(1, duration: 2, timingCurve: .easeInOut)
+                    LinearKeyframe(0, duration: 2, timingCurve: .easeInOut)
+                }
+            }
+        } else {
+            content
+        }
     }
 }

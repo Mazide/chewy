@@ -115,9 +115,33 @@ nonisolated struct StoryDesign: Decodable, Sendable {
         func variant(ofStop index: Int) -> Int { index % places.count }
         func tint(at phase: CampPhase) -> CampTint? { tints[phase.rawValue].flatMap(CampTint.init) }
     }
+    /// Chewy's face and living head at a stop, as `ChewyFace.jsx` and `journey-camp.css` move them.
+    /// Points are in the 506 × 1060 drawing of the hero, before the upper body's translation.
+    nonisolated struct Hero: Decodable, Sendable {
+        struct Face: Decodable, Sendable {
+            let base: [String: Double]
+            let expressions: [String: [String: Double]]
+            let seconds: [String: Double]
+            let delays: [String: Double]
+            func seconds(of name: String) -> Double { seconds[name] ?? seconds["other"] ?? 0.44 }
+        }
+        /// CSS keyframes: each key is its share of the loop, then its values.
+        struct Loop: Decodable, Sendable {
+            let seconds: Double
+            let keys: [[Double]]
+        }
+        struct Life: Decodable, Sendable {
+            let glance, watch, tuft: Loop
+            let squeeze, settle: Double
+        }
+        let face: Face
+        let pivots: [String: [Double]]
+        let life: Life
+    }
     let scene: [String: Place]
     let backdrop: Backdrop
     let journey: Journey
+    let hero: Hero
     let stops: [Stop]
     let dishes: [Dish]
     let gardens: [Garden]

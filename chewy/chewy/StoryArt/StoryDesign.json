@@ -336,6 +336,264 @@
       }
     }
   },
+  "hero": {
+    "face": {
+      "base": {
+        "tilt": 0,
+        "nod": 0,
+        "x": 0,
+        "y": 0,
+        "height": 11.5,
+        "width": 6.5,
+        "lid": 0,
+        "bend": 0,
+        "blush": 0,
+        "brow": 0,
+        "raise": 0,
+        "span": 31.5,
+        "round": 0,
+        "smile": 9,
+        "open": 0,
+        "mouthY": 247,
+        "slant": -1
+      },
+      "expressions": {
+        "idle": {},
+        "curious": {
+          "tilt": 6,
+          "x": 10,
+          "y": -4,
+          "height": 13,
+          "brow": 1,
+          "raise": 9,
+          "span": 19,
+          "smile": 6,
+          "slant": -4
+        },
+        "surprised": {
+          "tilt": -2,
+          "nod": -5,
+          "height": 16,
+          "width": 8,
+          "y": -3,
+          "brow": 1,
+          "raise": 12,
+          "round": 1,
+          "span": 10,
+          "mouthY": 251,
+          "smile": -12,
+          "open": 28
+        },
+        "happy": {
+          "tilt": -4,
+          "nod": -3,
+          "lid": 1,
+          "bend": 13,
+          "blush": 0.68,
+          "span": 36,
+          "smile": 8,
+          "open": 28
+        },
+        "content": {
+          "tilt": 3,
+          "nod": 4,
+          "lid": 1,
+          "bend": 8,
+          "blush": 0.52,
+          "span": 29,
+          "smile": 13
+        },
+        "returning": {
+          "tilt": -6,
+          "nod": -2,
+          "height": 13.5,
+          "blush": 0.4,
+          "brow": 0.72,
+          "raise": 4,
+          "span": 33,
+          "smile": 10,
+          "open": 15
+        },
+        "sleepy": {
+          "tilt": 4,
+          "nod": 7,
+          "height": 4,
+          "width": 10,
+          "y": 4,
+          "round": 1,
+          "span": 14,
+          "mouthY": 253,
+          "smile": -11,
+          "open": 27
+        },
+        "sleeping": {
+          "tilt": 8,
+          "nod": 10,
+          "lid": 1,
+          "bend": -8,
+          "y": 2,
+          "span": 18,
+          "mouthY": 252,
+          "smile": 5,
+          "blush": 0.22
+        }
+      },
+      "seconds": {
+        "sleeping": 0.79,
+        "surprised": 0.245,
+        "other": 0.44
+      },
+      "delays": {
+        "tilt": 0.22,
+        "nod": 0.22,
+        "smile": 0.12,
+        "open": 0.12
+      }
+    },
+    "pivots": {
+      "head": [
+        257,
+        362
+      ],
+      "gaze": [
+        253,
+        225
+      ],
+      "fringe": [
+        249,
+        164
+      ],
+      "tilt": [
+        256,
+        355
+      ]
+    },
+    "life": {
+      "glance": {
+        "seconds": 8,
+        "keys": [
+          [
+            0,
+            0
+          ],
+          [
+            0.24,
+            0
+          ],
+          [
+            0.32,
+            4
+          ],
+          [
+            0.42,
+            4
+          ],
+          [
+            0.49,
+            0
+          ],
+          [
+            0.72,
+            0
+          ],
+          [
+            0.8,
+            -3
+          ],
+          [
+            0.89,
+            -3
+          ],
+          [
+            0.96,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "watch": {
+        "seconds": 8,
+        "keys": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.2,
+            0,
+            0
+          ],
+          [
+            0.28,
+            23,
+            10
+          ],
+          [
+            0.4,
+            23,
+            10
+          ],
+          [
+            0.47,
+            0,
+            0
+          ],
+          [
+            0.69,
+            0,
+            0
+          ],
+          [
+            0.76,
+            -18,
+            6
+          ],
+          [
+            0.88,
+            -18,
+            6
+          ],
+          [
+            0.94,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0
+          ]
+        ]
+      },
+      "tuft": {
+        "seconds": 3.8,
+        "keys": [
+          [
+            0,
+            0
+          ],
+          [
+            0.4,
+            -1.4
+          ],
+          [
+            0.68,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "squeeze": 0.96,
+      "settle": 0.36
+    }
+  },
   "stops": [
     {
       "name": "Начало тропинки",

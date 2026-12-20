@@ -1,0 +1,235 @@
+import SwiftUI
+
+/// A pose of Chewy's face with the numbers of `ChewyFace.jsx`: the head's tilt and nod, the eyes'
+/// shift, size and lids, the brows, the blush and the mouth, in the 506 × 1060 drawing of the hero.
+nonisolated struct FacePose: Equatable, Sendable {
+    let values: [String: Double]
+    subscript(_ key: String) -> Double { values[key] ?? 0 }
+
+    /// The named pose of the story; an unknown name keeps the calm face.
+    static func named(_ name: String, in face: StoryDesign.Hero.Face) -> FacePose {
+        FacePose(values: face.base.merging(face.expressions[name] ?? [:]) { $1 })
+    }
+
+    /// The pose `time` (0…1) of the way between two: the eyes go first, the mouth follows and the
+    /// head settles last, each eased in and out.
+    static func between(_ from: FacePose, _ to: FacePose, at time: Double, delays: [String: Double]) -> FacePose {
+        var values = to.values
+        for (key, target) in to.values {
+            let delay = delays[key] ?? 0
+            let t = max(0, (time - delay) / (1 - delay))
+            values[key] = from[key] + (target - from[key]) * t * t * (3 - 2 * t)
+        }
+        return FacePose(values: values)
+    }
+}
+
+/// A loop of the story's CSS keyframes, eased in and out between its keys as `ease-in-out` does.
+nonisolated enum HeroLoop {
+    static func value(of loop: StoryDesign.Hero.Loop, at seconds: Double) -> [Double] {
+        guard var previous = loop.keys.first else { return [] }
+        guard loop.seconds > 0 else { return Array(previous.dropFirst()) }
+        let t = (max(seconds, 0) / loop.seconds).truncatingRemainder(dividingBy: 1)
+        for key in loop.keys.dropFirst() {
+            if t <= key[0] {
+                let span = key[0] - previous[0]
+                let u = span > 0 ? BackdropPainter.easeInOut((t - previous[0]) / span) : 1
+                return zip(previous.dropFirst(), key.dropFirst()).map { $0 + ($1 - $0) * u }
+            }
+            previous = key
+        }
+        return Array(previous.dropFirst())
+    }
+
+    /// The blink of the hero's eyes: `chewy-dressed-blink`, 5.3 s.
+    static func blink(at seconds: Double) -> Double {
+        let t = (max(seconds, 0) / 5.3).truncatingRemainder(dividingBy: 1)
+        if t <= 0.86 || t >= 0.91 { return 1 }
+        return t < 0.885 ? 1 - (t - 0.86) / 0.025 * 0.91 : 0.09 + (t - 0.885) / 0.025 * 0.91
+    }
+}
+
+/// The features of the face from a pose, drawn as `ExpressiveHead` draws them, on the page of a
+/// layer of the hero: the upper body's translation (-1, -6.5) included.
+struct HeroFeatures: View, Equatable {
+    enum Part { case face, eyes }
+    let pose: FacePose
+    let part: Part
+    let moustache: Bool
+    let deep: Bool
+    @Environment(\.campTint) private var tint
+
+    static func == (a: Self, b: Self) -> Bool {
+        a.pose == b.pose && a.part == b.part && a.moustache == b.moustache && a.deep == b.deep
+    }
+
+    var body: some View {
+        Canvas { context, size in
+            var context = context
+            context.tint(tint)
+            context.scaleBy(x: size.width / 506, y: size.height / 1060)
+            context.translateBy(x: -1, y: -6.5)
+            if part == .eyes { eyes(in: context) } else { face(in: context) }
+        }.accessibilityHidden(true)
+    }
+
+    private var ink: Color { Color(css: deep ? "#16110c" : "#24241b") }
+
+    private func eyes(in context: GraphicsContext) {
+        let p = pose
+        var eyes = context
+        eyes.translateBy(x: p["x"], y: p["y"])
+        for x in [196.0, 310.0] {
+            let eye = CGRect(x: x - p["width"], y: 218 - p["height"], width: 2 * p["width"], height: 2 * p["height"])
+            eyes.fill(Path(ellipseIn: eye), with: .color(ink.opacity(1 - p["lid"])))
+        }
+    }
+
+    private func face(in context: GraphicsContext) {
+        let p = pose
+        for x in [171.0, 334.0] {
+            let blush = CGRect(x: x - 18, y: 246 - 8, width: 36, height: 16)
+            context.fill(Path(ellipseIn: blush), with: .color(Color(css: "#dd785a").opacity(p["blush"])))
+        }
+        var eyes = context
+        eyes.translateBy(x: p["x"], y: p["y"])
+        for x in [196.0, 310.0] {
+            var lid = Path()
+            lid.move(to: CGPoint(x: x - 17, y: 219))
+            lid.addQuadCurve(to: CGPoint(x: x + 17, y: 219), control: CGPoint(x: x, y: 219 - 2 * p["bend"]))
+            eyes.stroke(lid, with: .color(ink.opacity(p["lid"])), style: Self.line(5.5))
+            let brow = 192 - p["raise"] * (x > 200 ? 1 : 0.6)
+            var line = Path()
+            line.move(to: CGPoint(x: x - 14, y: brow))
+            line.addQuadCurve(to: CGPoint(x: x + 13, y: brow - 1), control: CGPoint(x: x - 1, y: brow - 8))
+            eyes.stroke(line, with: .color(ink.opacity(p["brow"])), style: Self.line(4))
+        }
+        let cx = 253 + p["x"] * 0.32
+        let cy = p["mouthY"] + p["y"] * 0.36 + (moustache ? 10 : 0)
+        var mouth = context
+        mouth.translateBy(x: cx, y: cy)
+        let span = p["span"], slant = p["slant"], smile = p["smile"], open = p["open"]
+        let handle = span * (0.33 + p["round"] * 0.94)
+        let top = 4 * smile / 3, bottom = 4 * (smile + open) / 3
+        var lips = Path()
+        lips.move(to: CGPoint(x: -span, y: -slant))
+        lips.addCurve(to: CGPoint(x: span, y: slant), control1: CGPoint(x: -handle, y: top), control2: CGPoint(x: handle, y: top))
+        lips.addCurve(
+            to: CGPoint(x: -span, y: -slant), control1: CGPoint(x: handle, y: bottom), control2: CGPoint(x: -handle, y: bottom))
+        lips.closeSubpath()
+        if open > 0.1 { mouth.fill(lips, with: .color(Color(css: "#743e31"))) }
+        mouth.stroke(lips, with: .color(ink), style: Self.line(3.6))
+        if open > 4, smile > 0 {
+            let side = span * 0.54, edge = 0.71 * (smile + open)
+            var tongue = Path()
+            tongue.move(to: CGPoint(x: -side, y: edge))
+            tongue.addQuadCurve(to: CGPoint(x: side, y: edge), control: CGPoint(x: 0, y: smile + open * 0.03))
+            tongue.addQuadCurve(to: CGPoint(x: -side, y: edge), control: CGPoint(x: 0, y: 1.2 * (smile + open)))
+            tongue.closeSubpath()
+            mouth.fill(tongue, with: .color(Color(css: "#f39b7b")))
+        }
+    }
+
+    private static func line(_ width: CGFloat) -> StrokeStyle {
+        StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round)
+    }
+}
+
+/// Chewy's head at a stop of the journey. The layers of the mirror turn as one head, the gaze moves
+/// the face drawn from its pose with the marks and glasses, and the fringe sways, as
+/// `journey-camp.css` and `ChewyFace.jsx` move them. Still, the gaze is a little narrower, as there.
+struct HeroHead: View {
+    /// The back hair, the face and neck, and a sweater's collar.
+    let neck: [String]
+    let fringe: [String]
+    /// Freckles, a moustache and glasses: they move with the gaze.
+    let marks: [String]
+    let hat: [String]
+    let expression: String
+    let moustache: Bool
+    let deep: Bool
+    let moving: Bool
+    @State private var since = Date()
+    @State private var morph: Morph
+
+    private struct Morph: Equatable {
+        var from: FacePose?
+        var to: String
+        var start: Date
+    }
+
+    init(
+        neck: [String], fringe: [String], marks: [String], hat: [String], expression: String, moustache: Bool, deep: Bool,
+        moving: Bool
+    ) {
+        self.neck = neck
+        self.fringe = fringe
+        self.marks = marks
+        self.hat = hat
+        self.expression = expression
+        self.moustache = moustache
+        self.deep = deep
+        self.moving = moving
+        _morph = State(initialValue: Morph(from: nil, to: expression, start: .distantPast))
+    }
+
+    private var design: StoryDesign.Hero { StoryDesign.current.hero }
+
+    private func pose(at date: Date) -> FacePose {
+        let target = FacePose.named(morph.to, in: design.face)
+        guard let from = morph.from else { return target }
+        let time = min(max(date.timeIntervalSince(morph.start) / design.face.seconds(of: morph.to), 0), 1)
+        return FacePose.between(from, target, at: time, delays: design.face.delays)
+    }
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !moving && morph.from == nil)) { timeline in
+            head(pose: pose(at: timeline.date), time: moving ? timeline.date.timeIntervalSince(since) : nil)
+        }
+        .onChange(of: expression) { _, next in
+            morph = Morph(from: moving ? pose(at: .now) : nil, to: next, start: .now)
+        }
+        .task(id: morph.start) {
+            guard morph.from != nil else { return }
+            try? await Task.sleep(for: .seconds(design.face.seconds(of: morph.to)))
+            morph.from = nil
+        }
+    }
+
+    /// A point of the head on the page of a layer, which carries the upper body's translation.
+    static func unit(_ point: [Double]?) -> UnitPoint {
+        guard let point, point.count == 2 else { return .center }
+        return UnitPoint(x: (point[0] - 1) / 506, y: (point[1] - 6.5) / 1060)
+    }
+
+    private func head(pose: FacePose, time: Double?) -> some View {
+        let life = design.life
+        let glance = time.flatMap { HeroLoop.value(of: life.glance, at: $0).first } ?? 0
+        let watch = time.map { HeroLoop.value(of: life.watch, at: $0) } ?? [0, 0]
+        let tuft = time.flatMap { HeroLoop.value(of: life.tuft, at: $0).first } ?? 0
+        let blink = time.map(HeroLoop.blink) ?? 1
+        // While the gaze wanders it keeps its width; still, it is a little narrower.
+        let squeeze = time == nil ? life.squeeze : 1
+        return GeometryReader { geometry in
+            let scale = geometry.size.width / 506
+            ZStack {
+                MirrorVector(keys: neck).equatable()
+                MirrorVector(keys: fringe).equatable()
+                    .rotationEffect(.degrees(tuft), anchor: Self.unit(design.pivots["fringe"]))
+                ZStack {
+                    HeroFeatures(pose: pose, part: .face, moustache: moustache, deep: deep).equatable()
+                    HeroFeatures(pose: pose, part: .eyes, moustache: moustache, deep: deep).equatable()
+                        .scaleEffect(
+                            x: 1, y: blink, anchor: UnitPoint(x: (252 + pose["x"]) / 506, y: (211.5 + pose["y"]) / 1060))
+                    if !marks.isEmpty { MirrorVector(keys: marks).equatable() }
+                }
+                .scaleEffect(x: squeeze, y: 1, anchor: Self.unit(design.pivots["gaze"]))
+                .offset(x: watch[0] * scale, y: watch[1] * scale)
+                if !hat.isEmpty { MirrorVector(keys: hat).equatable() }
+            }
+            .rotationEffect(.degrees(glance), anchor: Self.unit(design.pivots["head"]))
+            .rotationEffect(.degrees(pose["tilt"]), anchor: Self.unit(design.pivots["tilt"]))
+            .offset(y: pose["nod"] * scale)
+        }
+    }
+}
