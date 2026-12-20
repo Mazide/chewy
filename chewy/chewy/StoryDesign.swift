@@ -84,6 +84,20 @@ nonisolated struct StoryDesign: Decodable, Sendable {
         nonisolated struct Shift: Decodable, Sendable {
             let x, ground: CGFloat?
         }
+        /// Where Chewy or the pet stands while Chewy does something: centre, ground line and width in
+        /// parts of the screen. A missing number keeps the one under it.
+        nonisolated struct Spot: Decodable, Sendable, Equatable {
+            var x, ground, size: CGFloat?
+            func over(_ base: Spot?) -> Spot {
+                Spot(x: x ?? base?.x, ground: ground ?? base?.ground, size: size ?? base?.size)
+            }
+        }
+        /// What moves a spot further: the variant of the stop, a short screen, the look of the fire.
+        nonisolated struct ActionShifts: Decodable, Sendable {
+            let variants: [[String: [String: Spot]]]
+            let short: [String: [String: Spot]]
+            let fires: [String: [String: [String: Spot]]]
+        }
         /// Up to this height a stop gives some zones another width, in parts of the screen width.
         nonisolated struct Short: Decodable, Sendable {
             let height: CGFloat
@@ -109,6 +123,19 @@ nonisolated struct StoryDesign: Decodable, Sendable {
         let places: [[String: Shift]]
         let short: Short
         let firelight: Firelight
+        /// Where an activity of the routine puts Chewy and the pet, as `journey-camp.css` does.
+        let actions: [String: [String: Spot]]
+        let actionShifts: ActionShifts
+
+        func spot(_ zone: String, doing action: String, variant: Int, short: Bool, fire: String?) -> Spot? {
+            guard var spot = actions[action]?[zone] else { return nil }
+            if actionShifts.variants.indices.contains(variant), let shift = actionShifts.variants[variant][action]?[zone] {
+                spot = shift.over(spot)
+            }
+            if short, let shift = actionShifts.short[action]?[zone] { spot = shift.over(spot) }
+            if let fire, let shift = actionShifts.fires[fire]?[action]?[zone] { spot = shift.over(spot) }
+            return spot
+        }
 
         func skyline(of biome: String) -> CGFloat { horizons[biome] ?? horizon }
         /// The variant of a stop by its place on the journey, from 0: `variant: i % 3`.
@@ -159,19 +186,27 @@ nonisolated struct StoryDesign: Decodable, Sendable {
     /// The room of a zone on a screen: centred on its place and standing on its ground line.
     /// A piece of the camp fills it in its own proportions. At a stop of the journey, the stop's
     /// variant moves the fire, the pet and the garden, and its rules win over a look's own place.
-    func room(_ zone: String, of piece: Component? = nil, in screen: CGSize, stop variant: Int? = nil) -> CGRect? {
+    /// While Chewy does something at a stop, he and the pet stand where the activity puts them.
+    func room(
+        _ zone: String, of piece: Component? = nil, in screen: CGSize, stop variant: Int? = nil, action: String? = nil,
+        fire: String? = nil
+    ) -> CGRect? {
         guard let place = scene[zone], place.shape.count == 2, place.shape[1] > 0 else { return nil }
         // The garden decor stands in the garden's place.
         let shift = variant.flatMap {
             journey.places.indices.contains($0) ? journey.places[$0][zone == "gardenDecor" ? "garden" : zone] : nil
         }
-        let short = variant != nil && screen.height <= journey.short.height ? journey.short.sizes[zone] : nil
-        let width = screen.width * (short ?? piece?.size ?? place.size)
+        let isShort = variant != nil && screen.height <= journey.short.height
+        let spot = variant.flatMap { variant in
+            action.flatMap { journey.spot(zone, doing: $0, variant: variant, short: isShort, fire: fire) }
+        }
+        let short = isShort ? journey.short.sizes[zone] : nil
+        let width = screen.width * (spot?.size ?? short ?? piece?.size ?? place.size)
         let height = width / (piece?.ratio ?? place.shape[0] / place.shape[1])
         let line = screen.height <= Self.shortScreen ? place.shortGround ?? place.ground : place.ground
-        let ground = screen.height * (shift?.ground ?? piece?.ground ?? line)
+        let ground = screen.height * (spot?.ground ?? shift?.ground ?? piece?.ground ?? line)
         // A wide piece near the edge stays on the screen.
-        let centre = max(width / 2, screen.width * (shift?.x ?? piece?.x ?? place.x))
+        let centre = max(width / 2, screen.width * (spot?.x ?? shift?.x ?? piece?.x ?? place.x))
         return CGRect(x: centre - width / 2, y: ground - height, width: width, height: height)
     }
     /// The stop whose drawing a camp background shows, by its place on the journey from 0: the current

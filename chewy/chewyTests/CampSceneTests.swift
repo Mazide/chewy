@@ -15,6 +15,8 @@ struct CampSceneTests {
             let lights: [String: [CGFloat]]
             /// The first three stops of «Путешествие · Живой лагерь», one of each variant.
             let stops: [[String: [CGFloat]]]
+            /// Chewy and the pet while Chewy does something: `stop-<n>/<fire>/<activity>`.
+            let actions: [String: [String: [CGFloat]]]
         }
         let screens: [Screen]
     }
@@ -60,6 +62,26 @@ struct CampSceneTests {
         let garden = try #require(design.room("garden", in: phone, stop: 2))
         let decor = try #require(design.room("gardenDecor", in: phone, stop: 2))
         #expect(abs(garden.maxY - decor.maxY) < 0.01)
+    }
+
+    @Test func anActivityPutsChewyAndThePetWhereTheStoryDoes() throws {
+        let cases = try JSONDecoder().decode(Cases.self, from: fixture("CampSceneCases"))
+        for screen in cases.screens {
+            let size = CGSize(width: screen.width, height: screen.height)
+            #expect(screen.actions.count >= 15)
+            for (key, rooms) in screen.actions {
+                let parts = key.split(separator: "/").map(String.init)
+                let variant = design.journey.variant(ofStop: Int(parts[0].dropFirst("stop-".count))! - 1)
+                for (zone, expected) in rooms {
+                    let room = try #require(design.room(zone, in: size, stop: variant, action: parts[2], fire: parts[1]))
+                    for (actual, value) in zip([room.minX, room.minY, room.width, room.height], expected) {
+                        #expect(abs(actual - value) < 0.5, "\(zone) in \(key) on \(Int(screen.width)) × \(Int(screen.height))")
+                    }
+                }
+            }
+        }
+        // Away from a stop an activity moves nothing.
+        #expect(design.room("hero", in: phone, action: "warm") == design.room("hero", in: phone))
     }
 
     @Test func anotherLookBringsItsWidthAndStandsOnTheSameGround() throws {

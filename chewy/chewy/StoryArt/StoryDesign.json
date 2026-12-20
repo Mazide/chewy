@@ -334,6 +334,101 @@
           ]
         }
       }
+    },
+    "actions": {
+      "water": {
+        "hero": {
+          "x": 0.35,
+          "ground": 0.6
+        }
+      },
+      "warm": {
+        "hero": {
+          "x": 0.31,
+          "ground": 0.75,
+          "size": 0.27
+        }
+      },
+      "stock": {
+        "hero": {
+          "x": 0.51,
+          "ground": 0.59,
+          "size": 0.27
+        }
+      },
+      "pet": {
+        "hero": {
+          "x": 0.33,
+          "ground": 0.63
+        },
+        "pet": {
+          "x": 0.5,
+          "ground": 0.58
+        }
+      },
+      "peek": {
+        "hero": {
+          "x": 0.75,
+          "ground": 0.46,
+          "size": 0.17
+        }
+      },
+      "sleep": {
+        "hero": {
+          "x": 0.75,
+          "ground": 0.46,
+          "size": 0.17
+        }
+      },
+      "rest": {
+        "hero": {
+          "x": 0.7,
+          "ground": 0.43,
+          "size": 0.17
+        }
+      }
+    },
+    "actionShifts": {
+      "variants": [
+        {},
+        {},
+        {
+          "water": {
+            "hero": {
+              "ground": 0.64
+            }
+          }
+        }
+      ],
+      "short": {
+        "water": {
+          "hero": {
+            "x": 0.33
+          }
+        },
+        "pet": {
+          "pet": {
+            "x": 0.47,
+            "ground": 0.59
+          }
+        }
+      },
+      "fires": {
+        "tripod-pot": {
+          "warm": {
+            "hero": {
+              "x": 0.3
+            }
+          }
+        },
+        "kettle-fire": {
+          "warm": {
+            "hero": {
+              "x": 0.3
+            }
+          }
+        }
+      }
     }
   },
   "hero": {

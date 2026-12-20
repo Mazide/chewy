@@ -15,7 +15,7 @@ try {
     const box = piece.getBoundingClientRect();
     return [piece.dataset.sceneObject, [box.left, box.top, box.width, box.height].map(value => +value.toFixed(2))];
   })));
-  for (const { width, height, rooms, lights, stops } of cases.screens) {
+  for (const { width, height, rooms, lights, stops, actions } of cases.screens) {
     const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true, locale: 'ru-RU' });
     const page = await context.newPage();
     page.setDefaultTimeout(30000);
@@ -48,6 +48,18 @@ try {
       assert.deepEqual(Object.keys(at).sort(), Object.keys(expected).sort(), report);
       for (const [zone, room] of Object.entries(expected)) {
         room.forEach((value, i) => assert.ok(Math.abs(value - at[zone][i]) < .6, `${zone} moved. ${report}`));
+      }
+    }
+    // While Chewy does something he and the pet stand where the activity puts them.
+    for (const [key, expected] of Object.entries(actions)) {
+      const [stop, fire, action] = key.split('/');
+      const args = `${cases.args};${cases.journey.args.replace('action:idle', 'action:' + action)};scene:${stop};fire:${fire}`;
+      await page.goto(`${origin}/iframe.html?id=${cases.journey.story}&viewMode=story&args=${args}`);
+      await page.locator('[data-scene-object="fuel"]').waitFor();
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const at = await measure(page);
+      for (const [zone, room] of Object.entries(expected)) {
+        room.forEach((value, i) => assert.ok(Math.abs(value - at[zone][i]) < .6, `${zone} moved in ${key} on ${width} × ${height}: ${at[zone]}`));
       }
     }
     await context.close();
