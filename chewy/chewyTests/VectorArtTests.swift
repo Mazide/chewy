@@ -15,7 +15,7 @@ import Testing
     }
 
     @Test func everyDrawingOfTheStyleIsUnderstood() throws {
-        #expect(Self.drawings.count >= 137)
+        #expect(Self.drawings.count >= 201)
         for url in Self.drawings {
             let name = url.deletingPathExtension().lastPathComponent
             let art = try #require(VectorArt(data: Data(contentsOf: url)), "\(name)")
@@ -23,6 +23,83 @@ import Testing
             #expect(art.moves == (name.hasSuffix("-motion") || name.hasSuffix("-arrive")), "\(name)")
             #expect(art.size.width > 0 && art.size.height > 0, "\(name)")
         }
+    }
+
+    @Test func everyStopHasItsGroundAndItStretches() throws {
+        let stops = StoryDesign.current.stops
+        for index in stops.indices {
+            let name = JourneyAir.drawing(ofStop: index)
+            let url = try #require(Bundle.main.url(forResource: name, withExtension: "svg"), "\(name)")
+            let art = try #require(VectorArt(data: Data(contentsOf: url)), "\(name)")
+            #expect(art.unsupported.isEmpty, "\(name): \(art.unsupported)")
+            #expect(art.stretches, "\(name)")
+            #expect(art.viewBox == CGRect(x: 0, y: 0, width: 390, height: 844), "\(name)")
+        }
+        // The grass sways wherever it grows: everywhere but on the sand and the snow.
+        for index in stops.indices where !["coast", "canyon", "snow"].contains(stops[index].biome) {
+            #expect(VectorArt.named(JourneyAir.drawing(ofStop: index))?.moves == true, "\(stops[index].name)")
+        }
+    }
+
+    @Test func aStretchedDrawingFillsItsFrameAsTheBrowserDoes() throws {
+        let svg = """
+            <svg viewBox="0 0 10 20" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">\
+            <rect x="0" y="10" width="10" height="10" fill="#ff0000"/></svg>
+            """
+        let art = try #require(VectorArt(data: Data(svg.utf8)))
+        #expect(art.stretches && art.unsupported.isEmpty)
+        let fitted = try #require(VectorArt(data: Data(svg.replacingOccurrences(of: " preserveAspectRatio=\"none\"", with: "").utf8)))
+        #expect(!fitted.stretches)
+        // The lower half of a wide frame is red when it stretches, only a square in its middle when it fits.
+        let stretched = Self.redShare(of: art, in: CGSize(width: 40, height: 20))
+        let centred = Self.redShare(of: fitted, in: CGSize(width: 40, height: 20))
+        #expect(abs(stretched - 0.5) < 0.05)
+        #expect(abs(centred - 0.125) < 0.03)
+    }
+
+    @Test func aMovingStopDrawsTheSamePictureInRuns() throws {
+        for stop in [1, 4, 12, 17] {
+            let art = try #require(VectorArt.named("journey-stop-\(stop)"))
+            // Runs cover every top element once, in order, and alternate between still and moving.
+            #expect(art.runs.count > 1 && art.runs.count <= 4, "\(stop)")
+            #expect(art.runs.first?.elements.lowerBound == 0)
+            for (run, next) in zip(art.runs, art.runs.dropFirst()) {
+                #expect(run.elements.upperBound == next.elements.lowerBound && run.moves != next.moves)
+            }
+            // Stacked, the runs draw the picture the whole drawing does, at a moment of its motion.
+            let size = CGSize(width: 78, height: 169)
+            let whole = try #require(Self.pixels(size) { context, size in art.draw(in: context, size: size, at: 1.3) })
+            let runs = try #require(
+                Self.pixels(size) { context, size in
+                    for run in art.runs { art.draw(in: context, size: size, at: 1.3, only: run.elements) }
+                })
+            #expect(whole == runs, "\(stop)")
+        }
+    }
+
+    private static func pixels(_ size: CGSize, _ draw: @escaping (GraphicsContext, CGSize) -> Void) -> [UInt8]? {
+        let renderer = ImageRenderer(content: Canvas { context, size in draw(context, size) }.frame(width: size.width, height: size.height))
+        renderer.scale = 1
+        guard let image = renderer.cgImage, let data = image.dataProvider?.data else { return nil }
+        return Array(UnsafeBufferPointer(start: CFDataGetBytePtr(data), count: CFDataGetLength(data)))
+    }
+
+    private static func redShare(of art: VectorArt, in size: CGSize) -> Double {
+        let renderer = ImageRenderer(
+            content: Canvas { context, size in art.draw(in: context, size: size, at: nil) }.frame(
+                width: size.width, height: size.height))
+        renderer.scale = 1
+        guard let image = renderer.cgImage, let data = image.dataProvider?.data,
+            let bytes = CFDataGetBytePtr(data)
+        else { return -1 }
+        var red = 0
+        for row in 0..<image.height {
+            for column in 0..<image.width {
+                let pixel = bytes + row * image.bytesPerRow + column * image.bitsPerPixel / 8
+                if max(pixel[0], pixel[1], pixel[2], pixel[3]) > 128 { red += 1 }
+            }
+        }
+        return Double(red) / Double(image.width * image.height)
     }
 
     @Test func everyLookOfTheCampHasItsDrawings() {

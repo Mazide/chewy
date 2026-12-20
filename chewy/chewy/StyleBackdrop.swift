@@ -99,15 +99,12 @@ extension GraphicsContext {
 }
 
 nonisolated extension StoryDesign.Backdrop {
-    /// The scene of style v1 that a camp background shows: a scenery from the backpack,
-    /// or the scene of the stop's biome. Nil where style v1 has no plate yet.
+    /// The scene of style v1 that a scenery from the backpack shows. Nil for anything else: a stop
+    /// of the journey draws its own ground (`JourneyBackdrop`), a picture keeps its own.
     func scene(of background: String) -> String? {
-        if background.hasPrefix("scenery-") {
-            let id = String(background.dropFirst("scenery-".count))
-            return horizons[id] == nil ? nil : id
-        }
-        guard background.hasPrefix("world-") else { return nil }
-        return biomes[String(background.dropFirst("world-".count))]
+        guard background.hasPrefix("scenery-") else { return nil }
+        let id = String(background.dropFirst("scenery-".count))
+        return horizons[id] == nil ? nil : id
     }
     /// The filter of a time of day on the backdrop (`backdrop`) or on the pieces of the camp (`pieces`).
     func tint(_ layer: String, at phase: CampPhase) -> CampTint? {
@@ -170,7 +167,7 @@ struct StyleBackdrop: View {
 }
 
 /// A drawn layer of the backdrop, moving from `since` while it moves.
-private struct BackdropLayer: View {
+struct BackdropLayer: View {
     let since: Date
     let moving: Bool
     let draw: (GraphicsContext, CGSize, Double?) -> Void
@@ -195,6 +192,8 @@ nonisolated struct BackdropPainter: Sendable {
     let phase: CampPhase
     /// `clear`, `cloudy` or `rain`.
     let weather: String
+    /// The skyline over the drawing of a stop, where the scene has none of its own.
+    var skyline: CGFloat? = nil
 
     static let box = CGSize(width: 600, height: 1297)
     private static let moon = VectorArt.path(
@@ -217,7 +216,7 @@ nonisolated struct BackdropPainter: Sendable {
         ("M-14 43 Q-6 41 4 42 L18 41 Q14 44 4 44Z", 0.24),
     ]
 
-    private var horizon: CGFloat { backdrop.horizons[scene] ?? Self.box.height * 0.28 }
+    private var horizon: CGFloat { skyline ?? backdrop.horizons[scene] ?? Self.box.height * 0.28 }
 
     private func boxed(_ context: GraphicsContext, _ size: CGSize) -> GraphicsContext {
         var context = context

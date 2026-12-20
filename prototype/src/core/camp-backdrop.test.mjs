@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { scenes } from './style-catalog.js';
-import { JOURNEY_BIOMES } from './journey-world.js';
 
 // The app draws the camp backdrop of the story «B · В стиле Чуви» itself: chewy/chewy/StyleBackdrop.swift
 // paints the sky of CampBackdrop.jsx over the plates of scripts/export-style-backdrops.mjs, with the numbers
@@ -129,15 +128,13 @@ test('the story stretches the backdrop over the scene, as the app does', () => {
   assert.ok(!swift.includes('GeometryReader'), 'StyleBackdrop.swift should not fit the backdrop to a proportion');
 });
 
-test('every scene has its plates in the app, and the biomes point at scenes', () => {
+test('every scene has its plates in the app', () => {
   assert.deepEqual(Object.keys(backdrop.horizons).sort(), Object.keys(scenes).sort());
   for (const id of Object.keys(scenes)) {
     for (const kind of ['terrain', 'ground', ...(id === '01-lake' ? [] : ['details'])]) {
       assert.ok(existsSync(new URL(`v1-${kind}-${id}.imageset/art.png`, catalog)), `${kind} of ${id}`);
     }
   }
-  for (const [biome, scene] of Object.entries(backdrop.biomes)) {
-    assert.ok(JOURNEY_BIOMES[biome], biome);
-    assert.ok(scenes[scene], scene);
-  }
+  // A stop of the journey draws its own ground: journey-backdrop.test.mjs.
+  assert.equal(backdrop.biomes, undefined);
 });

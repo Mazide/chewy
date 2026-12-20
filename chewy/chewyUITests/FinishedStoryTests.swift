@@ -285,6 +285,12 @@ final class FinishedStoryTests: XCTestCase {
         tap("Фоны")
         XCTAssertTrue(app.staticTexts["Сейчас в твоём лагере."].waitForExistence(timeout: 4))
         XCTAssertTrue(app.staticTexts["Тихое озеро"].firstMatch.exists)
+        // A trail shows the first stop of its place, as the camp draws it.
+        tap("Магазин")
+        let trail = app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", "Грибной лес · тропа")).firstMatch
+        for _ in 0..<4 where !trail.isHittable { app.swipeUp() }
+        XCTAssertTrue(trail.isHittable)
+        saveShot("Тропы")
     }
 
     @MainActor func testGalleryOnlyOfflineRetryAndDelete() throws {

@@ -67,15 +67,6 @@
     }
   },
   "backdrop": {
-    "biomes": {
-      "forest": "08-conifers",
-      "lake": "01-lake",
-      "grove": "02-grove",
-      "meadow": "03-meadow",
-      "coast": "04-coast",
-      "canyon": "06-desert",
-      "alpine": "05-alpine"
-    },
     "horizons": {
       "01-lake": 403,
       "02-grove": 361,
@@ -271,6 +262,77 @@
         "morning": "sepia(.07) brightness(1.02)",
         "evening": "sepia(.15) brightness(.88)",
         "night": "brightness(.62) saturate(.75)"
+      }
+    }
+  },
+  "journey": {
+    "horizon": 269,
+    "horizons": {
+      "snow": 192,
+      "alpine": 192,
+      "coast": 342
+    },
+    "tints": {
+      "evening": "brightness(.87) sepia(.14)",
+      "night": "brightness(.62) saturate(.74)"
+    },
+    "places": [
+      {
+        "fuel": {
+          "x": 0.56,
+          "ground": 0.79
+        }
+      },
+      {
+        "fuel": {
+          "x": 0.54,
+          "ground": 0.79
+        },
+        "pet": {
+          "x": 0.82,
+          "ground": 0.69
+        }
+      },
+      {
+        "fuel": {
+          "x": 0.59,
+          "ground": 0.79
+        },
+        "pet": {
+          "x": 0.86,
+          "ground": 0.66
+        },
+        "garden": {
+          "ground": 0.59
+        }
+      }
+    ],
+    "short": {
+      "height": 740,
+      "sizes": {
+        "hero": 0.27
+      }
+    },
+    "firelight": {
+      "color": "#ffb652",
+      "opacity": 0.4,
+      "pieces": {
+        "hero": {
+          "filter": "brightness(.86) sepia(.18)",
+          "shadow": [
+            2,
+            3,
+            3
+          ]
+        },
+        "provisions": {
+          "filter": "brightness(.82) sepia(.17)",
+          "shadow": [
+            -2,
+            3,
+            3
+          ]
+        }
       }
     }
   },

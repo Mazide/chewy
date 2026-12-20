@@ -59,8 +59,6 @@ nonisolated struct StoryDesign: Decodable, Sendable {
     /// The camp backdrop of style v1, as `CampBackdrop.jsx` draws it: the numbers of its sky in the
     /// 600 × 1297 box of its SVG layers, and the filters of the time of day from the story's CSS.
     nonisolated struct Backdrop: Decodable, Sendable {
-        /// The scene that stands for a biome of the journey. A biome without one keeps its own picture.
-        let biomes: [String: String]
         /// Height of the eastern skyline at the sunrise position in each scene.
         let horizons: [String: CGFloat]
         /// Visible depth of water below the skyline in the reflected sun's path.
@@ -79,8 +77,47 @@ nonisolated struct StoryDesign: Decodable, Sendable {
         /// CSS filters by layer (`backdrop`, `pieces`) and phase.
         let tints: [String: [String: String]]
     }
+    /// The camp at a stop of the journey, as the story «Путешествие · Живой лагерь» draws it:
+    /// `JourneyBackdrop.jsx` and `journey-camp.css`.
+    nonisolated struct Journey: Decodable, Sendable {
+        /// Where a stop moves a zone: centre and ground line in parts of the screen.
+        nonisolated struct Shift: Decodable, Sendable {
+            let x, ground: CGFloat?
+        }
+        /// Up to this height a stop gives some zones another width, in parts of the screen width.
+        nonisolated struct Short: Decodable, Sendable {
+            let height: CGFloat
+            let sizes: [String: CGFloat]
+        }
+        /// The fire lights a piece in the evening and at night while it burns: a CSS filter
+        /// and a warm shadow of `x`, `y` and blur in points.
+        nonisolated struct Lit: Decodable, Sendable {
+            let filter: String
+            let shadow: [CGFloat]
+        }
+        nonisolated struct Firelight: Decodable, Sendable {
+            let color: String
+            let opacity: Double
+            let pieces: [String: Lit]
+        }
+        /// The skyline of the sky over a stop, in the 600 × 1297 box of the sky, by biome.
+        let horizon: CGFloat
+        let horizons: [String: CGFloat]
+        /// The filters of the time of day on the drawing of a stop.
+        let tints: [String: String]
+        /// What each variant of a stop moves. Every third stop has the same variant.
+        let places: [[String: Shift]]
+        let short: Short
+        let firelight: Firelight
+
+        func skyline(of biome: String) -> CGFloat { horizons[biome] ?? horizon }
+        /// The variant of a stop by its place on the journey, from 0: `variant: i % 3`.
+        func variant(ofStop index: Int) -> Int { index % places.count }
+        func tint(at phase: CampPhase) -> CampTint? { tints[phase.rawValue].flatMap(CampTint.init) }
+    }
     let scene: [String: Place]
     let backdrop: Backdrop
+    let journey: Journey
     let stops: [Stop]
     let dishes: [Dish]
     let gardens: [Garden]
@@ -96,16 +133,31 @@ nonisolated struct StoryDesign: Decodable, Sendable {
     func dish(_ key: String) -> Dish { dishes.first { $0.key == key } ?? dishes[0] }
 
     /// The room of a zone on a screen: centred on its place and standing on its ground line.
-    /// A piece of the camp fills it in its own proportions.
-    func room(_ zone: String, of piece: Component? = nil, in screen: CGSize) -> CGRect? {
+    /// A piece of the camp fills it in its own proportions. At a stop of the journey, the stop's
+    /// variant moves the fire, the pet and the garden, and its rules win over a look's own place.
+    func room(_ zone: String, of piece: Component? = nil, in screen: CGSize, stop variant: Int? = nil) -> CGRect? {
         guard let place = scene[zone], place.shape.count == 2, place.shape[1] > 0 else { return nil }
-        let width = screen.width * (piece?.size ?? place.size)
+        // The garden decor stands in the garden's place.
+        let shift = variant.flatMap {
+            journey.places.indices.contains($0) ? journey.places[$0][zone == "gardenDecor" ? "garden" : zone] : nil
+        }
+        let short = variant != nil && screen.height <= journey.short.height ? journey.short.sizes[zone] : nil
+        let width = screen.width * (short ?? piece?.size ?? place.size)
         let height = width / (piece?.ratio ?? place.shape[0] / place.shape[1])
         let line = screen.height <= Self.shortScreen ? place.shortGround ?? place.ground : place.ground
-        let ground = screen.height * (piece?.ground ?? line)
+        let ground = screen.height * (shift?.ground ?? piece?.ground ?? line)
         // A wide piece near the edge stays on the screen.
-        let centre = max(width / 2, screen.width * (piece?.x ?? place.x))
+        let centre = max(width / 2, screen.width * (shift?.x ?? piece?.x ?? place.x))
         return CGRect(x: centre - width / 2, y: ground - height, width: width, height: height)
+    }
+    /// The stop whose drawing a camp background shows, by its place on the journey from 0: the current
+    /// stop by default («По маршруту»), the first stop of a biome for its trail from the backpack.
+    /// Nil for a scenery or a picture.
+    func journeyStop(for background: String?, current: Int) -> Int? {
+        guard let background, background != "world-auto" else { return current }
+        guard background.hasPrefix("world-") else { return nil }
+        let biome = background.dropFirst("world-".count)
+        return stops.firstIndex { $0.biome == biome }
     }
     /// Where a light stands: its drawing, centred on its place and standing on its ground line.
     func room(of light: Light, in screen: CGSize) -> CGRect {

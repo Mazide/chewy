@@ -9,10 +9,19 @@ nonisolated final class VectorArt: @unchecked Sendable {
     /// The size the drawing asks for. The scene fits it by this proportion.
     let size: CGSize
     let viewBox: CGRect
+    /// `preserveAspectRatio="none"`: the drawing fills whatever it is given, as a backdrop does.
+    let stretches: Bool
     /// Something in the drawing moves.
     let moves: Bool
     /// What the file asks for and the renderer leaves out. Empty for every drawing of the style.
     let unsupported: [String]
+    /// The top elements in runs that keep still or move, in drawing order. A moving backdrop draws
+    /// its still runs once and redraws only the moving ones, stacked in the same order.
+    let runs: [Run]
+    struct Run: Equatable {
+        let elements: Range<Int>
+        let moves: Bool
+    }
     fileprivate let root: VectorNode
     fileprivate let clips: [String: VectorNode]
     fileprivate let gradients: [String: VectorGradient]
@@ -35,26 +44,51 @@ nonisolated final class VectorArt: @unchecked Sendable {
             return nil
         }
         size = CGSize(width: width ?? viewBox.width, height: height ?? viewBox.height)
-        if let fit = element.attributes["preserveAspectRatio"], fit != "xMidYMid meet", fit != "xMidYMid" {
+        let fit = element.attributes["preserveAspectRatio"]
+        stretches = fit == "none"
+        if let fit, !["xMidYMid meet", "xMidYMid", "none"].contains(fit) {
             builder.note("preserveAspectRatio \(fit)")
         }
         self.root = root
+        var runs: [Run] = []
+        // A run of the top elements may stand alone only when the drawing as a whole adds nothing to it.
+        if root.animations.isEmpty, root.opacity == 1, root.clip == nil {
+            for (index, child) in root.children.enumerated() {
+                if let last = runs.last, last.moves == child.moves {
+                    runs[runs.count - 1] = Run(elements: last.elements.lowerBound..<index + 1, moves: last.moves)
+                } else {
+                    runs.append(Run(elements: index..<index + 1, moves: child.moves))
+                }
+            }
+        }
+        self.runs = runs
         clips = builder.clips
         gradients = builder.gradients
         moves = builder.moves
         unsupported = builder.unsupported
     }
 
-    /// Draws the drawing into `size`, centred and as large as it fits. Without a time it keeps still.
-    func draw(in context: GraphicsContext, size: CGSize, at time: Double?) {
+    /// Draws the drawing into `size`, centred and as large as it fits, or stretched over all of it
+    /// when the file asks to. Without a time it keeps still. `elements` limits it to some top elements.
+    func draw(in context: GraphicsContext, size: CGSize, at time: Double?, only elements: Range<Int>? = nil) {
         let scale = min(size.width / viewBox.width, size.height / viewBox.height)
         guard scale > 0, scale.isFinite else { return }
         var context = context
-        context.translateBy(
-            x: (size.width - viewBox.width * scale) / 2, y: (size.height - viewBox.height * scale) / 2)
-        context.scaleBy(x: scale, y: scale)
+        if stretches {
+            context.scaleBy(x: size.width / viewBox.width, y: size.height / viewBox.height)
+        } else {
+            context.translateBy(
+                x: (size.width - viewBox.width * scale) / 2, y: (size.height - viewBox.height * scale) / 2)
+            context.scaleBy(x: scale, y: scale)
+        }
         context.translateBy(x: -viewBox.minX, y: -viewBox.minY)
-        draw(root, in: context, inherited: VectorStyle(), at: time)
+        if let elements {
+            var part = root
+            part.children = Array(root.children[elements])
+            draw(part, in: context, inherited: VectorStyle(), at: time)
+        } else {
+            draw(root, in: context, inherited: VectorStyle(), at: time)
+        }
     }
 
     private func draw(_ node: VectorNode, in parent: GraphicsContext, inherited: VectorStyle, at time: Double?) {
@@ -175,7 +209,8 @@ nonisolated enum StyleV1 {
     static func icon(_ id: String) -> String { "v1-icon-\(id)" }
 }
 
-/// A drawing in its own proportion, moving from `since` when it is given.
+/// A drawing in its own proportion, or over all it is given when it stretches, moving from `since`
+/// when it is given.
 struct VectorCanvas: View {
     let art: VectorArt
     var since: Date?
@@ -183,26 +218,50 @@ struct VectorCanvas: View {
     @Environment(\.campTint) private var tint
 
     var body: some View {
+        if art.stretches {
+            canvas.accessibilityHidden(true)
+        } else {
+            canvas.aspectRatio(art.size.width / art.size.height, contentMode: .fit).accessibilityHidden(true)
+        }
+    }
+
+    private var canvas: some View {
         Group {
             if let since, art.moves {
-                TimelineView(.animation(minimumInterval: 1.0 / 30, paused: scenePhase != .active)) { timeline in
-                    let time = max(timeline.date.timeIntervalSince(since), 0)
-                    Canvas { context, size in
-                        var context = context
-                        context.tint(tint)
-                        art.draw(in: context, size: size, at: time)
+                if art.stretches, art.runs.count > 1 {
+                    // A backdrop draws what keeps still once and redraws only what moves.
+                    ZStack {
+                        ForEach(art.runs.indices, id: \.self) { index in
+                            let run = art.runs[index]
+                            if run.moves { moving(since, only: run.elements) } else { still(only: run.elements) }
+                        }
                     }
+                } else {
+                    moving(since, only: nil)
                 }
             } else {
-                Canvas { context, size in
-                    var context = context
-                    context.tint(tint)
-                    art.draw(in: context, size: size, at: nil)
-                }
+                still(only: nil)
             }
         }
-        .aspectRatio(art.size.width / art.size.height, contentMode: .fit)
-        .accessibilityHidden(true)
+    }
+
+    private func moving(_ since: Date, only elements: Range<Int>?) -> some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: scenePhase != .active)) { timeline in
+            let time = max(timeline.date.timeIntervalSince(since), 0)
+            Canvas { context, size in
+                var context = context
+                context.tint(tint)
+                art.draw(in: context, size: size, at: time, only: elements)
+            }
+        }
+    }
+
+    private func still(only elements: Range<Int>?) -> some View {
+        Canvas { context, size in
+            var context = context
+            context.tint(tint)
+            art.draw(in: context, size: size, at: nil, only: elements)
+        }
     }
 }
 
@@ -283,6 +342,8 @@ nonisolated private struct VectorNode {
     var children: [VectorNode] = []
     /// In the order the browser stacks them: later begin, then later in the file, on top.
     var animations: [VectorAnimation] = []
+    /// Something in the element moves.
+    var moves: Bool { !animations.isEmpty || children.contains { $0.moves } }
     /// The outline when nothing changes it.
     var outline: Path?
 

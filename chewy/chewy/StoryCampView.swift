@@ -51,6 +51,21 @@ private struct FireLight: ViewModifier {
     }
 }
 
+/// The fire lights a piece at a stop: the warm `drop-shadow(2px 3px 3px #ffb65266)` of `journey-camp.css`.
+private struct Firelit: ViewModifier {
+    let lit: StoryDesign.Journey.Lit?
+    let light: StoryDesign.Journey.Firelight
+    func body(content: Content) -> some View {
+        if let lit, lit.shadow.count == 3 {
+            content.shadow(
+                color: Color(css: light.color).opacity(light.opacity), radius: lit.shadow[2] / 2, x: lit.shadow[0],
+                y: lit.shadow[1])
+        } else {
+            content
+        }
+    }
+}
+
 /// A light of the camp glows at night: `drop-shadow(0 0 10px #ffc65575)`.
 private struct DecorLight: ViewModifier {
     let lit: Bool
@@ -99,13 +114,22 @@ struct CampLandscape: View {
             let stages = self.stages
             let hour = session.campHour
             let pet = appearance.equipment?["pet"] ?? "camp-pet"
-            let backdrop = appearance.equipment?["background"] ?? "world-" + session.stop.biome
+            let chosen = appearance.equipment?["background"]
+            let backdrop = chosen ?? "world-" + session.stop.biome
+            // A stop of the journey draws its own ground and moves some pieces, as «Путешествие · Живой лагерь».
+            let stop = design.journeyStop(for: chosen, current: session.progress)
+            let variant = stop.map(design.journey.variant(ofStop:))
             let sky = CampSky.current
             let phase = CampPhase(hour: hour)
             let night = phase == .night
             let moving = !reduced && scenePhase == .active
+            let fireStage = components.first { $0.zone == "fuel" }.flatMap { stages[$0.direction] } ?? 0
+            // The fire lights Chewy and the supplies at a stop in the evening and at night while it burns.
+            let firelit = variant != nil && (night || phase == .evening) && fireStage > 0
             ZStack(alignment: .topLeading) {
-                if let scene = design.backdrop.scene(of: backdrop) {
+                if let stop {
+                    JourneyBackdrop(stop: stop, phase: phase, weather: sky, moving: moving).frame(width: w, height: h)
+                } else if let scene = design.backdrop.scene(of: backdrop) {
                     StyleBackdrop(scene: scene, phase: phase, weather: sky, moving: moving).frame(width: w, height: h)
                 } else {
                     // A picture without a scene in style v1 keeps its earlier light.
@@ -152,7 +176,10 @@ struct CampLandscape: View {
                 ForEach(Self.zones, id: \.self) { zone in
                     let piece = components.first { $0.zone == zone }
                     let decor = zone == "garden" && appearance.garden != "garden-base"
-                    if let room = design.room(decor ? "gardenDecor" : zone, of: decor ? nil : piece, in: g.size) {
+                    let lit = firelit ? design.journey.firelight.pieces[zone] : nil
+                    if let room = design.room(
+                        decor ? "gardenDecor" : zone, of: decor ? nil : piece, in: g.size, stop: variant)
+                    {
                         let stage = piece.flatMap { stages[$0.direction] } ?? 0
                         let fire = zone == "fuel"
                         ZStack(alignment: .bottom) {
@@ -185,9 +212,13 @@ struct CampLandscape: View {
                             if night, fire, stage > 0 { CampFireGlow() }
                         }
                         .frame(width: room.width, height: room.height, alignment: .bottom)
+                        .modifier(Firelit(lit: lit, light: design.journey.firelight))
                         .scaleEffect(x: design.scene[zone]?.mirrored == true ? -1 : 1)
                         // The light of the time of day, as the story's CSS filters it; the fire keeps its own at night.
-                        .environment(\.campTint, night && fire ? nil : design.backdrop.tint("pieces", at: phase))
+                        .environment(
+                            \.campTint,
+                            night && fire
+                                ? nil : lit.flatMap { CampTint($0.filter) } ?? design.backdrop.tint("pieces", at: phase))
                         .overlay {
                             if let piece, piece.direction == located {
                                 Ellipse().stroke(Color.campGold, lineWidth: 2)

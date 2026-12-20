@@ -20,19 +20,12 @@ import UIKit
         }
     }
 
-    @Test func aBackgroundShowsItsScene() {
+    @Test func aSceneryShowsItsScene() {
         #expect(backdrop.scene(of: "scenery-04-coast") == "04-coast")
-        #expect(backdrop.scene(of: "world-forest") == "08-conifers")
-        #expect(backdrop.scene(of: "world-canyon") == "06-desert")
-        // Style v1 has no plate for these yet; they keep their own pictures.
-        #expect(backdrop.scene(of: "world-mushroom") == nil)
-        #expect(backdrop.scene(of: "world-snow") == nil)
+        #expect(backdrop.scene(of: "scenery-nowhere") == nil)
+        // A trail of the journey is a stop with its own drawing; a picture keeps its own.
+        #expect(backdrop.scene(of: "world-forest") == nil)
         #expect(backdrop.scene(of: "variant-quiet-lake") == nil)
-        for scene in backdrop.biomes.values { #expect(backdrop.horizons[scene] != nil, "\(scene)") }
-        for stop in StoryDesign.current.stops {
-            let background = "world-" + stop.biome
-            #expect(backdrop.scene(of: background) != nil || UIImage(named: background) != nil, "\(stop.name)")
-        }
     }
 
     @Test func thePhaseFollowsTheHourAsInTheStory() {

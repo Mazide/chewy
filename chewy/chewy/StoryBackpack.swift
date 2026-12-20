@@ -115,6 +115,16 @@ struct CampShopItem: Identifiable {
     @ViewBuilder func artwork(in save: CampSave) -> some View {
         if zone == "outfit" || zone == "prop" || id == "hat-none" {
             StoryHero(previewAppearance(in: save)).accessibilityHidden(true)
+        } else if zone == "background", let stop = StoryDesign.current.journeyStop(for: id, current: 0) {
+            // The route and a trail show their first stop as the camp draws it, from the skyline down.
+            GeometryReader { geometry in
+                let width = geometry.size.width
+                let height = geometry.size.height
+                let scaledHeight = max(height, width * 844 / 390)
+                JourneyBackdrop(stop: stop, phase: .day, weather: .clear, moving: false)
+                    .frame(width: width, height: scaledHeight)
+                    .offset(y: -(scaledHeight - height) * 0.18)
+            }.clipShape(RoundedRectangle(cornerRadius: CampRadius.small))
         } else if zone == "background", let image, let size = UIImage(named: image)?.size {
             GeometryReader { geometry in
                 let width = geometry.size.width
