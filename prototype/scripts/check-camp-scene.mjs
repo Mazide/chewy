@@ -58,6 +58,11 @@ try {
       await page.locator('[data-scene-object="fuel"]').waitFor();
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       const at = await measure(page);
+      // Inside the shelter he shows in its window: the box round the turned window.
+      if (expected.inside) at.inside = await page.evaluate(() => {
+        const box = document.querySelector('.journey-inside').getBoundingClientRect();
+        return [box.left, box.top, box.width, box.height].map(value => +value.toFixed(2));
+      });
       for (const [zone, room] of Object.entries(expected)) {
         room.forEach((value, i) => assert.ok(Math.abs(value - at[zone][i]) < .6, `${zone} moved in ${key} on ${width} × ${height}: ${at[zone]}`));
       }

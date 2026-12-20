@@ -687,6 +687,182 @@
       },
       "squeeze": 0.96,
       "settle": 0.36
+    },
+    "actions": {
+      "expressions": {
+        "joy": "happy",
+        "sleep": "sleeping",
+        "rest": "content",
+        "warm": "content",
+        "peek": "curious",
+        "pet": "happy",
+        "stock": "curious"
+      },
+      "poses": {
+        "stock": {
+          "turn": 6,
+          "sight": 34,
+          "down": 18,
+          "fringe": 5
+        },
+        "warm": {
+          "turn": 6,
+          "sight": 34,
+          "down": 18,
+          "fringe": 5
+        },
+        "pet": {
+          "turn": 6,
+          "sight": 34,
+          "down": 18,
+          "fringe": 5
+        },
+        "water": {
+          "turn": -6,
+          "sight": -35,
+          "down": 19,
+          "fringe": -6
+        },
+        "joy": {
+          "turn": -4,
+          "down": -4
+        }
+      },
+      "arms": [
+        "water",
+        "pet",
+        "stock",
+        "warm",
+        "joy"
+      ],
+      "asleep": [
+        "sleep",
+        "rest"
+      ],
+      "eyes": [
+        2,
+        0.22
+      ],
+      "hop": {
+        "seconds": 0.86,
+        "keys": [
+          [
+            0,
+            0
+          ],
+          [
+            0.16,
+            0.01
+          ],
+          [
+            0.44,
+            -0.06
+          ],
+          [
+            0.75,
+            0.007
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "cheer": {
+        "seconds": 0.65,
+        "count": 3,
+        "angle": 13,
+        "pivot": [
+          183,
+          405
+        ]
+      },
+      "lift": {
+        "seconds": 0.22,
+        "rise": 28
+      },
+      "water": {
+        "seconds": 0.65,
+        "offset": -62
+      },
+      "pet": 0.7,
+      "inside": {
+        "frames": {
+          "peek": [
+            0.55,
+            0.45,
+            0.19,
+            0.39,
+            0
+          ],
+          "sleep": [
+            0.55,
+            0.55,
+            0.19,
+            0.28,
+            -12
+          ],
+          "rest": [
+            0.57,
+            0.38,
+            0.22,
+            0.25,
+            18
+          ]
+        },
+        "clip": [
+          0.5,
+          0.65,
+          0.5,
+          0.6
+        ],
+        "doze": {
+          "seconds": 6,
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              0.5,
+              0.03
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        "peek": {
+          "seconds": 5,
+          "keys": [
+            [
+              0,
+              0
+            ],
+            [
+              0.5,
+              0
+            ],
+            [
+              0.72,
+              0.57
+            ],
+            [
+              0.78,
+              0.57
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        "emerge": {
+          "seconds": 0.42,
+          "rise": 8
+        }
+      }
     }
   },
   "stops": [

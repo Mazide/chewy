@@ -149,18 +149,38 @@ struct HeroHead: View {
     let moustache: Bool
     let deep: Bool
     let moving: Bool
+    /// What Chewy does: the head turns to it. Nil while he walks: then the head keeps still.
+    let action: String?
+    /// Asleep, the eyes are a line and do not blink.
+    let asleep: Bool
     @State private var since = Date()
     @State private var morph: Morph
+    @State private var settle: Settle?
 
     private struct Morph: Equatable {
         var from: FacePose?
         var to: String
         var start: Date
     }
+    /// The head's turn, the gaze's shift and width and the fringe's sway.
+    struct Lean: Equatable {
+        var turn = 0.0, sight = 0.0, down = 0.0, fringe = 0.0, squeeze = 1.0
+        func toward(_ other: Lean, by part: Double) -> Lean {
+            func mix(_ a: Double, _ b: Double) -> Double { a + (b - a) * part }
+            return Lean(
+                turn: mix(turn, other.turn), sight: mix(sight, other.sight), down: mix(down, other.down),
+                fringe: mix(fringe, other.fringe), squeeze: mix(squeeze, other.squeeze))
+        }
+    }
+    /// A change of activity eases the head from where it was, in `life.settle` seconds.
+    private struct Settle: Equatable {
+        var from: Lean
+        var start: Date
+    }
 
     init(
         neck: [String], fringe: [String], marks: [String], hat: [String], expression: String, moustache: Bool, deep: Bool,
-        moving: Bool
+        moving: Bool, action: String? = "idle", asleep: Bool = false
     ) {
         self.neck = neck
         self.fringe = fringe
@@ -170,7 +190,31 @@ struct HeroHead: View {
         self.moustache = moustache
         self.deep = deep
         self.moving = moving
+        self.action = action
+        self.asleep = asleep
         _morph = State(initialValue: Morph(from: nil, to: expression, start: .distantPast))
+    }
+
+    /// Where an activity holds the head, as `journey-camp.css` writes it. Idle, a moving head glances
+    /// and its gaze wanders; still, the gaze is a little narrower. While Chewy walks, nothing moves it.
+    static func lean(for action: String?, at time: Double?, in design: StoryDesign.Hero) -> Lean {
+        guard let action else { return Lean() }
+        if action == "idle" {
+            guard let time else { return Lean(squeeze: design.life.squeeze) }
+            let watch = HeroLoop.value(of: design.life.watch, at: time)
+            return Lean(turn: HeroLoop.value(of: design.life.glance, at: time).first ?? 0, sight: watch[0], down: watch[1])
+        }
+        let pose = design.actions.poses[action]
+        return Lean(
+            turn: pose?.turn ?? 0, sight: pose?.sight ?? 0, down: pose?.down ?? 0, fringe: pose?.fringe ?? 0,
+            squeeze: design.life.squeeze)
+    }
+
+    private func lean(at date: Date) -> Lean {
+        let target = Self.lean(for: action, at: moving ? date.timeIntervalSince(since) : nil, in: design)
+        guard let settle else { return target }
+        let part = date.timeIntervalSince(settle.start) / design.life.settle
+        return part >= 1 ? target : settle.from.toward(target, by: CSSCurve.easeOut(part))
     }
 
     private var design: StoryDesign.Hero { StoryDesign.current.hero }
@@ -183,8 +227,11 @@ struct HeroHead: View {
     }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !moving && morph.from == nil)) { timeline in
-            head(pose: pose(at: timeline.date), time: moving ? timeline.date.timeIntervalSince(since) : nil)
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !moving && morph.from == nil && settle == nil)) {
+            timeline in
+            head(
+                pose: pose(at: timeline.date), lean: lean(at: timeline.date),
+                time: moving ? timeline.date.timeIntervalSince(since) : nil)
         }
         .onChange(of: expression) { _, next in
             morph = Morph(from: moving ? pose(at: .now) : nil, to: next, start: .now)
@@ -194,6 +241,16 @@ struct HeroHead: View {
             try? await Task.sleep(for: .seconds(design.face.seconds(of: morph.to)))
             morph.from = nil
         }
+        .onChange(of: action) {
+            // The head eases into the new activity only while it lives and Chewy stands.
+            let now = Date.now
+            settle = moving && action != nil ? Settle(from: lean(at: now), start: now) : nil
+        }
+        .task(id: settle?.start) {
+            guard settle != nil else { return }
+            try? await Task.sleep(for: .seconds(design.life.settle))
+            if !Task.isCancelled { settle = nil }
+        }
     }
 
     /// A point of the head on the page of a layer, which carries the upper body's translation.
@@ -202,32 +259,33 @@ struct HeroHead: View {
         return UnitPoint(x: (point[0] - 1) / 506, y: (point[1] - 6.5) / 1060)
     }
 
-    private func head(pose: FacePose, time: Double?) -> some View {
+    private func head(pose: FacePose, lean: Lean, time: Double?) -> some View {
         let life = design.life
-        let glance = time.flatMap { HeroLoop.value(of: life.glance, at: $0).first } ?? 0
-        let watch = time.map { HeroLoop.value(of: life.watch, at: $0) } ?? [0, 0]
-        let tuft = time.flatMap { HeroLoop.value(of: life.tuft, at: $0).first } ?? 0
-        let blink = time.map(HeroLoop.blink) ?? 1
-        // While the gaze wanders it keeps its width; still, it is a little narrower.
-        let squeeze = time == nil ? life.squeeze : 1
+        // The fringe sways whenever Chewy stands still and the head lives, even asleep.
+        let tuft = action == nil ? 0 : time.flatMap { HeroLoop.value(of: life.tuft, at: $0).first } ?? 0
+        let blink = asleep || action == nil ? 1 : time.map(HeroLoop.blink) ?? 1
+        // A sleeping face squeezes the eyes to a line round their centre: `journey-asleep`.
+        let eyes = asleep ? design.actions.eyes : [1, blink]
         return GeometryReader { geometry in
             let scale = geometry.size.width / 506
             ZStack {
                 MirrorVector(keys: neck).equatable()
                 MirrorVector(keys: fringe).equatable()
+                    .offset(x: lean.fringe * scale)
                     .rotationEffect(.degrees(tuft), anchor: Self.unit(design.pivots["fringe"]))
                 ZStack {
                     HeroFeatures(pose: pose, part: .face, moustache: moustache, deep: deep).equatable()
                     HeroFeatures(pose: pose, part: .eyes, moustache: moustache, deep: deep).equatable()
                         .scaleEffect(
-                            x: 1, y: blink, anchor: UnitPoint(x: (252 + pose["x"]) / 506, y: (211.5 + pose["y"]) / 1060))
+                            x: eyes[0], y: eyes[1],
+                            anchor: UnitPoint(x: (252 + pose["x"]) / 506, y: (211.5 + pose["y"]) / 1060))
                     if !marks.isEmpty { MirrorVector(keys: marks).equatable() }
                 }
-                .scaleEffect(x: squeeze, y: 1, anchor: Self.unit(design.pivots["gaze"]))
-                .offset(x: watch[0] * scale, y: watch[1] * scale)
+                .scaleEffect(x: lean.squeeze, y: 1, anchor: Self.unit(design.pivots["gaze"]))
+                .offset(x: lean.sight * scale, y: lean.down * scale)
                 if !hat.isEmpty { MirrorVector(keys: hat).equatable() }
             }
-            .rotationEffect(.degrees(glance), anchor: Self.unit(design.pivots["head"]))
+            .rotationEffect(.degrees(lean.turn), anchor: Self.unit(design.pivots["head"]))
             .rotationEffect(.degrees(pose["tilt"]), anchor: Self.unit(design.pivots["tilt"]))
             .offset(y: pose["nod"] * scale)
         }

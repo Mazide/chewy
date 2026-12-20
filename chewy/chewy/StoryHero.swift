@@ -107,12 +107,18 @@ struct StoryHero: View {
     /// At a stop of the journey the head lives: it glances, the gaze wanders and the face takes the
     /// expression, as in the story «Путешествие · Живой лагерь».
     private var living = false
-    private var expression = "idle"
+    /// What Chewy does at the stop: the face, the head and the arms follow it. While he walks, they rest.
+    private var action = "idle"
+    private var walking = false
 
-    init(_ save: CampSave, tryingHat: String? = nil, animated: Bool = false, living: Bool = false, expression: String = "idle") {
+    init(
+        _ save: CampSave, tryingHat: String? = nil, animated: Bool = false, living: Bool = false, action: String = "idle",
+        walking: Bool = false
+    ) {
         self.animated = animated
         self.living = living
-        self.expression = expression
+        self.action = action
+        self.walking = walking
         look = save.mirrorChoices
         hat = tryingHat.map(CampSave.findingHat) ?? save.wornHat
         stick = save.equipment?["prop"] == "prop-stick"
@@ -161,17 +167,33 @@ struct StoryHero: View {
 
         Group {
             if living {
+                let actions = StoryDesign.current.hero.actions
+                let asleep = !walking && actions.asleep.contains(action)
+                // While he holds a can or a nut, or cheers, the torso has no sleeves: the arms are drawn apart.
+                let arms = !walking && actions.arms.contains(action) && top != "trail"
                 ZStack {
                     MirrorVector(keys: lower)
                     ZStack {
-                        MirrorVector(keys: Array(upper.prefix { !$0.hasPrefix("neck/") }))
+                        if arms {
+                            MirrorVector(keys: ["torso/\(top)/\(base)/\(shirt)"])
+                            HeroArms(
+                                action: action, skin: Self.paint("skin", skin),
+                                fabric: top == "vest" ? Color(css: HeroArmsArt.linen) : Self.paint("shirt", shirt),
+                                fitted: base == "girl", moving: animated)
+                        } else {
+                            MirrorVector(keys: Array(upper.prefix { !$0.hasPrefix("neck/") }))
+                        }
                         HeroHead(
                             neck: ["neck/" + head] + (top == "sweater" ? ["collar/" + shirt] : []), fringe: ["fringe/" + head],
                             marks: Array(features.dropFirst().filter { !$0.hasPrefix("hat/") }),
-                            hat: features.filter { $0.hasPrefix("hat/") }, expression: expression,
-                            moustache: look["moustache"] == "true", deep: skin == "deep", moving: animated)
-                    }.modifier(Breathing(active: animated))
-                }.aspectRatio(Self.aspect, contentMode: .fit)
+                            hat: features.filter { $0.hasPrefix("hat/") },
+                            expression: walking ? "idle" : actions.expression(of: action),
+                            moustache: look["moustache"] == "true", deep: skin == "deep", moving: animated && !walking,
+                            action: walking ? nil : action, asleep: asleep)
+                    }.modifier(Breathing(active: animated && !asleep && !walking))
+                }
+                .aspectRatio(Self.aspect, contentMode: .fit)
+                .modifier(Hop(active: animated && !walking && action == "joy", hop: actions.hop))
             } else if animated {
                 ZStack {
                     MirrorVector(keys: lower)
@@ -198,6 +220,34 @@ struct StoryHero: View {
             }
         }
         .accessibilityElement(children: .ignore).accessibilityLabel("Чуви").accessibilityAddTraits(.isImage)
+    }
+}
+
+extension StoryHero {
+    /// A colour of the catalogue: skin or shirt.
+    static func paint(_ field: String, _ id: String) -> Color {
+        Color(css: MirrorCatalog.shared.options[field]?.first { $0[0] == id }?[2] ?? HeroArmsArt.ink)
+    }
+}
+
+/// The glad hop of the whole hero, once as the joy begins: `chewy-hop`, in parts of his height.
+private struct Hop: ViewModifier {
+    let active: Bool
+    let hop: StoryDesign.Hero.Loop
+    @State private var start: Date?
+
+    func body(content: Content) -> some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: start == nil)) { timeline in
+            let time = start.map { timeline.date.timeIntervalSince($0) } ?? hop.seconds
+            let shift = time < hop.seconds ? HeroLoop.value(of: hop, at: time).first ?? 0 : 0
+            content.visualEffect { effect, proxy in effect.offset(y: shift * proxy.size.height) }
+        }
+        .onChange(of: active, initial: true) { _, glad in start = glad ? .now : nil }
+        .task(id: start) {
+            guard start != nil else { return }
+            try? await Task.sleep(for: .seconds(hop.seconds))
+            if !Task.isCancelled { start = nil }
+        }
     }
 }
 

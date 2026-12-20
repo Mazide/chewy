@@ -72,7 +72,7 @@ struct CampSceneTests {
             for (key, rooms) in screen.actions {
                 let parts = key.split(separator: "/").map(String.init)
                 let variant = design.journey.variant(ofStop: Int(parts[0].dropFirst("stop-".count))! - 1)
-                for (zone, expected) in rooms {
+                for (zone, expected) in rooms where ["hero", "pet"].contains(zone) {
                     let room = try #require(design.room(zone, in: size, stop: variant, action: parts[2], fire: parts[1]))
                     for (actual, value) in zip([room.minX, room.minY, room.width, room.height], expected) {
                         #expect(abs(actual - value) < 0.5, "\(zone) in \(key) on \(Int(screen.width)) × \(Int(screen.height))")
@@ -82,6 +82,38 @@ struct CampSceneTests {
         }
         // Away from a stop an activity moves nothing.
         #expect(design.room("hero", in: phone, action: "warm") == design.room("hero", in: phone))
+    }
+
+    @Test func insideTheShelterChewyShowsInItsWindow() throws {
+        let cases = try JSONDecoder().decode(Cases.self, from: fixture("CampSceneCases"))
+        // Chewy rests in a hammock and peeks out of a tent, or sleeps in it.
+        let tent = try #require(design.components.first { $0.zone == "workshop" })
+        let hammock = try #require(design.alternatives.first { $0.id == "hammock" })
+        let inside = design.hero.actions.inside
+        var seen = 0
+        for screen in cases.screens {
+            let size = CGSize(width: screen.width, height: screen.height)
+            for (key, rooms) in screen.actions {
+                guard let expected = rooms["inside"], let shelter = rooms["workshop"] else { continue }
+                let parts = key.split(separator: "/").map(String.init)
+                let variant = design.journey.variant(ofStop: Int(parts[0].dropFirst("stop-".count))! - 1)
+                let room = try #require(design.room("workshop", of: parts[2] == "rest" ? hammock : tent, in: size, stop: variant))
+                for (actual, value) in zip([room.minX, room.minY, room.width, room.height], shelter) {
+                    #expect(abs(actual - value) < 0.5, "the shelter in \(key) on \(Int(screen.width))")
+                }
+                // The story measures the box round the turned window.
+                let window = try #require(inside.window(of: parts[2], in: room))
+                let turn = inside.turn(of: parts[2]) * .pi / 180
+                let box = window.applying(
+                    CGAffineTransform(translationX: window.midX, y: window.midY).rotated(by: turn)
+                        .translatedBy(x: -window.midX, y: -window.midY))
+                for (actual, value) in zip([box.minX, box.minY, box.width, box.height], expected) {
+                    #expect(abs(actual - value) < 0.5, "the window in \(key) on \(Int(screen.width))")
+                }
+                seen += 1
+            }
+        }
+        #expect(seen == 12)
     }
 
     @Test func anotherLookBringsItsWidthAndStandsOnTheSameGround() throws {

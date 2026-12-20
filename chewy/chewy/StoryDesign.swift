@@ -161,9 +161,68 @@ nonisolated struct StoryDesign: Decodable, Sendable {
             let glance, watch, tuft: Loop
             let squeeze, settle: Double
         }
+        /// What Chewy's face, head and arms do while he does something at a stop, as `JourneyLife.jsx`
+        /// and `journey-camp.css` draw it.
+        struct Actions: Decodable, Sendable {
+            /// The head's turn in degrees, the gaze's shift and the fringe's sway in points of the page.
+            struct Pose: Decodable, Sendable {
+                var turn, sight, down, fringe: Double?
+            }
+            /// The glad arms swing up and back `count` times, by `angle` degrees round `pivot`.
+            struct Cheer: Decodable, Sendable {
+                let seconds: Double
+                let count: Int
+                let angle: Double
+                let pivot: [Double]
+            }
+            /// A thing comes up from `rise` points below as it shows.
+            struct Rise: Decodable, Sendable {
+                let seconds, rise: Double
+            }
+            /// The water runs from the can: the dashes move by `offset` each `seconds`.
+            struct Water: Decodable, Sendable {
+                let seconds, offset: Double
+            }
+            /// Chewy inside his tent or hammock.
+            struct Inside: Decodable, Sendable {
+                /// Left, top, width and height in parts of the shelter, then a turn in degrees.
+                let frames: [String: [Double]]
+                /// The ellipse that shows him: radii and centre in parts of the view.
+                let clip: [Double]
+                /// Shifts in parts of his height: he dozes, or ducks down and peeks out again.
+                let doze, peek: Loop
+                let emerge: Rise
+
+                /// The window of an activity in the shelter's room, before it turns by `turn(of:)`.
+                func window(of action: String, in shelter: CGRect) -> CGRect? {
+                    guard let frame = frames[action], frame.count == 5 else { return nil }
+                    return CGRect(
+                        x: shelter.minX + shelter.width * frame[0], y: shelter.minY + shelter.height * frame[1],
+                        width: shelter.width * frame[2], height: shelter.height * frame[3])
+                }
+                func turn(of action: String) -> Double { frames[action]?[4] ?? 0 }
+            }
+            let expressions: [String: String]
+            let poses: [String: Pose]
+            /// The activities in which he holds his arms otherwise, and those in which he sleeps.
+            let arms, asleep: [String]
+            /// A sleeping face squeezes the eyes to a line: width and height.
+            let eyes: [Double]
+            /// The glad hop, in parts of his height.
+            let hop: Loop
+            let cheer: Cheer
+            let lift: Rise
+            let water: Water
+            /// Seconds the pet takes to come to him.
+            let pet: Double
+            let inside: Inside
+
+            func expression(of action: String) -> String { expressions[action] ?? "idle" }
+        }
         let face: Face
         let pivots: [String: [Double]]
         let life: Life
+        let actions: Actions
     }
     let scene: [String: Place]
     let backdrop: Backdrop

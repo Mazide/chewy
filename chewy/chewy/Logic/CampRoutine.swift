@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 /// What Chewy does by himself at a stop, as `camp-routine.js` and `useCampRoutine.js` decide it in
@@ -49,5 +50,56 @@ nonisolated enum CampRoutine {
 
     static func length(of activity: String) -> Double {
         activity == "sleep" ? sleep : activity == "rest" ? rest : self.activity
+    }
+}
+
+nonisolated extension CampRoutine {
+    /// Where the routine stands: the activity it shows, if any, and the last one it chose.
+    struct Clock: Equatable, Sendable {
+        var activity: String?
+        var last: String?
+        /// Seconds to the next change: an activity ends, or the next one starts.
+        var wait: Double { activity.map(CampRoutine.length(of:)) ?? (last == nil ? CampRoutine.first : CampRoutine.between) }
+        func advanced(phase: String, stages: Stages, shelter: String) -> Clock {
+            if activity != nil { return Clock(activity: nil, last: last) }
+            let next = CampRoutine.next(phase: phase, stages: stages, shelter: shelter, after: last)
+            return Clock(activity: next, last: next ?? last)
+        }
+    }
+    /// Inside his tent or hammock Chewy is drawn in the shelter, not on the clearing.
+    static func inShelter(_ action: String) -> Bool { ["peek", "sleep", "rest"].contains(action) }
+}
+
+/// Chewy goes from one place to the next as `useCampTravel.js` moves him: in steps of a third of his
+/// width, eased, growing or shrinking to his new size, fading into the shelter or out of it.
+nonisolated struct CampTravel: Equatable, Sendable {
+    let from, to: CGRect
+    let start: Date
+    /// He goes into the shelter, or comes out of it.
+    let entering, fromDoor: Bool
+
+    /// From his feet to his goal's: the middles across, the bottoms down.
+    var shift: CGSize { CGSize(width: from.midX - to.midX, height: from.maxY - to.maxY) }
+    var steps: Int { max(2, Int((hypot(shift.width, shift.height) / (to.width * 0.32)).rounded(.up))) }
+    var duration: Double { min(2.25, 0.43 + Double(steps) * 0.255) }
+
+    /// The share of the time gone.
+    func time(at date: Date) -> Double { min(max(date.timeIntervalSince(start) / duration, 0), 1) }
+    /// How far from his goal he is drawn, how large, and how visible, at a moment.
+    func look(at date: Date) -> (offset: CGSize, scale: CGFloat, opacity: Double) {
+        let t = time(at: date)
+        let left = 1 - t * t * (3 - 2 * t)
+        let scale = 1 + left * (from.width / to.width - 1)
+        let opacity = entering ? min(1, (1 - t) * 6) : fromDoor ? min(1, t * 6) : 1
+        return (CGSize(width: shift.width * left, height: shift.height * left), scale, opacity)
+    }
+    /// Where he is drawn at a moment, grown round his goal's middle: an interrupted walk starts there.
+    func room(at date: Date) -> CGRect {
+        let look = look(at: date)
+        let width = to.width * look.scale
+        let height = to.height * look.scale
+        return CGRect(
+            x: to.midX + look.offset.width - width / 2, y: to.midY + look.offset.height - height / 2, width: width,
+            height: height)
     }
 }

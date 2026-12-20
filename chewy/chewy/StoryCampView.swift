@@ -85,6 +85,14 @@ struct CampLandscape: View {
     var located: Direction? = nil
     var previewSave: CampSave?
     var mirrorTransition: Namespace.ID?
+    /// Nothing covers the camp: only then Chewy goes about his day at a stop.
+    var lively = false
+    /// The routine of the story «Путешествие · Живой лагерь»: `useCampRoutine.js` and `useCampTravel.js`.
+    @State private var clock = CampRoutine.Clock()
+    @State private var glad = false
+    /// Where Chewy is and what he does; the walk to it, while he goes.
+    @State private var pose = "idle"
+    @State private var travel: CampTravel?
     /// Back to front, as the scene stacks them.
     private static let zones = ["workshop", "provisions", "garden", "hero", "pet", "fuel"]
     private var stages: Stages {
@@ -97,6 +105,14 @@ struct CampLandscape: View {
             }
         #endif
         return session.save.stages(on: session.today)
+    }
+    /// The story picks an activity in its controls; so may a review of the app.
+    private var reviewAction: String? {
+        #if DEBUG
+            return ProcessInfo.processInfo.environment["CHEWY_STORY_ACTION"]
+        #else
+            return nil
+        #endif
     }
     /// The stencil of the open sky over a picture that has no scene in style v1.
     private func skyMask(for backdrop: String) -> String {
@@ -124,6 +140,20 @@ struct CampLandscape: View {
             let night = phase == .night
             let moving = !reduced && scenePhase == .active
             let fireStage = components.first { $0.zone == "fuel" }.flatMap { stages[$0.direction] } ?? 0
+            let level = { (zone: String) in components.first { $0.zone == zone }.flatMap { stages[$0.direction] } ?? 0 }
+            let fireLook = components.first { $0.zone == "fuel" }?.id
+            let shelter = components.first { $0.zone == "workshop" }?.id ?? "tent"
+            let routine = CampRoutine.Stages(
+                shelter: level("workshop"), fire: fireStage, supplies: level("provisions"), garden: level("garden"))
+            // At a stop of the journey and while nothing covers the camp, Chewy goes about his day by himself.
+            let living = stop != nil && previewSave == nil
+            let shown = living && lively && scenePhase == .active
+            let autonomous = shown && moving && !glad
+            let target = reviewAction ?? (glad && shown ? "joy" : (autonomous ? clock.activity : nil) ?? "idle")
+            let key = "\(stop ?? -1)/\(phase.rawValue)/\(routine)/\(shelter)"
+            let heroRoom = { (action: String) in
+                design.room("hero", in: g.size, stop: variant, action: action, fire: fireLook) ?? .zero
+            }
             // The fire lights Chewy and the supplies at a stop in the evening and at night while it burns.
             let firelit = variant != nil && (night || phase == .evening) && fireStage > 0
             ZStack(alignment: .topLeading) {
@@ -177,8 +207,10 @@ struct CampLandscape: View {
                     let piece = components.first { $0.zone == zone }
                     let decor = zone == "garden" && appearance.garden != "garden-base"
                     let lit = firelit ? design.journey.firelight.pieces[zone] : nil
+                    let moves = zone == "hero" || zone == "pet"
                     if let room = design.room(
-                        decor ? "gardenDecor" : zone, of: decor ? nil : piece, in: g.size, stop: variant)
+                        decor ? "gardenDecor" : zone, of: decor ? nil : piece, in: g.size, stop: variant,
+                        action: moves ? pose : nil, fire: fireLook)
                     {
                         let stage = piece.flatMap { stages[$0.direction] } ?? 0
                         let fire = zone == "fuel"
@@ -198,12 +230,16 @@ struct CampLandscape: View {
                             } else if let piece {
                                 StylePiece(asset: piece.asset, stage: stage, moving: moving).id(piece.id)
                                     .modifier(FireLight(lit: night && fire && stage > 0))
+                                if zone == "workshop", living, travel == nil, CampRoutine.inShelter(pose) {
+                                    ShelterInside(save: appearance, action: pose, room: room.size, moving: moving)
+                                        .id(pose)
+                                }
                             } else if zone == "pet" {
                                 StylePet(name: StyleV1.pet(pet), moving: moving).id(pet)
-                            } else if zone == "hero" {
+                            } else if zone == "hero", travel != nil || !CampRoutine.inShelter(pose) {
                                 let hero = StoryHero(
                                     appearance, animated: previewSave == nil && !reduced && scenePhase == .active,
-                                    living: stop != nil)
+                                    living: stop != nil, action: pose, walking: travel != nil)
                                 if let mirrorTransition {
                                     hero.matchedTransitionSource(id: "camp-hero", in: mirrorTransition)
                                 } else {
@@ -213,6 +249,10 @@ struct CampLandscape: View {
                             if night, fire, stage > 0 { CampFireGlow() }
                         }
                         .frame(width: room.width, height: room.height, alignment: .bottom)
+                        .modifier(
+                            CampWalk(
+                                travel: zone == "hero" ? travel : nil,
+                                hidden: zone == "hero" && travel == nil && CampRoutine.inShelter(pose)))
                         .modifier(Firelit(lit: lit, light: design.journey.firelight))
                         .scaleEffect(x: design.scene[zone]?.mirrored == true ? -1 : 1)
                         // The light of the time of day, as the story's CSS filters it; the fire keeps its own at night.
@@ -228,11 +268,62 @@ struct CampLandscape: View {
                                     .padding(.bottom, room.height * 0.045)
                             }
                         }.position(x: room.midX, y: room.midY)
+                        // The pet comes to him in `actions.pet` seconds.
+                        .animation(
+                            moving && zone == "pet" ? .timingCurve(0.42, 0, 0.58, 1, duration: design.hero.actions.pet) : nil,
+                            value: zone == "pet" && pose == "pet")
+                        // Busy or on his way, Chewy stands in front of the pieces; the pet he pets comes next.
+                        .zIndex(
+                            zone == "hero"
+                                ? travel != nil ? 3 : ["water", "warm", "stock", "pet"].contains(pose) ? 2 : 0
+                                : zone == "pet" && pose == "pet" ? 1 : 0)
                     }
                 }
                 LinearGradient(colors: [.clear, .black.opacity(0.31)], startPoint: .top, endPoint: .bottom)
                     .frame(height: 115).frame(maxHeight: .infinity, alignment: .bottom)
             }.frame(width: w, height: h).clipped()
+            .onChange(of: CampPlacement(target: target, stop: stop), initial: true) { old, next in
+                // As `useCampTravel.js`: he walks from where he is drawn, unless the stop changed, he only
+                // turns glad on his spot, or he moves within the shelter.
+                let now = Date.now
+                defer { pose = next.target }
+                guard old != next, old.stop == next.stop, moving else { return travel = nil }
+                let fromDoor = CampRoutine.inShelter(pose) && travel == nil
+                let sameSpot = travel == nil && ["idle", "joy"].contains(next.target) && ["idle", "joy"].contains(pose)
+                guard !sameSpot, !(fromDoor && CampRoutine.inShelter(next.target)) else { return travel = nil }
+                travel = CampTravel(
+                    from: travel?.room(at: now) ?? heroRoom(pose), to: heroRoom(next.target), start: now,
+                    entering: CampRoutine.inShelter(next.target), fromDoor: fromDoor)
+            }
+            .onChange(of: key) { clock = CampRoutine.Clock() }
+            .onChange(of: moving) { if !moving { travel = nil } }
+            .task(id: travel?.start) {
+                guard let walk = travel else { return }
+                try? await Task.sleep(for: .seconds(walk.duration))
+                if !Task.isCancelled, travel == walk { travel = nil }
+            }
+            .task(id: CampRoutineTick(autonomous: autonomous, clock: clock, key: key)) {
+                guard autonomous else {
+                    if clock.activity != nil { clock.activity = nil }
+                    return
+                }
+                try? await Task.sleep(for: .seconds(clock.wait))
+                guard !Task.isCancelled else { return }
+                clock = clock.advanced(phase: phase.rawValue, stages: routine, shelter: shelter)
+            }
+            .task(id: CampGladTick(glad: glad, shown: shown)) {
+                guard glad else { return }
+                guard shown else { return glad = false }
+                try? await Task.sleep(for: .seconds(CampRoutine.celebration))
+                if !Task.isCancelled { glad = false }
+            }
+            .onChange(of: session.gladMeal && lively && scenePhase == .active && previewSave == nil, initial: true) {
+                _, cue in
+                // A clearly finished meal makes him glad when the camp shows next; away from a stop it passes.
+                guard cue else { return }
+                session.gladMeal = false
+                if living { glad = true }
+            }
         }.accessibilityHidden(true)
     }
 }
@@ -248,7 +339,9 @@ struct StoryCampView: View {
         GeometryReader { g in
             let screen = g.size.height + g.safeAreaInsets.top + g.safeAreaInsets.bottom
             ZStack {
-                CampLandscape(located: nav.located ?? nav.moment?.direction, mirrorTransition: mirrorTransition)
+                CampLandscape(
+                    located: nav.located ?? nav.moment?.direction, mirrorTransition: mirrorTransition,
+                    lively: nav.path.isEmpty)
                     .ignoresSafeArea()
                 VStack(spacing: 7) {
                     Group {

@@ -87,3 +87,109 @@ test('the head lives as the stop\'s head does', () => {
   assert.equal(hero.life.squeeze, Number(css.match(/\.chewy-gaze \{transform:translate\(var\(--sight,0px\),var\(--down,0px\)\) scaleX\(([\d.]+)\)\}/)[1]));
   assert.equal(hero.life.settle, Number(css.match(/:is\(\.chewy-head,\.chewy-gaze,\.chewy-fringe\)\{transition:transform ([\d.]+)s ease-out\}/)[1]));
 });
+
+// While Chewy does something at a stop, chewy/chewy/HeroArms.swift draws the arms of JourneyLife.jsx
+// and StoryHero.swift moves him as journey-camp.css does; the numbers are in `hero.actions`.
+const life = read('./JourneyLife.jsx');
+const arms = read('../../../chewy/chewy/HeroArms.swift');
+const { actions } = hero;
+const rule = selector => {
+  const at = css.indexOf(selector + ' {');
+  assert.ok(at >= 0, selector);
+  return css.slice(at, css.indexOf('}', at));
+};
+const keyframes = name => {
+  const at = css.indexOf(`@keyframes ${name} {`);
+  assert.ok(at >= 0, name);
+  let depth = 0, end = css.indexOf('{', at);
+  do {
+    if (css[end] === '{') depth++;
+    if (css[end] === '}') depth--;
+    end++;
+  } while (depth > 0);
+  return css.slice(at, end);
+};
+
+test('the arms of an activity are the story\'s paths', () => {
+  const drawing = life.slice(life.indexOf('function Hand('), life.indexOf('export function JourneyHero'));
+  // Every path, can, water and nut included, is drawn by the app.
+  const paths = [...drawing.matchAll(/(?:d=|[?:])\s*["']([Mm][^"']+)["']/g)].map(m => m[1]);
+  assert.equal(paths.length, 16);
+  for (const d of paths) assert.ok(arms.includes(`"${d}"`), d);
+  for (const fill of ['#83a89b', '#e7ba65', '#bfedf4', '#b47443', '#e4b46e']) assert.ok(arms.includes(fill), fill);
+  assert.match(drawing, /stroke="#bfedf4" strokeWidth="7" strokeDasharray="11 20"/);
+  assert.match(drawing, /strokeWidth="2\.6"/);
+  // Each activity's sleeves and hands, by the story's conditions.
+  const camp = drawing.slice(drawing.indexOf('function CampArms'));
+  const sleeves = [...camp.matchAll(/<path fill=\{fabric\} d=\{([\s\S]*?)\}\/>/g)].map(m => m[1]);
+  const hands = [...camp.matchAll(/<Hand skin=\{skin\} x=\{(.*?)\} y=\{(.*?)\} r=\{(.*?)\}\/>/g)].map(m => m.slice(1, 4));
+  assert.equal(sleeves.length, 2);
+  assert.equal(hands.length, 4);
+  assert.equal(camp.match(/\{water\?<Hand/g).length, 2);
+  for (const action of ['water', 'pet', 'stock', 'warm']) {
+    const value = text => new Function('water', 'pet', 'stock', `return (${text})`)(action === 'water', action === 'pet', action === 'stock');
+    const hand = i => hands[action === 'water' ? i : i + 1].map(value).join(', ');
+    const row = `"${action}": [Arm(sleeve: "${value(sleeves[0])}", hand: [${hand(0)}]), Arm(sleeve: "${value(sleeves[1])}", hand: [${hand(2)}])]`;
+    assert.ok(arms.includes(row), row);
+  }
+  const [, x, y, r] = drawing.match(/<Hand x=\{(-?\d+)\} y=\{(-?\d+)\} r=\{(-?\d+)\} skin=\{skin\}\/>/);
+  assert.ok(arms.includes(`hand: [${x}, ${y}, ${r}])`));
+  assert.match(drawing, /translate\(517 0\) scale\(-1 1\)/);
+  assert.match(arms, /translationX: 517, y: 0\)\.scaledBy\(x: -1, y: 1\)/);
+  assert.match(read('./CustomChewy.jsx'), /fitted \? 'translate\(19\.5 0\) scale\(\.925 1\)'/);
+  assert.match(arms, /translationX: 19\.5, y: 0\)\.scaledBy\(x: 0\.925, y: 1\)/);
+  assert.match(read('./CustomChewy.jsx'), /const ink = '#24241b';[\s\S]*const linen = '#efeacf';/);
+});
+
+test('an activity sets the face, the head and the arms as the story does', () => {
+  const hero = life.slice(life.indexOf('export function JourneyHero'));
+  const expression = new Function(`return ${hero.match(/\?'idle':(\(\{[^)]*\}\))\[action\]/)[1]}`)();
+  assert.deepEqual(actions.expressions, expression);
+  const armed = hero.match(/\[([^\]]+)\]\.includes\(action\)\?props=>/)[1].split(',').map(s => s.replace(/'/g, ''));
+  assert.deepEqual(actions.arms, [...armed, 'joy']);
+  assert.match(hero, /action==='joy'\?HappyArms/);
+  assert.deepEqual(actions.asleep, hero.match(/asleep=action==='(\w+)'\|\|action==='(\w+)'/).slice(1));
+  assert.match(rule('.journey-asleep .custom-chewy-eyes'), new RegExp(`scale\\(${actions.eyes[0]},${String(actions.eyes[1]).replace('0.', '\\.')}\\)`));
+  // The head's turn, the gaze's shift and the fringe's sway of each activity.
+  const vars = selector => Object.fromEntries([...rule(selector).matchAll(/--(\w+):(-?\d+)/g)].map(([, k, v]) => [k, +v]));
+  const near = vars('.art-v1[data-stop]:is([data-action=stock],[data-action=warm],[data-action=pet])');
+  for (const name of ['stock', 'warm', 'pet']) assert.deepEqual(actions.poses[name], near);
+  assert.deepEqual(actions.poses.water, vars('.art-v1[data-stop][data-action=water]'));
+  assert.deepEqual(actions.poses.joy, vars('.art-v1[data-stop][data-action=joy]'));
+  // The hop, the cheer, the lift and the water.
+  const percents = text => [...text.matchAll(/([\d.,%]+)\{translate:0 (-?[\d.]+)%?\}/g)]
+    .flatMap(([, at, y]) => at.split(',').map(p => [parseFloat(p) / 100, Math.round(y * 1e4) / 1e6])).sort((a, b) => a[0] - b[0]);
+  assert.deepEqual(actions.hop.keys, percents(keyframes('chewy-hop')));
+  assert.match(css, new RegExp(`chewy-hop ${String(actions.hop.seconds).replace('0.', '\\.')}s ease-in-out`));
+  const { cheer, lift, water } = actions;
+  assert.match(css, new RegExp(`chewy-cheer ${String(cheer.seconds).replace('0.', '\\.')}s ease-in-out ${cheer.count} alternate`));
+  assert.match(keyframes('chewy-cheer'), new RegExp(`rotate\\(${cheer.angle}deg\\)`));
+  assert.match(css, new RegExp(`\\.chewy-cheer \\{transform-origin:${cheer.pivot[0]}px ${cheer.pivot[1]}px\\}`));
+  assert.match(css, new RegExp(`journey-lift ${String(lift.seconds).replace('0.', '\\.')}s ease-out`));
+  assert.match(keyframes('journey-lift'), new RegExp(`from\\{opacity:0;translate:0 ${lift.rise}px\\}`));
+  assert.match(css, new RegExp(`journey-water ${String(water.seconds).replace('0.', '\\.')}s linear infinite`));
+  assert.match(keyframes('journey-water'), new RegExp(`stroke-dashoffset:${water.offset}`));
+  assert.match(css, new RegExp(`transition:left ${String(actions.pet).replace('0.', '\\.')}s ease-in-out,bottom`));
+});
+
+test('inside the shelter he shows as the story\'s window shows him', () => {
+  const { inside } = actions;
+  const box = text => ['left', 'top', 'width', 'height'].map(k => text.match(new RegExp(`(?:^|[;{])${k}:([\\d.]+)%`))?.[1]);
+  const base = box(rule('.journey-inside'));
+  const frame = (selector, turn) => box(rule(selector)).map((v, i) => +(v ?? base[i]) / 100).concat(turn);
+  assert.deepEqual(inside.frames.peek, base.map(v => +v / 100).concat(0));
+  assert.deepEqual(inside.frames.sleep, frame('[data-action=sleep] .journey-inside', +rule('[data-action=sleep] .journey-inside').match(/rotate\((-?\d+)deg\)/)[1]));
+  assert.deepEqual(inside.frames.rest, frame('[data-action=rest] .journey-inside', +rule('[data-action=rest] .journey-inside').match(/rotate\((-?\d+)deg\)/)[1]));
+  const [rx, ry, cx, cy] = rule('.journey-inside').match(/ellipse\((\d+)% (\d+)% at (\d+)% (\d+)%\)/).slice(1).map(v => +v / 100);
+  assert.deepEqual(inside.clip, [rx, ry, cx, cy]);
+  // He dozes there and back, or ducks into the tent and peeks out again.
+  assert.match(css, /journey-doze 3s ease-in-out infinite alternate/);
+  assert.equal(inside.doze.seconds, 6);
+  assert.match(keyframes('journey-doze'), new RegExp(`translateY\\(${inside.doze.keys[1][1] * 100}%\\)`));
+  assert.match(css, new RegExp(`journey-peek ${inside.peek.seconds}s ease-in-out infinite`));
+  const peek = [...keyframes('journey-peek').matchAll(/([\d%,]+)\{transform:translateY\((\d+)%?\)\}/g)]
+    .flatMap(([, at, y]) => at.split(',').map(p => [parseFloat(p) / 100, Math.round(y * 1e4) / 1e6])).sort((a, b) => a[0] - b[0]);
+  assert.deepEqual(inside.peek.keys, peek);
+  assert.match(css, new RegExp(`journey-emerge ${String(inside.emerge.seconds).replace('0.', '\\.')}s ease-out`));
+  assert.match(keyframes('journey-emerge'), new RegExp(`translate:0 ${inside.emerge.rise}px`));
+});
