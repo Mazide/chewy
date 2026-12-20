@@ -45,3 +45,22 @@ test('walk turns towards travel, then lands facing the object',()=>{
     assert.ok(Math.abs((end.angle-facing[next])%360)<.0001);
   }
 });
+test('the app keeps the routine of the story, piece by piece',async()=>{
+  const {readFileSync}=await import('node:fs');
+  const cases=JSON.parse(readFileSync(new URL('../../../chewy/chewyTests/RoutineCases.json',import.meta.url),'utf8'));
+  assert.ok(cases.length>=100);
+  for(const {phase,shelter,stages,activities:expected,first} of cases){
+    assert.deepEqual(activities(phase,stages,shelter),expected,JSON.stringify({phase,shelter,stages}));
+    assert.equal(nextActivity(phase,stages,shelter,undefined),first);
+  }
+  // One stage for the whole camp is the same as that stage for every piece.
+  for(const phase of ['morning','day','evening','night'])for(const stage of [0,1,2])
+    assert.deepEqual(activities(phase,stage,'tent'),activities(phase,{shelter:stage,fire:stage,supplies:stage,garden:stage},'tent'));
+  // The timing of useCampRoutine.js is the app's: chewy/chewy/Logic/CampRoutine.swift.
+  const hook=readFileSync(new URL('./useCampRoutine.js',import.meta.url),'utf8');
+  const swift=readFileSync(new URL('../../../chewy/chewy/Logic/CampRoutine.swift',import.meta.url),'utf8');
+  const [,sleep,rest,act,between,first]=hook.match(/active\?\(active==='sleep'\?(\d+):active==='rest'\?(\d+):(\d+)\):last\.current\?(\d+):(\d+)/).map(Number);
+  const [,celebrate]=hook.match(/setTimeout\(\(\)=>setMeal\(false\),(\d+)\)/).map(Number);
+  for(const [name,ms] of Object.entries({sleep,rest,activity:act,between,first,celebration:celebrate}))
+    assert.match(swift,new RegExp(`static let ${name} = ${ms/1000}\\b`),name);
+});
