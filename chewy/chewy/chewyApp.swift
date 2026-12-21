@@ -11,7 +11,9 @@ struct CampMoment {
     let id = UUID()
     let direction: Direction
     let title: String
+    /// The drawing of the piece now, and of the stage the meal found it at, if it took a step.
     let image: String
+    var was: String?
     let message: String
 }
 
@@ -55,7 +57,7 @@ struct CampMoment {
             : before == after ? "Та же стадия · " + c.states[after] : c.states[before] + " → " + c.states[after]
         moment = CampMoment(
             direction: c.direction, title: c.name + " · " + result.title, image: c.drawing(stages[c.direction] ?? 0),
-            message: message)
+            was: after == stages[c.direction] && before != after ? c.drawing(before) : nil, message: message)
     }
     func locate(_ direction: Direction) {
         moment = nil

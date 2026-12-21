@@ -23,9 +23,7 @@ struct MealRecordView: View {
     private var record: Meal? { session.save.meals.first { $0.id == id } }
 
     var body: some View {
-        ZStack {
-            CampLandscape().ignoresSafeArea()
-            Color.black.opacity(0.34).ignoresSafeArea()
+        Group {
             if let r = record { page(r) }
         }
         .buttonStyle(.plain)
@@ -41,27 +39,23 @@ struct MealRecordView: View {
         let waiting = !r.isReady && !previous
         let meal = waiting ? r.input : r.accepted?.input ?? r.input
         let title = waiting ? r.title : r.accepted?.title ?? r.title
-        VStack(spacing: 12) {
-            HStack(spacing: 8) {
-                BackChip(label: "Назад") { if previous { previous = false } else { nav.back() } }
-                Spacer()
-                CampChip(icon: "info", label: waiting ? "Детали записи" : "Подробнее о разборе") { about = true }
-                if r.isReady { CampChip(icon: "trash", label: "Удалить запись") { deleting = true } }
-            }
-            JournalSheet {
-                VStack(alignment: .leading, spacing: 18) {
-                    header(r, meal: meal, title: title, waiting: waiting)
-                    if waiting {
-                        pending(r)
-                    } else if let result = r.accepted {
-                        outcome(r, result)
-                    }
-                }.frame(maxWidth: .infinity, alignment: .leading)
-            }
-            Spacer(minLength: 0)
+        JournalPage {
+            BackChip(label: "Назад") { if previous { previous = false } else { nav.back() } }
+            Spacer()
+            CampChip(icon: "info", label: waiting ? "Детали записи" : "Подробнее о разборе") { about = true }
+            if r.isReady { CampChip(icon: "trash", label: "Удалить запись") { deleting = true } }
+        } sheet: {
+            VStack(alignment: .leading, spacing: 14) {
+                header(r, meal: meal, title: title, waiting: waiting)
+                if waiting {
+                    pending(r)
+                } else if let result = r.accepted {
+                    outcome(r, result)
+                }
+            }.frame(maxWidth: .infinity, alignment: .leading)
+        } actions: {
             actions(r, waiting: waiting)
         }
-        .padding(.horizontal, 12).padding(.top, 6).padding(.bottom, 8)
         .sheet(isPresented: $album) {
             MealAlbum(title: title, photos: meal.photos).presentationDragIndicator(.visible)
         }
@@ -160,7 +154,7 @@ struct MealRecordView: View {
 
     private struct Fed: Identifiable {
         let component: StoryDesign.Component
-        let share: Contribution.Share?
+        let share: Contribution.Share
         let before, after: Int
         var id: String { component.id }
     }
@@ -168,19 +162,31 @@ struct MealRecordView: View {
     private func normalized(_ label: String) -> String {
         label.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     }
+    /// The pieces the meal fed, in the order of the camp: shelter, fire, supplies, garden.
+    private func fed(by result: AcceptedResult) -> [Fed] {
+        Direction.allCases.compactMap { direction in
+            guard let c = session.campComponents.first(where: { $0.direction == direction }),
+                let share = result.contribution.shares[direction]
+            else { return nil }
+            return Fed(
+                component: c, share: share, before: result.before[direction] ?? 0,
+                after: result.after[direction] ?? 0)
+        }
+    }
+    /// The pieces that lost what an earlier version of this entry gave them.
+    private func released(by result: AcceptedResult) -> [StoryDesign.Component] {
+        session.campComponents.filter {
+            result.contribution.shares[$0.direction] == nil
+                && result.before[$0.direction] != result.after[$0.direction]
+        }
+    }
 
     @ViewBuilder private func outcome(_ r: Meal, _ result: AcceptedResult) -> some View {
         let summary = result.summary
         // Always in the order of the camp shelf: shelter, fire, supplies, garden.
-        let fed: [Fed] = Direction.allCases.compactMap { direction in
-            guard let c = session.campComponents.first(where: { $0.direction == direction }) else { return nil }
-            let share = result.contribution.shares[direction]
-            let before = result.before[direction] ?? 0
-            let after = result.after[direction] ?? 0
-            return share != nil || before != after ? Fed(component: c, share: share, before: before, after: after) : nil
-        }
+        let fed = fed(by: result)
         let named = Set(summary.named)
-        let placed = Set(fed.flatMap { $0.share?.sources ?? [] }.map(normalized))
+        let placed = Set(fed.flatMap(\.share.sources).map(normalized))
         // Products that are clear and feed none of the pieces.
         let loose = (summary.seen + summary.named).filter { !placed.contains($0) }
 
@@ -228,7 +234,7 @@ struct MealRecordView: View {
     /// One piece of the camp: where the meal found it, where it left it, and the products that fed it.
     private func piece(_ item: Fed, named: Set<String>) -> some View {
         let c = item.component
-        let sources = item.share?.sources ?? []
+        let sources = item.share.sources
         let stage = landed ? item.after : item.before
         let isOpen = opened == c.direction
         return Button {
@@ -242,9 +248,9 @@ struct MealRecordView: View {
                         CampIcon("arrow").frame(width: 16, height: 16).padding(.bottom, 11).opacity(0.8)
                     }
                     StylePiece(asset: c.asset, stage: stage, moving: !reduced)
-                        .frame(width: 96, height: 88, alignment: .bottom)
+                        .frame(width: 96, height: 76, alignment: .bottom)
                 }
-                .frame(height: 90, alignment: .bottom)
+                .frame(height: 78, alignment: .bottom)
                 if !sources.isEmpty {
                     FlowLayout {
                         ForEach(sources, id: \.self) { source in
@@ -255,7 +261,7 @@ struct MealRecordView: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 8).padding(.horizontal, 4)
+            .padding(.vertical, 6).padding(.horizontal, 4)
             .background(isOpen ? Color.campSage.opacity(0.7) : .clear, in: RoundedRectangle(cornerRadius: 16))
             .contentShape(Rectangle())
         }
@@ -267,12 +273,10 @@ struct MealRecordView: View {
     /// The same link in words, for the person who asks and for VoiceOver.
     private func stages(_ item: Fed) -> String {
         let states = item.component.states
-        guard item.share != nil else { return "Прежний вклад снят" }
         return item.before == item.after ? states[item.after] : states[item.before] + " → " + states[item.after]
     }
     private func spoken(_ item: Fed, named: Set<String>) -> String {
-        guard let share = item.share else { return stages(item) }
-        let products = share.sources.map { source in
+        let products = item.share.sources.map { source in
             named.contains(normalized(source)) ? normalized(source) + " (с твоих слов)" : normalized(source)
         }
         return stages(item) + ". " + products.joined(separator: ", ") + " · " + item.component.mapping.lowercased()
@@ -355,6 +359,9 @@ struct MealRecordView: View {
                 if r.issue == nil { Text("Готовый разбор появится в лагере и в дневнике «Сегодня».") }
                 CampButton(title: r.accepted == nil ? "Отменить разбор" : "Отменить уточнение") { cancelling = true }
             } else {
+                if let result = r.accepted {
+                    ForEach(released(by: result)) { Text($0.name + " · Прежний вклад снят") }
+                }
                 Text("Количество соли и свободных сахаров по снимку не установлено.")
                 Text("Вклад складывается из продуктов, которые удалось узнать в этом блюде.")
             }

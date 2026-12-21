@@ -25,10 +25,12 @@ export const CAPTURE_OUTCOMES = {
   timeout: 'Долго нет ответа',
 };
 
+const errorAction = 'Можно повторить с теми же снимками.';
+const timeoutAction = 'Можно попробовать ещё раз.';
 export const CAPTURE_FAILURE_COPY = {
   offline: { title: 'Нет связи', text: 'Когда появится связь, отправь сохранённые снимки ещё раз.' },
-  error: { short: 'Сбой разбора', title: 'Не получилось разобрать', text: 'Во время разбора произошёл сбой. Можно повторить с теми же снимками.' },
-  timeout: { short: 'Ответ задержался', title: 'Ответ пока не пришёл', text: 'Разбор не ответил вовремя. Можно попробовать ещё раз.' },
+  error: { short: 'Сбой разбора', title: 'Не получилось разобрать', action: errorAction, text: 'Во время разбора произошёл сбой. ' + errorAction },
+  timeout: { short: 'Ответ задержался', title: 'Ответ пока не пришёл', action: timeoutAction, text: 'Разбор не ответил вовремя. ' + timeoutAction },
 };
 
 const validOutcome = outcome => Object.hasOwn(CAPTURE_OUTCOMES, outcome);

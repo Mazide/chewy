@@ -17,68 +17,62 @@ struct CampJournal: View {
     var body: some View {
         let entries = session.save.meals(on: day)
         let past = Set(session.save.days + session.save.meals.map(\.day)).filter { $0 < day }.sorted(by: >)
-        ZStack {
-            CampLandscape().ignoresSafeArea()
-            Color.black.opacity(0.34).ignoresSafeArea()
-            VStack(spacing: 12) {
-                JournalSheet {
-                    VStack(alignment: .leading, spacing: 14) {
-                        HStack(alignment: .top) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(history ? "День на стоянке" : "Сегодня").campHeading(29)
-                                Text(CampCalendar.label(day)).font(.footnote.weight(.medium)).opacity(0.75)
-                            }
-                            Spacer()
-                            BackChip(label: "Свернуть дневник", close: true, action: nav.back)
-                        }
-                        if entries.isEmpty {
-                            VStack(spacing: 10) {
-                                Art(StyleV1.icon("camera")).frame(width: 54, height: 54).padding(14)
-                                    .background(Color.campCard).overlay(Rectangle().strokeBorder(Color.campRim.opacity(0.4)))
-                                    .rotationEffect(.degrees(-4))
-                                Text(past.isEmpty ? "Пока нет записей" : "Сегодня пока без записей").campHeading(20)
-                                if past.isEmpty {
-                                    Text("Здесь появятся фото и разбор твоего первого блюда.").font(.subheadline)
-                                        .multilineTextAlignment(.center)
-                                }
-                            }.padding(.vertical, 22).frame(maxWidth: .infinity)
-                        } else {
-                            shelf(entries)
-                            if entries.contains(where: { $0.accepted != nil }) { verdict(entries) }
-                            rows(entries, about: expanded)
-                        }
-                        if !history && !past.isEmpty {
-                            let earlier = session.save.meals.reversed().filter {
-                                $0.day < day && (!$0.isReady || $0.isNew)
-                            }
-                            if !earlier.isEmpty {
-                                Text("За прошлые дни").campHeading(15)
-                                rows(earlier, about: nil)
-                            }
-                            Text("История еды").campHeading(15)
-                            ScrollView(.horizontal) {
-                                HStack(spacing: 8) {
-                                    ForEach(past, id: \.self) { key in
-                                        Button {
-                                            nav.open(.journal(key))
-                                        } label: {
-                                            Text(CampCalendar.short(key)).font(.footnote.bold())
-                                                .padding(.horizontal, 12).frame(minHeight: 44)
-                                                .campSticker(.campDock, radius: 14, edge: 2)
-                                        }.accessibilityLabel("День · " + CampCalendar.label(key))
-                                    }
-                                }.padding(.bottom, 3)
-                            }.scrollIndicators(.hidden)
-                        }
-                    }.frame(maxWidth: .infinity, alignment: .leading)
-                }
-                Spacer(minLength: 0)
-                if !history {
-                    CampButton(title: "Добавить еду", primary: true, icon: StyleV1.icon("camera")) {
-                        nav.open(.capture)
+        JournalPage {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(history ? "День на стоянке" : "Сегодня").campHeading(29)
+                        Text(CampCalendar.label(day)).font(.footnote.weight(.medium)).opacity(0.75)
                     }
+                    Spacer()
+                    BackChip(label: "Свернуть дневник", close: true, action: nav.back)
                 }
-            }.padding(.horizontal, 12).padding(.top, 6).padding(.bottom, 8)
+                if entries.isEmpty {
+                    VStack(spacing: 10) {
+                        Art(StyleV1.icon("camera")).frame(width: 54, height: 54).padding(14)
+                            .background(Color.campCard).overlay(Rectangle().strokeBorder(Color.campRim.opacity(0.4)))
+                            .rotationEffect(.degrees(-4))
+                        Text(past.isEmpty ? "Пока нет записей" : "Сегодня пока без записей").campHeading(20)
+                        if past.isEmpty {
+                            Text("Здесь появятся фото и разбор твоего первого блюда.").font(.subheadline)
+                                .multilineTextAlignment(.center)
+                        }
+                    }.padding(.vertical, 22).frame(maxWidth: .infinity)
+                } else {
+                    shelf(entries)
+                    if entries.contains(where: { $0.accepted != nil }) { verdict(entries) }
+                    rows(entries, about: expanded)
+                }
+                if !history && !past.isEmpty {
+                    let earlier = session.save.meals.reversed().filter {
+                        $0.day < day && (!$0.isReady || $0.isNew)
+                    }
+                    if !earlier.isEmpty {
+                        Text("За прошлые дни").campHeading(15)
+                        rows(earlier, about: nil)
+                    }
+                    Text("История еды").campHeading(15)
+                    ScrollView(.horizontal) {
+                        HStack(spacing: 8) {
+                            ForEach(past, id: \.self) { key in
+                                Button {
+                                    nav.open(.journal(key))
+                                } label: {
+                                    Text(CampCalendar.short(key)).font(.footnote.bold())
+                                        .padding(.horizontal, 12).frame(minHeight: 44)
+                                        .campSticker(.campDock, radius: 14, edge: 2)
+                                }.accessibilityLabel("День · " + CampCalendar.label(key))
+                            }
+                        }.padding(.bottom, 3)
+                    }.scrollIndicators(.hidden)
+                }
+            }.frame(maxWidth: .infinity, alignment: .leading)
+        } actions: {
+            if !history {
+                CampButton(title: "Добавить еду", primary: true, icon: StyleV1.icon("camera")) {
+                    nav.open(.capture)
+                }
+            }
         }.buttonStyle(.plain)
     }
 

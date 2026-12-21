@@ -87,6 +87,8 @@ struct CampLandscape: View {
     var mirrorTransition: Namespace.ID?
     /// Nothing covers the camp: only then Chewy goes about his day at a stop.
     var lively = false
+    /// Chewy and the pet are in the picture. Under a page of the journal they stand in the room it leaves.
+    var cast = true
     /// The routine of the story «Путешествие · Живой лагерь»: `useCampRoutine.js` and `useCampTravel.js`.
     @State private var clock = CampRoutine.Clock()
     @State private var glad = false
@@ -240,9 +242,10 @@ struct CampLandscape: View {
                     let decor = zone == "garden" && appearance.garden != "garden-base"
                     let lit = firelit ? design.journey.firelight.pieces[zone] : nil
                     let moves = zone == "hero" || zone == "pet"
-                    if let room = design.room(
-                        decor ? "gardenDecor" : zone, of: decor ? nil : piece, in: g.size, stop: variant,
-                        action: moves ? pose : nil, fire: fireLook)
+                    if cast || !moves,
+                        let room = design.room(
+                            decor ? "gardenDecor" : zone, of: decor ? nil : piece, in: g.size, stop: variant,
+                            action: moves ? pose : nil, fire: fireLook)
                     {
                         let stage = piece.flatMap { stages[$0.direction] } ?? 0
                         let fire = zone == "fuel"
@@ -487,25 +490,35 @@ struct StoryCampView: View {
                     Group {
                         HStack {
                             if let located {
-                                VStack(alignment: .leading) {
+                                // The piece a result pointed at, on a tag of the camp menu, and the way back.
+                                let stage = session.save.stages(on: session.today)[located.direction] ?? 0
+                                VStack(alignment: .leading, spacing: 8) {
                                     Button {
                                         nav.located = nil
                                     } label: {
-                                        HStack {
+                                        HStack(spacing: 8) {
+                                            Art(located.drawing(stage)).frame(width: 34, height: 34)
+                                                .accessibilityHidden(true)
                                             VStack(alignment: .leading) {
                                                 Text(located.name).campHeading(15)
-                                                Text(
-                                                    located.states[
-                                                        session.save.stages(on: session.today)[located.direction] ?? 0]
-                                                ).font(.caption2)
+                                                Text(located.states[stage]).font(.caption2.weight(.semibold))
                                             }
-                                            Image(systemName: "xmark")
-                                        }.padding(.horizontal, 10).frame(minHeight: 44).campPanel()
+                                            CampIcon("close").frame(width: 15, height: 15)
+                                        }
+                                        .padding(.horizontal, 10).frame(minHeight: 46)
+                                        .foregroundStyle(Color.campDockInk).campSticker(.campDock, radius: 14, edge: 2)
                                     }
-                                    Button("К разбору") {
+                                    Button {
                                         nav.located = nil
                                         nav.path = nav.returnPath
-                                    }.font(.subheadline.bold()).padding(.horizontal, 12).frame(minHeight: 44).campPanel()
+                                    } label: {
+                                        HStack(spacing: 6) {
+                                            CampIcon("back").frame(width: 17, height: 17)
+                                            Text("К разбору").font(.subheadline.bold())
+                                        }
+                                        .padding(.horizontal, 12).frame(minHeight: 44)
+                                        .foregroundStyle(Color.campDockInk).campSticker(.campDock, radius: 14, edge: 2)
+                                    }
                                 }
                             } else {
                                 Menu {
@@ -542,10 +555,15 @@ struct StoryCampView: View {
                             Button {
                                 nav.open(.findings)
                             } label: {
-                                VStack(alignment: .leading) {
-                                    Text("Чуви нашёл новую шляпу").font(.subheadline.bold())
-                                    Text("Посмотреть находки").font(.caption)
-                                }.padding(10).campPanel()
+                                HStack(spacing: 8) {
+                                    CampIcon("star").frame(width: 26, height: 26)
+                                    VStack(alignment: .leading) {
+                                        Text("Чуви нашёл новую шляпу").font(.subheadline.bold())
+                                        Text("Посмотреть находки").font(.caption.weight(.semibold))
+                                    }
+                                }
+                                .padding(.horizontal, 12).padding(.vertical, 8)
+                                .foregroundStyle(Color.campDockInk).campSticker(.campDock, radius: 16, edge: 2)
                             }.frame(maxWidth: .infinity, alignment: .leading)
                         }
                         Spacer()
@@ -553,28 +571,37 @@ struct StoryCampView: View {
                             Button {
                                 nav.open(.record(meal.id))
                             } label: {
-                                HStack {
-                                    PhotoStack(photos: meal.input.photos, size: 35)
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        RecordStatus(meal: meal).bold()
+                                // The entry that asks for a look: its print, its name, and the mark of its state.
+                                HStack(spacing: 10) {
+                                    PhotoStack(photos: meal.input.photos, size: 36)
+                                    VStack(alignment: .leading, spacing: 1) {
                                         Text(meal.title).campHeading(15).lineLimit(1)
+                                        Text(meal.status).font(.caption.weight(.semibold)).opacity(0.75)
                                     }
-                                    Spacer()
-                                    Image(systemName: "chevron.right").font(.subheadline.bold())
-                                }.padding(.horizontal, 10).padding(.vertical, 8)
-                                    .foregroundStyle(meal.isReady ? Color.campCard : Color.campInk)
-                                    .campPanel(meal.isReady ? Color.campPine : Color.campCard)
-                            }.buttonStyle(.plain)
+                                    Spacer(minLength: 0)
+                                    StatusMark(meal: meal, size: 30)
+                                }
+                                .padding(.horizontal, 10).padding(.vertical, 7)
+                                .foregroundStyle(Color.campDockInk).campSticker(.campDock, radius: 18)
+                            }.buttonStyle(CampPress())
                         }
                         if attention == nil, let moment = nav.moment {
-                            HStack {
-                                Art(moment.image).frame(width: 38, height: 38)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(moment.title).campHeading(15)
-                                    Text(moment.message).font(.caption)
+                            // What the meal changed, as the piece before and after.
+                            HStack(spacing: 6) {
+                                if let was = moment.was {
+                                    Art(was).frame(width: 30, height: 30, alignment: .bottom)
+                                        .saturation(0.7).opacity(0.7)
+                                    CampIcon("arrow").frame(width: 14, height: 14).opacity(0.8)
                                 }
-                                Spacer()
-                            }.padding(10).campPanel()
+                                Art(moment.image).frame(width: 42, height: 40, alignment: .bottom)
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(moment.title).campHeading(15).lineLimit(2)
+                                    Text(moment.message).font(.caption.weight(.semibold)).opacity(0.75)
+                                }.padding(.leading, 4)
+                                Spacer(minLength: 0)
+                            }
+                            .padding(.horizontal, 12).padding(.vertical, 8)
+                            .foregroundStyle(Color.campDockInk).campSticker(.campDock, radius: 18)
                         }
                     }.padding(.horizontal, g.size.width * 0.05)
                     CampDock(width: g.size.width, active: attention != nil)

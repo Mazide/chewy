@@ -21,13 +21,87 @@ extension View {
 struct JournalSheet<Content: View>: View {
     var padding: CGFloat = 18
     @ViewBuilder let content: Content
+    /// The sheet is one scroll view at any height, so a field on it keeps the keyboard while the sheet shrinks.
+    @State private var height: CGFloat?
     var body: some View {
-        ViewThatFits(in: .vertical) {
+        ScrollView {
             content.padding(padding)
-            ScrollView { content.padding(padding) }.scrollIndicators(.hidden)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         }
-        .frame(maxWidth: .infinity)
+        .scrollBounceBehavior(.basedOnSize).scrollDismissesKeyboard(.interactively)
+        .frame(maxWidth: .infinity).frame(maxHeight: height)
+        .clipShape(RoundedRectangle(cornerRadius: 24))
         .campSticker(.campPaper, radius: 24, edge: 4)
+    }
+}
+
+/// A page of the journal, open at the stop: round chips over the camp, one sheet of paper, Chewy in the
+/// room the sheet leaves, and the actions under it.
+struct JournalPage<Chips: View, Sheet: View, Actions: View>: View {
+    private let chips: Chips?
+    private let sheet: Sheet
+    private let actions: Actions
+    init(
+        @ViewBuilder chips: () -> Chips, @ViewBuilder sheet: () -> Sheet, @ViewBuilder actions: () -> Actions
+    ) {
+        self.chips = chips()
+        self.sheet = sheet()
+        self.actions = actions()
+    }
+    var body: some View {
+        ZStack {
+            CampLandscape(cast: false).ignoresSafeArea()
+            Color.black.opacity(0.34).ignoresSafeArea()
+            VStack(spacing: 12) {
+                if let chips { HStack(spacing: 8) { chips } }
+                // The sheet takes the room it needs first; the clearing gets what is left.
+                JournalSheet { sheet }.layoutPriority(1)
+                JournalClearing()
+                actions
+            }.padding(.horizontal, 12).padding(.top, 6).padding(.bottom, 8)
+        }
+    }
+}
+extension JournalPage where Chips == EmptyView {
+    /// A page whose sheet carries its own way back.
+    init(@ViewBuilder sheet: () -> Sheet, @ViewBuilder actions: () -> Actions) {
+        chips = nil
+        self.sheet = sheet()
+        self.actions = actions()
+    }
+}
+
+/// Chewy and the pet in the room a short sheet leaves over the camp. A long sheet hides them rather
+/// than cut across a face.
+struct JournalClearing: View {
+    @Environment(CampSession.self) private var session
+    @Environment(\.accessibilityReduceMotion) private var reduced
+    @Environment(\.scenePhase) private var scenePhase
+    /// Lower than this, the room is no place to stand in.
+    private static let room: CGFloat = 190
+    var body: some View {
+        GeometryReader { g in
+            if g.size.height >= Self.room {
+                let moving = !reduced && scenePhase == .active
+                let tall = min(g.size.width * 0.27 / StoryHero.aspect, g.size.height * 0.82)
+                let pet = session.save.equipment?["pet"] ?? "camp-pet"
+                let side = g.size.width * 0.17
+                StoryHero(session.save, animated: moving, living: true)
+                    .frame(width: tall * StoryHero.aspect, height: tall)
+                    .background(alignment: .bottom) {
+                        Ellipse().fill(Color(red: 0.2, green: 0.153, blue: 0.063).opacity(0.4))
+                            .frame(height: tall * 0.07).blur(radius: 4)
+                    }
+                    .position(x: g.size.width * 0.19, y: g.size.height * 0.51)
+                StylePet(name: StyleV1.pet(pet), moving: moving).id(pet)
+                    .scaleEffect(x: -1).frame(width: side, height: side, alignment: .bottom)
+                    .position(x: g.size.width * 0.835, y: g.size.height * 0.57 + side / 2)
+            }
+        }
+        // The light of the time of day, as the camp has it.
+        .environment(
+            \.campTint, StoryDesign.current.backdrop.tint("pieces", at: CampPhase(hour: session.campHour)))
+        .accessibilityHidden(true).allowsHitTesting(false)
     }
 }
 
@@ -56,16 +130,23 @@ struct CampIcon: View {
 struct CampChip: View {
     let icon: String
     let label: String
+    var size: CGFloat = 44
     let action: () -> Void
     var body: some View {
-        Button(action: action) {
-            CampIcon(icon).frame(width: 22, height: 22).frame(width: 44, height: 44)
-                .background {
-                    Circle().fill(Color.campRim).offset(y: 2)
-                    Circle().fill(Color.campDock)
-                }
-                .overlay { Circle().strokeBorder(Color.campRim, lineWidth: 1.5) }
-        }.buttonStyle(.plain).accessibilityLabel(label)
+        Button(action: action) { ChipFace(icon: icon, size: size) }.buttonStyle(CampPress()).accessibilityLabel(label)
+    }
+}
+/// What a chip looks like, for a control that is not a plain button.
+struct ChipFace: View {
+    let icon: String
+    var size: CGFloat = 44
+    var body: some View {
+        CampIcon(icon).frame(width: size * 0.5, height: size * 0.5).frame(width: size, height: size)
+            .background {
+                Circle().fill(Color.campRim).offset(y: 2)
+                Circle().fill(Color.campDock)
+            }
+            .overlay { Circle().strokeBorder(Color.campRim, lineWidth: 1.5) }
     }
 }
 

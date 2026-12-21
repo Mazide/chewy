@@ -63,8 +63,7 @@
 .chewy-app .sandbox-add-food svg { width: 27px; height: 27px; }
 .chewy-app .sandbox-phone .sandbox-nav-control { border-radius: 14px; background: #fff6ddef; }
 .chewy-app .food-journal-page-heading { border-bottom: 1px solid #cbbb98; padding-bottom: 8px; }
-.chewy-app .food-journal-page-heading h2,
-.chewy-app .nutrition-meal-title { font-family: Georgia, serif; }
+.chewy-app .food-journal-page-heading h2 { font-family: Georgia, serif; }
 .chewy-app .food-journal-page-heading h2 { font-size: 30px; }
 .chewy-app .food-journal-actions > button,
 .chewy-app .capture-phone .capture-primary,
@@ -469,121 +468,6 @@
   outline: 2px solid #406849; outline-offset: -3px;
 }
 
-.chewy-app .capture-result-journal .nutrition-meal-opening { gap: 12px; padding: 2px 1px 6px; }
-.chewy-app .capture-result-journal .capture-result-photo {
-  flex: 0 0 73px;
-  height: 76px;
-  border-radius: 6px;
-  transform: rotate(-2deg);
-}
-.chewy-app .capture-result-journal .nutrition-meal-title { color: #304934; font-size: clamp(19px, 5.5cqw, 23px); line-height: 1.14; }
-.chewy-app .capture-result-photos summary { color: #385840; font-size: 13px; }
-.chewy-app .nutrition-meal .nutrition-meal-stores { margin-top: 5px; padding-top: 10px; }
-.chewy-app .nutrition-meal .meal-contributions { gap: 7px; margin-top: 7px; }
-.chewy-app .meal-contributions .meal-contribution-card {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0,1fr) auto;
-  align-items: center;
-  column-gap: 8px;
-  row-gap: 5px;
-  padding: 6px 10px 8px;
-  border-radius: 11px;
-}
-.chewy-app .meal-ingredient > strong { color: #343b2c; font: 700 17px/1.14 Georgia, serif; }
-.chewy-app .meal-ingredient > strong::first-letter { text-transform: uppercase; }
-.chewy-app .meal-ingredient > span { font-size: 13px; }
-.chewy-app .meal-contributions .meal-object-transition {
-  border-color: #a3af84;
-  background: #f7f5dc;
-}
-.chewy-app .nutrition-meal .nutrition-meal-stores + .meal-recalculation { margin-top: 15px; }
-.chewy-app .meal-contributions .meal-stage-recalculated { border-color: #c4b69b; background: #f5eddb; }
-.chewy-app .meal-stage-recalculated .meal-stage-comparison { border-top-color: #d4c7ae; }
-.chewy-app .meal-contributions .meal-stage-recalculated figure:last-child figcaption { color: #524a39; }
-.chewy-app .meal-steady-state {
-  display: flex; align-items: center; gap: 8px; grid-column: 1 / -1;
-  border-top: 1px solid #ddd1b4; padding-top: 5px;
-}
-.chewy-app .meal-steady-state img { width: 39px; height: 33px; object-fit: contain; }
-.chewy-app .meal-steady-state strong { color: #36543d; font-size: 13px; font-weight: 650; }
-.chewy-app .meal-contributions .meal-stage-comparison {
-  display: grid;
-  grid-template-columns: minmax(0,1fr) 19px minmax(0,1fr);
-  align-items: center;
-  gap: 2px;
-  grid-column: 1 / -1;
-  margin-top: 0;
-  padding-top: 6px;
-  border-top: 1px solid #c9ceaa;
-}
-.chewy-app .meal-stage-comparison figure { display: grid; justify-items: center; align-content: start; align-self: stretch; gap: 3px; margin: 0; text-align: center; }
-.chewy-app .meal-stage-comparison figure img { width: 100%; height: clamp(37px, 8dvh, 63px); object-fit: contain; }
-.chewy-app .meal-stage-comparison figure:first-child img { opacity: .82; }
-.chewy-app .meal-stage-comparison figcaption { color: #4b503a; font-size: 12px; line-height: 1.2; }
-.chewy-app .meal-stage-comparison figcaption small { display: block; color: #6b654e; font-size: 10px; }
-.chewy-app .meal-stage-comparison figure:last-child figcaption { color: #2a5239; font-weight: 700; }
-.chewy-app .meal-stage-comparison > span { align-self: start; margin-top: 10px; color: #59744f; font-size: 20px; text-align: center; }
-.chewy-app .nutrition-meal .meal-stage-steady { margin: 0; color: #655b46; font-size: 12px; }
-.chewy-app .nutrition-meal > .nutrition-meal-verdict { margin-top: 5px; }
-
-.chewy-app .capture-processing-screen {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: 13px;
-  padding: calc(var(--capture-safe-top) + 8px) 16px max(14px, env(safe-area-inset-bottom));
-}
-.chewy-app .capture-processing-screen .capture-top,
-.chewy-app .capture-processing-screen .capture-processing,
-.chewy-app .capture-processing-screen .processing-exit { position: static; }
-.chewy-app .capture-processing-screen .capture-processing { min-height: 0; align-items: stretch; gap: 12px; padding: 2px 2px 6px; }
-.chewy-app .processing-entry { display: flex; flex: 0 0 auto; gap: 13px; align-items: center; }
-.chewy-app .processing-entry .processing-photo {
-  flex: 0 0 auto;
-  width: clamp(80px, 25cqw, 100px);
-  margin: 3px 1px;
-  border-radius: 5px;
-}
-.chewy-app .processing-entry .processing-photo-image { inset: 4px 4px 7px; border-radius: 2px; }
-.chewy-app .capture-processing-screen .processing-open-photo {
-  display: block; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0;
-  background: #d7ddc8; box-shadow: none; cursor: zoom-in;
-}
-.chewy-app .processing-entry > div { min-width: 0; }
-.chewy-app .processing-entry > div > small { font-size: 12px; color: #655a42; }
-.chewy-app .processing-entry strong { display: block; margin: 3px 0; color: #304934; font: 700 clamp(18px, 5.4cqw, 22px)/1.14 Georgia, serif; overflow-wrap: anywhere; }
-.chewy-app .processing-entry .processing-receipt { color: #426044; font-size: 12px; }
-.chewy-app .processing-message {
-  flex: 0 0 auto;
-  padding: 12px 14px;
-  border: 1px solid #bdc3a0;
-  border-left: 4px solid #718a62;
-  border-radius: 8px;
-  background: #f4f1d8;
-}
-.chewy-app .capture-failed .processing-message { border-color: #d4bb92; border-left-color: #b48752; background: #fcf1d9; }
-.chewy-app .processing-message .processing-status { justify-content: flex-start; gap: 7px; margin: 0; color: #344532; font-size: 20px; }
-.chewy-app .capture-failed .processing-status { color: #634428; }
-.chewy-app .processing-message p { margin: 5px 0 0; color: #514b39; text-align: left; font-size: 14px; line-height: 1.4; }
-.chewy-app .capture-processing-screen .processing-details { border-block: 1px solid #d4c7a5; }
-.chewy-app .capture-processing-screen .processing-details summary { width: 100%; margin: 0; padding: 0 3px; color: #42533b; font-size: 13px; font-weight: 650; }
-.chewy-app .capture-processing-screen .processing-details .capture-record-action { margin: 0 3px; min-height: 44px; }
-.chewy-app .capture-processing-screen .processing-exit { gap: 7px; }
-.chewy-app .capture-processing-screen .journal-previous-analysis {
-  flex: 0 0 auto; min-height: 50px; padding: 5px 9px; border: 1px solid #c6b58d; border-radius: 8px;
-  color: #33553d; background: #fff8e6; box-shadow: none;
-}
-.chewy-app .capture-processing-screen .journal-previous-analysis img { width: 37px; height: 38px; }
-.chewy-app .capture-processing-screen .journal-previous-analysis strong { font: 700 15px/1.14 Georgia, serif; }
-.chewy-app .capture-processing-screen .processing-exit button { border-radius: 10px; font-size: 14px; }
-.chewy-app .processing-failed-actions:has(.processing-exit-links > :only-child) {
-  display: grid;
-  grid-template-columns: minmax(83px, .8fr) minmax(0, 1.45fr);
-  gap: 8px;
-}
-.chewy-app .processing-failed-actions:has(.processing-exit-links > :only-child) > .capture-primary { grid-column: 2; grid-row: 1; }
-.chewy-app .processing-failed-actions:has(.processing-exit-links > :only-child) > .processing-exit-links { grid-column: 1; grid-row: 1; }
-
 .chewy-app .capture-gallery-screen {
   display: grid;
   grid-template-rows: auto minmax(0,1fr) auto;
@@ -768,24 +652,6 @@
   .chewy-app .capture-details-sheet > .capture-primary { margin-block: 3px max(5px, env(safe-area-inset-bottom)); }
 }
 
-.chewy-app .capture-flow .capture-analysis .capture-top .capture-diary-back {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  width: auto;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 3px 10px 3px 7px;
-  border: 1px solid #a79570;
-  border-radius: 10px;
-  background: #faf1d9;
-  color: #354d38;
-  box-shadow: none;
-  font-size: 13px;
-  font-weight: 650;
-}
-.chewy-app .capture-diary-back svg { width: 19px; height: 19px; }
 .chewy-app .journal-capture:focus-within { outline: 2px solid #557652; outline-offset: -2px; }
 .chewy-app .journal-capture:focus-within .capture-notice { background: #f0efd5; }
 
@@ -854,12 +720,7 @@
   .chewy-app .camp-ready-result .capture-notice-ready .capture-notice-state { padding-inline: 1px; }
   .chewy-app .camp-ready-result .capture-notice-ready .capture-notice-copy strong { -webkit-line-clamp: 2; font-size: 14px; line-height: 1.1; }
 }
-.chewy-app .meal-entry-meta time { font-variant-numeric: tabular-nums; }
-.chewy-app .meal-entry-meta {
-  display: flex; align-items: center; flex-wrap: wrap; column-gap: 5px;
-  color: #675942; font-size: 12px; line-height: 1.3;
-}
-.chewy-app .meal-entry-meta:not(:has(button)) { margin-top: 5px; }
+
 .chewy-app .food-journal-book { position: relative; flex: 0 0 28px; height: 30px; }
 .chewy-app .food-journal-book svg { width: 28px; height: 30px; }
 .chewy-app .food-journal-book b {
@@ -867,39 +728,6 @@
   border: 1px solid #faf1d5; border-radius: 8px; background: #315b3e; color: #fff8dd;
   font: 700 10px/1.1 system-ui, sans-serif; text-align: center;
 }
-
-
-
-
-
-
-
-
-
-
-.chewy-app .processing-clarify-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-  margin-top: 13px;
-}
-.chewy-app .capture-processing .processing-clarify-actions button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  min-height: 46px;
-  padding: 6px 4px;
-  border: 1px solid #ac9c73;
-  border-radius: 8px;
-  background: #fff9e8;
-  color: #354d36;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 650;
-  line-height: 1.15;
-}
-.chewy-app .processing-clarify-actions svg { flex: 0 0 24px; width: 24px; }
 
 .chewy-app .food-journal-page .food-journal-empty-with-history {
   flex-direction: row;
@@ -913,7 +741,6 @@
 .chewy-app .food-journal-empty-with-history h3 { margin: 0; font-size: 16px; }
 .chewy-app .journal-earlier { padding-block: 9px 1px; border-top: 1px solid #c6b68f; }
 .chewy-app .journal-earlier h3 { margin: 0 0 7px; color: #584c36; font: 700 17px/1.2 Georgia, serif; }
-.chewy-app .nutrition-meal-stores .meal-effect-day { margin: 3px 0 0; color: #6b5b3d; font-size: 13px; line-height: 1.35; }
 
 .chewy-app .food-journal-page .journal-history-link {
   display: grid;
@@ -972,16 +799,6 @@
   background: #f5ead2; color: #623e28; box-shadow: none; font-weight: 650;
 }
 
-.chewy-app .capture-flow .meal-contributions .meal-destination {
-  display: grid; align-content: center; justify-items: start; gap: 1px; justify-self: end;
-  min-height: 44px; padding: 2px 6px 2px 10px; border: 0; border-left: 1px solid #c5c7a8;
-  border-radius: 0; background: transparent; color: #36573d; box-shadow: none; text-align: left;
-  font: 650 14px/1.2 system-ui, sans-serif;
-}
-.chewy-app .meal-destination small { color: #66674e; font-size: 10px; font-weight: 500; }
-.chewy-app .meal-destination i { font-style: normal; }
-.chewy-app .meal-locate::after { content: ''; position: absolute; inset: 0; border-radius: 11px; }
-.chewy-app .meal-contribution-card:has(.meal-locate:focus-visible) { outline: 2px solid #3c6948; outline-offset: 1px; }
 .chewy-app .sandbox-camp-header .camp-location-label {
   display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 44px; padding: 4px 8px;
   border: 1px solid #6b7c52; border-radius: 8px; background: #fbf1cf; color: #354a35;

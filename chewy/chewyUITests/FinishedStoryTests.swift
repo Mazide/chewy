@@ -457,7 +457,7 @@ final class FinishedStoryTests: XCTestCase {
         tap("Действия со снимком")
         tap("Заменить из галереи")
         XCTAssertTrue(receipt.waitForNonExistence(timeout: 8))
-        XCTAssertTrue(app.staticTexts["Перед отправкой"].exists)
+        XCTAssertTrue(app.buttons["Сохранить и разобрать"].exists, "back on the page of the entry")
         XCTAssertFalse(app.buttons["Фото 2 из 2"].exists)
         for count in 2...6 {
             tap("Ещё из галереи")
@@ -670,14 +670,14 @@ final class FinishedStoryTests: XCTestCase {
         XCTAssertTrue(app.buttons["Выбрать фото: Обед"].isSelected, "a tall photo below must not take the tap")
         XCTAssertFalse(app.buttons["Выбрать фото: Ужин"].isSelected)
         tap("Добавить фото · 2")
-        tap("Детали")
-        tap("Большая")
-        tap("Готово")
+        // The portion is one of three bowls on the page of the entry.
+        tap("Порция: большая")
         app.terminate()
         app.launch()
         XCTAssertTrue(app.buttons["11 монет"].waitForExistence(timeout: 6))
         tap("Добавить еду")
         XCTAssertTrue(app.buttons["Фото 2 из 2"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.buttons["Порция: большая"].isSelected, "the entry comes back as it was left")
         let screen = XCTAttachment(screenshot: app.screenshot())
         screen.name = "Continued entry"
         screen.lifetime = .keepAlways

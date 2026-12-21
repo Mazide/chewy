@@ -121,7 +121,7 @@ function StyleCamp({ stage, motion, pet, scene, phase, action:manual='idle', aut
   </>;
   const stills = Object.fromEntries(collection.map(item=>[item.id,artUrl(item.id+'/'+item.stages[2][0])]));
   const media = {
-    ...stills, supplySkin:supplies, supplies:stills[supplies.id], fire:stills.campfire, flowers:stills.daisies, hero:'/camp-svg/chewy/chewy.svg',
+    ...stills, looks:picked, supplySkin:supplies, supplies:stills[supplies.id], fire:stills.campfire, flowers:stills.daisies, hero:'/camp-svg/chewy/chewy.svg',
     'camp-stones':artUrl('campfire/01-embers'), pet:artUrl(petPath(pet)),
     backpack:artUrl('icons/backpack'), map:artUrl('icons/map'),
     camera:artUrl('icons/camera'), notes:artUrl('icons/notes'), stage:artUrl,

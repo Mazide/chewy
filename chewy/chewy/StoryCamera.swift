@@ -24,7 +24,9 @@ struct StoryCamera: View {
     @State private var replacing = false
     /// Coins for the first photo, until the next one is added.
     @State private var receipt: Int?
-    @State private var details = false
+    /// The note as it is being written. It joins the entry when the writing ends.
+    @State private var notes: String
+    @FocusState private var writing: Bool
     @State private var exiting = false
     @State private var removed: (Int, MealPhoto)?
     /// The camera of the phone, from the first time its picture is needed.
@@ -42,12 +44,14 @@ struct StoryCamera: View {
         self.original = original
         self.onExit = onExit
         _draft = State(initialValue: original.input)
+        _notes = State(initialValue: original.input.notes)
         _screen = State(initialValue: .correction)
     }
     /// Continues the entry that was open when the app closed, if there is one.
     init(continuing saved: MealDraft?, onExit: @escaping () -> Void) {
         self.onExit = onExit
         _draft = State(initialValue: saved?.input ?? MealInput())
+        _notes = State(initialValue: saved?.input.notes ?? "")
         _screen = State(initialValue: saved == nil ? .lens : .tray)
     }
     private var photo: MealPhoto? {
@@ -64,11 +68,12 @@ struct StoryCamera: View {
         return access == .denied || access == .restricted || !(session.examples || CameraFeed.hasCamera)
     }
     private var shooting: Bool { screen == .lens }
-    private var dark: Bool { [.tray, .lens].contains(screen) }
+    /// The page of the entry: of a new meal, or of a correction.
+    private var page: PhotoScreen { original == nil ? .tray : .correction }
     var body: some View {
         ZStack {
-            (dark ? Color.campDark : Color.campPaper).ignoresSafeArea()
             if shooting && !galleryOnly {
+                Color.campDark.ignoresSafeArea()
                 GeometryReader { geo in
                     Group {
                         if session.examples { DishPhoto(photo: example) } else if let feed { CameraPreview(feed: feed) }
@@ -77,22 +82,20 @@ struct StoryCamera: View {
                         colors: [.black.opacity(0.56), .clear, .black.opacity(0.65)], startPoint: .top,
                         endPoint: .bottom)
                 }.ignoresSafeArea()
+            } else if shooting {
+                // No camera to look through: the way to the gallery lies over the stop.
+                CampLandscape(cast: false).ignoresSafeArea()
+                Color.black.opacity(0.34).ignoresSafeArea()
             }
+            // Everything but the lens is a page of the journal, open at the stop.
             switch screen {
+            case .lens: lens
             case .gallery: gallery
-            case .correction: correction
-            default: camera
+            case .tray, .correction: entry
             }
         }
-        .foregroundStyle(dark ? Color.campCard : Color.campInk)
+        .foregroundStyle(Color.campInk)
         .buttonStyle(.plain)
-        .sheet(isPresented: $details) {
-            MealDetails(draft: draft) { result in
-                draft = result
-                details = false
-            }
-            .presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
-        }
         .alert(original == nil ? "Выйти из записи?" : "Отменить изменения?", isPresented: $exiting) {
             if original == nil && !draft.photos.isEmpty { Button("Сохранить и разобрать", action: submit) }
             Button("Продолжить", role: .cancel) {}
@@ -140,179 +143,259 @@ struct StoryCamera: View {
         .onDisappear { feed?.stop() }
         // A new entry survives closing the app with everything added so far.
         .onChange(of: draft) { if original == nil { session.updateDraft(draft) } }
+        // The note joins the entry when the writing ends. Return ends it: a note is a line or two.
+        .onChange(of: writing) { if !writing { keepNotes() } }
+        .onChange(of: notes) {
+            guard notes.contains(where: \.isNewline) else { return }
+            notes.removeAll(where: \.isNewline)
+            writing = false
+        }
     }
 
-    private var camera: some View {
+    // MARK: The lens
+
+    private var lens: some View {
         VStack(spacing: 9) {
             HStack(spacing: 12) {
                 BackChip(label: original != nil ? "К уточнению" : "Назад", action: leave)
-                Text(
-                    shooting
-                        ? (draft.photos.isEmpty ? "Добавить еду" : "Ещё фото этого блюда")
-                        : draft.photos.count > 1 ? "Фото \(selected+1) из \(draft.photos.count)" : "Перед отправкой"
-                ).font(.headline)
                 Spacer()
-                if busy {
-                    ProgressView().tint(Color.campGold).accessibilityLabel("Добавляем снимок")
-                } else if let receipt, !shooting {
-                    Text("+\(CampCalendar.coins(receipt))").font(.subheadline.bold()).foregroundStyle(Color.campGold)
-                        .accessibilityLabel("+\(CampCalendar.coins(receipt)) за запись")
-                }
-            }
-            if !shooting, !draft.photos.isEmpty {
-                HeroMood(state: session.hero).frame(maxWidth: .infinity, alignment: .trailing)
+                if busy { ProgressView().tint(Color.campGold).accessibilityLabel("Добавляем снимок") }
             }
             Group {
-            if shooting {
                 Spacer()
                 if galleryOnly {
-                    VStack(spacing: 10) {
-                        Art("icon-gallery").frame(width: 60, height: 60)
-                        Text("Камера недоступна").campHeading()
-                        Text("Выбери один или несколько снимков этого блюда.").multilineTextAlignment(.center)
-                        CampButton(title: "Выбрать из галереи", primary: true) { openGallery() }
-                    }.padding(18).foregroundStyle(Color.campInk).campPanel()
+                    JournalSheet {
+                        VStack(spacing: 12) {
+                            CampIcon("gallery").frame(width: 56, height: 56)
+                            Text("Камера недоступна").campHeading(21)
+                            Text("Выбери один или несколько снимков этого блюда.").font(.subheadline)
+                                .multilineTextAlignment(.center)
+                            CampButton(title: "Выбрать из галереи", primary: true) { openGallery() }
+                        }.frame(maxWidth: .infinity)
+                    }
+                    if removed != nil { undo }
+                    Spacer()
                 } else {
-                    Finder().stroke(Color.campGold, style: StrokeStyle(lineWidth: 2.5, lineCap: .round)).aspectRatio(
-                        1, contentMode: .fit
-                    ).padding(.horizontal, 34).accessibilityHidden(true)
-                }
-                Spacer()
-            } else {
-                GeometryReader { geo in
-                    MealPicture(photo: photo, side: max(geo.size.width, geo.size.height)) {
-                        $0.resizable().scaledToFit()
-                    }
-                        .clipShape(RoundedRectangle(cornerRadius: CampRadius.medium))
-                        .overlay(alignment: .topTrailing) {
-                            Menu {
-                                if !galleryOnly {
-                                    Button("Переснять", systemImage: "camera") {
-                                        replacing = true
-                                        screen = .lens
-                                    }
-                                }
-                                Button("Заменить из галереи", systemImage: "photo.on.rectangle") {
-                                    openGallery(replace: true)
-                                }
-                                Button("Убрать фото", systemImage: "trash", role: .destructive, action: removePhoto)
-                            } label: {
-                                Image(systemName: "ellipsis").font(.system(size: 17, weight: .semibold))
-                                    .frame(width: 44, height: 44).background(.black.opacity(0.45), in: Circle())
-                                    .padding(8)
-                            }.accessibilityLabel("Действия со снимком")
-                        }
-                        .frame(width: geo.size.width, height: geo.size.height)
-                }
-            }
-            if let removed {
-                Button("Вернуть снимок") {
-                    selected = min(removed.0, draft.photos.count)
-                    draft.photos.insert(removed.1, at: selected)
-                    self.removed = nil
-                    screen = .tray
-                }.font(.subheadline.bold()).padding(8)
-            }
-            VStack(spacing: 9) {
-                if !shooting {
+                    Finder().stroke(Color.campGold, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                        .aspectRatio(1, contentMode: .fit).padding(.horizontal, 34).accessibilityHidden(true)
+                    Spacer()
+                    if removed != nil { undo }
+                    // The camp's own camera button takes the shot; the prints of this dish wait beside it.
                     HStack {
-                    ScrollView(.horizontal) {
-                        HStack {
-                            ForEach(draft.photos.indices, id: \.self) { index in
-                                Button {
-                                    selected = index
-                                } label: {
-                                    PhotoPrint(photo: draft.photos[index], size: 44)
-                                        .overlay(alignment: .bottomTrailing) {
-                                            Text("\(index+1)").font(.caption2.bold()).foregroundStyle(Color.campInk)
-                                                .padding(2).background(Color.campGold)
-                                        }
-                                        .padding(3).overlay(
-                                            RoundedRectangle(cornerRadius: CampRadius.small).stroke(
-                                                selected == index ? Color.campGold : .clear, lineWidth: 2))
-                                }.accessibilityLabel("Фото \(index+1) из \(draft.photos.count)")
-                            }
-                        }.padding(2)
-                    }
-                        if draft.room > 0 { tool("Галерея", "icon-gallery") { openGallery() } }
-                        tool("Детали", StyleV1.icon("notes")) { details = true }
-                    }
-                    if draft.room == 0 {
-                        Text("В одной записи до \(GameConfig.mealPhotos) снимков.").font(.caption)
-                    }
-                    if !draft.notes.isEmpty { Text(draft.notes).font(.caption).lineLimit(2) }
-                    HStack {
-                        if draft.room == 0 {
-                            EmptyView()
-                        } else if galleryOnly {
-                            tool("Ещё из галереи", "icon-gallery") { openGallery() }
-                        } else {
-                            tool("Ещё фото этого блюда", StyleV1.icon("camera")) {
-                                replacing = false
-                                screen = .lens
-                            }
-                        }
-                        Button {
-                            if original == nil { submit() } else { screen = .correction }
-                        } label: {
-                            Text(original == nil ? "Сохранить и разобрать  →" : "К уточнению").font(.subheadline.bold())
-                                .frame(maxWidth: .infinity, minHeight: 50).campPanel(Color.campGold).foregroundStyle(
-                                    Color.campInk)
-                        }.accessibilityLabel(original == nil ? "Сохранить и разобрать" : "К уточнению")
-                    }
-                } else if !galleryOnly {
-                    HStack {
-                        tool("Галерея", "icon-gallery") { openGallery(replace: replacing) }
+                        CampChip(icon: "gallery", label: "Галерея", size: 52) { openGallery(replace: replacing) }
                         Spacer()
                         Button(action: shoot) {
-                            VStack {
-                                Art(StyleV1.icon("camera")).padding(12).frame(width: 61, height: 61).background(
-                                    Color.campGold, in: Circle()
-                                ).overlay(Circle().strokeBorder(Color.campPine, lineWidth: 3))
-                                Text(draft.photos.isEmpty ? "Снять блюдо" : "Снять кадр").font(.caption.bold())
-                            }
-                        }.disabled(!(session.examples || feed != nil))
+                            Circle().fill(Color.campAmber)
+                                .overlay { Circle().strokeBorder(Color.campRim, lineWidth: 2) }
+                                .overlay { Art(StyleV1.icon("camera")).frame(width: 36, height: 36) }
+                                .frame(width: 76, height: 76)
+                                .background { Circle().fill(Color.campRim).offset(y: 3) }
+                                .background { Circle().fill(Color.campDock).padding(-5) }
+                        }
+                        .buttonStyle(CampPress())
+                        .accessibilityLabel(draft.photos.isEmpty ? "Снять блюдо" : "Снять кадр")
+                        .disabled(!(session.examples || feed != nil))
                         Spacer()
                         if draft.photos.isEmpty {
-                            tool("Детали", StyleV1.icon("notes")) { details = true }
+                            Color.clear.frame(width: 52, height: 52)
                         } else {
-                            tool("К записи", StyleV1.icon("notes")) {
+                            Button {
                                 replacing = false
-                                screen = .tray
-                            }
+                                screen = page
+                            } label: {
+                                PhotoStack(photos: draft.photos, size: 38).frame(width: 52, height: 52)
+                                    .overlay(alignment: .bottomTrailing) {
+                                        Text("\(draft.photos.count)").font(.caption2.bold())
+                                            .foregroundStyle(Color.campDockInk).frame(minWidth: 18, minHeight: 18)
+                                            .background(Color.campAmber, in: Circle())
+                                            .overlay { Circle().strokeBorder(Color.campRim, lineWidth: 1) }
+                                    }
+                            }.accessibilityLabel("К записи")
                         }
-                    }
+                    }.padding(.vertical, 9)
                 }
-            }
-            .padding(.vertical, 9)
             }
             // The way back stays open while a photo is on its way; the rest waits for it.
             .disabled(busy)
         }.padding(.horizontal, 14).padding(.vertical, 6)
     }
 
-    private func tool(_ title: String, _ icon: String, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(spacing: 2) {
-                Art(icon).frame(width: 26, height: 26)
-                Text(title).font(.caption2.bold()).multilineTextAlignment(.center)
-            }.padding(.horizontal, 4).frame(minWidth: 44, minHeight: 44)
+    // MARK: The page of the entry
+
+    private var entry: some View {
+        JournalPage {
+            BackChip(label: original != nil ? "К разбору" : "Назад", action: leave)
+            Spacer()
+            if original == nil, !draft.photos.isEmpty { HeroMood(state: session.hero) }
+            if busy {
+                ProgressView().tint(Color.campGold).accessibilityLabel("Добавляем снимок")
+            } else if let receipt {
+                // Coins for the first photo, as a coin.
+                HStack(spacing: 4) {
+                    CampIcon("coin").frame(width: 20, height: 20)
+                    Text("+\(receipt)").font(.subheadline.bold())
+                }
+                .padding(.horizontal, 11).frame(minHeight: 36)
+                .foregroundStyle(Color.campDockInk).campSticker(.campDock, radius: 18, edge: 2)
+                .accessibilityElement(children: .ignore).accessibilityAddTraits(.isStaticText)
+                .accessibilityLabel("+\(CampCalendar.coins(receipt)) за запись")
+            }
+        } sheet: {
+            VStack(spacing: 14) {
+                if let photo { taped(photo) }
+                if removed != nil { undo }
+                strip
+                if draft.room == 0 {
+                    Text("В одной записи до \(GameConfig.mealPhotos) снимков.").font(.caption)
+                }
+                if original != nil {
+                    TextField("Название блюда", text: $draft.name).campHeading(20)
+                        .multilineTextAlignment(.center).submitLabel(.done).ruled()
+                }
+                PortionBowls(value: $draft.portion)
+                HStack(alignment: .top, spacing: 8) {
+                    CampIcon("pencil").frame(width: 24, height: 24)
+                    TextField(
+                        original == nil ? "Состав, соус или размер порции" : "Например, соус с йогуртом",
+                        text: $notes, axis: .vertical
+                    ).lineLimit(1...4).focused($writing)
+                }.ruled()
+            }.frame(maxWidth: .infinity).disabled(busy)
+        } actions: {
+            CampButton(
+                title: original == nil ? "Сохранить и разобрать" : "Отправить уточнение", primary: true,
+                icon: StyleV1.icon("lens"), action: submit
+            )
+            .disabled(
+                draft.photos.isEmpty || busy
+                    || (original != nil && !knownName.isEmpty
+                        && draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            )
+            // While a correction is analysed, the journal keeps the previous result.
+            .accessibilityHint(original == nil ? "" : "Пока идёт уточнение, в дневнике виден прежний разбор.")
+        }
+        .onAppear { if original != nil, draft.name.isEmpty { draft.name = knownName } }
+    }
+
+    /// The chosen photo as a print taped to the page, whole. Its corner holds what can be done with it.
+    private func taped(_ photo: MealPhoto) -> some View {
+        MealPicture(photo: photo, side: 420) { picture in
+            picture.resizable().scaledToFit()
+                .padding(8).background(Color.campCard)
+                .overlay { Rectangle().strokeBorder(Color.campRim.opacity(0.45)) }
+                .overlay(alignment: .top) {
+                    Rectangle().fill(Color.campAmber.opacity(0.6)).frame(width: 74, height: 20)
+                        .rotationEffect(.degrees(4)).offset(y: -10).accessibilityHidden(true)
+                }
+                .overlay(alignment: .topTrailing) {
+                    Menu {
+                        if !galleryOnly {
+                            Button("Переснять", systemImage: "camera") {
+                                replacing = true
+                                screen = .lens
+                            }
+                        }
+                        Button("Заменить из галереи", systemImage: "photo.on.rectangle") {
+                            openGallery(replace: true)
+                        }
+                        Button("Убрать фото", systemImage: "trash", role: .destructive, action: removePhoto)
+                    } label: {
+                        ChipFace(icon: "pencil", size: 40).padding(2).frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("Действия со снимком").offset(x: 10, y: -6)
+                }
+                .rotationEffect(.degrees(-1.5))
+        }
+        .frame(maxWidth: .infinity).frame(height: 270).padding(.top, 8)
+    }
+
+    /// The other prints of the dish, and the ways to add one more.
+    private var strip: some View {
+        HStack(spacing: 10) {
+            if draft.photos.count > 1 {
+                ScrollView(.horizontal) {
+                    HStack(spacing: 8) {
+                        ForEach(draft.photos.indices, id: \.self) { index in
+                            Button {
+                                selected = index
+                            } label: {
+                                PhotoPrint(photo: draft.photos[index], size: 38).padding(4)
+                                    .overlay {
+                                        RoundedRectangle(cornerRadius: 7).strokeBorder(
+                                            selected == index ? Color.campAmber : .clear, lineWidth: 2.5)
+                                    }
+                            }
+                            .accessibilityLabel("Фото \(index+1) из \(draft.photos.count)")
+                            .accessibilityAddTraits(selected == index ? .isSelected : [])
+                        }
+                    }.padding(.vertical, 3).padding(.horizontal, 2)
+                }.scrollIndicators(.hidden)
+            } else {
+                Spacer(minLength: 0)
+            }
+            if draft.room > 0 {
+                if !galleryOnly {
+                    add("camera", label: "Ещё фото этого блюда") {
+                        replacing = false
+                        screen = .lens
+                    }
+                }
+                add("gallery", label: galleryOnly ? "Ещё из галереи" : "Галерея") { openGallery() }
+            }
+            if draft.photos.count <= 1 { Spacer(minLength: 0) }
         }
     }
 
+    /// An empty place for one more print.
+    private func add(_ icon: String, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            CampIcon(icon).frame(width: 26, height: 26).frame(width: 48, height: 48)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 10).strokeBorder(
+                        Color.campRim.opacity(0.7), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+                }
+                .overlay(alignment: .topTrailing) {
+                    CampIcon("plus").frame(width: 18, height: 18).offset(x: 7, y: -7)
+                }
+                .padding(.top, 6).padding(.trailing, 6).contentShape(Rectangle())
+        }.accessibilityLabel(label)
+    }
+
+    private var undo: some View {
+        Button {
+            guard let removed else { return }
+            selected = min(removed.0, draft.photos.count)
+            draft.photos.insert(removed.1, at: selected)
+            self.removed = nil
+            screen = page
+        } label: {
+            HStack(spacing: 6) {
+                CampIcon("retry").frame(width: 20, height: 20)
+                Text("Вернуть снимок").font(.footnote.bold())
+            }
+            .padding(.horizontal, 12).frame(minHeight: 44).foregroundStyle(Color.campDockInk)
+            .campSticker(.campDock, radius: 14, edge: 2)
+        }.accessibilityLabel("Вернуть снимок")
+    }
+
+    // MARK: The example gallery
+
     private var gallery: some View {
-        VStack(spacing: 12) {
-            PageHeader(
-                title: replacing ? "Замена снимка" : "Галерея",
-                subtitle: replacing
-                    ? "Выбери один кадр" : draft.photos.isEmpty ? "Выбери фото одного блюда" : "Ещё фото этого блюда",
-                backLabel: "Назад к записи"
-            ) { screen = galleryBack }
-            ScrollView {
-                LazyVGrid(columns: [.init(.flexible()), .init(.flexible())], spacing: 10) {
-                    ForEach(StoryDesign.current.dishes, id: \.key) { dish in
+        JournalPage {
+            BackChip(label: "Назад к записи") { screen = galleryBack }
+            Spacer()
+        } sheet: {
+            VStack(spacing: 14) {
+                Text(
+                    replacing
+                        ? "Выбери один кадр"
+                        : draft.photos.isEmpty ? "Выбери фото одного блюда" : "Ещё фото этого блюда"
+                ).campHeading(17)
+                LazyVGrid(columns: [.init(.flexible(), spacing: 14), .init(.flexible())], spacing: 16) {
+                    ForEach(Array(StoryDesign.current.dishes.enumerated()), id: \.element.key) { place, dish in
                         // The entry takes only as many photos as it has room for.
                         let blocked = !replacing && !choices.contains(dish.key) && choices.count >= draft.room
+                        let index = choices.firstIndex(of: dish.key)
                         Button {
                             if replacing {
                                 choices = [dish.key]
@@ -322,68 +405,42 @@ struct StoryCamera: View {
                                 choices.append(dish.key)
                             }
                         } label: {
-                            ZStack(alignment: .bottomLeading) {
+                            // A print with its name written under the picture.
+                            VStack(spacing: 5) {
                                 DishPhoto(photo: .example(dish.key)).aspectRatio(1, contentMode: .fit)
-                                LinearGradient(
-                                    colors: [.clear, .black.opacity(0.72)], startPoint: .center, endPoint: .bottom)
-                                Text(dish.label).font(.subheadline.bold()).foregroundStyle(.white).padding(9)
-                            }.clipShape(RoundedRectangle(cornerRadius: CampRadius.medium))
-                                .overlay(alignment: .topTrailing) {
-                                    let index = choices.firstIndex(of: dish.key)
-                                    Text(
-                                        index.map { String(replacing ? selected + 1 : draft.photos.count + $0 + 1) }
-                                            ?? ""
-                                    )
-                                    .font(.caption.bold()).foregroundStyle(.white).frame(width: 24, height: 24)
-                                    .background(index == nil ? .black.opacity(0.2) : Color.campPine, in: Circle())
-                                    .overlay(Circle().stroke(.white)).padding(6)
+                                Text(dish.label).font(.footnote.weight(.bold)).lineLimit(1)
+                            }
+                            .padding(7).background(Color.campCard)
+                            .overlay {
+                                Rectangle().strokeBorder(
+                                    index == nil ? Color.campRim.opacity(0.4) : Color.campAmber,
+                                    lineWidth: index == nil ? 1 : 3)
+                            }
+                            .overlay(alignment: .topTrailing) {
+                                if let index {
+                                    Text(String(replacing ? selected + 1 : draft.photos.count + index + 1))
+                                        .font(.caption.bold()).foregroundStyle(Color.campDockInk)
+                                        .frame(width: 26, height: 26).background(Color.campAmber, in: Circle())
+                                        .overlay { Circle().strokeBorder(Color.campRim, lineWidth: 1.5) }
+                                        .offset(x: 8, y: -8)
                                 }
-                        }.accessibilityLabel("Выбрать фото: \(dish.label)")
-                            .accessibilityAddTraits(choices.contains(dish.key) ? .isSelected : [])
-                            .disabled(blocked).opacity(blocked ? 0.45 : 1)
+                            }
+                            .rotationEffect(.degrees(place.isMultiple(of: 2) ? -1.2 : 1.2))
+                        }
+                        .accessibilityLabel("Выбрать фото: \(dish.label)")
+                        .accessibilityAddTraits(index == nil ? [] : .isSelected)
+                        .disabled(blocked).opacity(blocked ? 0.45 : 1)
                     }
-                }.padding(.horizontal, 15)
-            }
+                }.padding(.top, 4)
+            }.frame(maxWidth: .infinity)
+        } actions: {
             CampButton(
                 title: replacing
                     ? "Заменить снимок" : choices.isEmpty ? "Добавить фото" : "Добавить фото · \(choices.count)",
                 primary: true
             ) { attach(choices.map { MealPhoto(id: UUID(), demoKey: $0) }, over: target) }
-            .disabled(choices.isEmpty).padding(.horizontal, 15)
-        }.padding(.bottom, 5)
-    }
-    private var correction: some View {
-        VStack {
-            PageHeader(title: "Уточнить блюдо", backLabel: "К разбору") { exiting = true }
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Button {
-                        selected = 0
-                        if draft.photos.isEmpty { openGallery() } else { screen = .tray }
-                    } label: {
-                        HStack {
-                            if !draft.photos.isEmpty { PhotoPrint(photo: draft.photos.first) }
-                            Text("Снимки · \(draft.photos.count)").bold()
-                            Spacer()
-                            Text("Изменить ›")
-                        }.padding().campPanel()
-                    }
-                    Text("Название блюда").bold()
-                    TextField("Название блюда", text: $draft.name).padding().campPanel()
-                    PortionPicker(value: $draft.portion)
-                    Text("Что уточнить?").bold()
-                    TextField("Например, соус с йогуртом", text: $draft.notes, axis: .vertical).lineLimit(2...5)
-                        .padding().campPanel()
-                    Text("Пока идёт уточнение, в дневнике виден прежний разбор.").font(.footnote)
-                }.padding()
-            }
-            CampButton(title: "Отправить уточнение", primary: true, action: submit)
-                .disabled(
-                    draft.photos.isEmpty || busy
-                        || (!knownName.isEmpty && draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                )
-                .padding(.horizontal)
-        }.onAppear { if draft.name.isEmpty { draft.name = knownName } }
+            .disabled(choices.isEmpty)
+        }
     }
     /// The name the dish already has: from its example or from the analysis.
     /// A dish nobody has named yet is sent without a name, and the analysis suggests one.
@@ -459,7 +516,7 @@ struct StoryCamera: View {
         session.reactToPhoto()
         draft = next
         selected = position
-        screen = .tray
+        screen = page
         removed = nil
         replacing = false
     }
@@ -469,7 +526,12 @@ struct StoryCamera: View {
         selected = max(0, min(selected, draft.photos.count - 1))
         if draft.photos.isEmpty { screen = original == nil ? .lens : .correction }
     }
+    private func keepNotes() {
+        let kept = notes.trimmingCharacters(in: .whitespacesAndNewlines)
+        if draft.notes != kept { draft.notes = kept }
+    }
     private func submit() {
+        keepNotes()
         guard original.map({ session.revise($0.id, with: draft) }) ?? session.submitDraft(draft) else { return }
         closed = true
         session.closeCamera()
@@ -482,14 +544,11 @@ struct StoryCamera: View {
         onExit()
     }
     private func leave() {
-        if original != nil {
-            screen = .correction
-            return
-        }
-        if shooting && !draft.photos.isEmpty {
+        writing = false
+        if shooting && (original != nil || !draft.photos.isEmpty) {
             replacing = false
-            screen = .tray
-        } else if draft.photos.isEmpty && draft.notes.isEmpty {
+            screen = page
+        } else if original == nil && draft.photos.isEmpty && notes.isEmpty {
             exit()
         } else {
             exiting = true
@@ -511,33 +570,40 @@ private struct Finder: Shape {
         return p
     }
 }
-private struct PortionPicker: View {
+/// The portion as three bowls. The chosen one stands on its mat, with its name.
+private struct PortionBowls: View {
     @Binding var value: Portion
     var body: some View {
-        VStack(alignment: .leading) {
-            Text("Порция").bold()
-            Picker("Порция", selection: $value) {
-                ForEach(Portion.allCases, id: \.self) { Text($0.name).tag($0) }
-            }.pickerStyle(.segmented)
+        HStack(alignment: .bottom, spacing: 8) {
+            ForEach(Portion.allCases, id: \.self) { portion in
+                let chosen = portion == value
+                Button {
+                    value = portion
+                } label: {
+                    VStack(spacing: 1) {
+                        CampIcon(portion.bowl).frame(width: 42, height: 42)
+                        Text(portion.name).font(.caption2.weight(.bold)).opacity(chosen ? 1 : 0)
+                    }
+                    .frame(maxWidth: .infinity).padding(.vertical, 5)
+                    .background(chosen ? Color.campSage : .clear, in: RoundedRectangle(cornerRadius: 14))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 14).strokeBorder(
+                            Color.campRim.opacity(chosen ? 0.5 : 0), lineWidth: 1.2)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .accessibilityLabel("Порция: " + portion.name.lowercased())
+                .accessibilityAddTraits(chosen ? .isSelected : [])
+            }
         }
     }
 }
-private struct MealDetails: View {
-    @Environment(\.dismiss) private var dismiss
-    @State var draft: MealInput
-    let done: (MealInput) -> Void
-    var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack {
-                Text("Детали записи").campHeading()
-                Spacer()
-                BackChip(label: "Закрыть", close: true) { dismiss() }
-            }
-            PortionPicker(value: $draft.portion)
-            TextField("Состав, соус или размер порции", text: $draft.notes, axis: .vertical).lineLimit(2...5).padding()
-                .campPanel()
-            CampButton(title: "Готово", primary: true) { done(draft) }
-            Spacer(minLength: 0)
-        }.padding(20).padding(.top, 14).frame(maxWidth: .infinity).background(Color.campPaper)
+
+extension View {
+    /// A line of the page to write on.
+    fileprivate func ruled() -> some View {
+        padding(.vertical, 6).overlay(alignment: .bottom) {
+            Rectangle().fill(Color.campRim.opacity(0.35)).frame(height: 1.5)
+        }
     }
 }

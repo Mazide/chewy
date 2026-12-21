@@ -1,32 +1,13 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useRef } from 'react';
+import { usePhoneDialog } from './usePhoneDialog.js';
 import { CaptureIcon } from './CaptureInstrument.jsx';
 import { CapturePhotoStrip } from './CapturePhotoSet.jsx';
 import { samplePhoto } from './study-content.js';
 
 export function SavedMealAlbum({ dish, photos, selected, onSelect, onClose, returnFocus, contextLabel, closeLabel = 'К разбору' }) {
-  const dialog = useRef(null);
+  const dialog = usePhoneDialog(returnFocus);
   const touch = useRef(null);
   const index = Math.max(0, photos.findIndex(photo => photo.id === selected));
-  useLayoutEffect(() => {
-    const element = dialog.current;
-    const phone = element.closest('.capture-phone');
-    const fit = () => {
-      const { left, top, width, height } = phone.getBoundingClientRect();
-      Object.assign(element.style, { left: left + 'px', top: top + 'px', width: width + 'px', height: height + 'px' });
-    };
-    fit();
-    element.showModal();
-    const observer = new ResizeObserver(fit);
-    observer.observe(phone);
-    window.addEventListener('resize', fit);
-    return () => {
-      window.removeEventListener('resize', fit);
-      observer.disconnect();
-      element.close();
-      const target = returnFocus?.isConnected ? returnFocus : phone.querySelector('.capture-open-photo, .processing-open-photo');
-      if (target?.isConnected) target.focus({ preventScroll: true });
-    };
-  }, [returnFocus]);
   const step = delta => {
     const next = Math.max(0, Math.min(photos.length - 1, index + delta));
     if (next !== index) onSelect(photos[next].id);

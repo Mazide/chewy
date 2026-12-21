@@ -43,7 +43,7 @@ export function CaptureConfirmation({ title, children, action, cancelLabel = 'О
       window.removeEventListener('resize', schedulePosition);
       element.close();
       if (trigger?.isConnected) trigger.focus({ preventScroll:true });
-      else if (phone.isConnected) phone.querySelector('.capture-top button')?.focus({ preventScroll:true });
+      else if (phone.isConnected) phone.querySelector('.capture-top button, .record-tools button')?.focus({ preventScroll:true });
     };
   }, []);
   return <dialog ref={dialog} className="capture-confirmation" aria-labelledby={titleId} aria-describedby={descriptionId}

@@ -56,15 +56,6 @@
 .meal-stage-steady { color: #62553e; }
 .meal-object-icon img { display: block; width: 100%; height: 40px; object-fit: contain; }
 
-.chewy-app .capture-flow .capture-open-photo { position: relative; padding: 0; cursor: zoom-in; }
-.chewy-app .capture-open-photo::after, .chewy-app .processing-open-photo::after {
-  content: '⤢'; position: absolute; right: 2px; bottom: 2px;
-  display: grid; place-items: center; width: 19px; height: 19px;
-  border: 1px solid #fff4d48c; border-radius: 4px; background: #263c30d9; color: #fff7df;
-  font: 15px/1 system-ui, sans-serif;
-}
-.chewy-app .capture-open-album { min-height: 44px; padding: 4px 0; border: 0; background: transparent; color: #3c5941; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
-.chewy-app .capture-open-album::after { content: ' ›'; }
 .chewy-app .saved-meal-album[open] {
   position: fixed; inset: auto; box-sizing: border-box; max-width: none; max-height: none;
   display: grid; grid-template-rows: auto minmax(0,1fr) auto;
@@ -79,7 +70,7 @@
 .chewy-app .saved-meal-album figure { min-height: 0; margin: 0; }
 .chewy-app .saved-meal-album figure img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .chewy-app .saved-meal-album > footer { padding: 10px 14px max(13px,env(safe-area-inset-bottom)); background: #243a2f; border-top: 1px solid #78836a; }
-.chewy-app .saved-meal-album h3 { margin: 0; color: #fff4d7; font: 700 18px/1.2 Georgia, serif; }
+.chewy-app .saved-meal-album h3 { margin: 0; color: #fff4d7; font: 800 18px/1.2 ui-rounded, 'Avenir Next', system-ui, sans-serif; }
 .chewy-app .saved-album-caption > div:first-child { min-width: 0; overflow-wrap: anywhere; }
 .chewy-app .saved-album-caption small { display: block; margin-bottom: 2px; color: #dbe0ce; font-size: 12px; }
 .chewy-app .saved-meal-album .capture-photo-strip { gap: 8px; min-height: 0; margin: 6px 0 0; padding: 4px 3px; }
@@ -90,7 +81,7 @@
 .chewy-app .saved-album-pager { flex: 0 0 auto; display: flex; gap: 5px; }
 .chewy-app .saved-album-pager button {
   width: 44px; height: 44px; padding: 0; border: 1px solid #a4b197; border-radius: 9px;
-  background: #324c3b; color: #fff5d9; font: 24px/1 Georgia, serif; cursor: pointer;
+  background: #324c3b; color: #fff5d9; font: 24px/1 ui-rounded, system-ui, sans-serif; cursor: pointer;
 }
 .chewy-app .saved-album-pager button[aria-disabled=true] { border-color: #647560; color: #a7b09b; background: transparent; cursor: default; }
 
@@ -129,7 +120,7 @@
 }
 .chewy-app .capture-edit-previous img { width: 33px; height: 34px; object-fit: cover; border-radius: 4px; }
 .chewy-app .capture-edit-previous small { display: block; color: #625b45; font-size: 11px; }
-.chewy-app .capture-edit-previous strong { display: block; color: #494634; font: 700 14px/1.2 Georgia, serif; overflow-wrap: anywhere; }
+.chewy-app .capture-edit-previous strong { display: block; color: #494634; font: 700 14px/1.2 ui-rounded, system-ui, sans-serif; overflow-wrap: anywhere; }
 .chewy-app .capture-result-editor > label { gap: 4px; color: #4a442f; font-size: 14px; font-weight: 650; }
 .chewy-app .capture-result-editor input,
 .chewy-app .capture-flow .capture-result-editor textarea {
@@ -153,11 +144,6 @@
   .chewy-app .study-device-host .capture-phone:has(.capture-result-editor) { min-height: 0; height: 100dvh; }
   .chewy-app .capture-result-screen:has(.capture-result-editor) { gap: 3px; padding-block: 5px; }
 }
-.chewy-app .capture-result-journal > .capture-revision-status {
-  margin: 0; padding: 8px 10px; flex-shrink: 0; border-left: 3px solid #aa8b5b; border-radius: 3px 8px 8px 3px;
-  background: #f3e4c3; color: #554732; font-size: 13px; line-height: 1.35;
-}
-.chewy-app .capture-result-journal > .capture-revision-ready { border-color: #6b8259; background: #e9ecd0; color: #324d36; }
 .nutrition-meal .meal-summary {
   margin: 6px 0 2px;
   padding: 10px 12px;

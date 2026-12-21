@@ -3,9 +3,10 @@ import { useContext, useEffect, useId, useRef, useState } from 'react';
 import { SANDBOX_DEVICES } from './sandbox-scene-layout.js';
 import { CampSandbox } from './CampSandbox.jsx';
 import { createCampSupplyMoment } from './camp-supply-metaphors.js';
+import { MealRecord } from './MealRecord.jsx';
 import { MealFoodAssessment } from './FoodAssessment.jsx';
 import { SavedMealAlbum } from './SavedMealAlbum.jsx';
-import { CAPTURE_THEMES, CAPTURE_OUTCOMES, DEFAULT_CAPTURE_DELAY, localDayKey, captureAttention, captureJournalDay, addCapturePhotos, capturePhotoRoom, capturePhotos, captureReading, completeDueCaptures, createCapture, formatCaptureTime, reviseCapture } from './capture-session.js';
+import { CAPTURE_THEMES, CAPTURE_OUTCOMES, DEFAULT_CAPTURE_DELAY, localDayKey, captureAttention, captureJournalDay, addCapturePhotos, capturePhotoRoom, capturePhotos, completeDueCaptures, createCapture, formatCaptureTime, reviseCapture } from './capture-session.js';
 import { createDemoSession, sessionWithJobs, SESSION_WRITE_ERROR, WORKBENCH_STORAGE_KEY } from './demo-session.js';
 import { effectiveMultiplier } from './demo-rewards.js';
 import { dailyCampContributions } from './food-assessment.js';
@@ -29,7 +30,7 @@ import { DEMO_MEAL_PHOTOS } from './demo-config.js';
 import './capture-flow.css';
 import './result-journal.css';
 
-export function AddFoodCanvas({ compact = false, appLayout = false, firstDayGuide = false, cameraPermission, onCameraPermissionChange, initialView, initialJobId, initialConfirmed = false, initialMetric, deviceOverride, onCamp, onBackToJournal, onLocateInCamp, sessionStore, returnLabel = 'В лагерь', dayPhase = 'day', themeOverride, outcomeOverride, cameraAccessOverride, previewSample = 'meal', previewDishName, previewNotes = 'Соус отдельно', pausePreview = false }) {
+export function AddFoodCanvas({ compact = false, appLayout = false, previewArt, journeyStep = 0, firstDayGuide = false, cameraPermission, onCameraPermissionChange, initialView, initialJobId, initialConfirmed = false, initialMetric, deviceOverride, onCamp, onBackToJournal, onLocateInCamp, sessionStore, returnLabel = 'В лагерь', dayPhase = 'day', themeOverride, outcomeOverride, cameraAccessOverride, previewSample = 'meal', previewDishName, previewNotes = 'Соус отдельно', pausePreview = false }) {
   const content = useContext(StudyContentContext);
   const fixture = ['waiting', 'result', 'offline', 'notFood', 'uncertain'].includes(initialView) && !initialJobId;
   const [initialSession] = useState(() => {
@@ -96,7 +97,12 @@ export function AddFoodCanvas({ compact = false, appLayout = false, firstDayGuid
   const currentDevice = deviceOverride ?? deviceKey;
   const device = SANDBOX_DEVICES[currentDevice];
   const active = jobs.find(job => job.id === selectedId);
-  const uncertainResult = appLayout && active?.status === 'ready' && captureReading(active)?.needsCorrection;
+  const playedResult = useRef(null);
+  const record = appLayout && view === 'analysis' && active && !editingResult;
+  const animateResult = record && active.status === 'ready' && !active.seen && playedResult.current !== active.result;
+  useEffect(() => {
+    if (animateResult) playedResult.current = active.result;
+  }, [animateResult, active?.result]);
   const firstUnrecognized = appLayout && active?.status === 'notFood' && !active.result && (active.attempt ?? 1) === 1;
   const submittedName = firstUnrecognized && active.dishName === samplePhoto(capturePhotos(active)[0].imageKey).name ? '' : active?.dishName;
   const resultDay = active && (active.dayKey ?? localDayKey(active.createdAt));
@@ -117,10 +123,9 @@ export function AddFoodCanvas({ compact = false, appLayout = false, firstDayGuid
     albumTrigger.current = event.currentTarget;
     setPhotoAlbum({ dish: active.result.name, photos: resultPhotos });
   };
-  const openSubmittedAlbum = (trigger, selected) => {
+  const openSubmittedAlbum = event => {
     const photos = capturePhotos(active);
-    albumTrigger.current = trigger;
-    setResultPhoto(selected);
+    albumTrigger.current = event.currentTarget;
     setPhotoAlbum({ dish:captureEntryTitle(active, photos[0].imageKey), photos, submitted:true,
       contextLabel: active.result ? 'Название в уточнении' : 'Отправленная запись' });
   };
@@ -141,9 +146,8 @@ export function AddFoodCanvas({ compact = false, appLayout = false, firstDayGuid
   useEffect(() => {
     if (view !== 'analysis') return;
     const target = (editorFocus.current && workbench.current?.querySelector(editorFocus.current))
-      || workbench.current?.querySelector('.capture-analysis .capture-top button');
-    if (target?.matches('.meal-locate')) target.closest('li')?.scrollIntoView({ block:'nearest' });
-    if (target?.matches('.journal-previous-analysis')) target.scrollIntoView({ block:'nearest' });
+      || workbench.current?.querySelector('.capture-analysis .capture-top button, .record-tools button');
+    if (target?.matches('[data-locate-metric], .record-previous')) target.scrollIntoView({ block:'nearest' });
     target?.focus({ preventScroll:true });
     editorFocus.current = null;
   }, [view, selectedId, active?.status, showPrevious, editingResult]);
@@ -333,20 +337,21 @@ export function AddFoodCanvas({ compact = false, appLayout = false, firstDayGuid
     setEditingResult(false); setShowPrevious(false); setResultPhoto(null); setView('analysis');
   };
   const leaveAnalysis = (destination, requestedMetric) => {
-    const moment = active?.status === 'ready' && (!active.seen || requestedMetric) && resultDay === localDayKey(store.now()) ? createCampSupplyMoment(
+    const announce = active?.status === 'ready' && !active.seen;
+    const moment = active?.result && (announce || requestedMetric) && resultDay === localDayKey(store.now()) ? createCampSupplyMoment(
       { ...active.result, id:active.id, imageKey:resultPhotos[0]?.imageKey, dayKey:resultDay },
       appLayout ? active.campEffect : undefined, appLayout ? dailyCampStages(day.meals) : undefined, requestedMetric
     ) : null;
-    if (active?.status === 'ready' && !active.seen && !commit(store.getSnapshot().session.jobs.map(job => job.id === active.id ? { ...job, seen: true } : job))) return;
+    if (announce && !commit(store.getSnapshot().session.jobs.map(job => job.id === active.id ? { ...job, seen: true } : job))) return;
     setSupplyMoment(moment);
     destination ? destination({ supplyMoment:moment }) : setView('camp');
   };
   const returnToCamp = () => leaveAnalysis(onCamp);
   const resumeCorrection = () => {
-    if (appLayout) editorFocus.current = '.capture-processing .journal-previous-analysis';
+    if (appLayout) editorFocus.current = '.record-previous';
     setShowPrevious(false);
   };
-  const locateInCamp = onLocateInCamp && active?.status === 'ready' && !resultDayLabel ? metric => leaveAnalysis(onLocateInCamp, metric) : undefined;
+  const locateInCamp = onLocateInCamp && active?.result && !resultDayLabel ? metric => leaveAnalysis(onLocateInCamp, metric) : undefined;
   const revise = () => {
     if (!active || !['ready', 'notFood'].includes(active.status)) return;
     if (commit(store.getSnapshot().session.jobs.map(job => job.id === active.id ? reviseCapture(job, {...correction, photos:draftPhotos}, delay, store.now(), nextOutcome) : job))) { setEditingResult(false); setShowPrevious(false); setResultPhoto(null); }
@@ -386,8 +391,11 @@ export function AddFoodCanvas({ compact = false, appLayout = false, firstDayGuid
     ? [missingName && `missing-name-${active.id}`, previousIdentity && `previous-name-${active.id}`].filter(Boolean).join(' ') || undefined
     : undefined;
   const backToProcessing = viewingPrevious && !initialConfirmed;
-  const diaryBack = appLayout && onBackToJournal && !editingResult && !backToProcessing;
-  const analysisHeading = editingResult ? appLayout ? 'Уточнить блюдо' : 'Уточнение' : appLayout && viewingPrevious ? 'Прежний разбор' : 'Разбор еды';
+  const backLabel = editingResult ? active.status === 'notFood' ? 'Вернуться к разбору' : 'Вернуться к результату'
+    : backToProcessing ? 'Вернуться к разбору' : onBackToJournal ? 'Вернуться в дневник'
+    : returnLabel === 'В лагерь' ? 'Вернуться в лагерь' : 'Вернуться к дню';
+  const backFromAnalysis = () => editingResult ? setEditingResult(false) : backToProcessing ? resumeCorrection() : leaveAnalysis(onBackToJournal ?? onCamp);
+  const analysisHeading = editingResult ? appLayout ? 'Уточнить блюдо' : 'Уточнение' : 'Разбор еды';
   const galleryButton = <button type="button" className="capture-gallery" aria-label="Галерея" disabled={full} onClick={openGallery}><span className="capture-instrument-side-icon"><CaptureIcon kind="gallery" /></span>{appLayout && <small>Галерея</small>}</button>;
   const detailsButton = <button type="button" className="capture-details-toggle" aria-label={notes || portion !== 1 ? 'Детали добавлены' : 'Детали'} aria-expanded={detailsOpen} onClick={openDetails}><span className="capture-instrument-side-icon"><CaptureIcon kind="notes" />{(notes || portion !== 1) && <i className="capture-details-mark" aria-hidden="true" />}</span>{appLayout && <small>Детали</small>}</button>;
   const portionName = ['Небольшая', 'Обычная', 'Большая'][portion];
@@ -420,7 +428,7 @@ export function AddFoodCanvas({ compact = false, appLayout = false, firstDayGuid
     <div className="capture-layout">
       <div className="capture-preview" style={{ '--capture-width': `${device.width}px` }}>
         {view === 'camp' ? <div className="capture-camp-host"><CampSandbox supplyMoment={supplyMoment} key={currentDevice} presentation={content ? 'art' : 'blocks'} initialPreset="growth" initialDevice={currentDevice} foodLayout="separate" foodPresentation="journal" initialEditing={false} onAddFood={openCamera} journalData={day} dailyStages={dailyCampStages(day.meals)} dailyContributions={dailyCampContributions(day.meals)} heroState={heroState} dayPhase={dayPhase} walletControl={walletControl} activity={attention && <CaptureNotice job={attention} now={store.now()} onOpen={openAnalysis} />} /></div> : <div className={`capture-phone capture-flow capture-stage-${view} capture-theme-${theme}${still ? ' capture-draft-still' : nextFrame ? ' capture-next-frame' : ''}${view === 'camera' && cameraDenied ? ' capture-camera-denied' : ''}${content ? ' capture-camp-style' : ''}${content && ['camera','review'].includes(view) ? ' capture-instrument' : ''}${currentDevice === 'compact' ? ' capture-small' : ''}`} style={{ aspectRatio: `${device.width} / ${device.height}`, '--capture-safe-top': `${device.safeTop / device.width * 100}cqw`, '--capture-safe-bottom': `${device.safeBottom / device.width * 100}cqw` }} aria-label={view === 'camera' ? 'Экран камеры' : view === 'review' ? 'Просмотр снимков' : view === 'gallery' ? 'Галерея' : 'Обработка и результат'}>
-          <div className="capture-camera-world" aria-hidden="true">{view === 'camera' && (cameraDenied || cameraNeedsPermission) && !still ? null : content ? <img className="capture-live-photo" src={heldShot?.src ?? (view === 'review' || draftStill ? samplePhoto(shownDraftPhoto?.imageKey).src : liveSample.src)} alt="" /> : <div className="capture-dish"><i /><i /><i /></div>}</div>
+          {!record && <div className="capture-camera-world" aria-hidden="true">{view === 'camera' && (cameraDenied || cameraNeedsPermission) && !still ? null : content ? <img className="capture-live-photo" src={heldShot?.src ?? (view === 'review' || draftStill ? samplePhoto(shownDraftPhoto?.imageKey).src : liveSample.src)} alt="" /> : <div className="capture-dish"><i /><i /><i /></div>}</div>}
           <div className="capture-home-indicator" aria-hidden="true" />
           {view === 'camera' && (appLayout
             ? draftPhotos.length > 0 && !nextFrame && <div className="capture-shot-feedback">{reward && newAward === reward.entryId && <RewardReceipt event={reward} forEntry />}<HeroState state={heroState} compact /></div>
@@ -485,9 +493,16 @@ export function AddFoodCanvas({ compact = false, appLayout = false, firstDayGuid
               <button type="button" className="capture-primary" aria-describedby={saveAlert ? saveErrorId : undefined} onClick={photoRevision ? finishPhotoRevision : capture}>{photoRevision ? 'Готово, к уточнению' : saveLabel}</button>
               {!appLayout && !photoRevision && <p>После сохранения можно убрать телефон</p>}
             </div>
-          </> : view === 'gallery' ? <CaptureGallery appLayout={appLayout} addFailed={showAttachError} photos={draftPhotos} room={room} retakeId={retakeId} backLabel={galleryOnly || (appLayout && galleryFrom.current === 'review') ? galleryBackLabel : undefined} onBack={closeGallery} onAdd={addPhotos} /> : active && <div className={`capture-analysis${showResult ? ' capture-result-screen' : ' capture-processing-screen'}`}>
-            <header className="capture-top"><button type="button" className={diaryBack ? 'capture-diary-back' : undefined} aria-label={editingResult ? active.status === 'notFood' ? "Вернуться к разбору" : "Вернуться к результату" : backToProcessing ? "Вернуться к разбору" : onBackToJournal ? "Вернуться в дневник" : returnLabel === "В лагерь" ? "Вернуться в лагерь" : "Вернуться к дню"} onClick={() => editingResult ? setEditingResult(false) : backToProcessing ? resumeCorrection() : leaveAnalysis(onBackToJournal ?? onCamp)}>{diaryBack ? <><CaptureIcon kind="back" /><span>Сегодня</span></> : '←'}</button><h2>{analysisHeading}</h2></header>
-            {!showResult ? <CaptureProcessing key={`${active.id}-${active.attempt}-${active.status}`} job={active} theme={theme} onOpenPhotos={appLayout ? openSubmittedAlbum : undefined} selectedPhoto={resultPhoto} onSelectPhoto={appLayout ? setResultPhoto : undefined} onCamp={returnToCamp} onRetry={retry} onEdit={editResult} onPrevious={() => setShowPrevious(true)} onCancel={() => askConfirmation('cancel')} exitLabel={returnLabel} appLayout={appLayout} dayLabel={resultDayLabel} /> : <>
+          </> : view === 'gallery' ? <CaptureGallery appLayout={appLayout} addFailed={showAttachError} photos={draftPhotos} room={room} retakeId={retakeId} backLabel={galleryOnly || (appLayout && galleryFrom.current === 'review') ? galleryBackLabel : undefined} onBack={closeGallery} onAdd={addPhotos} /> : record ? <MealRecord
+            key={`${active.id}-${active.attempt}-${active.status}-${viewingPrevious}`} job={active} inventory={session.inventory}
+            landscape={{ step:journeyStep, phase:dayPhase, preview:previewArt, heroState, stages:dailyCampStages(day.meals) }}
+            previous={viewingPrevious} updated={updatedWhileOpen} initialMetric={initialMetric} animate={animateResult}
+            dayLabel={resultDayLabel} selectedPhoto={resultPhoto} onOpen={showResult ? openAlbum : openSubmittedAlbum}
+            backLabel={backLabel} onBack={backFromAnalysis} onLocate={locateInCamp} onEdit={editResult} onConfirm={askConfirmation}
+            onRetry={retry} onPrevious={() => setShowPrevious(true)} onResume={resumeCorrection} exitLabel={returnLabel} onExit={returnToCamp} />
+          : active && <div className={`capture-analysis${showResult ? ' capture-result-screen' : ' capture-processing-screen'}`}>
+            <header className="capture-top"><button type="button" aria-label={backLabel} onClick={backFromAnalysis}>←</button><h2>{analysisHeading}</h2></header>
+            {!showResult ? <CaptureProcessing key={`${active.id}-${active.attempt}-${active.status}`} job={active} theme={theme} onCamp={returnToCamp} onRetry={retry} onEdit={editResult} onPrevious={() => setShowPrevious(true)} onCancel={() => askConfirmation('cancel')} exitLabel={returnLabel} /> : <>
               <div key={editingResult ? "editing" : "summary"} className={`capture-result-content${editingResult ? appLayout ? ' capture-result-editor' : '' : ' capture-result-journal'}`}>
                 {editingResult ? <>
                   {!appLayout && <div className="capture-edit-heading"><h3>Уточним запись</h3><p>Добавь то, чего не видно на фото, или поправь ответ.</p></div>}
@@ -513,17 +528,14 @@ export function AddFoodCanvas({ compact = false, appLayout = false, firstDayGuid
                   <Portions value={correction.portion} onChange={value => setCorrection({ ...correction, portion:value })} />
                   <p className="capture-edit-explanation">{appLayout ? active.result ? 'Пока идёт уточнение, в дневнике виден прежний разбор.' : 'Уточнение сохранится в этой записи.' : active.result ? "Обновим эту запись. Пока готовится уточнение, в дневнике останется прежний результат." : "Уточним эти же снимки. Новая запись и повторная награда не появятся."}</p>
                 </> : <>
-                  {viewingPrevious && (appLayout
-                    ? <p className="capture-revision-status" role="status">{active.status === 'failed' ? 'Правки сохранены и ждут повтора.' : active.status === 'notFood' ? 'Еду по новым снимкам пока не удалось узнать.' : 'Правки ещё на разборе.'} {resultDayLabel ? 'В дневнике за этот день сохранён прежний вклад.' : 'Вклад этого блюда в лагерь пока прежний.'}</p>
-                    : <p className="capture-edit-explanation">Это прежний результат. {active.status === 'notFood' ? 'Новые снимки не удалось распознать. Прежний вклад сохранён.' : active.status === 'failed' ? 'Правки сохранены и ждут повтора.' : 'Уточнение ещё разбирается.'}</p>)}
-                  {appLayout && updatedWhileOpen && <p className="capture-revision-status capture-revision-ready" role="status">Уточнение готово. Здесь обновлённый разбор.</p>}
-                  <MealFoodAssessment meal={{ ...active.result, id:active.id, imageKey:resultPhotos[0]?.imageKey, recordedAt:active.createdAt }} campEffect={fixture && previewDishName ? undefined : active.campEffect} dayLabel={resultDayLabel} illustrated={appLayout} previous={appLayout && viewingPrevious} onLocate={locateInCamp} firstDayGuide={firstDayGuide}
-                    photo={appLayout ? <button type="button" className="capture-result-photo capture-open-photo" aria-label="Открыть снимок блюда" aria-haspopup="dialog" onClick={openAlbum}><img src={activePhoto.src} alt="" /></button> : <div className="capture-result-photo" role="img" aria-label="Сохранённый снимок блюда">{content ? <img src={activePhoto.src} alt="" /> : <span />}</div>}
-                    photoPicker={resultPhotos.length > 1 && (appLayout ? <button type="button" className="capture-open-album" aria-label={`Снимки · ${resultPhotos.length}`} aria-haspopup="dialog" onClick={openAlbum}>Снимки · {resultPhotos.length}</button> : <details className="capture-result-photos"><summary>Снимки · {resultPhotos.length}</summary><CapturePhotoStrip photos={resultPhotos} selected={shownResultPhoto?.id} onSelect={setResultPhoto} /></details>)} />
+                  {viewingPrevious && <p className="capture-edit-explanation">Это прежний результат. {active.status === 'notFood' ? 'Новые снимки не удалось распознать. Прежний вклад сохранён.' : active.status === 'failed' ? 'Правки сохранены и ждут повтора.' : 'Уточнение ещё разбирается.'}</p>}
+                  <MealFoodAssessment meal={{ ...active.result, id:active.id, imageKey:resultPhotos[0]?.imageKey }} campEffect={fixture && previewDishName ? undefined : active.campEffect} dayLabel={resultDayLabel}
+                    photo={<div className="capture-result-photo" role="img" aria-label="Сохранённый снимок блюда">{content ? <img src={activePhoto.src} alt="" /> : <span />}</div>}
+                    photoPicker={resultPhotos.length > 1 && <details className="capture-result-photos"><summary>Снимки · {resultPhotos.length}</summary><CapturePhotoStrip photos={resultPhotos} selected={shownResultPhoto?.id} onSelect={setResultPhoto} /></details>} />
                   <button type="button" className="capture-record-action" onClick={() => askConfirmation('delete')}>Удалить запись</button>
                 </>}
               </div>
-              <footer className={`capture-result-actions${editingResult ? '' : ' capture-result-journal-actions'}`}>{editingResult ? <><button type="button" className="capture-primary" disabled={missingName || !draftPhotos.length} onClick={revise}>{dirty ? appLayout ? 'Отправить уточнение' : 'Повторить анализ' : 'Разобрать ещё раз'}</button><button type="button" onClick={() => setEditingResult(false)}>{appLayout ? 'Отмена' : 'Отменить правки'}</button></> : <>{active.status === 'ready' ? <button type="button" className="capture-result-edit" aria-label={uncertainResult ? "Уточнить состав" : "Уточнить результат"} onClick={() => editResult(uncertainResult ? "ingredients" : undefined)}><CaptureIcon kind="notes" /><span>{uncertainResult ? "Уточнить состав" : "Уточнить"}</span></button> : <button type="button" className="capture-result-edit" onClick={resumeCorrection}>{appLayout ? 'К уточнению' : 'К разбору'}</button>}<button type="button" className="capture-primary" onClick={returnToCamp}>{returnLabel}</button></>}</footer>
+              <footer className={`capture-result-actions${editingResult ? '' : ' capture-result-journal-actions'}`}>{editingResult ? <><button type="button" className="capture-primary" disabled={missingName || !draftPhotos.length} onClick={revise}>{dirty ? appLayout ? 'Отправить уточнение' : 'Повторить анализ' : 'Разобрать ещё раз'}</button><button type="button" onClick={() => setEditingResult(false)}>{appLayout ? 'Отмена' : 'Отменить правки'}</button></> : <>{active.status === 'ready' ? <button type="button" className="capture-result-edit" aria-label="Уточнить результат" onClick={() => editResult()}><CaptureIcon kind="notes" /><span>Уточнить</span></button> : <button type="button" className="capture-result-edit" onClick={resumeCorrection}>К разбору</button>}<button type="button" className="capture-primary" onClick={returnToCamp}>{returnLabel}</button></>}</footer>
             </>}
           </div>}
           {appLayout && photoAlbum && <SavedMealAlbum returnFocus={albumTrigger.current} dish={photoAlbum.dish} photos={photoAlbum.photos} contextLabel={photoAlbum.contextLabel} selected={resultPhoto} onSelect={setResultPhoto} onClose={() => setPhotoAlbum(null)}

@@ -8,7 +8,6 @@ import { CampStageDrawing } from './CampStageDrawing.jsx';
 import { dailyCampStages } from './camp-daily-states.js';
 import {useCampIllustrations} from './useCampIllustrations';
 import { samplePhoto } from './study-content.js';
-import { formatCaptureTime } from './capture-session.js';
 
 const supplyLevel = (fill, binary = false) => binary ? fill > 0 ? 'есть подтверждённый вклад' : 'пока нет подтверждённого вклада' : fill >= 100 ? 'запас наполнен' : fill >= 60 ? 'запас растёт' : fill > 0 ? 'есть вклад' : 'пока нет подтверждённого вклада';
 
@@ -108,47 +107,18 @@ export function DayFoodAssessment({ meals, binaryContributions = false, historic
   </section>;
 }
 
-function StageComparison({ component, before, after }) {
-  const { board, poses, states } = component;
-  return <div className="meal-stage-comparison" role="group" aria-label="Изменение в лагере">
-    <figure><CampStageDrawing board={board} pose={poses[before]} /><figcaption><small>Было</small>{states[before]}</figcaption></figure>
-    <span aria-hidden="true">→</span>
-    <figure><CampStageDrawing board={board} pose={poses[after]} /><figcaption><small>Стало</small>{states[after]}</figcaption></figure>
-  </div>;
-}
-
-function MealContributions({ meal, effect, illustrated, previous, dayLabel, onLocate, firstDayGuide }) {
+// The layout workbench retains its text-only summary. The app uses MealRecord.
+function MealContributions({ meal, effect }) {
   const { values } = nutritionSupplies([meal]);
-  const rows = [], recalculated = [];
-  const {objects,metaphors}=useCampIllustrations();
+  const rows = [];
+  const { objects } = useCampIllustrations();
   for (const component of objects) {
-    const { metric, states, board, poses } = component;
-    const mapping = firstDayGuide ? NUTRITION_METRICS.find(item => item.key === metric).label : component.mapping;
-    const name = firstDayGuide && metric === 'fats' ? metaphors.fats.label : component.name;
+    const { metric, states, board, poses, mapping, name } = component;
     const { fill, sources } = values[metric];
     const before = states[effect?.before?.[metric]];
     const after = states[effect?.after?.[metric]];
     const changed = before && after && before !== after;
     if (!fill && !changed) continue;
-    if (illustrated) {
-      const ingredients = fill ? sources.filter(Boolean).join(', ') : '';
-      const destination = <><small>В лагере</small><b>{name}{onLocate && <i aria-hidden="true"> ›</i>}</b></>;
-      const list = fill ? rows : recalculated;
-      const stageStyle = changed ? (effect.after[metric] < effect.before[metric] ? ' meal-stage-recalculated' : ' meal-object-transition') : '';
-      list.push(<li key={metric} data-meal-contribution={fill ? metric : undefined} data-camp-recalculation={fill ? undefined : metric} className={`meal-contribution-card${stageStyle}`}>
-        <div className="meal-ingredient"><strong>{ingredients || mapping}</strong>
-          {ingredients ? <span>{mapping}</span> : !fill && <span>Прежний вклад снят</span>}
-        </div>
-        {onLocate ? <button type="button" className="meal-destination meal-locate" data-locate-metric={metric} aria-label={`Показать в лагере · ${name}`} onClick={() => onLocate(metric)}>{destination}</button>
-          : <span className="meal-destination">{destination}</span>}
-        {changed ? <StageComparison component={component} before={effect.before[metric]} after={effect.after[metric]} />
-          : fill > 0 && <div className="meal-steady-state">
-            {before && after && <CampStageDrawing board={board} pose={poses[effect.after[metric]]} />}
-            <div><strong>Вклад учтён</strong>{before && after && <p className="meal-stage-steady">Та же стадия · {after.toLocaleLowerCase('ru')}</p>}</div>
-          </div>}
-      </li>);
-      continue;
-    }
     const source = [mapping, sources.join(', ')].filter(Boolean).join(' · ');
     rows.push(<li key={metric} data-meal-contribution={metric}>
       <span className="meal-object-icon">{after
@@ -159,23 +129,12 @@ function MealContributions({ meal, effect, illustrated, previous, dayLabel, onLo
         {changed ? <p className="meal-stage-change"><span>{before}</span> → {after.toLocaleLowerCase('ru')}</p>
           : after && <p className="meal-stage-steady">Та же стадия · {after.toLocaleLowerCase('ru')}</p>}
       </div>
-      {onLocate && <button type="button" className="meal-locate" aria-label={`Показать в лагере · ${name}`} onClick={() => onLocate(metric)}>В лагере ›</button>}
     </li>);
   }
-  const title = previous ? 'Вклад до уточнения' : 'Вклад этого блюда';
-  const recalculationTitle = previous ? 'Пересчёт прежнего разбора' : 'Изменения после уточнения';
-  const showContributions = rows.length > 0 || !recalculated.length;
-  const effectDate = illustrated && dayLabel && <p className="meal-effect-day">В лагере за {dayLabel}</p>;
-  return <>
-    {showContributions && <section className="nutrition-meal-stores" aria-label={title}>
-      <h3>{title}</h3>{effectDate}
-      {rows.length ? <ul className="meal-contributions">{rows}</ul> : <p>{illustrated ? 'Пока без подтверждённого вклада.' : 'Пока нет подтверждённого вклада. Можно уточнить состав блюда.'}</p>}
-    </section>}
-    {recalculated.length > 0 && <section className="nutrition-meal-stores meal-recalculation" aria-label={recalculationTitle}>
-      <h3>{recalculationTitle}</h3>{!showContributions && effectDate}
-      <ul className="meal-contributions">{recalculated}</ul>
-    </section>}
-  </>;
+  return <section className="nutrition-meal-stores" aria-label="Вклад этого блюда">
+    <h3>Вклад этого блюда</h3>
+    {rows.length ? <ul className="meal-contributions">{rows}</ul> : <p>Пока нет подтверждённого вклада. Можно уточнить состав блюда.</p>}
+  </section>;
 }
 
 // The headline and the products the analysis named. Amounts never appear here.
@@ -188,30 +147,26 @@ function MealSummary({ reading }) {
   </aside>;
 }
 
-export function MealFoodAssessment({ meal, campEffect, dayLabel, photo, photoPicker, illustrated = false, previous = false, onLocate, firstDayGuide = false }) {
+export function MealFoodAssessment({ meal, campEffect, dayLabel, photo, photoPicker }) {
   const reading = mealReading(meal);
   const [expanded, setExpanded] = useState(false);
   const trigger = useRef(null);
   const detailId = useId();
   const verdict = <button type="button" ref={trigger} className="nutrition-meal-verdict" aria-expanded={expanded} aria-controls={detailId} onClick={() => setExpanded(!expanded)}><span>Подробнее о разборе</span><span className="nutrition-disclosure-chevron" aria-hidden="true">⌄</span></button>;
-  const contributions = <MealContributions meal={meal} effect={campEffect} illustrated={illustrated} previous={previous} dayLabel={dayLabel} onLocate={onLocate} firstDayGuide={firstDayGuide} />;
   return <section className={`nutrition-meal nutrition-compact nutrition-tone-${reading.tone}`} aria-label="Оценка блюда">
     <header className="nutrition-meal-opening">{photo}<div>
-      {dayLabel && !illustrated && <small>{dayLabel}</small>}
+      {dayLabel && <small>{dayLabel}</small>}
       <h3 className="nutrition-meal-title">{meal.name}</h3>
-      {illustrated ? <div className="meal-entry-meta">
-        {meal.recordedAt != null && <time dateTime={new Date(meal.recordedAt).toISOString()}>{dayLabel ? `${dayLabel} · ` : 'Запись в '}{formatCaptureTime(meal.recordedAt)}</time>}
-        {photoPicker && <>{meal.recordedAt != null && <span aria-hidden="true">·</span>}{photoPicker}</>}
-      </div> : verdict}
+      {verdict}
     </div></header>
     <MealSummary reading={reading} />
-    {illustrated ? <>{contributions}{verdict}</> : photoPicker}
+    {photoPicker}
     <section id={detailId} className="nutrition-detail" hidden={!expanded} aria-label="Об оценке блюда">
       {expanded && <><header><h4>Об этой еде</h4><button type="button" aria-label="Свернуть пояснение" onClick={() => { trigger.current?.focus({ preventScroll:true }); setExpanded(false); }}>×</button></header>
         <p>Порция: {['небольшая','обычная','большая'][meal.portion] ?? 'обычная'}.</p>{meal.notes && <p>Твои детали: {meal.notes}</p>}<p>Количество соли и свободных сахаров по снимку не установлено.</p>
         <AssessmentMethod mealView />
       </>}
     </section>
-    {!illustrated && contributions}
+    <MealContributions meal={meal} effect={campEffect} />
   </section>;
 }

@@ -1,0 +1,167 @@
+/* One scrollable sheet, with navigation and actions always on the ground outside it. */
+.capture-phone .meal-record {
+  --rim: #68482d;
+  --paper: #f3eedc;
+  --dock: #fff3d6;
+  --ink: #253e32;
+  --sage: #dce5c8;
+  --gap: 18px;
+  display: flex;
+  flex-direction: column;
+  --outside: 15px;
+  padding: max(calc(var(--capture-safe-top) + 6px), env(safe-area-inset-top)) 12px
+    max(22px, var(--capture-safe-bottom), env(safe-area-inset-bottom));
+  background: #667655;
+  isolation: isolate;
+  color: #362e22;
+  font: 600 15px/1.35 ui-rounded, 'Avenir Next', system-ui, sans-serif;
+}
+.record-landscape, .meal-record::after {
+  position: absolute; inset: 0; pointer-events: none; z-index: -3; overflow: hidden;
+}
+.meal-record::after { content: ''; z-index: -1; background: rgb(24 20 14 / 35%); }
+.record-landscape .camp-backdrop { height: 100%; }
+.record-landscape [data-scene-object] {
+  position: absolute; left: var(--x); bottom: calc(100% - var(--ground)); width: var(--size);
+  aspect-ratio: var(--shape); translate: -50% 0; pointer-events: none;
+}
+.meal-record :is(h2,h3,p) { margin: 0; overflow-wrap: anywhere; }
+.meal-record :is(h2,h3) { font: 800 20px/1.17 ui-rounded, 'Avenir Next', system-ui, sans-serif; letter-spacing: -.025em; }
+.meal-record h2 { font-size: clamp(20px, 6cqw, 25px); }
+.meal-record .record-mark { display: block; width: 25px; height: 25px; flex: none; object-fit: contain; }
+.meal-record button { background: transparent; border: 0; padding: 0; min-height: 44px; min-width: 44px; }
+.record-tools { margin-bottom: var(--outside); display: flex; flex: none; gap: 9px; }
+.record-tools > :first-child { margin-right: auto; }
+.meal-record .record-paper, .meal-record button.record-button {
+  border: 1.5px solid var(--rim); box-shadow: 0 3px 0 var(--rim); background: var(--paper); border-radius: 24px;
+}
+.meal-record button.record-button {
+  display: flex; gap: 7px; align-items: center; justify-content: center; padding: 7px 10px;
+  background: var(--dock); border-radius: 16px; color: var(--ink);
+  font-size: 15px; line-height: 1.18; font-weight: 600; text-align: center; text-wrap: balance;
+}
+.meal-record button.record-button:active { transform: translateY(2px); box-shadow: 0 1px var(--rim); }
+.meal-record button.record-chip { width: 44px; height: 44px; border-radius: 50%; padding: 0; }
+.record-page {
+  display: flex; flex-direction: column; gap: var(--gap); min-height: 0; overflow-y: auto;
+  overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #ad936c80 transparent;
+  padding: 20px 15px; scroll-padding-block: 14px;
+}
+.record-page > * { flex: none; }
+.record-clearing { flex: 1 0 0; position: relative; z-index: -2; container: clearing / size; }
+@container clearing (height < 190px) {
+  .meal-record .record-clearing > * { display: none; }
+}
+@container clearing (min-height: 190px) {
+  .record-clearing > .hero-appearance.study-media {
+    display: block; position: absolute; left: 19%; top: 51%; translate: -50% -50%;
+    width: min(27cqw, 38cqh); height: auto; aspect-ratio: 112/243;
+  }
+  .record-clearing > img { display: block; position: absolute; right: 8%; top: 57%; width: 17%; transform: scaleX(-1); }
+  .record-clearing > .hero-appearance::before {
+    content: ''; position: absolute; inset: auto 4% 0; height: 7%; z-index: -1;
+    background: radial-gradient(ellipse, #34271066, transparent 70%);
+  }
+}
+.record-actions { display: flex; margin-top: var(--outside); gap: 10px; flex: none; }
+.record-actions .record-button { flex: 1; min-height: 48px; }
+.record-actions img { width: 27px; height: 25px; flex: none; object-fit: contain; }
+.meal-record button[data-primary=true] { background: #ffbb58; }
+.record-heading { display: flex; gap: 19px; align-items: center; padding-inline: 5px; }
+.record-heading > div { min-width: 0; }
+.meal-record .record-print {
+  position: relative; width: 25cqw; max-width: 106px; aspect-ratio: 1; flex: none;
+}
+.record-print > img {
+  display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  border: 4px solid #fff9e9; border-bottom-width: 7px; outline: 1px solid #cbb793;
+  box-shadow: 1px 3px 3px #66412025; transform: rotate(-3deg);
+}
+.record-print > .record-back-print { transform: translate(4%, -2%) rotate(6deg); }
+.record-print::after {
+  content: ''; position: absolute; top: -9%; left: 31%; width: 39%; height: 16%;
+  background: #ffbf59aa; transform: rotate(6deg);
+  clip-path: polygon(0 4%, 100% 0, 97% 22%, 100% 44%, 97% 79%, 99% 97%, 1% 100%, 3% 75%, 0 54%, 3% 28%);
+}
+.record-saved {
+  position: absolute; right: -7px; bottom: -5px; border-radius: 50%; border: 1.5px solid var(--rim);
+  background: var(--dock); display: grid; place-items: center; width: 29px; height: 29px;
+}
+.record-saved .record-mark { width: 19px; height: 19px; }
+.record-meta, .record-meta button { display: flex; align-items: center; gap: 12px; }
+.record-meta { flex-wrap: wrap; row-gap: 0; margin-top: 6px; font-variant-numeric: tabular-nums; color: #4e6252; }
+.record-meta button { gap: 4px; font-weight: 750; }
+.record-meta .record-mark { width: 22px; height: 22px; }
+.record-pieces { display: flex; flex-wrap: wrap; justify-content: center; gap: 13px 8px; }
+.meal-record .record-piece {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  width: calc(50% - 4px); padding: 6px 1px; border-radius: 16px;
+}
+.record-piece:last-child:nth-child(odd) { width: 100%; }
+.record-piece[aria-expanded=true], .record-link { background: var(--sage); }
+.record-drawings {
+  display: flex; align-items: flex-end; justify-content: center; gap: 2%;
+  width: 100%; max-width: 166px; height: 84px;
+}
+.record-drawings img { min-width: 0; object-fit: contain; object-position: bottom; }
+.record-drawings .record-before { width: 32%; height: 64%; opacity: .69; filter: saturate(.72); }
+.record-drawings .record-mark { width: 11%; height: 18px; margin-bottom: 11px; opacity: .85; }
+.record-drawings img:last-child { width: 53%; height: 100%; }
+.record-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; max-width: 100%; }
+.record-piece .record-tags { justify-content: center; }
+.record-tag {
+  display: inline-flex; align-items: center; gap: 4px; max-width: 100%; overflow-wrap: anywhere;
+  background: #fff7df; border: 1px solid #a5835e; border-radius: 16px; padding: 4px 9px;
+  color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.2;
+}
+.record-tag .record-mark { width: 15px; height: 15px; }
+.record-tag[data-products=unclear] { border-style: dashed; background: transparent; }
+.record-question, .record-link:not([hidden]), .record-status { display: flex; gap: 9px; align-items: center; }
+.record-question { align-items: flex-start; }
+.record-question .record-mark { width: 29px; height: 29px; }
+.record-question p, .record-status p { margin-top: 6px; font-size: 14px; }
+.record-link { border-radius: 16px; padding: 9px 11px; line-height: 1.3; color: var(--ink); }
+.record-link span { display: block; margin-top: 2px; font-size: 13px; }
+.record-link button.record-button { flex: none; margin-left: auto; font-size: 13px; }
+.record-status { padding: 10px 3px 3px; gap: 14px; }
+.record-status .record-mark { width: 40px; height: 40px; }
+.record-status[data-pending=false] { align-items: flex-start; }
+@media (prefers-reduced-motion: no-preference) {
+  .record-status[data-pending=true] img { animation: record-search 3.8s ease-in-out infinite; }
+}
+@keyframes record-search {
+  0%,100% { transform: translate(-3px, 1px) rotate(-6deg); }
+  40% { transform: translate(5px, -5px) rotate(6deg); }
+  75% { transform: translate(2px, 3px) rotate(-2deg); }
+}
+.meal-record .record-details {
+  position: fixed; inset: auto; margin: 0; max-width: none; max-height: none; border: 0;
+  padding: 8px 8px 12px; color: inherit; background: #201a112f; font: inherit;
+}
+.record-details::backdrop { background: transparent; }
+.record-details[open] { display: flex; align-items: flex-end; }
+.record-details .record-paper {
+  display: grid; gap: 15px; align-content: start; width: 100%; padding: 18px; min-height: 39%;
+  max-height: 92%; overflow: auto; overscroll-behavior: contain;
+}
+.record-details header, .record-portion { display: flex; align-items: center; gap: 9px; }
+.record-details header { justify-content: space-between; }
+.record-details header button { flex: none; }
+.record-portion .record-mark { width: 31px; height: 31px; }
+@container (max-width: 359px) {
+  .capture-phone .meal-record { --gap: 11px; --outside: 12px; padding-inline: 9px; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  .record-page { padding: 16px 10px; }
+  .record-heading { gap: 15px; }
+  .record-drawings { height: 63px; max-width: 141px; }
+  .record-pieces { gap: 7px 8px; }
+  .meal-record .record-piece { padding-block: 4px; gap: 6px; }
+  .record-tag { padding: 3px 6px; font-size: 12px; }
+  .record-question p { font-size: 13px; margin-top: 3px; }
+  .record-actions { gap: 7px; }
+  .record-tags { gap: 4px; }
+  .record-page:has(.record-piece:nth-child(4), .record-question p) { --gap: 8px; padding-block: 14px 11px; }
+  .record-page:has(.record-piece:nth-child(4), .record-question p) .record-drawings { height: 56px; }
+  .record-actions button.record-button { font-size: 14px; padding-inline: 6px; gap: 4px; }
+  .record-actions .record-mark { width: 21px; height: 21px; }
+  .record-details .record-paper { padding: 15px; gap: 12px; }
+}

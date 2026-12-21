@@ -293,15 +293,3 @@ struct PhotoStack: View {
         }.padding(2)
     }
 }
-
-/// Analysis state of a meal: ready and new, ready and seen, or still in progress.
-struct RecordStatus: View {
-    let meal: Meal
-    var body: some View {
-        Label(
-            meal.status,
-            systemImage: meal.issue != nil
-                ? "exclamationmark.circle" : meal.isReady ? (meal.isNew ? "circle.fill" : "checkmark") : "clock"
-        ).font(.caption).labelStyle(.titleAndIcon)
-    }
-}

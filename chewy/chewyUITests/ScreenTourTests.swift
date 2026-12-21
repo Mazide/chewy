@@ -11,6 +11,8 @@ final class ScreenTourTests: XCTestCase {
         var number = 0
         func capture(_ name: String) {
             number += 1
+            // A page takes a moment to arrive: the picture is of where it stops.
+            Thread.sleep(forTimeInterval: 0.8)
             let attachment = XCTAttachment(screenshot: app.screenshot())
             attachment.name = String(format: "%02d %@", number, name)
             attachment.lifetime = .keepAlways
@@ -35,9 +37,9 @@ final class ScreenTourTests: XCTestCase {
         capture("camera")
         tap("Снять блюдо")
         capture("entry-one-photo")
-        tap("Детали")
-        capture("entry-details")
-        tap("Готово")
+        tap("Порция: большая")
+        capture("entry-portion")
+        tap("Порция: обычная")
         tap("Ещё фото этого блюда")
         capture("camera-next-photo")
         tap("Снять кадр")
@@ -54,11 +56,20 @@ final class ScreenTourTests: XCTestCase {
         tap("Подробнее о разборе")
         capture("result-details")
         if app.buttons["Закрыть"].exists { tap("Закрыть") }
+        tap("Костёр")
+        capture("result-words")
+        tap("Показать в лагере · Костёр")
+        capture("camp-piece")
+        tap("К разбору")
         tap("Открыть снимок блюда")
         capture("album")
         tap("К записи")
         tap("Уточнить")
         capture("correction")
+        let notes = app.textFields["Например, соус с йогуртом"]
+        notes.tap()
+        notes.typeText("с йогуртом")
+        capture("correction-writing")
         tap("К разбору")
         tap("Выйти")
         tap("В лагерь")

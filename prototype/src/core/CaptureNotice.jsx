@@ -71,7 +71,7 @@ export function CaptureNotice({ job, onOpen, now = Date.now(), contextDay, campL
   const open = event => {
     const source = event.currentTarget.querySelector('.capture-notice-cover') ?? event.currentTarget.querySelector('.capture-notice-photo');
     const host = event.currentTarget.closest('.screen-study') ?? event.currentTarget.closest('.capture-workbench');
-    moveCapturePhoto(source, () => onOpen(job), () => host?.querySelector('.capture-result-photo, .processing-photo-image'));
+    moveCapturePhoto(source, () => onOpen(job), () => host?.querySelector('.record-print, .capture-result-photo, .processing-photo-image'));
   };
   const status = failed || notFood ? 'failed' : ready ? 'ready' : 'processing';
   const campAction = ready ? 'Открыть' : failed ? 'К повтору ›' : notFood ? 'Уточнить ›' : 'Статус ›';
