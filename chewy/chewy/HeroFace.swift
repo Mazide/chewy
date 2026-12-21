@@ -79,9 +79,28 @@ struct HeroFeatures: View, Equatable {
         let p = pose
         var eyes = context
         eyes.translateBy(x: p["x"], y: p["y"])
+        // Flatten first, then widen into the curved lid. No overlapping eye layers.
+        let close = min(1, p["lid"] / 0.68)
+        let sweep = max(0, (p["lid"] - 0.32) / 0.68)
+        let radius = p["width"] - 2.75
+        let half = radius + (17 - radius) * sweep
+        let handle = radius + (17.0 / 3 - radius) * sweep
+        let height = (p["height"] - 2.75) * (1 - close)
+        let bend = p["bend"] * sweep
+        let top = -4 * (bend + height) / 3, bottom = 4 * (height - bend) / 3
+        let y = 218 + p["lid"]
         for x in [196.0, 310.0] {
-            let eye = CGRect(x: x - p["width"], y: 218 - p["height"], width: 2 * p["width"], height: 2 * p["height"])
-            eyes.fill(Path(ellipseIn: eye), with: .color(ink.opacity(1 - p["lid"])))
+            var eye = Path()
+            eye.move(to: CGPoint(x: x - half, y: y))
+            eye.addCurve(to: CGPoint(x: x + half, y: y),
+                         control1: CGPoint(x: x - handle, y: y + top),
+                         control2: CGPoint(x: x + handle, y: y + top))
+            eye.addCurve(to: CGPoint(x: x - half, y: y),
+                         control1: CGPoint(x: x + handle, y: y + bottom),
+                         control2: CGPoint(x: x - handle, y: y + bottom))
+            eye.closeSubpath()
+            eyes.fill(eye, with: .color(ink))
+            eyes.stroke(eye, with: .color(ink), style: Self.line(5.5))
         }
     }
 
@@ -94,15 +113,15 @@ struct HeroFeatures: View, Equatable {
         var eyes = context
         eyes.translateBy(x: p["x"], y: p["y"])
         for x in [196.0, 310.0] {
-            var lid = Path()
-            lid.move(to: CGPoint(x: x - 17, y: 219))
-            lid.addQuadCurve(to: CGPoint(x: x + 17, y: 219), control: CGPoint(x: x, y: 219 - 2 * p["bend"]))
-            eyes.stroke(lid, with: .color(ink.opacity(p["lid"])), style: Self.line(5.5))
             let brow = 192 - p["raise"] * (x > 200 ? 1 : 0.6)
+            var arch = eyes
+            arch.translateBy(x: x, y: brow)
+            guard p["brow"] > 0 else { continue }
+            arch.scaleBy(x: p["brow"], y: 1)
             var line = Path()
-            line.move(to: CGPoint(x: x - 14, y: brow))
-            line.addQuadCurve(to: CGPoint(x: x + 13, y: brow - 1), control: CGPoint(x: x - 1, y: brow - 8))
-            eyes.stroke(line, with: .color(ink.opacity(p["brow"])), style: Self.line(4))
+            line.move(to: CGPoint(x: -14, y: 0))
+            line.addQuadCurve(to: CGPoint(x: 13, y: -1), control: CGPoint(x: -1, y: -8))
+            arch.stroke(line, with: .color(ink), style: Self.line(4 * p["brow"]))
         }
         let cx = 253 + p["x"] * 0.32
         let cy = p["mouthY"] + p["y"] * 0.36 + (moustache ? 10 : 0)
@@ -119,7 +138,10 @@ struct HeroFeatures: View, Equatable {
         lips.closeSubpath()
         if open > 0.1 { mouth.fill(lips, with: .color(Color(css: "#743e31"))) }
         mouth.stroke(lips, with: .color(ink), style: Self.line(3.6))
-        if open > 4, smile > 0 {
+        let reveal = min(1, max(0, (open - 4) / 10), max(0, smile / 5))
+        if reveal > 0 {
+            mouth.translateBy(x: 0, y: (1 - reveal) * (smile + open - 2))
+            mouth.scaleBy(x: reveal, y: reveal)
             let side = span * 0.54, edge = 0.71 * (smile + open)
             var tongue = Path()
             tongue.move(to: CGPoint(x: -side, y: edge))
@@ -264,8 +286,8 @@ struct HeroHead: View {
         // The fringe sways whenever Chewy stands still and the head lives, even asleep.
         let tuft = action == nil ? 0 : time.flatMap { HeroLoop.value(of: life.tuft, at: $0).first } ?? 0
         let blink = asleep || action == nil ? 1 : time.map(HeroLoop.blink) ?? 1
-        // A sleeping face squeezes the eyes to a line round their centre: `journey-asleep`.
-        let eyes = asleep ? design.actions.eyes : [1, blink]
+        // Only fully open eyes can blink. A closed lid already has its final shape.
+        let eyes = pose["lid"] > 0 ? [1, 1] : (asleep ? design.actions.eyes : [1, blink])
         return GeometryReader { geometry in
             let scale = geometry.size.width / 506
             ZStack {

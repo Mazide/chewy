@@ -1,3 +1,4 @@
+import {shelterRoutineType} from './shelter-cycle';
 import {useCallback,useEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {nextActivity} from './camp-routine';
 
@@ -46,7 +47,7 @@ export function useCampRoutine({manual,auto,enabled,scene,phase,stage,shelter,on
     const wait=active?(active==='sleep'?15000:active==='rest'?10500:6200):last.current?14000:8500;
     const id=setTimeout(()=>{
       if(active){setActivity(null);return;}
-      last.current=nextActivity(time,stage,shelter,last.current);
+      last.current=nextActivity(time,stage,shelterRoutineType(shelter),last.current);
       setActivity({name:last.current,key});
     },wait);
     return ()=>clearTimeout(id);

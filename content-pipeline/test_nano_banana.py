@@ -68,7 +68,7 @@ class NanoBananaTests(unittest.TestCase):
         return code, output.getvalue(), errors.getvalue()
 
     def test_keyposes_one_call_per_sheet(self):
-        for count, ratio in [(4, "1:1"), (8, "2:1")]:
+        for count, ratio in [(4, "1:1"), (8, "4:3")]:
             brief = "\n".join(f"Pose {i}" for i in range(count))
             code, _, _ = self.cli("keyposes", "--master", self.dir / "master.png",
                                   "--brief", brief, "--out", self.dir / f"poses-{count}")

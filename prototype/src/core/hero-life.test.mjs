@@ -51,11 +51,13 @@ test('the app draws the features of the story', () => {
     ['const handle=span*(.33+p.round*.94)', 'let handle = span * (0.33 + p["round"] * 0.94)'],
     ['const top=4*smile/3, bottom=4*(smile+open)/3', 'let top = 4 * smile / 3'],
     ['[171,334].map(x=><ellipse key={x} cx={x} cy="246" rx="18" ry="8" fill="#dd785a"', 'for x in [171.0, 334.0]'],
-    ['[196,310].map(x=><ellipse key={x} cx={x} cy="218" rx={p.width} ry={p.height}/>)', 'for x in [196.0, 310.0]'],
-    ['d={`M${x-17} 219q17 ${-2*p.bend} 34 0`}', 'lid.addQuadCurve(to: CGPoint(x: x + 17, y: 219), control: CGPoint(x: x, y: 219 - 2 * p["bend"]))'],
-    ['d={`M${x-14} ${192-p.raise*(i?1:.6)}q13 -8 27 -1`}', 'let brow = 192 - p["raise"] * (x > 200 ? 1 : 0.6)'],
+    ['const close=Math.min(1,p.lid/.68)', 'let close = min(1, p["lid"] / 0.68)'],
+    ['const sweep=Math.max(0,(p.lid-.32)/.68)', 'let sweep = max(0, (p["lid"] - 0.32) / 0.68)'],
+    ['const half=radius+(17-radius)*sweep', 'let half = radius + (17 - radius) * sweep'],
+    ['const bend=p.bend*sweep', 'let bend = p["bend"] * sweep'],
+    ['strokeWidth={4*p.brow}', 'style: Self.line(4 * p["brow"])'],
     ['fill={open>.1?\'#743e31\':\'none\'}', 'open > 0.1'],
-    ['{open>4&&smile>0&&<path stroke="none" fill="#f39b7b"', 'if open > 4, smile > 0'],
+    ['Math.min(1,Math.max(0,(open-4)/10),Math.max(0,smile/5))', 'min(1, max(0, (open - 4) / 10), max(0, smile / 5))'],
   ];
   for (const [story, app] of pairs) {
     assert.ok(face.includes(story), 'story: ' + story);

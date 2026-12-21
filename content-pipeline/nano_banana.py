@@ -120,7 +120,7 @@ def keyposes_request(master: Path, brief: str) -> tuple[dict, list[Path], str]:
         "Draw these key poses in reading order, left to right, top to bottom.\n"
     )
     text = instructions + "\n".join(f"{i}. {pose}" for i, pose in enumerate(poses, 1))
-    config = {"aspectRatio": "2:1" if columns == 4 else "1:1"}
+    config = {"aspectRatio": "4:3" if columns == 4 else "1:1"}
     body = request_body([image_part(images[0]), {"text": text}], image_config=config)
     return body, images, text
 

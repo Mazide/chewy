@@ -1,3 +1,5 @@
+import {OccupiedShelter} from './ShelterCycle';
+import {doors} from './shelter-cycle';
 import {useArgs} from '@storybook/preview-api';
 import {useCampRoutine} from './useCampRoutine';
 import {inShelter,useCampTravel,useMotionEnabled} from './useCampTravel';
@@ -78,7 +80,9 @@ function StyleCamp({ stage, motion, pet, scene, phase, action:manual='idle', aut
   const inside=inShelter(action);
   const hit=key=>onAction&&<button type="button" className="journey-hit" aria-label={actions[key]}
     aria-pressed={target===key} onClick={()=>choose(key)}/>;
-  if(inside) picked.shelter=action==='rest'?'hammock':'tent';
+  if(inside && action==='rest') picked.shelter='hammock';
+  else if(inside && !doors[picked.shelter]) picked.shelter='tent';
+  const occupied=inside&&!walking&&doors[picked.shelter];
   const progress={
     protein:inside?2:stage, plants:stage,
     carbs:action==='warm'?Math.max(1,stage):stage,
@@ -104,10 +108,15 @@ function StyleCamp({ stage, motion, pet, scene, phase, action:manual='idle', aut
   for (const [slot, zone] of Object.entries(slots)) {
     const item = collection.find(item => item.id === picked[slot]);
     const [pose,label]=item.stages[levels[slot]];
+    if(slot==='shelter'&&occupied){
+      previewArt[zone]=<><OccupiedShelter key={action} item={item} action={action} motion={enabled}
+        appearance={outfits[outfit][1]} headwearId={hat==='none'?null:hat}/>{hit(events[zone])}</>;
+      continue;
+    }
     previewArt[zone] = <><StyleMotion path={item.id+'/'+pose} label={item.name+' · '+label} enabled={motion} />{hit(events[zone])}</>;
   }
   previewArt.workshop=<>{previewArt.workshop}
-    {inside&&!walking&&<div className="journey-inside">{hero}</div>}
+    {inside&&!walking&&!occupied&&<div className="journey-inside">{hero}</div>}
     <Garland season={season}/>
   </>;
   const stills = Object.fromEntries(collection.map(item=>[item.id,artUrl(item.id+'/'+item.stages[2][0])]));

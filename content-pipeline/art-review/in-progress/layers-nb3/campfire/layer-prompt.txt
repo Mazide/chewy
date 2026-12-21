@@ -1,0 +1,4 @@
+gemini-nano-banana-3
+config: {"imageConfig": {"imageSize": "1K"}, "thinkingConfig": {"thinkingLevel": "HIGH"}}
+images: art-review/camp-png-final/campfire/03-burning.png
+Decompose this sprite into 3 full-canvas registered layers, back to front, preserving canvas alignment. Do not re-center, enlarge or crop any layer. Layer 1: plain white background plate with everything removed. Layer 2: only the logs, on a transparent background at the original position, with parts hidden behind other layers painted in. Layer 3: only the glowing embers and the flames, on a transparent background at the original position, with parts hidden behind other layers painted in.

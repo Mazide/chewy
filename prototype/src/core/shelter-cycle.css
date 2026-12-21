@@ -1,0 +1,31 @@
+.sleep-lab{background:#faf7ed;color:#273d36;min-height:100vh;font:16px system-ui;padding:5vh 4vw;box-sizing:border-box}
+.sleep-lab :is(header,section,footer,nav){display:flex;align-items:center;gap:12px;max-width:1160px;margin:auto;flex-wrap:wrap}
+.sleep-lab h1{margin:0 auto 0 0;font-size:28px;letter-spacing:-1px}
+.sleep-lab :is(button,select){font:inherit;color:inherit;background:white;cursor:pointer;border:1px solid #dedcd2;border-radius:14px;padding:10px 14px}
+.sleep-lab section{padding:3vh 0;background:#faf7ed}
+.sleep-lab article{flex:1;position:relative;overflow:hidden;aspect-ratio:4/5;border-radius:24px}
+.sleep-land,.sleep-shade{position:absolute;inset:0;background-size:100% auto}
+.sleep-shade{background:linear-gradient(#0c1936ed,#192947b8 60%,#111f39b0)}
+.sleep-home{position:absolute;bottom:6%;left:50%;transform:translateX(-50%)}
+.sleep-lab nav{justify-content:center;margin-bottom:2vh;gap:5px}
+.sleep-lab nav button{background:transparent;border:0}
+.sleep-lab footer button:first-child,.sleep-lab button[aria-pressed=true]{background:#295d49;color:white;min-width:83px}
+.sleep-lab input{accent-color:#295d49;flex:1;cursor:pointer}
+.sleep-lab button:hover{box-shadow:inset 0 0 0 2px #295d4977}
+@media(max-width:650px){
+ .sleep-lab{font-size:13px}
+ .sleep-lab section{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory}
+ .sleep-lab article{flex:0 0 88%;scroll-snap-align:center}
+ .sleep-lab h1{width:100%}
+ .sleep-lab footer{justify-content:center}
+ .sleep-lab input{order:-1;flex-basis:100%}
+ .sleep-lab :is(button,select){padding:8px}
+}
+.sleep-lab .sleep-detail article:not(:first-child){display:none}
+.sleep-lab .sleep-detail article{flex:0 0 100%;aspect-ratio:2.2;max-height:59vh}
+.sleep-detail .sleep-land{background-position:center 51%}
+.sleep-detail .sleep-home{transform:translate(-70%,0);width:min(144%,154vh)!important;bottom:-6%}
+@media(max-width:650px){
+ .sleep-lab .sleep-detail article{aspect-ratio:1}
+ .sleep-detail .sleep-home{width:240%!important;bottom:-2%}
+}

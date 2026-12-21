@@ -1,0 +1,22 @@
+.gesture-lab{background:#faf7ed;color:#273d36;min-height:100vh;font:16px system-ui;padding:4vh 4vw;box-sizing:border-box}
+.gesture-lab :is(header,section,footer){display:flex;align-items:center;gap:12px;max-width:1120px;margin:auto;flex-wrap:wrap}
+.gesture-lab h1{margin:0 auto 0 0;font-size:26px;letter-spacing:-1px}
+.gesture-lab :is(button,select){font:inherit;color:inherit;background:white;cursor:pointer;border:1px solid #dedcd2;border-radius:14px;padding:10px 14px}
+.gesture-lab section{padding:4vh 0;background:#faf7ed}
+.gesture-lab section button{flex:1;min-width:0;border:none;padding:2vh 0 3vh;background:#e6eee0;border-radius:26px}
+.gesture-lab section button:nth-child(2){background:#fae6ce}
+.gesture-lab section button:last-child{background:#e0ecee}
+.gesture-lab section svg{height:min(57vh,45vw,550px);margin-bottom:14px;background:radial-gradient(ellipse 21% 1.7% at 50% 97%,#46382124,transparent)}
+.gesture-lab footer button:first-child,.gesture-lab button[aria-pressed=true]{background:#295d49;color:white;min-width:83px}
+.gesture-lab input{accent-color:#295d49;flex:1;cursor:pointer}
+.gesture-lab output{font-variant-numeric:tabular-nums}
+.gesture-lab button:hover{box-shadow:inset 0 0 0 2px #295d4977}
+@media(max-width:650px){
+ .gesture-lab{font-size:13px}
+ .gesture-lab section{display:grid;grid-template-columns:1fr}
+ .gesture-lab section svg{height:51vh}
+ .gesture-lab h1{width:100%}
+ .gesture-lab footer{position:sticky;bottom:0;background:#faf7ed;padding:10px 0;justify-content:center}
+ .gesture-lab input{order:-1;flex-basis:100%}
+ .gesture-lab :is(button,select){padding:9px}
+}

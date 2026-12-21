@@ -68,7 +68,7 @@ function SweaterCollar({ fabric }) {
   </g>;
 }
 
-function Head({ look, skin, fabric, headwearId, expression, animated }) {
+function Head({ look, skin, fabric, headwearId, expression, animated, gesture }) {
   const clipId = useId();
   const clip = headwearId ? `url(#${clipId})` : undefined;
   const drawing=features=><g className="chewy-head">
@@ -94,7 +94,7 @@ function Head({ look, skin, fabric, headwearId, expression, animated }) {
     </g>}
   </g>;
   if(!expression)return drawing(null);
-  return <ExpressiveHead name={expression} animated={animated} ink={look.skin==='deep'?'#16110c':ink}
+  return <ExpressiveHead frame={gesture} name={expression} animated={animated} ink={look.skin==='deep'?'#16110c':ink}
     moustache={look.moustache}>{drawing}</ExpressiveHead>;
 }
 
@@ -291,7 +291,7 @@ export function MirrorItemArt({ field, option, appearance }) {
   }
 }
 
-export function CustomChewy({ stride, happy=false, expression, customArms, appearance, headwearId = null, className = '', animated = false, ...svgProps }) {
+export function CustomChewy({ gesture, stride, happy=false, expression, customArms, appearance, headwearId = null, className = '', animated = false, ...svgProps }) {
   const look = normalizeHeroAppearance(appearance);
   const skin = colorOf('skin', look.skin);
   const fabric = colorOf('shirt', look.shirt);
@@ -315,8 +315,11 @@ export function CustomChewy({ stride, happy=false, expression, customArms, appea
     <g stroke={ink} strokeWidth="3.8" strokeLinecap="round" strokeLinejoin="round">
       {legs}
       <g transform={stride?`translate(${stride.facing*9-1} ${-6.5-stride.rise*stride.turn*12})`:"translate(-1 -6.5)"}><g className="custom-chewy-breath">
-        <g className="chewy-shoulders"><UpperBody look={look} fabric={fabric} skin={skin} customArms={customArms} /></g>
-        <Head look={look} skin={skin} fabric={fabric} headwearId={headwearId} expression={expression??(happy?"happy":undefined)} animated={animated} />
+        <g transform={gesture && `rotate(${gesture.tilt} 258 600)`}>
+        <g className="chewy-shoulders" transform={gesture && `translate(0 600) scale(1 ${1+gesture.lift/210}) translate(0 -600)`}><UpperBody look={look} fabric={fabric} skin={skin} customArms={customArms} /></g>
+        <g transform={gesture && `translate(0 ${-gesture.lift})`}>
+          <Head gesture={gesture} look={look} skin={skin} fabric={fabric} headwearId={headwearId} expression={expression??(happy?"happy":undefined)} animated={animated} />
+        </g></g>
       </g></g>
     </g>
   </svg>;

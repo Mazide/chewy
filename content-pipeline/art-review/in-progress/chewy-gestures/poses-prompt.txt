@@ -1,0 +1,12 @@
+gemini-nano-banana-3
+config: {"imageConfig": {"aspectRatio": "4:3"}}
+images: art-review/in-progress/chewy-gestures/master.png
+Draw a character animation reference sheet with 4 columns and 2 rows. Use the attached character as the sole design reference. Keep the proportions, costume, flat palette, hand-drawn line weight and identity identical across cells. Keep the camera, crop, scale and ground line fixed. Fit the entire subject in each cell. White background, no text, grid lines, decorations, props or frame numbers. Draw these key poses in reading order, left to right, top to bottom.
+1. Neutral key. Full-length front view of this exact lanky blond character, hands resting on hips, quiet smile, boots planted. Keep the loose ivory sleeves, narrow legs and tiny eyes throughout.
+2. Greeting anticipation. Spots a friend, head tilted, eyes bright, one hand just leaving the hip, elbow bending outward.
+3. Greeting peak. Open palm beside the hair on the viewer's right, fingers together with thumb out, warm friendly smile, small lean toward friend, other hand on hip.
+4. Happy after eating, anticipation. Open eyes, small O mouth, shoulders up, fists tucked under the chin in happy expectation, knees slightly bent.
+5. Happy after eating, peak. Straightens with buoyant lifted bent elbows, both fists up beside cheeks, crescent eyes closed, wide joyful smile.
+6. Happy after eating, settle. Hands resting together over tummy, elbows out slightly, rosy cheeks, satisfied closed-eye smile.
+7. Stretch anticipation. Drowsy half-closed eyes, small yawn, elbows out, loosely closed hands at shoulder height, body gently sinks.
+8. Stretch peak. Both arms reaching high in a wide V above the hair, soft fists, torso stretched, slight side bend, chin lifted, eyes closed, feet still firmly planted.

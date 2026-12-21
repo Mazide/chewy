@@ -1,0 +1,16 @@
+OpenAI ImageGen · transparent background
+References: prompts/camp-scene.png, art-review/camp-png-final/lantern/03-bright.png
+
+Draw one Chewy campsite asset. Image 1 is the camp where it will appear. Match the viewing angle, apparent pen weight and amount of detail of the objects beside its intended spot. Image 2 is an approved asset: use it as the guide for contours, color fills and shading.
+
+Use a clean, slightly irregular, bold warm dark outline as heavy as in image 2. Describe volume through overlapping shapes and a few broad, matte color areas. Use an interior line only where it explains a fold, joint or change of plane. Give the feature that identifies this object one clear color accent; keep supporting details quieter. At 80 px wide, the silhouette and the feature that distinguishes this stage should still read against the camp grass.
+
+Keep the asset grounded in the scene’s low three-quarter view. Show the surface that meets the ground at a shallow angle, with the weight resting on visible contact points. Preserve the natural asymmetry of living things and the construction of built objects. Draw movable parts as distinct, simple shapes that can later be rebuilt in SVG and animated in Rive.
+
+Deliver one complete sprite, centered horizontally on a square canvas, with clear margins. Leave the background fully transparent, including gaps between parts. Keep grass, characters, scenery and interface from the scene reference outside the sprite. Include a base only when it belongs to the object.
+
+
+Asset and stage: Full provisions basket for the fats slot, a small portable wicker basket of nuts and oil next to the tent. Draw ONLY this single isolated game sprite.
+Defining detail: A large squat glass cruet of golden yellow olive oil with a cork pokes up on the right, tilting slightly outward. A small simple dark olive leaf on its neck. On the left a handful of three or four bold oversized distinguishable hazelnuts and walnuts piled above the rim. Clear graphic forms, no tiny details. 
+Construction: low and broad honey tan willow basket, slightly tapered flat bottom, thick oval rim and a single curved arch handle BEHIND contents. Indicate weave with only two rows of very broad alternating flat strips, minimal interior lines. Silhouette slightly wider than tall. 
+Variation or edit: Final full stage. Small indie game sprite in the same restrained style as image 2. Flat vector shapes, no textures, no gradients, no glow, no drop shadow, no background, no text, no label. Nothing outside basket.
