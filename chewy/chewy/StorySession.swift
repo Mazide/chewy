@@ -10,7 +10,11 @@ import Observation
     let examples: Bool
     let photos: PhotoStore
     private let store: CampStore
-    private let analyzer: any MealAnalyzer
+    private var analyzer: any MealAnalyzer
+    /// Answers when no server is connected.
+    private let demo: any MealAnalyzer
+    /// The analysis server this session asks. `nil`: the demo answers.
+    private(set) var link: ServerLink?
     private var canWrite = true
     private var syncing = false
     private var visiting = false
@@ -30,11 +34,17 @@ import Observation
     var gladMeal = false
 
     /// - Parameter introduces: a camp nobody has had yet starts with the introduction.
-    init(store: CampStore, analyzer: any MealAnalyzer, examples: Bool = true, introduces: Bool = false) {
+    init(
+        store: CampStore, analyzer: any MealAnalyzer, link: ServerLink? = nil, examples: Bool = true,
+        introduces: Bool = false
+    ) {
         self.store = store
-        self.analyzer = analyzer
+        demo = analyzer
+        self.link = link
         self.examples = examples
-        photos = store.photos
+        let photos = store.photos
+        self.photos = photos
+        self.analyzer = link.map { Self.server($0, photos: photos) } ?? analyzer
         let new = store.isNew
         do { save = try store.load() } catch {
             canWrite = false
@@ -238,6 +248,29 @@ import Observation
         }
     }
 
+    // MARK: Analysis server
+
+    private static func server(_ link: ServerLink, photos: PhotoStore) -> ServerAnalyzer {
+        ServerAnalyzer(base: link.base, file: { photos.file(of: $0) }, token: link.token)
+    }
+
+    /// Asks another analysis from now on; `nil` goes back to the demo. Meals still on their way
+    /// are sent again, because the new analysis has never heard of them.
+    func connect(_ next: ServerLink?) {
+        guard next != link else { return }
+        link = next
+        analyzer = next.map { Self.server($0, photos: photos) } ?? demo
+        let waiting = save.meals.compactMap(\.pending).filter {
+            if case .analyzing = $0.state { true } else { false }
+        }
+        if !waiting.isEmpty { change { camp in waiting.forEach { camp.markUndelivered($0.id) } } }
+    }
+
+    /// Who answers at a link, before the session trusts it with meals.
+    func greet(_ link: ServerLink) async -> ServerAnalyzer.Greeting {
+        await Self.server(link, photos: photos).greet()
+    }
+
     // MARK: Findings
 
     var exploration: CampExploration { save.exploration ?? CampExploration() }
@@ -291,11 +324,15 @@ import Observation
         #endif
     }
 
-    /// A Debug scheme can ask the local analysis server instead of the demo:
-    /// `CHEWY_ANALYSIS_SERVER=http://127.0.0.1:8787`, with `python3 -m server.app` running.
-    private static var server: URL? {
+    /// A Debug build can ask the analysis server from `server/` instead of the demo. A scheme names it
+    /// with `CHEWY_ANALYSIS_SERVER=http://127.0.0.1:8787`; without that, the link kept on this device
+    /// through «Сервер разбора» in the camp is used, so a phone keeps its server when opened from
+    /// the home screen. UI tests always get the demo.
+    private static var serverLink: ServerLink? {
         #if DEBUG
-            return ProcessInfo.processInfo.environment["CHEWY_ANALYSIS_SERVER"].flatMap { URL(string: $0) }
+            let env = ProcessInfo.processInfo.environment
+            if let line = env["CHEWY_ANALYSIS_SERVER"] { return ServerLink(line: line) }
+            return env["CHEWY_TEST_SESSION"] == nil ? ServerLink.kept : nil
         #else
             return nil
         #endif
@@ -319,9 +356,6 @@ import Observation
             }
             analyzer.firstReply = env["CHEWY_STORY_OUTCOME"].flatMap(DemoReply.init) ?? .success
         #endif
-        let photos = store.photos
-        var answers: any MealAnalyzer = analyzer
-        if let server { answers = ServerAnalyzer(base: server, file: { photos.file(of: $0) }) }
         #if DEBUG
             // UI tests with their own session start in the camp, as they did before the introduction existed.
             let introduces = env["CHEWY_TEST_SESSION"] == nil
@@ -329,7 +363,7 @@ import Observation
             let introduces = true
         #endif
         let session = CampSession(
-            store: store, analyzer: answers, examples: usesExamples, introduces: introduces)
+            store: store, analyzer: analyzer, link: serverLink, examples: usesExamples, introduces: introduces)
         #if DEBUG
             // To look at the introduction again: it starts over at this launch, whatever the camp.
             if env["CHEWY_STORY_INTRO"] == "1" { session.restartIntroduction() }

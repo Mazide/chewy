@@ -296,4 +296,48 @@ struct ServerAnalyzerTests {
         await #expect(throws: AnalysisRejected(code: "invalid_date")) { try await other.send(sending, for: meal) }
         #expect(try await other.send(sending, for: meal) == "job-1")
     }
+
+    // MARK: Token and greeting
+
+    @Test func everyCallCarriesTheTokenOfItsLink() async throws {
+        let (meal, request) = meal(stored(1))
+        let wire = Wire(
+            .success((202, job("queued"))), .success((200, job("running"))), .success((200, job("cancelled"))),
+            .success((200, #"{"deleted":true,"mealId":"m"}"#)))
+        var analyzer = analyzer(wire)
+        analyzer.token = "word-of-the-server-0123"
+        _ = try await analyzer.send(request, for: meal)
+        _ = try await analyzer.reply(to: request, job: "job-1")
+        try await analyzer.cancel(job: "job-1")
+        try await analyzer.forget(meal: meal.id)
+        #expect(wire.calls.count == 4)
+        for call in wire.calls {
+            #expect(call.value(forHTTPHeaderField: "Authorization") == "Bearer word-of-the-server-0123")
+        }
+
+        // A server on the same computer asks for no token, and none is sent.
+        let open = Wire(.success((200, job("running"))))
+        _ = try await self.analyzer(open).reply(to: request, job: "job-1")
+        #expect(open.calls.first?.value(forHTTPHeaderField: "Authorization") == nil)
+    }
+
+    @Test func aGreetingTellsWhoAnswersWithoutSendingAMeal() async throws {
+        let health = #"{"status":"ok","service":"chewy-local","provider":"ollama"}"#
+        let wire = Wire(.success((200, health)))
+        var analyzer = analyzer(wire)
+        analyzer.token = "word-of-the-server-0123"
+        #expect(await analyzer.greet() == .answers(provider: "ollama"))
+        let call = try #require(wire.calls.first)
+        #expect(call.httpMethod == "GET")
+        #expect(call.url?.absoluteString == "http://127.0.0.1:8787/health")
+        #expect(call.httpBody == nil)
+        #expect(call.value(forHTTPHeaderField: "Authorization") == "Bearer word-of-the-server-0123")
+
+        #expect(await self.analyzer(Wire(.success((401, refusal("unauthorized"))))).greet() == .refused)
+        #expect(await self.analyzer(Wire(.success((403, refusal("invalid_host"))))).greet() == .refused)
+        // Another service at that address, a page of a hotel network, or nothing at all.
+        #expect(await self.analyzer(Wire(.success((200, #"{"status":"ok","service":"other","provider":"x"}"#)))).greet() == .silent)
+        #expect(await self.analyzer(Wire(.success((200, "<html></html>")))).greet() == .silent)
+        #expect(await self.analyzer(Wire(.failure(URLError(.timedOut)))).greet() == .silent)
+    }
 }

@@ -475,6 +475,9 @@ struct StoryCampView: View {
     var mirrorTransition: Namespace.ID?
     @Environment(CampSession.self) private var session
     @Environment(CampNavigation.self) private var nav
+    #if DEBUG
+        @State private var serverSheet = false
+    #endif
     var body: some View {
         let located = session.campComponents.first { $0.direction == nav.located }
         let attention =
@@ -533,6 +536,16 @@ struct StoryCampView: View {
                                     ) {
                                         ForEach(["Авто", "Утро", "День", "Вечер", "Ночь"], id: \.self) { Text($0).tag($0) }
                                     }
+                                    #if DEBUG
+                                        Divider()
+                                        Button {
+                                            serverSheet = true
+                                        } label: {
+                                            Label(
+                                                session.link == nil ? "Сервер разбора: демо" : "Сервер разбора: подключён",
+                                                systemImage: "antenna.radiowaves.left.and.right")
+                                        }
+                                    #endif
                                 } label: {
                                     // Written on the sky itself, so the shade keeps it readable over any backdrop.
                                     VStack(alignment: .leading, spacing: 0) {
@@ -547,6 +560,9 @@ struct StoryCampView: View {
                                     .shadow(color: Color.campSkyShade, radius: 3.5)
                                     .frame(minHeight: 44)
                                 }.accessibilityLabel("Время суток").accessibilityValue(phaseName)
+                                #if DEBUG
+                                    .sheet(isPresented: $serverSheet) { ServerSheet() }
+                                #endif
                             }
                             Spacer()
                             WalletChip(coin: true)

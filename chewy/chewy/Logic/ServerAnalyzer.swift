@@ -9,6 +9,8 @@ nonisolated struct ServerAnalyzer: MealAnalyzer {
     let base: URL
     /// The file of a photo as the server takes it: a JPEG within its size limit. `nil` if the file is gone.
     let file: @Sendable (MealPhoto) -> Data?
+    /// The server's shared secret. A server on this computer asks for none.
+    var token: String? = nil
     var transport: Transport = ServerAnalyzer.network
     var pause = Pause()
 
@@ -116,6 +118,31 @@ nonisolated struct ServerAnalyzer: MealAnalyzer {
         }
     }
 
+    // MARK: Greeting
+
+    nonisolated enum Greeting: Equatable, Sendable {
+        /// The server is there and takes this token. `provider` is who analyses for it.
+        case answers(provider: String)
+        /// Something answered and did not let this phone in.
+        case refused
+        case silent
+    }
+
+    /// Asks the server who is there, without sending anything of a meal.
+    func greet() async -> Greeting {
+        var request = URLRequest(url: base.appending(path: "health"))
+        request.timeoutInterval = 8
+        if let token { request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization") }
+        guard let (data, response) = try? await transport(request) else { return .silent }
+        struct Health: Decodable { let service, provider: String }
+        if response.statusCode == 200, let health = try? JSONDecoder().decode(Health.self, from: data),
+            health.service == "chewy-local"
+        {
+            return .answers(provider: health.provider)
+        }
+        return [401, 403].contains(response.statusCode) ? .refused : .silent
+    }
+
     // MARK: Wire
 
     private struct Upload: Encodable {
@@ -161,6 +188,7 @@ nonisolated struct ServerAnalyzer: MealAnalyzer {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
         if let key { request.setValue(key, forHTTPHeaderField: "Idempotency-Key") }
+        if let token { request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization") }
         let data: Data, response: HTTPURLResponse
         do { (data, response) = try await transport(request) } catch {
             // Leaving the app stops a call too, but says nothing about the network.
