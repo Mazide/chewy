@@ -1,3 +1,4 @@
+import { TodayDialog } from './DayRecord.jsx';
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { StudyContentContext } from './StudyMedia.jsx';
 import { captureEntryTitle, samplePhoto } from './study-content.js';
@@ -260,11 +261,11 @@ export function FoodJournal({ activity, activityLabel, appLayout = false, frame,
     onOpen();
   };
   return <>
-    <button ref={source} type="button" className={`food-journal-summary${selected ? ' sandbox-layer-selected' : ''}`} style={{ ...viewportFrame(frame, device), visibility: open ? 'hidden' : undefined }} {...movableProps} onClick={openBook} data-has-activity={activityLabel || pending ? 'true' : undefined} aria-label={editing ? 'Переместить дневник еды' : 'Открыть дневник еды за сегодня'} aria-description={description} aria-haspopup={editing ? undefined : 'dialog'}>
+    <button ref={source} type="button" className={`food-journal-summary${selected ? ' sandbox-layer-selected' : ''}`} style={{ ...viewportFrame(frame, device), visibility: open ? 'hidden' : undefined }} {...movableProps} onClick={openBook} data-has-activity={activityLabel || pending || (appLayout && activity) ? 'true' : undefined} aria-label={editing ? 'Переместить дневник еды' : 'Открыть дневник еды за сегодня'} aria-description={description} aria-haspopup={editing ? undefined : 'dialog'}>
       {appLayout ? book : <MiniSupplies meals={day.meals} binaryContributions={binaryContributions} />}
       <span className="food-journal-summary-copy"><strong>Сегодня</strong><small className="food-journal-summary-verdict">{label}</small></span>
       <span className="food-journal-fold" aria-hidden="true" />
     </button>
-    {open && <><div className="food-journal-shade" aria-hidden="true" /><JournalPage activity={activity} source={source} device={device} day={day} binaryContributions={binaryContributions} appLayout={appLayout} onClose={onClose} onMealSelect={dayData?.onMealSelect} onAddFood={onAddFood} /></>}
+    {open && (appLayout ? <TodayDialog {...{day, device, onClose, onAddFood}} /> : <><div className="food-journal-shade" aria-hidden="true" /><JournalPage activity={activity} source={source} device={device} day={day} binaryContributions={binaryContributions} appLayout={appLayout} onClose={onClose} onMealSelect={dayData?.onMealSelect} onAddFood={onAddFood} /></>)}
   </>;
 }

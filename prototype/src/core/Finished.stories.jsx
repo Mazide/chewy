@@ -24,10 +24,10 @@ const subscribe = listener => {
   return () => compactViewport.removeEventListener('change', listener);
 };
 
-function FinishedApp({ previewStages, previewArt, previewProvisions, galleryOnlyPreview = false }) {
+function FinishedApp({ journalCamp, previewStages, previewArt, previewProvisions, galleryOnlyPreview = false }) {
   const compact = useSyncExternalStore(subscribe, () => compactViewport.matches);
   return <main className="chewy-app" aria-label="Чуви" lang="ru">
-    <ScreenStudy previewArt={previewArt} previewProvisions={previewProvisions} previewStages={previewStages} presentation="app" initialScreen="camp" reviewMode="prototype" galleryOnlyPreview={galleryOnlyPreview} reviewDevice={compact ? 'compact' : 'standard'} />
+    <ScreenStudy journalCamp={journalCamp} previewArt={previewArt} previewProvisions={previewProvisions} previewStages={previewStages} presentation="app" initialScreen="camp" reviewMode="prototype" galleryOnlyPreview={galleryOnlyPreview} reviewDevice={compact ? 'compact' : 'standard'} />
   </main>;
 }
 
@@ -36,8 +36,8 @@ export default {
   id: 'chewy',
   parameters: { layout: 'fullscreen', controls: { disable: true } },
 };
-export const App = { name: 'Готовый дизайн', render: () => <FinishedApp /> };
-export const WithoutCamera = { name: 'Без доступа к камере', render: () => <FinishedApp galleryOnlyPreview /> };
+export const App = { name: 'Готовый дизайн', render: () => <FinishedApp journalCamp /> };
+export const WithoutCamera = { name: 'Без доступа к камере', render: () => <FinishedApp journalCamp galleryOnlyPreview /> };
 
 export const Dock = { name: 'Лагерь · Камера в центре', render: () => <div className="camp-study dock"><FinishedApp /></div> };
 export const Shelf = { name: 'Лагерь · Меню сверху', render: () => <div className="camp-study shelf"><FinishedApp /></div> };

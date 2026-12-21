@@ -1,9 +1,10 @@
 import { useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { StudyContentContext } from './StudyMedia.jsx';
 import { PHOTO_SAMPLES, samplePhoto } from './study-content.js';
+import { BackChip, RecordPage } from './RecordPage.jsx';
 import { CaptureIcon } from './CaptureInstrument.jsx';
 
-export function CaptureGallery({ appLayout, photos, retakeId, onBack, onAdd, room = Infinity, addFailed = false, backLabel = 'Назад к камере' }) {
+export function CaptureGallery({ appLayout, page, photos, retakeId, onBack, onAdd, room = Infinity, addFailed = false, backLabel = 'Назад к камере' }) {
   const content = useContext(StudyContentContext);
   const [selection, setSelection] = useState([]);
   const back = useRef(null);
@@ -20,6 +21,30 @@ export function CaptureGallery({ appLayout, photos, retakeId, onBack, onAdd, roo
   const commit = () => onAdd(selection.map(index => ({ ...PHOTO_SAMPLES[index], source: 'gallery' })));
   const title = retakeId ? 'Замена снимка' : appLayout ? 'Галерея' : 'Фото этой еды';
   const hint = retakeId ? 'Выбери один кадр' : !appLayout ? 'Можно выбрать несколько' : photos.length ? 'Ещё фото этого блюда' : 'Выбери фото одного блюда';
+  if (appLayout) return <RecordPage {...page} className="gallery-page"
+    tools={<BackChip buttonRef={back} label={backLabel} onBack={onBack} />}
+    actions={<button type="button" className="record-button" data-primary="true" disabled={!selection.length}
+      aria-describedby={addFailed ? errorId : undefined} onClick={commit}>
+      {addFailed && selection.length ? `Добавить снова · ${selection.length} фото` : retakeId ? 'Заменить снимок' : `Добавить фото${selection.length ? ' · ' + selection.length : ''}`}
+    </button>}>
+    <section className="record-page record-paper">
+      <h2>{hint}</h2>
+      <div className="gallery-prints" role="group" aria-label="Снимки в галерее">
+        {PHOTO_SAMPLES.map(({label, src}, index) => {
+          const position = selection.indexOf(index);
+          const slot = retakeId ? currentIndex + 1 : photos.length + position + 1;
+          return <button type="button" key={label} aria-label={'Выбрать фото: ' + label} aria-pressed={position !== -1}
+            disabled={!retakeId && position === -1 && selection.length >= room}
+            aria-description={position === -1 ? undefined : `Фото ${slot} в записи${slot === 1 ? ' · обложка' : ''}`}
+            onClick={() => toggle(index)}>
+            <img src={src} alt="" />{label}{position !== -1 && <b aria-hidden="true">{slot}</b>}
+          </button>;
+        })}
+      </div>
+      {addFailed && <div id={errorId} className="capture-draft-save-error" role="alert"><strong>Не удалось добавить фото</strong>
+        <span>{selection.length ? 'Выбор можно изменить.' : 'Выбери фото для записи.'}</span></div>}
+    </section>
+  </RecordPage>;
   return <div className="capture-gallery-screen">
     <header className="capture-top"><button ref={back} type="button" aria-label={backLabel} onClick={onBack}>{appLayout ? <CaptureIcon kind="back" /> : '←'}</button><div><h2>{title}</h2><small>{hint}</small></div></header>
     <div className="capture-gallery-grid" role="group" aria-label="Снимки в галерее">{PHOTO_SAMPLES.map(({ label, src }, index) => {

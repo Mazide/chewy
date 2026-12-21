@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { CampSupplyIcon } from './CampSupplyIcon.jsx';
-import { CampStageDrawing } from './CampStageDrawing.jsx';
+import { stageUrl } from './chewy-style';
+import { Mark } from './RecordPage.jsx';
 import {useCampIllustrations} from './useCampIllustrations';
 import './camp-supply-moment.css';
 
-export function CampSupplyMoment({ moment, objects, device, appLayout = false, showCaption = true, stages }) {
+export function CampSupplyMoment({ pieces, moment, objects, device, appLayout = false, showCaption = true, stages }) {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     if (moment?.requested) { setVisible(true); return; }
@@ -14,16 +15,16 @@ export function CampSupplyMoment({ moment, objects, device, appLayout = false, s
     const timer = window.setTimeout(() => setVisible(false), remaining);
     return () => window.clearTimeout(timer);
   }, [moment]);
-  const {objects:drawings,metaphors}=useCampIllustrations();
+  const {metaphors}=useCampIllustrations();
   const metaphor = metaphors[moment?.metric];
   const target = objects.find(object => object.id === metaphor?.zone);
   const hero = objects.find(object => object.id === 'hero');
   if (!visible || !target || !hero) return null;
   const [x,y,w,h] = target.frame;
   if (appLayout) {
-    const object = drawings.find(item => item.metric === moment.metric);
+    const object = pieces.find(item => item.metric === moment.metric);
     const current = moment.stage != null && stages?.[moment.metric] === moment.stage;
-    const changed = current && moment.changed && object.states[moment.beforeStage] != null;
+    const changed = current && moment.changed && object.stages[moment.beforeStage] != null;
     const leftEdge = Math.max(3, x), rightEdge = Math.min(device.width - 3, x + w);
     const ringWidth = Math.min(75, .8 * (rightEdge - leftEdge));
     const center = Math.max(leftEdge + ringWidth / 2, Math.min(x + w / 2, rightEdge - ringWidth / 2));
@@ -35,12 +36,14 @@ export function CampSupplyMoment({ moment, objects, device, appLayout = false, s
     return <div className="camp-meal-highlight">
       {ringWidth > 0 && !covered && <span className="camp-object-ring" aria-hidden="true" style={{ left: `${center / device.width * 100}%`, top: `${ground / device.height * 100}%`, width: `${ringWidth / device.width * 100}%` }} />}
       {showCaption && !moment.requested && <div className="camp-meal-change" role="status">
-        <span className="camp-change-drawing" aria-hidden="true">{current ? <CampStageDrawing board={object.board} pose={object.poses[moment.stage]} /> : <CampSupplyIcon metric={moment.metric} />}</span>
-        <div className="camp-change-context"><strong>{object.name}</strong><span>· {moment.dish}</span></div>
-        <div className="camp-change-stages">{changed ? <>
-          <span><span className="capture-sr-only">Было · </span>{object.states[moment.beforeStage]}</span>
-          <span aria-hidden="true">→</span><b><span className="capture-sr-only">Стало · </span>{object.states[moment.stage]}</b>
-        </> : current ? <><span>Та же стадия</span><span aria-hidden="true">·</span><b>{object.states[moment.stage]}</b></> : <span>Вклад блюда</span>}</div>
+        <span className="moment-art" aria-hidden="true">
+          {changed && <><img src={stageUrl(object, moment.beforeStage)} alt="" /><Mark name="arrow" /></>}
+          <img src={stageUrl(object, stages[moment.metric])} alt="" />
+        </span>
+        <div><strong>{object.name} · {moment.dish}</strong>
+          <small>{changed ? object.stages[moment.beforeStage][1] + ' → ' + object.stages[moment.stage][1]
+            : current ? object.stages[moment.stage][1] : 'Вклад блюда'}</small>
+        </div>
       </div>}
     </div>;
   }

@@ -1,8 +1,9 @@
+import { Mark } from './RecordPage.jsx';
+import { stageUrl } from './chewy-style';
+import { recordOutcome } from './meal-record.js';
 import { useContext } from 'react';
 import { StudyContentContext } from './StudyMedia.jsx';
 import { CAPTURE_FAILURE_COPY, capturePhotos, captureReading, formatCaptureTime, localDayKey } from './capture-session.js';
-import {useCampIllustrations} from './useCampIllustrations';
-import { CampStageDrawing } from './CampStageDrawing.jsx';
 import { captureEntryTitle, samplePhoto } from './study-content.js';
 import { moveCapturePhoto } from './capture-motion.js';
 import './capture-notice.css';
@@ -29,25 +30,17 @@ export function captureNoticeTitle(job) {
   return notFood ? 'Не удалось узнать еду' : uncertain ? 'Есть что уточнить' : failed ? job.result ? 'Уточнение ждёт повтора' : 'Разбор ждёт повтора' : ready ? 'Результат готов' : job.result ? 'Уточняем разбор' : 'Разбираем еду';
 }
 
-export function CaptureNotice({ job, onOpen, now = Date.now(), contextDay, campLink = false, journalEntry = false, separateAction = false }) {
+export function CaptureNotice({ job, onOpen, now = Date.now(), contextDay, campLink = false, journalEntry = false, objects = [] }) {
   const content = useContext(StudyContentContext);
-  const {objects}=useCampIllustrations();
   if (!job) return null;
   const photos = capturePhotos(job, job.status === 'ready');
   const ready = job.status === 'ready';
   const failed = job.status === 'failed';
   const notFood = job.status === 'notFood';
   const viewed = journalEntry && ready && job.seen;
-  const photoSet = content && (journalEntry || campLink) && photos.length > 1;
   const reading = ready && captureReading(job);
   const partial = reading?.needsCorrection;
   const hasSources = reading?.headline === 'partial';
-  const effect = job.campEffect;
-  const changes = journalEntry && ready && effect ? objects.filter(({metric}) =>
-    job.result?.assessment?.supplies?.[metric]?.[0] > 0 && effect.after[metric] > effect.before[metric]
-  ) : [];
-  const firstChange = changes[0];
-  const changedStage = item => item.states[effect.after[item.metric]].toLocaleLowerCase('ru');
   const partialReadyTitle = hasSources ? 'Готов частичный разбор' : 'Готово · нужны детали';
   let title = viewed ? 'Разбор просмотрен' : captureNoticeTitle(job);
   if (journalEntry && partial) {
@@ -74,28 +67,42 @@ export function CaptureNotice({ job, onOpen, now = Date.now(), contextDay, campL
     moveCapturePhoto(source, () => onOpen(job), () => host?.querySelector('.record-print, .capture-result-photo, .processing-photo-image'));
   };
   const status = failed || notFood ? 'failed' : ready ? 'ready' : 'processing';
-  const campAction = ready ? 'Открыть' : failed ? 'К повтору ›' : notFood ? 'Уточнить ›' : 'Статус ›';
   const campTitle = partial ? partialReadyTitle : ready ? 'Разбор готов' : title;
-  const accessibleTitle = campLink && ready ? partial ? `Открыть разбор, ${campTitle}` : 'Открыть разбор' : title;
+  if (campLink || journalEntry) {
+    const pieces = journalEntry && ready
+      ? recordOutcome({ ...job.result, imageKey:photos[0].imageKey }, job.campEffect, objects).pieces : [];
+    const mark = notFood || reading?.headline === 'needsDetails' ? 'question' : failed ? job.failure === 'offline' ? 'offline' : 'retry'
+      : ready ? viewed ? 'check' : 'star' : 'lens';
+    const changes = pieces.map(item => item.name + ' → ' + item.stages[item.to][1].toLocaleLowerCase('ru'));
+    const label = campLink ? [ready ? 'Открыть разбор' : title, dish, stamp, photos.length + ' фото', ready && campTitle]
+      : [stamp + ' · ' + photos.length + ' фото', dish, ready && !partial && !viewed ? campTitle : title, ...changes];
+    return <button type="button" className="entry-note" data-status={mark} onClick={open}
+      data-unseen={ready && !job.seen || undefined} data-viewed={viewed || undefined} aria-label={label.filter(Boolean).join(', ')}>
+      <span className="entry-print" data-capture-id={job.id} aria-hidden="true">
+        {photos.length > 1 && <img src={samplePhoto(photos[1].imageKey).src} alt="" />}
+        <img className="capture-notice-cover" src={samplePhoto(photos[0].imageKey).src} alt="" />
+        {photos.length > 1 && <b>{photos.length}</b>}
+      </span>
+      <span className="entry-copy"><strong>{dish}</strong>
+        {campLink ? <small aria-live="polite">{campTitle}</small> : <span className="entry-stamp">
+          <time dateTime={date.toISOString()}>{stamp}</time>
+          {pieces.map(item => <img key={item.metric} data-piece={item.metric} src={stageUrl(item, item.to)} alt="" />)}
+          {hasSources && <Mark name="question" />}
+        </span>}
+      </span>
+      <Mark name={mark} />
+    </button>;
+  }
   return <button type="button" className={`capture-notice capture-notice-${status}`} onClick={open}
-    data-unseen={ready && !job.seen || undefined}
-    data-viewed={viewed || undefined}
-    aria-description={firstChange ? `Изменения в лагере. ${changes.map(item => item.name + ' — ' + changedStage(item)).join('. ')}.` : undefined}
-    aria-label={`${accessibleTitle}, ${dish}, ${stamp}, ${photos.length} фото`}>
-    <span className={`capture-notice-photo${photoSet ? ' capture-notice-set' : ''}`} data-capture-id={job.id} aria-hidden="true">
-      {content ? <img className={photoSet ? 'capture-notice-cover' : undefined} src={samplePhoto(photos[0].imageKey).src} alt="" /> : <span>Фото</span>}
-      {photoSet && <img className="capture-notice-second" src={samplePhoto(photos[1].imageKey).src} alt="" />}
+    data-unseen={ready && !job.seen || undefined} aria-label={`${title}, ${dish}, ${stamp}, ${photos.length} фото`}>
+    <span className="capture-notice-photo" data-capture-id={job.id} aria-hidden="true">
+      {content ? <img src={samplePhoto(photos[0].imageKey).src} alt="" /> : <span>Фото</span>}
     </span>
     <span className="capture-notice-copy">
-      {campLink ? <small className="capture-notice-status" aria-live="polite">{campTitle}</small> : <small><time dateTime={date.toISOString()}>{stamp}</time> · {photos.length} фото</small>}
+      <small><time dateTime={date.toISOString()}>{stamp}</time> · {photos.length} фото</small>
       <strong>{dish}</strong>
-      {campLink && <span className="camp-record-meta"><time className="camp-recorded-time" dateTime={date.toISOString()}>{stamp}</time> · {photos.length} фото</span>}
-      {!campLink && <span className="capture-notice-status">{title}</span>}
-      {firstChange && <span className="journal-meal-change" data-changed-metric={firstChange.metric}>
-        <CampStageDrawing board={firstChange.board} pose={firstChange.poses[effect.after[firstChange.metric]]} />
-        <span>{firstChange.name} → {changedStage(firstChange)}</span>{changes.length > 1 && <small>ещё {changes.length - 1}</small>}
-      </span>}
+      <span className="capture-notice-status">{title}</span>
     </span>
-    {!separateAction && <span className="capture-notice-state" aria-hidden="true">{campLink ? campAction : '›'}</span>}
+    <span className="capture-notice-state" aria-hidden="true">›</span>
   </button>;
 }

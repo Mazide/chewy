@@ -9,7 +9,7 @@
 .chewy-app .screen-study { width: min(390px, 100vw); padding: 0; }
 .chewy-app .study-workbench-layout { display: block; }
 .chewy-app .study-device-host { width: 100%; }
-.chewy-app .study-device-host :is(.sandbox-phone, .capture-phone, .study-phone) {
+.chewy-app .study-device-host :is(.sandbox-phone, .capture-phone, .study-phone, .history-phone) {
   width: 100%;
   height: clamp(568px, calc(100dvh - 32px), 844px);
   aspect-ratio: auto !important;
@@ -79,7 +79,7 @@
 .chewy-app :is(.sandbox-home-indicator, .study-home-indicator, .capture-home-indicator) { display: none; }
 @media (max-width: 520px) {
   .chewy-app .screen-study { width: 100%; }
-  .chewy-app .study-device-host :is(.sandbox-phone, .capture-phone, .study-phone) {
+  .chewy-app .study-device-host :is(.sandbox-phone, .capture-phone, .study-phone, .history-phone) {
     height: 100dvh;
     min-height: 520px;
     border: 0;
@@ -867,7 +867,7 @@
 }
 .chewy-app .journal-capture .capture-notice-cover { z-index: 1; left: 1px; bottom: 1px; width: 40px; height: 43px; }
 .chewy-app .journal-capture .capture-notice-second { top: 0; right: 0; width: 35px; height: 35px; transform: rotate(5deg); }
-.chewy-app .camp-meal-notice .capture-notice-cover { z-index: 1; left: 0; bottom: 1px; width: 33px; height: 36px; }
+
 .chewy-app .camp-meal-notice .capture-notice-second { top: 0; right: 0; width: 29px; height: 32px; transform: rotate(5deg); }
 
 .chewy-app .capture-phone.capture-draft-still .capture-camera-world {
@@ -938,4 +938,61 @@
 @media (max-height: 640px) {
   .chewy-app .camp-retry-notice .capture-notice { row-gap: 0; padding-block: 2px; }
   .chewy-app .camp-retry-notice .capture-notice-copy strong { -webkit-line-clamp: 2; font-size: 14px; line-height: 1.1; }
+}
+
+/* The journal uses the existing hearth composition, with the saved looks and stages. */
+.journal-camp.scene-trial .sandbox-phone .sandbox-camp-header :is(.sandbox-camp-place, .reward-wallet) { display: block; }
+.journal-camp .sandbox-phone .food-journal-summary > svg { width: 29px; height: 29px; }
+.journal-camp .sandbox-phone .food-journal-summary-copy strong { font: 650 12px/1.2 ui-rounded, system-ui; }
+.journal-camp .sandbox-phone .food-journal-summary { gap: 3px; }
+.journal-camp .sandbox-phone .sandbox-camp-header { z-index: 3; }
+.journal-camp .sandbox-phone:has(.camp-meal-highlight) [data-meal-highlight]::after {
+  content: ''; position: absolute; inset: auto 22% -4px; width: auto; height: 10px;
+  background: none; border: 2px solid #ffe9a1; border-radius: 50%; box-shadow: 0 0 5px #ffe0a0;
+}
+.journal-camp .camp-object-ring { display: none; }
+.journal-camp .sandbox-phone:has(.camp-ready-result) .sandbox-add-food { background: #ffbb58; border-color: #68482d; }
+.journal-camp .sandbox-phone :is(.camp-meal-change, .camp-meal-notice) { bottom: calc(var(--edge) + 100px); inset-inline: 5%; }
+.chewy-app .sandbox-phone :is(.camp-meal-change, .camp-meal-notice, .camp-location-label, .camp-location-return, .exploration-camp-notice) {
+  background: #fff3d6; color: #253e32; border: 1.5px solid #68482d; border-radius: 16px;
+  box-shadow: 0 3px 0 #68482d; font: 600 15px/1.2 ui-rounded, 'Avenir Next', system-ui, sans-serif;
+}
+.chewy-app .camp-meal-notice .entry-note { padding: 7px 10px; border: 0; background: none; min-height: 56px; gap: 12px; }
+.chewy-app .camp-meal-notice .entry-print { width: 40px; }
+.chewy-app .camp-meal-notice .entry-print img { inset: 0; width: 100%; height: 100%; }
+.chewy-app .camp-meal-notice .entry-copy strong, .chewy-app .camp-meal-change strong {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  font: 800 15px/1.15 ui-rounded, system-ui, sans-serif; overflow-wrap: anywhere;
+}
+.chewy-app .sandbox-phone :is(.camp-meal-notice, .camp-meal-change, .exploration-camp-notice) small {
+  display: block; font-size: 12px; color: #56634b; margin-top: 2px;
+}
+.chewy-app .sandbox-phone :is(.entry-note, .exploration-camp-notice) > .record-mark { width: 27px; height: 27px; flex: none; }
+.chewy-app .sandbox-phone .camp-meal-change, .chewy-app .sandbox-phone .exploration-camp-notice {
+  display: flex; gap: 11px; align-items: center; padding: 8px 11px; text-align: left;
+}
+.chewy-app .exploration-camp-notice span { margin: 0; font-size: 14px; }
+.chewy-app .exploration-camp-notice strong { font-weight: 800; }
+.chewy-app .moment-art { display: flex; align-items: end; gap: 5px; flex: none; }
+.moment-art img { width: 29px; height: 29px; object-fit: contain; object-position: bottom; opacity: .65; }
+.moment-art .record-mark { width: 15px; height: 16px; margin-bottom: 6px; opacity: 1; }
+.moment-art img:last-child { width: 45px; height: 44px; opacity: 1; }
+.chewy-app .sandbox-camp-header .camp-location-tools { max-width: 63%; }
+.chewy-app .sandbox-camp-header .camp-location-label { gap: 8px; padding: 5px 9px; }
+.chewy-app .camp-location-label strong { font: 800 15px/1.15 ui-rounded, system-ui; }
+.chewy-app .camp-location-label img { width: 34px; height: 32px; object-fit: contain; }
+.chewy-app .camp-location-label .record-mark, .chewy-app .camp-location-return img.record-mark {
+  width: 19px; height: 19px; border: 0; border-radius: 0;
+}
+.chewy-app .camp-location-tools .camp-location-return { top: calc(100% + 9px); padding-inline: 10px; }
+@media (max-height: 660px) {
+  .journal-camp .sandbox-phone :is(.camp-meal-change, .camp-meal-notice) { bottom: calc(var(--edge) + 93px); }
+  .journal-camp.hearth .sandbox-phone [data-scene-object="fuel"] { --ground: 71%; --size: 27%; }
+  .journal-camp.hearth .sandbox-phone [data-scene-object="pet"] { --ground: 65%; }
+  .chewy-app .camp-meal-notice .entry-note { gap: 8px; padding: 5px 8px; }
+  .chewy-app .camp-meal-notice .entry-copy strong { font-size: 14px; }
+}
+@media (max-height: 519px) {
+  .chewy-app .study-device-host .capture-phone:has(.draft-page) { min-height: 0; height: 100dvh; }
+  .chewy-app .capture-phone .draft-page { padding-block: 8px; --outside: 9px; }
 }

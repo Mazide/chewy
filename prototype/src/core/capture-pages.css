@@ -1,0 +1,95 @@
+.draft-page .record-tools { align-items: center; gap: 7px; }
+.draft-mood, .draft-award {
+  display: flex; align-items: center; gap: 6px; background: #fff1e4; color: #953f32; border: 1px solid #cfac8c;
+  border-radius: 24px; padding: 4px 10px; font-size: 12px; line-height: 1.25;
+}
+.draft-mood > span { font-size: 15px; }
+.draft-award { color: var(--ink); background: var(--dock); font-size: 15px; border: 1.5px solid var(--rim); box-shadow: 0 3px var(--rim); padding: 6px 10px; }
+.draft-award .record-mark { width: 20px; height: 20px; }
+.draft-page .record-page { gap: 12px; padding-block: 24px 15px; }
+.draft-page .draft-print {
+  align-self: center; max-width: calc(100% - 24px); width: fit-content; aspect-ratio: auto;
+  height: min(68cqw, 32dvh, 283px); margin-bottom: 6px;
+}
+.draft-page .draft-print > img {
+  position: static; height: 100%; width: auto; max-width: 100%; object-fit: contain; background: #fff9e9;
+  border-width: 7px; transform: rotate(-1.5deg);
+}
+.draft-print::after { height: 8%; top: -4%; transform: rotate(3deg); }
+.draft-print button.record-chip { position: absolute; top: -9px; right: -9px; }
+.draft-print button .record-mark { width: 20px; height: 20px; }
+.draft-photos { display: flex; align-items: center; justify-content: center; gap: 14px; padding-inline: 3px; min-height: 54px; }
+.draft-thumbs { display: flex; min-width: 0; overflow-x: auto; gap: 8px; padding: 4px; margin-right: auto; scrollbar-width: none; }
+.draft-thumbs button { flex: none; width: 48px; height: 48px; padding: 4px; border-radius: 5px; }
+.draft-thumbs img { width: 100%; height: 100%; border: 2px solid #fff9e9; outline: 1px solid #cbb793; object-fit: cover; transform: rotate(-3deg); }
+.draft-thumbs button[aria-pressed=true] { outline: 3px solid #fcb144; }
+.draft-photos .draft-add {
+  flex: none; display: grid; place-items: center; position: relative; width: 48px; height: 48px;
+  border: 1.5px dashed #88674c; border-radius: 11px;
+}
+.draft-add .record-mark:last-child { position: absolute; right: -7px; top: -7px; width: 18px; height: 18px; background: var(--paper); }
+.draft-bowls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.draft-page .draft-bowls button {
+  border-radius: 14px; height: 68px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+  font-weight: 700; font-size: 12px; line-height: 1.15;
+}
+.draft-bowls .record-mark { width: 42px; height: 41px; }
+.draft-bowls [aria-pressed=true] { background: #e1e3b6; box-shadow: inset 0 0 0 1px #968354; }
+.draft-note { display: flex; gap: 8px; align-items: center; }
+.draft-page .draft-name, .draft-note { border-bottom: 1px solid #baa688; }
+.draft-page .draft-name, .draft-page .draft-note textarea {
+  display: block; font: inherit; font-size: 16px; font-weight: 500; background: none; padding: 9px 0; border-radius: 0;
+  border-width: 0 0 1px; width: 100%; min-height: 44px; color: inherit;
+}
+.draft-page .draft-note textarea { border: 0; resize: none; field-sizing: content; max-height: 130px; }
+.draft-page .draft-note textarea::placeholder, .draft-page .draft-name::placeholder { color: #847762; font-weight: 400; }
+.draft-note .record-mark { width: 22px; height: 22px; }
+.draft-page .draft-name { font-weight: 800; font-size: 20px; text-align: center; }
+.draft-page .draft-name[aria-invalid=true] { border-color: #994736; }
+.draft-page .draft-error { color: #923f2a; }
+.meal-record button.record-button:disabled { background: var(--paper); color: #777b62; cursor: default; }
+.meal-record .photo-actions .record-paper { min-height: 0; }
+.lens-page .lens-live { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+div.lens-page::after { background: linear-gradient(#180e0755, transparent 30%, transparent 70%, #180e0755); }
+.lens-page > button:first-of-type { margin-bottom: auto; }
+.lens-page footer { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 20px 3px 12px; }
+.lens-page footer button:first-child { width: 50px; height: 50px; }
+.lens-page footer .lens-shutter { width: 76px; height: 76px; border-width: 2px; box-shadow: 0 3px var(--rim), 0 0 0 5px var(--dock); }
+.lens-shutter .record-mark { width: 36px; height: 36px; }
+.lens-page .entry-print { justify-self: end; width: 44px; margin-right: 5px; }
+.lens-guides {
+  position: absolute; left: 12%; width: 76%; aspect-ratio: 1; top: 49%; translate: 0 -50%; pointer-events: none;
+  display: grid; grid-template-columns: 1fr 1fr; color: #fff0bf;
+}
+.lens-guides i { width: 30%; aspect-ratio: 1; border: solid; border-width: 3px 0 0 3px; border-top-left-radius: 6px; }
+.lens-guides i:nth-child(even) { justify-self: end; scale: -1 1; }
+.lens-guides i:nth-child(n+3) { align-self: end; transform: scaleY(-1); }
+.lens-access { text-align: center; align-items: center; }
+.lens-access > .record-mark { width: 54px; height: 54px; }
+.lens-access p { max-width: 28ch; }
+.gallery-page .record-page { gap: 17px; }
+.gallery-page h2 { font-size: 18px; text-align: center; }
+.gallery-prints { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 2px; }
+.gallery-page .gallery-prints button {
+  position: relative; padding: 6px 6px 4px; background: #fff8e3; outline: 1px solid #c2ae90;
+  transform: rotate(-1.2deg); font-size: 14px; font-weight: 700;
+}
+.gallery-page .gallery-prints button:nth-child(even) { transform: rotate(1.2deg); }
+.gallery-page .gallery-prints button[aria-pressed=true] { outline: 3px solid #ffb13d; }
+.gallery-page .gallery-prints button:disabled { opacity: .54; }
+.gallery-prints img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; margin-bottom: 4px; }
+.gallery-prints b { top: -7px; right: -7px; width: 28px; height: 28px; line-height: 26px; font-size: 15px; border-radius: 50%; }
+@container (max-width: 359px) {
+  .draft-page .record-page { padding-block: 16px 10px; gap: 7px; }
+  .draft-page .draft-print { height: min(30dvh, 57cqw); }
+  .draft-page:has(.draft-name, .capture-undo-photo, .capture-photo-limit) .draft-print { height: min(24dvh, 45cqw); }
+  .draft-page .draft-name { font-size: 17px; }
+  .draft-photos { gap: 10px; }
+  .draft-page .draft-bowls button { height: 59px; font-size: 11px; }
+  .draft-bowls .record-mark { width: 36px; height: 36px; }
+  .draft-note { gap: 5px; }
+  .draft-page .draft-note textarea::placeholder { font-size: 14px; }
+  .draft-mood { font-size: 11px; padding-inline: 7px; }
+  .gallery-prints { gap: 13px; }
+  .gallery-page h2 { font-size: 16px; }
+}

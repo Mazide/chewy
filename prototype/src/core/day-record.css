@@ -1,0 +1,71 @@
+dialog.today-dialog {
+  position: fixed; inset: auto; padding: 0; border: 0; margin: 0; max-width: none; max-height: none;
+  overflow: hidden; container-type: inline-size; background: transparent; border-radius: inherit;
+}
+.today-dialog::backdrop { background: transparent; }
+.day-record .record-page { gap: 10px; padding-block: 16px; }
+.day-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.day-title > div { min-width: 0; }
+.day-title h2 { font-size: 28px; }
+.day-title time, .day-title select, .entry-stamp { font-size: 13px; color: #655a47; }
+.day-title select { background: transparent; border: none; min-height: 44px; max-width: 100%; font: inherit; }
+.day-grass {
+  display: grid; grid-template-columns: repeat(4, 1fr); padding: 5px; border-radius: 18px;
+  background: #b9c98b; border: 1px solid #988f63;
+}
+.day-grass button { position: relative; height: clamp(65px, 20cqw, 84px); border-radius: 14px; }
+.day-grass button::before {
+  content: ''; position: absolute; bottom: 6px; left: 17%; width: 66%; height: 9%;
+  border-radius: 50%; background: #54632c40;
+}
+.day-grass img { position: absolute; inset: 5% 5% 11%; width: 90%; height: 84%; object-fit: contain; object-position: bottom; }
+.day-grass button[aria-expanded=true] { background: #fff3c0; box-shadow: inset 0 0 0 2px #d89c37; }
+.day-detail { padding: 12px; border-radius: 15px; background: var(--sage); font-size: 14px; color: var(--ink); }
+.day-detail > span { display: block; margin-block: 2px 8px; font-size: 13px; }
+.day-record .day-verdict { display: flex; align-items: center; gap: 9px; text-align: left; width: 100%; }
+.day-verdict img { width: 26px; height: 26px; object-fit: contain; }
+.day-record .day-reason { font-size: 14px; margin: 1px 0 6px 35px; }
+.day-entries { display: grid; list-style: none; padding: 0; margin: 0; gap: 12px; }
+.day-entries li { min-width: 0; display: grid; gap: 7px; }
+.day-entries li[data-muted]:not(:focus-within,:hover) { opacity: .34; }
+.day-entries .journal-previous-analysis { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; }
+.day-entries .journal-previous-analysis img { width: 40px; height: 40px; object-fit: cover; }
+.day-entries .journal-previous-analysis small { display: block; }
+.day-entries .entry-note, .camp-meal-notice .entry-note {
+  display: flex; align-items: center; gap: 14px; padding: 5px 2px 5px 4px; width: 100%; text-align: left;
+  color: inherit; font: inherit; min-width: 0; min-height: 64px; cursor: pointer;
+}
+.entry-print { display: block; position: relative; flex: none; width: 53px; aspect-ratio: 1; }
+.entry-print img {
+  display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  border: 3px solid #fff9e9; outline: 1px solid #cbb793; transform: translate(4%, -2%) rotate(7deg);
+}
+.entry-print .capture-notice-cover { transform: rotate(-3deg); }
+.entry-print b, .gallery-prints b {
+  position: absolute; bottom: -3px; right: -4px; min-width: 18px; height: 18px; background: #ffbb58; color: #362e22;
+  border: 1px solid #68482d; border-radius: 12px; text-align: center; font: 750 11px/16px ui-rounded, system-ui;
+}
+.entry-copy { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.entry-copy strong { display: block; font-size: 17px; font-weight: 800; line-height: 1.2; }
+.entry-stamp { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.entry-stamp time { margin-right: 4px; }
+.entry-stamp img, .entry-stamp .record-mark { width: 22px; height: 22px; object-fit: contain; object-position: center bottom; }
+.day-history { display: flex; flex-wrap: wrap; gap: 10px; padding-bottom: 4px; }
+.day-empty { padding: 18px 6px 16px; display: grid; justify-items: center; gap: 10px; text-align: center; }
+.day-empty p { max-width: 27ch; font-size: 14px; }
+.day-empty .record-print { width: 82px; margin-bottom: 9px; }
+.day-empty .record-mark { width: 100%; height: 100%; padding: 15px; background: #e1dfbf; }
+@media (prefers-reduced-motion: no-preference) {
+  .entry-note[data-status=lens] > .record-mark { animation: record-search 3.8s ease-in-out infinite; }
+}
+@container (max-width: 359px) {
+  .day-record .record-page { gap: 6px; padding-block: 12px; }
+  .day-title h2 { font-size: 24px; }
+  .day-entries { gap: 6px; }
+  .day-entries .entry-note { gap: 10px; }
+  .entry-print { width: 46px; }
+  .entry-copy strong { font-size: 15px; }
+  .entry-stamp { gap: 3px; }
+  .entry-stamp img, .entry-stamp .record-mark { width: 18px; height: 18px; }
+}
+.history-phone { position: relative; container-type: inline-size; overflow: hidden; }

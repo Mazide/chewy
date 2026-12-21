@@ -1,43 +1,12 @@
-import { useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { ArtPreview } from './ArtPreview';
-import { artUrl, stageUrl } from './chewy-style';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { BackChip, Mark, RecordPage, useRecordObjects } from './RecordPage.jsx';
+import { stageUrl } from './chewy-style';
 import { StyleMotion } from './StyleMotion';
-import { camps, JourneyBackdrop } from './JourneyBackdrop';
-import { HeroAppearance } from './Headwear';
-import { pets, petPath } from './style-catalog';
 import { CAPTURE_FAILURE_COPY, capturePhotos, formatCaptureTime } from './capture-session.js';
 import { captureEntryTitle, samplePhoto } from './study-content.js';
 import { LIST_WORDS } from './meal-words.js';
-import { recordObjects, recordOutcome } from './meal-record.js';
+import { recordOutcome } from './meal-record.js';
 import { usePhoneDialog } from './usePhoneDialog.js';
-import './meal-record.css';
-
-function Mark({ name }) {
-  return <img className="record-mark" src={artUrl('icons/' + name)} alt="" draggable={false} />;
-}
-
-function Landscape({ objects, stages, step, phase, preview }) {
-  const camp = camps[Math.min(step, camps.length - 1)];
-  const looks = Object.fromEntries(objects.map(item => ['data-' + item.slot, item.id]));
-  return <div className="record-landscape scene-trial hearth art-v1" {...looks} data-variant={camp.variant} aria-hidden="true" inert="">
-    {preview?.background ? preview.background(preview.phase ?? phase) : <JourneyBackdrop camp={camp} phase={phase} motion={false} />}
-    <div className={`sandbox-time-${preview?.phase ?? phase}`}>
-      {objects.map(item => <div className="sandbox-world-object" key={item.metric} data-scene-object={item.zone} data-daily-stage={stages[item.metric]}>
-        <img src={stageUrl(item, stages[item.metric])} alt="" />
-      </div>)}
-    </div>
-  </div>;
-}
-
-// Frame the characters in the space left below short entries. A long sheet
-// can cover the whole scene without cutting across a face.
-function Clearing({ inventory, heroState }) {
-  const pet = inventory.applied.pet;
-  return <div className="record-clearing" aria-hidden="true">
-    <HeroAppearance expression={heroState} headwearId={inventory.applied.headwear} />
-    <img src={artUrl(petPath(pets[pet] ? pet : 'pet'))} alt="" />
-  </div>;
-}
 
 function RecordHeader({ job, photos, selected, waiting, dayLabel, openAlbum }) {
   const index = Math.max(0, photos.findIndex(photo => photo.id === selected));
@@ -177,8 +146,7 @@ function RecordDetails({ job, outcome, title, trigger, onClose, onCancel, onPhot
 export function MealRecord({ job, inventory, landscape, previous, updated, initialMetric, animate, dayLabel, selectedPhoto,
   onOpen, backLabel, onBack, onLocate, onEdit, onConfirm, onRetry, onPrevious, onResume, exitLabel, onExit }) {
   const [trigger, setTrigger] = useState(null);
-  const art = useContext(ArtPreview);
-  const objects = recordObjects(inventory, art?.looks);
+  const objects = useRecordObjects(inventory);
   const ready = job.status === 'ready';
   const waiting = !ready && !previous;
   const photos = capturePhotos(job, !waiting);
@@ -190,24 +158,14 @@ export function MealRecord({ job, inventory, landscape, previous, updated, initi
   const exit = <button type="button" className="record-button" data-primary={!failed && !notFood} onClick={onExit}>
     {exitLabel === 'В лагерь' && <img src={stageUrl(objects[0], 2)} alt="" />}{exitLabel}
   </button>;
-  return <div className="capture-analysis meal-record">
-    <Landscape {...landscape} objects={objects} />
-    <header className="record-tools">
-      <button type="button" className="record-button record-chip" aria-label={backLabel} onClick={onBack}><Mark name="back" /></button>
+  const tools = <>
+      <BackChip label={backLabel} onBack={onBack} />
       <button type="button" className="record-button record-chip" aria-haspopup="dialog" aria-label={details}
         onClick={event => setTrigger(event.currentTarget)}><Mark name="info" /></button>
       {ready && <button type="button" className="record-button record-chip" aria-label="Удалить запись" aria-haspopup="dialog"
         onClick={() => onConfirm('delete')}><Mark name="trash" /></button>}
-    </header>
-    <section className="record-paper record-page" aria-label={previous ? 'Прежний разбор' : 'Разбор еды'}>
-      <RecordHeader {...{job, photos, waiting, dayLabel}} selected={selectedPhoto} openAlbum={onOpen} />
-      {previous && <p role="status">{job.status === 'failed' ? 'Правки сохранены и ждут повтора.' : job.status === 'notFood' ? 'Еду по новым снимкам пока не удалось узнать.' : 'Правки ещё на разборе.'} {dayLabel ? 'В дневнике за этот день сохранён прежний вклад.' : 'Вклад этого блюда в лагерь пока прежний.'}</p>}
-      {updated && <p role="status">Уточнение готово. Здесь обновлённый разбор.</p>}
-      {waiting ? <Pending job={job} onPrevious={onPrevious} /> :
-        <RecordOutcome {...{outcome, initialMetric, onLocate, animate, previous}} />}
-    </section>
-    <Clearing inventory={inventory} heroState={landscape.heroState} />
-    <footer className="record-actions">
+  </>;
+  const actions = <>
       {ready && <button type="button" className="record-button" aria-label={clarify ? 'Уточнить состав' : 'Уточнить результат'}
         onClick={() => onEdit(clarify ? 'ingredients' : undefined)}><Mark name="pencil" />{clarify ? 'Уточнить состав' : 'Уточнить'}</button>}
       {previous && <button type="button" className="record-button" onClick={onResume}>К уточнению</button>}
@@ -216,8 +174,16 @@ export function MealRecord({ job, inventory, landscape, previous, updated, initi
         <Mark name="retry" />{job.result ? 'Повторить уточнение' : 'Повторить разбор'}</button>}
       {notFood && <button type="button" className="record-button" data-primary="true" onClick={() => onEdit('description')}>
         <Mark name="pencil" />Описать блюдо</button>}
-    </footer>
+  </>;
+  return <RecordPage {...{inventory, landscape, tools, actions}} className="capture-analysis">
+    <section className="record-paper record-page" aria-label={previous ? 'Прежний разбор' : 'Разбор еды'}>
+      <RecordHeader {...{job, photos, waiting, dayLabel}} selected={selectedPhoto} openAlbum={onOpen} />
+      {previous && <p role="status">{job.status === 'failed' ? 'Правки сохранены и ждут повтора.' : job.status === 'notFood' ? 'Еду по новым снимкам пока не удалось узнать.' : 'Правки ещё на разборе.'} {dayLabel ? 'В дневнике за этот день сохранён прежний вклад.' : 'Вклад этого блюда в лагерь пока прежний.'}</p>}
+      {updated && <p role="status">Уточнение готово. Здесь обновлённый разбор.</p>}
+      {waiting ? <Pending job={job} onPrevious={onPrevious} /> :
+        <RecordOutcome {...{outcome, initialMetric, onLocate, animate, previous}} />}
+    </section>
     {trigger && <RecordDetails {...{job, outcome, trigger}} title={details} onClose={() => setTrigger(null)}
       onCancel={() => { setTrigger(null); onConfirm('cancel'); }} onPhotos={() => onEdit('photos')} />}
-  </div>;
+  </RecordPage>;
 }
