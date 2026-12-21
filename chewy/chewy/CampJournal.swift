@@ -208,40 +208,57 @@ struct CampJournal: View {
 }
 
 /// The photos of a meal, one at a time.
+/// The prints of one meal, one at a time. The small prints say which one is open and how many there are.
 struct MealAlbum: View {
     let title: String
     let photos: [MealPhoto]
     @Environment(\.dismiss) private var dismiss
     @State private var index = 0
     var body: some View {
-        VStack {
-            HStack {
-                Text("Фото \(index+1) из \(photos.count)").font(.headline)
-                Spacer()
+        VStack(spacing: 12) {
+            HStack(alignment: .center, spacing: 10) {
+                Text(title).campHeading(20).lineLimit(2)
+                Spacer(minLength: 0)
                 BackChip(label: "К записи", close: true) { dismiss() }
-            }.padding()
+            }
             TabView(selection: $index) {
                 ForEach(photos.indices, id: \.self) { i in
-                    GeometryReader { g in
-                        MealPicture(photo: photos[i], side: max(g.size.width, g.size.height)) {
-                            $0.resizable().scaledToFit()
-                        }.frame(width: g.size.width, height: g.size.height)
-                    }.padding(12).tag(i)
+                    MealPicture(photo: photos[i], side: 800) { picture in
+                        picture.resizable().scaledToFit()
+                            .padding(9).background(Color.campCard)
+                            .overlay { Rectangle().strokeBorder(Color.campRim.opacity(0.45)) }
+                            .overlay(alignment: .top) {
+                                Rectangle().fill(Color.campAmber.opacity(0.6)).frame(width: 82, height: 22)
+                                    .rotationEffect(.degrees(i.isMultiple(of: 2) ? 4 : -3)).offset(y: -11)
+                            }
+                            .rotationEffect(.degrees(i.isMultiple(of: 2) ? -1.2 : 1.2))
+                            .shadow(color: .black.opacity(0.14), radius: 5, y: 3)
+                    }
+                    .padding(.horizontal, 10).padding(.vertical, 20)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity).tag(i)
                 }
-            }.tabViewStyle(.page(indexDisplayMode: .never))
-            Text(title).campHeading()
-            ScrollView(.horizontal) {
-                HStack {
+            }
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .accessibilityElement(children: .ignore).accessibilityAddTraits(.isImage)
+            .accessibilityLabel("Фото \(index + 1) из \(photos.count)")
+            if photos.count > 1 {
+                HStack(spacing: 6) {
                     ForEach(photos.indices, id: \.self) { i in
                         Button {
                             index = i
                         } label: {
-                            PhotoPrint(photo: photos[i], size: 44).padding(4).border(
-                                i == index ? Color.campPine : .clear)
-                        }.accessibilityLabel("Фото \(i+1)")
+                            PhotoPrint(photo: photos[i], size: 40).padding(4)
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 6)
+                                        .strokeBorder(Color.campAmber, lineWidth: i == index ? 2.5 : 0)
+                                }
+                        }
+                        .accessibilityLabel("Фото \(i + 1)").accessibilityAddTraits(i == index ? .isSelected : [])
                     }
                 }
-            }.fixedSize(horizontal: false, vertical: true).padding()
-        }.background(Color.campPaper.ignoresSafeArea())
+            }
+        }
+        .padding(.horizontal, 14).padding(.top, 14).padding(.bottom, 10)
+        .foregroundStyle(Color.campInk).buttonStyle(.plain).background(Color.campPaper.ignoresSafeArea())
     }
 }

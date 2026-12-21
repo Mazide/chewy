@@ -95,6 +95,12 @@ final class ScreenTourTests: XCTestCase {
         capture("backpack")
         tap("Магазин")
         capture("shop")
+        tap("Фоны")
+        tap("Тихое озеро")
+        capture("shop-backdrops")
+        tap("Посмотреть в лагере")
+        capture("shop-look")
+        tap("К рюкзаку")
         tap("Находки")
         capture("findings")
         tap("Назад")
@@ -103,10 +109,83 @@ final class ScreenTourTests: XCTestCase {
         capture("path")
         tap("Исследовать рядом")
         capture("vicinity")
+        app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", "Тихий берег")).firstMatch.tap()
+        capture("vicinity-chosen")
         tap("К карте")
         tap("В лагерь")
         tap("Зеркало")
         capture("mirror")
         tap("Отмена")
+
+        // A walk that reached its end needs a launch with the activity of the day.
+        app.terminate()
+        app.launchEnvironment["CHEWY_STORY_ACTIVITY_TOTAL"] = "2000"
+        app.launch()
+        let discovery = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Посмотреть находки"))
+            .firstMatch
+        XCTAssertTrue(discovery.waitForExistence(timeout: 8))
+        capture("camp-finding")
+        discovery.tap()
+        capture("finding")
+        tap("Примерить")
+        capture("finding-tried")
+        tap("Надеть")
+        capture("finding-worn")
+        tap("К окрестностям")
+        capture("vicinity-found")
+
+        // The introduction shows again at a launch that asks for it.
+        app.terminate()
+        app.launchEnvironment["CHEWY_STORY_ACTIVITY_TOTAL"] = nil
+        app.launchEnvironment["CHEWY_STORY_INTRO"] = "1"
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Привет, я Чуви!"].waitForExistence(timeout: 8))
+        capture("intro-welcome")
+        tap("Попробовать на примере")
+        XCTAssertTrue(app.staticTexts["Коснись нута"].waitForExistence(timeout: 8))
+        capture("intro-example")
+        tap("Нут")
+        capture("intro-chickpeas")
+    }
+
+    /// The pages of a meal with what a real analysis may say: a long name, many products, long questions.
+    /// Needs a server at the given address that answers so:
+    /// `TEST_RUNNER_CHEWY_TOUR_SERVER=http://127.0.0.1:8799 xcodebuild test …`
+    @MainActor func testPagesOfALongAnswer() throws {
+        guard let server = ProcessInfo.processInfo.environment["CHEWY_TOUR_SERVER"] else {
+            throw XCTSkip("needs CHEWY_TOUR_SERVER")
+        }
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchEnvironment = ["CHEWY_TEST_SESSION": UUID().uuidString, "CHEWY_ANALYSIS_SERVER": server]
+        app.launch()
+        var number = 0
+        func capture(_ name: String) {
+            number += 1
+            Thread.sleep(forTimeInterval: 0.8)
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = String(format: "%02d %@", number, name)
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        func tap(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
+            let button = app.buttons[name].firstMatch
+            XCTAssertTrue(button.waitForExistence(timeout: 8), name, file: file, line: line)
+            button.tap()
+        }
+        tap("Добавить еду")
+        tap("Снять блюдо")
+        tap("Сохранить и разобрать")
+        tap("Открыть дневник еды за сегодня")
+        let ready = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "готов")).firstMatch
+        XCTAssertTrue(ready.waitForExistence(timeout: 20))
+        capture("long-today")
+        ready.tap()
+        XCTAssertTrue(app.buttons["Подробнее о разборе"].waitForExistence(timeout: 8))
+        capture("long-result")
+        app.swipeUp()
+        capture("long-result-lower")
+        tap("Подробнее о разборе")
+        capture("long-result-words")
     }
 }

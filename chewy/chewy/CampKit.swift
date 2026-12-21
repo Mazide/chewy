@@ -41,6 +41,7 @@ struct JournalPage<Chips: View, Sheet: View, Actions: View>: View {
     private let chips: Chips?
     private let sheet: Sheet
     private let actions: Actions
+    private var cast = true
     init(
         @ViewBuilder chips: () -> Chips, @ViewBuilder sheet: () -> Sheet, @ViewBuilder actions: () -> Actions
     ) {
@@ -56,10 +57,26 @@ struct JournalPage<Chips: View, Sheet: View, Actions: View>: View {
                 if let chips { HStack(spacing: 8) { chips } }
                 // The sheet takes the room it needs first; the clearing gets what is left.
                 JournalSheet { sheet }.layoutPriority(1)
-                JournalClearing()
+                if cast { JournalClearing() } else { Spacer(minLength: 0) }
                 actions
             }.padding(.horizontal, 12).padding(.top, 6).padding(.bottom, 8)
         }
+    }
+    /// A sheet that shows Chewy itself leaves the clearing empty: he is not in two places.
+    func clearing(_ shown: Bool) -> Self {
+        var page = self
+        page.cast = shown
+        return page
+    }
+}
+
+/// "This one is in use": the check of the style on a small cream disc, for the corner of a tile.
+struct CheckBadge: View {
+    var body: some View {
+        CampIcon("check").frame(width: 15, height: 15).padding(4)
+            .background(Color.campDock, in: Circle())
+            .overlay { Circle().strokeBorder(Color.campRim, lineWidth: 1.2) }
+            .accessibilityHidden(true)
     }
 }
 extension JournalPage where Chips == EmptyView {
@@ -74,6 +91,8 @@ extension JournalPage where Chips == EmptyView {
 /// Chewy and the pet in the room a short sheet leaves over the camp. A long sheet hides them rather
 /// than cut across a face.
 struct JournalClearing: View {
+    /// A look to stand in instead of the camp's own: the backpack shows what is being chosen.
+    var look: CampSave? = nil
     @Environment(CampSession.self) private var session
     @Environment(\.accessibilityReduceMotion) private var reduced
     @Environment(\.scenePhase) private var scenePhase
@@ -84,9 +103,10 @@ struct JournalClearing: View {
             if g.size.height >= Self.room {
                 let moving = !reduced && scenePhase == .active
                 let tall = min(g.size.width * 0.27 / StoryHero.aspect, g.size.height * 0.82)
-                let pet = session.save.equipment?["pet"] ?? "camp-pet"
+                let save = look ?? session.save
+                let pet = save.equipment?["pet"] ?? "camp-pet"
                 let side = g.size.width * 0.17
-                StoryHero(session.save, animated: moving, living: true)
+                StoryHero(save, animated: moving, living: true)
                     .frame(width: tall * StoryHero.aspect, height: tall)
                     .background(alignment: .bottom) {
                         Ellipse().fill(Color(red: 0.2, green: 0.153, blue: 0.063).opacity(0.4))
@@ -114,7 +134,7 @@ struct CampIcon: View {
         "offline": "wifi.slash", "retry": "arrow.clockwise", "question": "questionmark", "star": "star.fill",
         "check": "checkmark", "arrow": "arrow.right", "trash": "trash", "info": "info", "coin": "circle.fill",
         "plus": "plus", "back": "arrow.left", "close": "xmark", "bowl-small": "circle.bottomhalf.filled",
-        "bowl-regular": "circle.bottomhalf.filled", "bowl-large": "circle.fill",
+        "bowl-regular": "circle.bottomhalf.filled", "bowl-large": "circle.fill", "scope": "scope",
     ]
     var body: some View {
         if VectorArt.named(StyleV1.icon(id)) != nil {

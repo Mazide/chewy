@@ -188,9 +188,12 @@ final class FinishedStoryTests: XCTestCase {
         XCTAssertFalse(app.buttons["Палатка"].exists, "a piece the meal did not feed stays off the page")
         capture("Result")
         tap("Открыть снимок блюда")
-        XCTAssertTrue(app.staticTexts["Фото 1 из 2"].waitForExistence(timeout: 5))
+        // The small prints of the album say which photo is open and how many there are.
+        XCTAssertTrue(app.buttons["Фото 1"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Фото 1"].isSelected)
+        XCTAssertFalse(app.buttons["Фото 3"].exists)
         tap("Фото 2")
-        XCTAssertTrue(app.staticTexts["Фото 2 из 2"].exists)
+        XCTAssertTrue(app.buttons["Фото 2"].isSelected)
         tap("К записи")
         // A tap on a piece spells its link to the meal out and offers to show the piece in the camp.
         tap("Костёр")
@@ -214,7 +217,7 @@ final class FinishedStoryTests: XCTestCase {
         XCTAssertTrue(app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Цветы")).firstMatch.exists)
         tap("Купить · 5 монет")
         tap("Купить за 5 монет")
-        tap("Примерить")
+        // The camp behind the backpack already wears the flowers: the look is applied from the sheet.
         tap("Применить")
         XCTAssertTrue(app.staticTexts["Сейчас в твоём лагере."].exists)
         tap("В лагерь")
@@ -490,7 +493,9 @@ final class FinishedStoryTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Неясно: состав блюда"].exists)
         capture("Own photo result")
         tap("Открыть снимок блюда")
-        XCTAssertTrue(app.staticTexts["Фото 1 из 5"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Фото 5"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Фото 1"].isSelected)
+        XCTAssertFalse(app.buttons["Фото 6"].exists)
         capture("Own photo album")
         tap("К записи")
 

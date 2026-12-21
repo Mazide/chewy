@@ -146,14 +146,20 @@ struct CampShopItem: Identifiable {
     }
 }
 
+/// The backpack lies open over the camp, and the camp behind it already wears what is chosen:
+/// taking the sheet away shows the look in place.
 struct StoryBackpack: View {
     @Environment(CampSession.self) private var session
     @Environment(CampNavigation.self) private var nav
+    @Environment(\.accessibilityReduceMotion) private var reduced
     @State private var category = "Все"
     @State private var shop = false
     @State private var selectedID = "garden-base"
+    /// The sheet is put away to look at the camp.
     @State private var preview = false
     @State private var confirm = false
+    /// How tall the things of the open shelf are together, so a short shelf leaves room for the camp.
+    @State private var shelfHeight: CGFloat?
     private var items: [CampShopItem] { CampShopItem.items }
     /// The mirror is where the default look of the hero is restored, so the
     /// three "nothing worn" entries are not listed here.
@@ -175,129 +181,212 @@ struct StoryBackpack: View {
     var body: some View {
         let owned = selected.owned(session.save)
         let equipped = selected.active(session.save)
-        VStack(alignment: .leading, spacing: 14) {
-            PageHeader(title: preview ? "Примерка" : "Рюкзак", wallet: true) {
-                if preview { preview = false } else { nav.back() }
-            }
-            if preview {
-                CampLandscape(previewSave: previewAppearance)
-                    .aspectRatio(0.65, contentMode: .fit).frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .clipShape(RoundedRectangle(cornerRadius: CampRadius.large))
-                Text(selected.name).campHeading()
-                if owned {
-                    CampButton(title: "Применить", primary: true) {
-                        if session.change({ selected.apply(to: &$0) }) { preview = false }
+        ZStack {
+            CampLandscape(previewSave: previewAppearance, cast: preview).ignoresSafeArea()
+            Color.black.opacity(preview ? 0 : 0.34).ignoresSafeArea()
+            VStack(spacing: 12) {
+                HStack(spacing: 8) {
+                    BackChip(label: preview ? "К рюкзаку" : "В лагерь") {
+                        if preview { preview = false } else { nav.back() }
                     }
+                    if preview {
+                        Text(selected.name).campHeading(15).lineLimit(1)
+                            .padding(.horizontal, 12).frame(minHeight: 44)
+                            .foregroundStyle(Color.campDockInk).campSticker(.campDock, radius: 14, edge: 2)
+                    }
+                    Spacer(minLength: 0)
+                    WalletChip(coin: true)
+                }
+                if preview {
+                    Spacer(minLength: 0)
                 } else {
-                    CampButton(title: "Купить · " + CampCalendar.coins(selected.cost), primary: true) { confirm = true }
-                        .disabled(session.save.coins < selected.cost)
+                    sheet(owned: owned, equipped: equipped).layoutPriority(1)
+                    // Under a short shelf Chewy and the pet stand in what is being chosen.
+                    JournalClearing(look: previewAppearance)
                 }
-                CampButton(title: "Отменить примерку") { preview = false }
-            } else {
+                if !equipped {
+                    HStack(spacing: 10) {
+                        if preview {
+                            CampButton(title: "К рюкзаку", icon: StyleV1.icon("backpack")) { preview = false }
+                        } else {
+                            CampButton(title: "Посмотреть в лагере") { preview = true }
+                        }
+                        if owned {
+                            CampButton(title: "Применить", primary: true) {
+                                if session.change({ selected.apply(to: &$0) }) { preview = false }
+                            }
+                        } else {
+                            CampButton(
+                                title: "Купить · " + CampCalendar.coins(selected.cost), primary: true,
+                                icon: StyleV1.icon("coin")
+                            ) { confirm = true }
+                            .disabled(session.save.coins < selected.cost)
+                        }
+                    }
+                }
+            }.padding(.horizontal, 12).padding(.top, 6).padding(.bottom, 8)
+        }
+        .foregroundStyle(Color.campInk).buttonStyle(.plain)
+        .animation(reduced ? nil : .easeInOut(duration: 0.26), value: preview)
+        .onAppear { selectedID = session.save.garden }
+        .alert("Купить «\(selected.name)»?", isPresented: $confirm) {
+            Button("Отмена", role: .cancel) {}
+            Button("Купить за \(CampCalendar.coins(selected.cost))") {
+                guard !selected.owned(session.save), session.save.coins >= selected.cost else { return }
+                if session.change({
+                    $0.coins -= selected.cost
+                    $0.owned.append(selected.id)
+                }) {
+                    shop = false
+                }
+            }
+        } message: {
+            Text(
+                "После покупки останется \(CampCalendar.coins(session.save.coins - selected.cost)). Оформление появится в «Моё»."
+            )
+        }
+    }
+
+    private func sheet(owned: Bool, equipped: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 11) {
+            HStack(spacing: 4) {
+                tab("Моё", StyleV1.icon("backpack"), on: !shop) { open(shop: false) }
+                tab("Магазин", StyleV1.icon("coin"), on: shop) { open(shop: true) }
+                tab("Находки", StyleV1.icon("star"), on: false) { nav.open(.findings) }
+            }
+            .padding(3).background(Color.campCard, in: RoundedRectangle(cornerRadius: 15))
+            .overlay { RoundedRectangle(cornerRadius: 15).strokeBorder(Color.campRim.opacity(0.35), lineWidth: 1) }
+            ScrollView(.horizontal) {
                 HStack(spacing: 6) {
-                    ForEach(["Моё", "Магазин"], id: \.self) { label in
-                        Button {
-                            category = "Все"
-                            shop = label == "Магазин"
-                            selectedID =
-                                shop
-                                ? (items.first { !$0.owned(session.save) }?.id ?? "flowers")
-                                : session.save.garden
-                        } label: {
-                            Text(label).font(.subheadline.bold()).frame(maxWidth: .infinity, minHeight: 44)
-                                .background(
-                                    (shop ? "Магазин" : "Моё") == label ? Color.campSage : .clear,
-                                    in: RoundedRectangle(cornerRadius: CampRadius.small))
-                        }.accessibilityAddTraits((shop ? "Магазин" : "Моё") == label ? .isSelected : [])
+                    ForEach(categories, id: \.self) { name in
+                        shelf(name)
                     }
-                    Button {
-                        nav.open(.findings)
-                    } label: {
-                        HStack(spacing: 4) {
-                            Text("Находки")
-                            Image(systemName: "chevron.right").font(.caption.bold())
-                        }.font(.subheadline.bold()).padding(.horizontal, 12).frame(minHeight: 44)
-                    }.accessibilityLabel("Находки")
-                }.padding(3).campPanel()
-                ScrollView(.horizontal) {
-                    HStack(spacing: 6) {
-                        ForEach(categories, id: \.self) { name in
-                            Button {
-                                category = name
-                            } label: {
-                                Text(name).font(.footnote.bold()).padding(.horizontal, 12).frame(minHeight: 36)
-                                    .campPanel(
-                                        category == name ? Color.campSage : Color.campCard, radius: CampRadius.small)
-                            }.accessibilityAddTraits(category == name ? .isSelected : [])
-                        }
-                    }.padding(1)
-                }.scrollIndicators(.hidden)
-                .onChange(of: category) {
-                    if let item = (shop ? nil : visibleItems.first(where: { $0.active(session.save) })) ?? visibleItems.first { selectedID = item.id }
+                }.padding(1)
+            }.scrollIndicators(.hidden)
+            .onChange(of: category) {
+                if let item = (shop ? nil : visibleItems.first(where: { $0.active(session.save) })) ?? visibleItems.first {
+                    selectedID = item.id
                 }
-                ScrollView {
-                    LazyVGrid(columns: [.init(.adaptive(minimum: 92))], spacing: 9) {
-                        ForEach(visibleItems) { item in
-                            Button {
-                                selectedID = item.id
-                            } label: {
-                                VStack {
-                                    item.artwork(in: session.save).frame(height: 60)
-                                    Text(item.name).campHeading(13)
-                                    Text(
-                                        item.active(session.save)
-                                            ? "В лагере"
-                                            : item.owned(session.save)
-                                                ? "Куплено" : CampCalendar.coins(item.cost)
-                                    ).font(.caption2)
-                                }.padding(7).frame(maxWidth: .infinity, minHeight: 110)
-                                    .campPanel(selected.id == item.id ? Color.campSage : Color.campCard)
-                            }.accessibilityAddTraits(selected.id == item.id ? .isSelected : [])
-                        }
-                    }.padding(2)
+            }
+            ScrollView {
+                LazyVGrid(columns: [.init(.adaptive(minimum: 92), spacing: 8)], spacing: 8) {
+                    ForEach(visibleItems) { item in
+                        tile(item)
+                    }
                 }
-                Divider()
-                VStack(alignment: .leading, spacing: 3) {
+                .padding(.horizontal, 2).padding(.top, 6).padding(.bottom, 2)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { shelfHeight = $0 }
+            }
+            .scrollBounceBehavior(.basedOnSize).frame(maxHeight: shelfHeight)
+            HStack(alignment: .center, spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text(selected.name).campHeading(18)
-                    if !selected.description.isEmpty { Text(selected.description).font(.footnote) }
-                    Text(
-                        equipped
-                            ? "Сейчас в твоём лагере."
-                            : owned
-                                ? "Можно примерить перед применением."
-                                : session.save.coins < selected.cost
-                                    ? "Пока не хватает монет. Можно вернуться позже."
-                                    : "Покупка добавит оформление в «Моё»."
-                    ).font(.footnote).foregroundStyle(Color.campInk.opacity(0.7))
+                    if !selected.description.isEmpty { Text(selected.description).font(.footnote).lineLimit(2) }
                 }
-                if !owned {
-                    HStack(spacing: 8) {
-                        CampButton(title: "Посмотреть в лагере") { preview = true }
-                        CampButton(title: "Купить · \(CampCalendar.coins(selected.cost))", primary: true) {
-                            confirm = true
-                        }.disabled(session.save.coins < selected.cost)
-                    }
-                } else if !equipped {
-                    CampButton(title: "Примерить", primary: true) { preview = true }
-                }
-            }
-        }.padding(.horizontal, 14).padding(.bottom, 6).buttonStyle(.plain).background(Color.campPaper.ignoresSafeArea())
-            .onAppear { selectedID = session.save.garden }
-            .alert("Купить «\(selected.name)»?", isPresented: $confirm) {
-                Button("Отмена", role: .cancel) {}
-                Button("Купить за \(CampCalendar.coins(selected.cost))") {
-                    guard !selected.owned(session.save), session.save.coins >= selected.cost else { return }
-                    if session.change({
-                        $0.coins -= selected.cost
-                        $0.owned.append(selected.id)
-                    }) {
-                        shop = false
+                Spacer(minLength: 0)
+                // The state of the chosen thing as a mark; its sentence stays for VoiceOver.
+                Group {
+                    if equipped {
+                        HStack(spacing: 4) {
+                            CampIcon("check").frame(width: 18, height: 18)
+                            Text("В лагере").font(.caption.bold())
+                        }
+                    } else if !owned {
+                        price(selected.cost).opacity(session.save.coins < selected.cost ? 0.5 : 1)
                     }
                 }
-            } message: {
-                Text(
-                    "После покупки останется \(CampCalendar.coins(session.save.coins - selected.cost)). Оформление появится в «Моё»."
-                )
+                .accessibilityElement(children: .ignore).accessibilityAddTraits(.isStaticText)
+                .accessibilityLabel(
+                    equipped
+                        ? "Сейчас в твоём лагере."
+                        : owned
+                            ? "Можно примерить перед применением."
+                            : session.save.coins < selected.cost
+                                ? "Пока не хватает монет. Можно вернуться позже."
+                                : "Покупка добавит оформление в «Моё».")
             }
+            .padding(.top, 2)
+        }
+        .padding(14).frame(maxWidth: .infinity)
+        .campSticker(.campPaper, radius: 24, edge: 4)
+    }
+
+    private func open(shop next: Bool) {
+        category = "Все"
+        shop = next
+        selectedID = next ? (items.first { !$0.owned(session.save) }?.id ?? "flowers") : session.save.garden
+    }
+
+    private func tab(_ label: String, _ icon: String, on: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
+                Art(icon).frame(width: 22, height: 22)
+                Text(label).font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(on ? Color.campSage : .clear, in: RoundedRectangle(cornerRadius: 12))
+            .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(Color.campRim.opacity(on ? 0.55 : 0), lineWidth: 1.2) }
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel(label).accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    /// A kind of things, shown by one of them.
+    private func shelf(_ name: String) -> some View {
+        let on = category == name
+        return Button {
+            category = name
+        } label: {
+            VStack(spacing: 2) {
+                Group {
+                    if name == "Все" {
+                        Art(StyleV1.icon("backpack"))
+                    } else if let item = listed.first(where: { $0.category == name }) {
+                        item.artwork(in: session.save)
+                    }
+                }.frame(width: 36, height: 28)
+                Text(name).font(.caption2.bold()).lineLimit(1)
+            }
+            .padding(.horizontal, 7).frame(minWidth: 58, minHeight: 56)
+            .background(on ? Color.campSage : Color.campCard, in: RoundedRectangle(cornerRadius: 12))
+            .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(Color.campRim.opacity(on ? 0.55 : 0.25), lineWidth: 1.2) }
+        }
+        .accessibilityLabel(name).accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private func price(_ cost: Int) -> some View {
+        HStack(spacing: 3) {
+            CampIcon("coin").frame(width: 15, height: 15)
+            Text("\(cost)").font(.caption.bold())
+        }
+    }
+
+    /// A thing of the backpack: its drawing and its name. A check marks what is in the camp, a coin what
+    /// is still for sale.
+    private func tile(_ item: CampShopItem) -> some View {
+        let on = selected.id == item.id
+        let active = item.active(session.save)
+        let owned = item.owned(session.save)
+        return Button {
+            selectedID = item.id
+        } label: {
+            VStack(spacing: 3) {
+                item.artwork(in: session.save).frame(height: 56)
+                Text(item.name).campHeading(13).lineLimit(2).multilineTextAlignment(.center)
+                    .frame(maxHeight: .infinity)
+                if !owned { price(item.cost) }
+            }
+            .padding(7).frame(maxWidth: .infinity).frame(height: 122)
+            .background(on ? Color.campSage : Color.campCard, in: RoundedRectangle(cornerRadius: 14))
+            .overlay {
+                RoundedRectangle(cornerRadius: 14).strokeBorder(Color.campRim.opacity(on ? 0.7 : 0.25), lineWidth: on ? 1.5 : 1)
+            }
+            .overlay(alignment: .topTrailing) {
+                if active { CheckBadge().offset(x: 4, y: -4) }
+            }
+        }
+        .accessibilityLabel(item.name)
+        .accessibilityValue(active ? "В лагере" : owned ? "Куплено" : CampCalendar.coins(item.cost))
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }

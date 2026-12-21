@@ -77,17 +77,14 @@ struct StoryPath: View {
                 VStack {
                     HStack(alignment: .top) {
                         BackChip(label: "В лагерь", action: nav.back)
-                        Text("Твой путь").campHeading(20).padding(.horizontal, 12).frame(minHeight: 44).campPanel()
+                        Text("Твой путь").campHeading(18).padding(.horizontal, 12).frame(minHeight: 44)
+                            .foregroundStyle(Color.campDockInk).campSticker(.campDock, radius: 14, edge: 2)
                         Spacer()
-                        Button {
+                        CampChip(icon: "scope", label: "Показать мою стоянку") {
                             selection = session.progress
                             selectedDay = nil
                             center(session.progress, w, g.size.height)
-                        } label: {
-                            Image(systemName: "scope").font(.system(size: 17, weight: .semibold))
-                                .frame(width: 44, height: 44).background(Color.campCard.opacity(0.93), in: Circle())
-                                .overlay(Circle().strokeBorder(Color.campLine))
-                        }.accessibilityLabel("Показать мою стоянку")
+                        }
                     }
                     Spacer()
                     VStack(alignment: .leading, spacing: 7) {
@@ -111,8 +108,10 @@ struct StoryPath: View {
                                 if first { nav.open(.capture) } else { nav.camp() }
                             }
                         }
-                        if chosen == session.progress { CampButton(title: "Исследовать рядом") { nav.open(.vicinity) } }
-                    }.padding(12).campPanel(Color.campPaper, radius: CampRadius.large)
+                        if chosen == session.progress {
+                            CampButton(title: "Исследовать рядом", icon: StyleV1.icon("map")) { nav.open(.vicinity) }
+                        }
+                    }.padding(14).campSticker(.campPaper, radius: 22, edge: 4)
                 }.padding(.horizontal, 14).padding(.vertical, 7)
             }.onAppear { center(chosen, w, g.size.height) }
         }.buttonStyle(.plain).background(Color.campPaper.ignoresSafeArea())
@@ -122,66 +121,125 @@ struct StoryPath: View {
     }
 }
 
+/// The two walks around the stop, as a page of the journal. The map tells how far the chosen walk is:
+/// Chewy stands on its path, nearer to its end with every day of activity.
 struct StoryVicinity: View {
     @Environment(CampSession.self) private var session
     @Environment(CampNavigation.self) private var nav
+    @State private var about = false
+    /// Where the drawing of the map has its fork and the ends of its two paths, in parts of its size.
+    private static let fork = UnitPoint(x: 0.5, y: 0.8)
+    private static let ends = [UnitPoint(x: 0.27, y: 0.47), UnitPoint(x: 0.77, y: 0.49)]
+
     var body: some View {
-        VStack {
-            PageHeader(title: "Окрестности", backLabel: "К карте", action: nav.back)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    ZStack {
-                        Art("vicinity").background(Color(red: 0.84, green: 0.88, blue: 0.72))
-                        StoryHero(session.save).frame(height: 62).offset(y: 62)
-                    }.clipShape(RoundedRectangle(cornerRadius: CampRadius.large))
-                    HStack {
-                        ForEach(CampExploration.routes, id: \.self) { name in
-                            Button {
-                                session.chooseRoute(name)
-                            } label: {
-                                VStack {
-                                    Text(name).campHeading(15)
-                                    Text(
-                                        session.exploration.found.contains(name)
-                                            ? "Исследовано"
-                                            : session.save.route == name ? "Идём сюда" : "Пока незнакомое место"
-                                    ).font(.caption2)
-                                }
-                                .padding(8).frame(maxWidth: .infinity, minHeight: 58).campPanel(
-                                    session.save.route == name ? Color.campGold : Color.campCard)
-                            }
+        let e = session.exploration
+        let route = session.save.route ?? ""
+        let found = e.found.contains(route)
+        let progress = e.progress[route] ?? 0
+        let headline =
+            found
+            ? "Смотри, что нашлось!"
+            : route.isEmpty
+                ? "Выберем, куда заглянуть"
+                : progress >= 1000
+                    ? "Уже виднеется за поворотом"
+                    : progress > 0 ? "Тропинка становится знакомой" : "Начало маленького приключения"
+        JournalPage {
+            BackChip(label: "К карте", action: nav.back)
+            Spacer()
+            CampChip(icon: "info", label: "Как исследовать окрестности") { about = true }
+            CampChip(icon: "star", label: "Мои находки") { nav.open(.findings) }
+        } sheet: {
+            VStack(alignment: .leading, spacing: 12) {
+                map(route: route, progress: progress, found: e.found)
+                HStack(spacing: 8) {
+                    ForEach(CampExploration.routes, id: \.self) { name in
+                        signpost(name, chosen: route == name, found: e.found.contains(name))
+                    }
+                }
+                Text(headline).campHeading(20)
+                if found {
+                    Text(CampExploration.item(route).name + ". Она уже в рюкзаке — можно примерить.").font(.subheadline)
+                }
+            }
+        } actions: {
+            if found {
+                CampButton(title: "Рассмотреть находку", primary: true, icon: StyleV1.icon("star")) {
+                    nav.open(.findings)
+                }
+            }
+        }
+        .clearing(false)
+        .foregroundStyle(Color.campInk).buttonStyle(.plain)
+        .alert("Окрестности", isPresented: $about) {
+            Button("Понятно") {}
+        } message: {
+            Text(
+                [
+                    "Прогулки, велосипед, плавание и другие занятия помогают Чуви исследовать окрестности.",
+                    e.origins[route].flatMap { $0 == session.progress ? nil : $0 }.map {
+                        "Начали у стоянки «" + StoryDesign.current.stops[$0].name + "»."
+                    },
+                    session.save.route != nil && !found ? "Спешить некуда. Продолжим, когда захочется." : nil,
+                ].compactMap { $0 }.joined(separator: " "))
+        }
+    }
+
+    private func map(route: String, progress: Int, found: [String]) -> some View {
+        let index = CampExploration.routes.firstIndex(of: route)
+        // On a path he has chosen, Chewy is as far along it as the walk is.
+        let part = min(1, Double(progress) / Double(GameConfig.discoveryProgress))
+        let at = index.map { i -> UnitPoint in
+            let end = Self.ends[i]
+            let way = found.contains(route) ? 0.86 : part * 0.8
+            return UnitPoint(
+                x: Self.fork.x + (end.x - Self.fork.x) * way, y: Self.fork.y + (end.y - Self.fork.y) * way)
+        } ?? Self.fork
+        // Further along the path is further away.
+        let size = 62 * (1 - 0.3 * (Self.fork.y - at.y) / (Self.fork.y - Self.ends[0].y))
+        return Art("vicinity").background(Color(red: 0.84, green: 0.88, blue: 0.72))
+            .overlay {
+                GeometryReader { g in
+                    ForEach(CampExploration.routes.indices, id: \.self) { i in
+                        // What a walk brought waits at the end of its path.
+                        if found.contains(CampExploration.routes[i]) {
+                            CampIcon("star").frame(width: 26, height: 26)
+                                .position(x: g.size.width * Self.ends[i].x, y: g.size.height * Self.ends[i].y - 22)
                         }
                     }
-                    let route = session.save.route ?? ""
-                    let found = session.exploration.found.contains(route)
-                    let progress = session.exploration.progress[route] ?? 0
-                    Text(
-                        found
-                            ? "Смотри, что нашлось!"
-                            : route.isEmpty
-                                ? "Выберем, куда заглянуть"
-                                : progress >= 1000
-                                    ? "Уже виднеется за поворотом"
-                                    : progress > 0 ? "Тропинка становится знакомой" : "Начало маленького приключения"
-                    ).campHeading()
-                    Text(
-                        found
-                            ? CampExploration.item(route).name + ". Она уже в рюкзаке — можно примерить."
-                            : "Прогулки, велосипед, плавание и другие занятия помогают Чуви исследовать окрестности."
-                    ).font(.subheadline)
-                    if let origin = session.exploration.origins[route], origin != session.progress {
-                        Text("Начали у стоянки «" + StoryDesign.current.stops[origin].name + "».").font(.footnote)
-                    }
-                    if session.save.route != nil && !found {
-                        Text("Спешить некуда. Продолжим, когда захочется.").font(.footnote)
-                    }
-                }.padding()
+                    StoryHero(session.save).frame(height: size)
+                        .position(x: g.size.width * at.x, y: g.size.height * at.y - size * 0.42)
+                }
             }
-            if session.exploration.found.contains(session.save.route ?? "") {
-                CampButton(title: "Рассмотреть находку", primary: true) { nav.open(.findings) }
-            } else {
-                CampButton(title: "Мои находки") { nav.open(.findings) }
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(Color.campRim.opacity(0.4), lineWidth: 1.2) }
+            .accessibilityHidden(true)
+    }
+
+    /// A walk by its name. A question marks a place nobody has seen, a star what was found there.
+    private func signpost(_ name: String, chosen: Bool, found: Bool) -> some View {
+        Button {
+            session.chooseRoute(name)
+        } label: {
+            HStack(spacing: 6) {
+                Group {
+                    if found {
+                        Art("hat-" + CampExploration.item(name).asset)
+                    } else {
+                        CampIcon(chosen ? "map" : "question")
+                    }
+                }.frame(width: 26, height: 26)
+                Text(name).campHeading(15).lineLimit(2).minimumScaleFactor(0.8)
             }
-        }.padding(.horizontal, 12).padding(.bottom, 5).background(Color.campPaper.ignoresSafeArea()).buttonStyle(.plain)
+            .padding(.horizontal, 8).frame(maxWidth: .infinity, minHeight: 52)
+            .background(chosen ? Color.campGold : Color.campCard, in: RoundedRectangle(cornerRadius: 14))
+            .overlay {
+                RoundedRectangle(cornerRadius: 14)
+                    .strokeBorder(Color.campRim.opacity(chosen ? 0.7 : 0.3), lineWidth: chosen ? 1.5 : 1)
+            }
+        }
+        .accessibilityLabel(name)
+        .accessibilityValue(found ? "Исследовано" : chosen ? "Идём сюда" : "Пока незнакомое место")
+        .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 }
