@@ -93,8 +93,21 @@ struct CampLandscape: View {
     /// Where Chewy is and what he does; the walk to it, while he goes.
     @State private var pose = "idle"
     @State private var travel: CampTravel?
+    /// What a tap on a piece asked Chewy to do, while it lasts: `choose` in `useCampRoutine.js`.
+    @State private var asked: String?
     /// Back to front, as the scene stacks them.
     private static let zones = ["workshop", "provisions", "garden", "hero", "pet", "fuel"]
+    /// A piece that takes a tap, and the part of its room that does: left, top, width and height, as
+    /// `.journey-hit` in `journey-camp.css`. Back to front; Chewy himself takes it last, over the rest.
+    private struct Tap {
+        let zone, piece: String
+        var area = [0.0, 0, 1, 1]
+    }
+    private static let taps = [
+        Tap(zone: "workshop", piece: "shelter", area: [0.1, 0.14, 0.8, 0.86]), Tap(zone: "provisions", piece: "supplies"),
+        Tap(zone: "garden", piece: "garden"), Tap(zone: "pet", piece: "pet"), Tap(zone: "fuel", piece: "fire"),
+    ]
+    private static let heroArea = [0.23, 0.12, 0.54, 0.68]
     private var stages: Stages {
         #if DEBUG
             // The Storybook scene shows every piece on one stage for review; so does this one.
@@ -152,12 +165,27 @@ struct CampLandscape: View {
             // At a stop of the journey and while nothing covers the camp, Chewy goes about his day by himself.
             let living = stop != nil && previewSave == nil
             let shown = living && lively && scenePhase == .active
-            let autonomous = shown && moving && !glad
-            let target = reviewAction ?? (glad && shown ? "joy" : (autonomous ? clock.activity : nil) ?? "idle")
+            let autonomous = shown && moving && !glad && asked == nil
+            let target =
+                reviewAction ?? (glad && shown ? "joy" : asked ?? (autonomous ? clock.activity : nil) ?? "idle")
             let key = "\(stop ?? -1)/\(phase.rawValue)/\(routine)/\(shelter)"
             let heroRoom = { (action: String) in
                 design.room("hero", in: g.size, stop: variant, action: action, fire: fireLook) ?? .zero
             }
+            let roomOf = { (zone: String) -> CGRect? in
+                let decor = zone == "garden" && appearance.garden != "garden-base"
+                return design.room(
+                    decor ? "gardenDecor" : zone, of: decor ? nil : components.first { $0.zone == zone }, in: g.size,
+                    stop: variant, action: zone == "hero" || zone == "pet" ? pose : nil, fire: fireLook)
+            }
+            // At a stop and while nothing covers the camp, a tap on a built piece sends Chewy to its activity,
+            // as the buttons of «Путешествие · Живой лагерь»; a tap on him, busy, brings him back.
+            let tappable = living && lively && reviewAction == nil
+            let taps = tappable ? tapItems(roomOf, phase: phase.rawValue, stages: routine, shelter: shelter, target: target) : []
+            let resting = travel != nil || CampRoutine.inShelter(pose) || ["idle", "joy"].contains(pose)
+            let heroTap = tappable && !resting ? heroTapItem(heroRoom(pose)) : nil
+            let chooser: (String) -> Void = { choose($0, current: target) }
+            let releaser: () -> Void = { release() }
             // The fire lights Chewy and the supplies at a stop in the evening and at night while it burns.
             let firelit = variant != nil && (night || phase == .evening) && fireStage > 0
             ZStack(alignment: .topLeading) {
@@ -286,6 +314,8 @@ struct CampLandscape: View {
                 LinearGradient(colors: [.clear, .black.opacity(0.31)], startPoint: .top, endPoint: .bottom)
                     .frame(height: 115).frame(maxHeight: .infinity, alignment: .bottom)
             }.frame(width: w, height: h).clipped()
+            .modifier(
+                CampTapLayer(items: taps, hero: heroTap, asked: $asked, key: key, choose: chooser, release: releaser))
             .onChange(of: CampPlacement(target: target, stop: stop), initial: true) { old, next in
                 // As `useCampTravel.js`: he walks from where he is drawn, unless the stop changed, he only
                 // turns glad on his spot, or he moves within the shelter.
@@ -335,7 +365,106 @@ struct CampLandscape: View {
                 session.gladMeal = false
                 if living { glad = true }
             }
-        }.accessibilityHidden(true)
+        }
+    }
+
+    /// The built pieces that take a tap, back to front.
+    private func tapItems(
+        _ roomOf: (String) -> CGRect?, phase: String, stages: CampRoutine.Stages, shelter: String, target: String
+    ) -> [CampTaps.Item] {
+        let labels = StoryDesign.current.hero.actions.labels
+        return Self.taps.compactMap { tap in
+            guard let activity = CampRoutine.chosen(tap.piece, phase: phase, stages: stages, shelter: shelter),
+                let room = roomOf(tap.zone)
+            else { return nil }
+            return CampTaps.Item(
+                id: tap.zone, frame: CampTaps.part(tap.area, of: room), label: labels[activity] ?? activity,
+                activity: activity, on: target == activity)
+        }
+    }
+    private func heroTapItem(_ room: CGRect) -> CampTaps.Item {
+        CampTaps.Item(
+            id: "hero", frame: CampTaps.part(Self.heroArea, of: room),
+            label: StoryDesign.current.hero.actions.labels["idle"] ?? "idle", activity: "idle", on: false)
+    }
+
+    /// A tap on a piece: Chewy goes to its activity, or back to the clearing if he is at it already. The
+    /// routine's own activity and the joy end either way, as `choose` in `useCampRoutine.js`.
+    private func choose(_ activity: String, current: String) {
+        if current == activity { return release() }
+        glad = false
+        clock.activity = nil
+        asked = activity
+    }
+    private func release() {
+        glad = false
+        clock.activity = nil
+        asked = nil
+    }
+}
+
+/// The scene is a picture to VoiceOver; the parts of its pieces that take a tap lie over it. A chosen activity
+/// lasts as one of the routine's, then the routine goes on; a new stop, time of day or stage ends it.
+private struct CampTapLayer: ViewModifier {
+    let items: [CampTaps.Item]
+    let hero: CampTaps.Item?
+    @Binding var asked: String?
+    let key: String
+    let choose: (String) -> Void
+    let release: () -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .accessibilityHidden(true)
+            .overlay(alignment: .topLeading) { CampTaps(items: items, hero: hero, choose: choose, release: release) }
+            .onChange(of: key) { asked = nil }
+            .task(id: asked) {
+                guard let activity = asked else { return }
+                try? await Task.sleep(for: .seconds(CampRoutine.length(of: activity)))
+                if !Task.isCancelled, asked == activity { asked = nil }
+            }
+    }
+}
+
+/// The parts of the pieces that take a tap, unseen: buttons for VoiceOver, a piece's selected while Chewy is
+/// at its activity.
+private struct CampTaps: View {
+    struct Item: Identifiable {
+        let id: String
+        let frame: CGRect
+        let label, activity: String
+        let on: Bool
+    }
+    let items: [Item]
+    let hero: Item?
+    let choose: (String) -> Void
+    let release: () -> Void
+
+    /// Left, top, width and height in parts of a room.
+    static func part(_ area: [Double], of room: CGRect) -> CGRect {
+        CGRect(
+            x: room.minX + room.width * area[0], y: room.minY + room.height * area[1],
+            width: room.width * area[2], height: room.height * area[3])
+    }
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(items) { item in
+                area(item) { choose(item.activity) }
+            }
+            if let hero { area(hero, action: release) }
+        }
+    }
+
+    private func area(_ item: Item, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Color.clear.contentShape(RoundedRectangle(cornerRadius: min(item.frame.width, item.frame.height) * 0.25))
+        }
+        .buttonStyle(.plain)
+        .frame(width: item.frame.width, height: item.frame.height)
+        .position(x: item.frame.midX, y: item.frame.midY)
+        .accessibilityLabel(item.label)
+        .accessibilityAddTraits(item.on ? .isSelected : [])
     }
 }
 

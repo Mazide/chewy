@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {activities,nextActivity} from './camp-routine.js';
+import {activities,nextActivity,chosenActivity} from './camp-routine.js';
 import {route,poses,skeleton,turn,facing} from './chewy-pose.js';
 
 test('spontaneous actions never build a missing prop or change the shelter',()=>{
@@ -49,9 +49,11 @@ test('the app keeps the routine of the story, piece by piece',async()=>{
   const {readFileSync}=await import('node:fs');
   const cases=JSON.parse(readFileSync(new URL('../../../chewy/chewyTests/RoutineCases.json',import.meta.url),'utf8'));
   assert.ok(cases.length>=100);
-  for(const {phase,shelter,stages,activities:expected,first} of cases){
+  for(const {phase,shelter,stages,activities:expected,first,chosen} of cases){
     assert.deepEqual(activities(phase,stages,shelter),expected,JSON.stringify({phase,shelter,stages}));
     assert.equal(nextActivity(phase,stages,shelter,undefined),first);
+    for(const piece of ['garden','fire','supplies','shelter','pet'])
+      assert.equal(chosenActivity(piece,phase,stages,shelter),chosen[piece]??null,piece+' '+JSON.stringify({phase,shelter,stages}));
   }
   // One stage for the whole camp is the same as that stage for every piece.
   for(const phase of ['morning','day','evening','night'])for(const stage of [0,1,2])
@@ -74,4 +76,28 @@ test('Chewy is glad about any recognised meal in both apps', async () => {
   assert.match(story, /\n\s*if\(!initial\)pendingSmile\.current=true;/);
   assert.doesNotMatch(story, /mockOutcome!=='uncertain'/);
   assert.match(session, /if evidence\.outcome == \.food \{ gladMeal = true \}/);
+});
+
+test('a tap on a piece asks for what is built, in the words of the story', async () => {
+  const {readFileSync} = await import('node:fs');
+  // A tap never builds anything: what it asks for, the routine could do with the same pieces.
+  for (const phase of ['morning', 'day', 'evening', 'night']) for (const stage of [0, 1, 2])
+    for (const shelter of ['tent', 'hammock', 'tipi']) for (const piece of ['garden', 'fire', 'supplies', 'shelter', 'pet']) {
+      const asked = chosenActivity(piece, phase, stage, shelter);
+      if (!asked) continue;
+      const anyTime = ['morning', 'day', 'evening', 'night'].flatMap(time => activities(time, stage, shelter));
+      assert.ok(anyTime.includes(asked) || (asked === 'peek' && phase !== 'night') || (asked === 'sleep' && phase === 'night'), `${piece} ${phase} ${stage} ${shelter}`);
+    }
+  // The buttons of the app's pieces say what the story's buttons say, and cover the same part of them.
+  const story = readFileSync(new URL('./JourneyLife.jsx', import.meta.url), 'utf8');
+  const labels = JSON.parse(story.match(/export const actions=(\{[^}]*\});/)[1].replace(/(\w+):'([^']*)'/g, '"$1":"$2"'));
+  const design = JSON.parse(readFileSync(new URL('../../../chewy/chewy/StoryArt/StoryDesign.json', import.meta.url), 'utf8'));
+  assert.deepEqual(design.hero.actions.labels, labels);
+  const css = readFileSync(new URL('./journey-camp.css', import.meta.url), 'utf8');
+  const swift = readFileSync(new URL('../../../chewy/chewy/StoryCampView.swift', import.meta.url), 'utf8');
+  assert.match(css, /\[data-scene-object=hero\] \.journey-hit \{width:54%;left:23%;height:68%;top:12%\}/);
+  assert.match(swift, /heroArea = \[0\.23, 0\.12, 0\.54, 0\.68\]/);
+  assert.match(css, /\[data-scene-object=workshop\] \.journey-hit \{inset:14% 10% 0;width:80%;height:86%\}/);
+  assert.match(swift, /Tap\(zone: "workshop", piece: "shelter", area: \[0\.1, 0\.14, 0\.8, 0\.86\]\)/);
+  assert.match(css, /\.journey-hit \{position:absolute;inset:0;width:100%;height:100%;[^}]*border-radius:25%/);
 });

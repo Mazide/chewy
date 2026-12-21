@@ -203,6 +203,8 @@ nonisolated struct StoryDesign: Decodable, Sendable {
                 func turn(of action: String) -> Double { frames[action]?[4] ?? 0 }
             }
             let expressions: [String: String]
+            /// What he does, in words: the buttons of the pieces that send him to it, as the story's `actions`.
+            let labels: [String: String]
             let poses: [String: Pose]
             /// The activities in which he holds his arms otherwise, and those in which he sleeps.
             let arms, asleep: [String]

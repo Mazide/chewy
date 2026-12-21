@@ -601,6 +601,44 @@ final class FinishedStoryTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Пока нет записей"].waitForExistence(timeout: 6))
     }
 
+    /// At a stop, a tap on a built piece sends Chewy to its activity and a tap on him brings him back, as
+    /// the story «Путешествие · Живой лагерь»; a piece not built for its activity takes no tap.
+    @MainActor func testTappingAPieceSendsChewyToIt() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchEnvironment = ["CHEWY_TEST_SESSION": UUID().uuidString, "CHEWY_STORY_STAGE": "0"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Поливает грядку"].waitForExistence(timeout: 8), "the garden can always be watered")
+        XCTAssertFalse(app.buttons["Греет руки"].exists, "an unlit fire takes no tap")
+        XCTAssertFalse(app.buttons["Проверяет припасы"].exists, "empty supplies take no tap")
+        app.terminate()
+
+        app.launchEnvironment["CHEWY_STORY_STAGE"] = "2"
+        app.launch()
+        // In the morning the routine never goes to the fire by itself, yet a tap may send him there.
+        let phase = app.buttons["Время суток"]
+        XCTAssertTrue(phase.waitForExistence(timeout: 8))
+        phase.tap()
+        let morning = app.buttons["Утро"]
+        XCTAssertTrue(morning.waitForExistence(timeout: 4))
+        morning.tap()
+        let fire = app.buttons["Греет руки"]
+        XCTAssertTrue(fire.waitForExistence(timeout: 8))
+        XCTAssertFalse(fire.isSelected)
+        fire.tap()
+        let selected = NSPredicate(format: "isSelected == true")
+        wait(for: [expectation(for: selected, evaluatedWith: fire)], timeout: 3)
+        let chewy = app.buttons["На поляне"]
+        XCTAssertTrue(chewy.waitForExistence(timeout: 5), "at the fire, Chewy himself takes a tap")
+        let screen = XCTAttachment(screenshot: app.screenshot())
+        screen.name = "Chewy at the fire"
+        screen.lifetime = .keepAlways
+        add(screen)
+        chewy.tap()
+        wait(for: [expectation(for: NSPredicate(format: "isSelected == false"), evaluatedWith: fire)], timeout: 3)
+        XCTAssertFalse(chewy.exists, "back on the clearing")
+    }
+
     @MainActor func testPhotosSurviveClosingBeforeSending() {
         continueAfterFailure = false
         let app = XCUIApplication()

@@ -10,6 +10,8 @@ struct CampRoutineTests {
         let stages: CampRoutine.Stages
         let activities: [String]
         let first: String
+        /// The activity a tap on each piece asks for; a piece that is not built for it is left out.
+        let chosen: [String: String]
     }
 
     @Test func theAppKeepsTheRoutineOfTheStory() throws {
@@ -20,6 +22,11 @@ struct CampRoutineTests {
                 CampRoutine.activities(phase: item.phase, stages: item.stages, shelter: item.shelter) == item.activities,
                 "\(item.phase) \(item.shelter) \(item.stages)")
             #expect(CampRoutine.next(phase: item.phase, stages: item.stages, shelter: item.shelter, after: nil) == item.first)
+            for piece in ["garden", "fire", "supplies", "shelter", "pet"] {
+                #expect(
+                    CampRoutine.chosen(piece, phase: item.phase, stages: item.stages, shelter: item.shelter)
+                        == item.chosen[piece], "\(piece) \(item.phase) \(item.shelter) \(item.stages)")
+            }
         }
     }
 

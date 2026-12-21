@@ -66,6 +66,20 @@ nonisolated extension CampRoutine {
             return Clock(activity: next, last: next ?? last)
         }
     }
+    /// A tap on a piece asks Chewy for its activity at any time of day, but, as the routine, only for what
+    /// is built: `chosenActivity` in `camp-routine.js`. Pieces: garden, fire, supplies, shelter, pet.
+    static func chosen(_ piece: String, phase: String, stages: Stages, shelter: String) -> String? {
+        switch piece {
+        case "garden": return "water"
+        case "pet": return "pet"
+        case "fire": return stages.fire > 0 ? "warm" : nil
+        case "supplies": return stages.supplies > 0 ? "stock" : nil
+        case "shelter":
+            guard stages.shelter == 2 else { return nil }
+            return shelter == "hammock" ? "rest" : shelter == "tent" ? (phase == "night" ? "sleep" : "peek") : nil
+        default: return nil
+        }
+    }
     /// Inside his tent or hammock Chewy is drawn in the shelter, not on the clearing.
     static func inShelter(_ action: String) -> Bool { ["peek", "sleep", "rest"].contains(action) }
 }
