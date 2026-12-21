@@ -64,3 +64,14 @@ test('the app keeps the routine of the story, piece by piece',async()=>{
   for(const [name,ms] of Object.entries({sleep,rest,activity:act,between,first,celebration:celebrate}))
     assert.match(swift,new RegExp(`static let ${name} = ${ms/1000}\\b`),name);
 });
+
+test('Chewy is glad about any recognised meal in both apps', async () => {
+  const {readFileSync} = await import('node:fs');
+  // Only a ready job reaches the joy: not-food and failures never do. Unclear parts still count.
+  const story = readFileSync(new URL('./ScreenStudy.jsx', import.meta.url), 'utf8');
+  const session = readFileSync(new URL('../../../chewy/chewy/StorySession.swift', import.meta.url), 'utf8');
+  assert.match(story, /if\(job\.status!=='ready'\|\|seenMeals\.current\.has\(job\.id\)\)continue;/);
+  assert.match(story, /\n\s*if\(!initial\)pendingSmile\.current=true;/);
+  assert.doesNotMatch(story, /mockOutcome!=='uncertain'/);
+  assert.match(session, /if evidence\.outcome == \.food \{ gladMeal = true \}/);
+});

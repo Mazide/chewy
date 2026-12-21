@@ -24,8 +24,9 @@ import Observation
     private var refused: Set<Withdrawal> = []
     /// Photos the camera has stored but the camp does not name yet.
     private var arriving: Set<UUID> = []
-    /// A meal's analysis has just finished clearly: at a stop, Chewy is glad about it when the camp shows
-    /// next, as `ScreenStudy.jsx` celebrates a newly completed meal. Never for a journal opened later.
+    /// A meal's analysis has just recognised food, unclear parts included: at a stop, Chewy is glad about
+    /// it when the camp shows next, as `ScreenStudy.jsx` celebrates a newly completed meal. Photos without
+    /// food and failed analyses get no joy: the record explains them. Never for a journal opened later.
     var gladMeal = false
 
     /// - Parameter introduces: a camp nobody has had yet starts with the introduction.
@@ -210,9 +211,7 @@ import Observation
                 switch try? await analyzer.reply(to: request, job: job) {
                 case .finished(let evidence):
                     change { $0.accept(evidence, for: request.id) }
-                    if evidence.outcome == .food, !evidence.components.contains(where: { $0.certainty == .uncertain }) {
-                        gladMeal = true
-                    }
+                    if evidence.outcome == .food { gladMeal = true }
                 case .failed(let reason): change { $0.markFailed(request.id, reason) }
                 case .working, nil: break
                 }

@@ -60,6 +60,34 @@ private final class FakeAnalyzer: MealAnalyzer {
         return session.save.meals.last!.id
     }
 
+    /// Chewy is glad about every meal whose analysis recognised food, unclear parts included; never about
+    /// photos without food or a failed analysis, which the record explains instead.
+    @Test func chewyIsGladAboutAnyRecognisedMeal() async {
+        let unclear = evidence(.food, [
+            .init(label: "суп", directions: [.vegetablesFruit], certainty: .clear),
+            .init(label: "соус", directions: [.unsaturatedFats], certainty: .uncertain),
+        ])
+        let cases: [(AnalysisReply, Bool)] = [
+            (answer, true), (.finished(unclear), true), (.finished(evidence(.nonFood, [])), false),
+            (.finished(evidence(.insufficient, [])), false), (.failed(.error), false), (.failed(.timeout), false),
+        ]
+        for (reply, glad) in cases {
+            let session = CampSession(
+                store: CampStore(url: URL.temporaryDirectory.appending(path: "camp-\(UUID().uuidString).json")),
+                analyzer: analyzer)
+            let input = photos("meal")
+            #expect(session.startDraft(input) != nil)
+            #expect(session.submitDraft(input))
+            analyzer.reply = .working
+            await session.sync()
+            await session.sync()
+            #expect(!session.gladMeal)
+            analyzer.reply = reply
+            await session.sync()
+            #expect(session.gladMeal == glad, "\(reply)")
+        }
+    }
+
     @Test func sendsOnceAndWaitsForTheAnswer() async {
         let id = addMeal()
         await session.sync()

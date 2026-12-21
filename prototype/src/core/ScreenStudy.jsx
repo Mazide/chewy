@@ -197,7 +197,8 @@ export function ScreenStudy({ previewStages, previewArt, previewProvisions, init
     for(const job of jobs){
       if(job.status!=='ready'||seenMeals.current.has(job.id))continue;
       seenMeals.current.add(job.id);
-      if(!initial&&job.mockOutcome!=='uncertain')pendingSmile.current=true;
+      // Any recognised meal is a joy, unclear parts included. Not-food and failures never become ready.
+      if(!initial)pendingSmile.current=true;
     }
     const active=screen==='camp';
     reportCamp(active,phase,active&&pendingSmile.current);
