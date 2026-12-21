@@ -21,6 +21,8 @@ final class CampDayCycleTests: XCTestCase {
         func row(_ text: String) -> XCUIElement {
             app.buttons.containing(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
         }
+        /// What a drawn piece says about itself: its stage and the products that fed it.
+        func piece(_ name: String) -> String { app.buttons[name].firstMatch.value as? String ?? "" }
         func capture(_ title: String) {
             let attachment = XCTAttachment(screenshot: app.screenshot())
             attachment.name = title
@@ -36,11 +38,12 @@ final class CampDayCycleTests: XCTestCase {
         capture("01 · Лагерь до еды")
         tap("Добавить еду")
         tap("Снять блюдо")
-        tap("Сохранить и разобрать  →")
+        tap("Сохранить и разобрать")
         row(firstMeal).tap()
-        XCTAssertTrue(app.staticTexts["Поднят вход"].waitForExistence(timeout: 8))
-        XCTAssertTrue(app.staticTexts["Бутоны"].exists)
-        XCTAssertTrue(app.staticTexts["Первое пламя"].exists, "chickpeas feed the fire too")
+        XCTAssertTrue(app.buttons["Палатка"].waitForExistence(timeout: 8))
+        XCTAssertTrue(piece("Палатка").contains("Поднят вход"))
+        XCTAssertTrue(piece("Ромашки").contains("Бутоны"))
+        XCTAssertTrue(piece("Костёр").contains("Первое пламя"), "chickpeas feed the fire too")
         tap("В лагерь")
         XCTAssertTrue(app.staticTexts["Листья → Бутоны"].waitForExistence(timeout: 5))
         capture("02 · Палатка, костёр и ромашки после первого фото")
@@ -49,9 +52,10 @@ final class CampDayCycleTests: XCTestCase {
         tap("Галерея")
         tap("Выбрать фото: Завтрак")
         tap("Добавить фото · 1")
-        tap("Сохранить и разобрать  →")
+        tap("Сохранить и разобрать")
         row(secondMeal).tap()
-        XCTAssertTrue(app.staticTexts["Цветы"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["Ромашки"].waitForExistence(timeout: 8))
+        XCTAssertTrue(piece("Ромашки").contains("Цветы"))
         tap("В лагерь")
         XCTAssertTrue(app.staticTexts["Бутоны → Цветы"].waitForExistence(timeout: 5))
         capture("03 · Ромашки после второй записи")
@@ -67,15 +71,20 @@ final class CampDayCycleTests: XCTestCase {
         XCTAssertFalse(row(firstMeal).exists)
         XCTAssertFalse(row(secondMeal).exists)
         XCTAssertTrue(app.staticTexts["История еды"].exists)
-        let previousDay = app.buttons.matching(NSPredicate(format: "label ENDSWITH %@", "›")).firstMatch
+        let previousDay = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "День · ")).firstMatch
         previousDay.tap()
         XCTAssertTrue(app.staticTexts["День на стоянке"].waitForExistence(timeout: 6))
         XCTAssertTrue(row(firstMeal).exists)
         XCTAssertTrue(row(secondMeal).exists)
-        XCTAssertTrue(app.staticTexts["Запасы за этот день"].exists)
+        // The pieces of that day, as its meals left them.
+        XCTAssertTrue(piece("Овощи и фрукты").contains("Цветы"))
         capture("05 · Вчерашние записи и запасы")
         row(secondMeal).tap()
-        XCTAssertTrue(app.staticTexts["Цветы"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.buttons["Ромашки"].waitForExistence(timeout: 6))
+        XCTAssertTrue(piece("Ромашки").contains("Цветы"))
+        // A past day has nothing to show in the camp of today.
+        tap("Костёр")
+        XCTAssertTrue(app.staticTexts["Костёр · углеводы"].waitForExistence(timeout: 4))
         XCTAssertFalse(app.buttons["Показать в лагере · Костёр"].exists)
         tap("К дню")
         XCTAssertTrue(row(firstMeal).exists)

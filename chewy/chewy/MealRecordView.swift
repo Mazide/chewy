@@ -1,0 +1,386 @@
+import SwiftUI
+
+/// A page of the journal about one meal: its photo, and the pieces of the camp it fed.
+/// The drawings carry the result; the words behind them open on a tap.
+struct MealRecordView: View {
+    @Environment(CampSession.self) private var session
+    @Environment(CampNavigation.self) private var nav
+    @Environment(\.accessibilityReduceMotion) private var reduced
+    let id: UUID
+    @State private var editing = false
+    @State private var album = false
+    @State private var previous = false
+    @State private var announceChange = false
+    @State private var deleting = false
+    @State private var cancelling = false
+    /// The words behind the drawings: details of the entry while it waits, of the result when it is ready.
+    @State private var about = false
+    /// The piece whose link to the meal is spelled out.
+    @State private var opened: Direction?
+    /// The pieces have taken the step this meal gave them. A new result shows the step once.
+    @State private var landed = true
+    @State private var arrival = 0
+    private var record: Meal? { session.save.meals.first { $0.id == id } }
+
+    var body: some View {
+        ZStack {
+            CampLandscape().ignoresSafeArea()
+            Color.black.opacity(0.34).ignoresSafeArea()
+            if let r = record { page(r) }
+        }
+        .buttonStyle(.plain)
+        .alert("Удалить запись?", isPresented: $deleting) {
+            Button("Оставить", role: .cancel) {}
+            Button("Удалить", role: .destructive) { if session.delete(id) { nav.back() } }
+        } message: {
+            Text("Еда и её вклад будут убраны из дневника. Монеты останутся.")
+        }
+    }
+
+    @ViewBuilder private func page(_ r: Meal) -> some View {
+        let waiting = !r.isReady && !previous
+        let meal = waiting ? r.input : r.accepted?.input ?? r.input
+        let title = waiting ? r.title : r.accepted?.title ?? r.title
+        VStack(spacing: 12) {
+            HStack(spacing: 8) {
+                BackChip(label: "Назад") { if previous { previous = false } else { nav.back() } }
+                Spacer()
+                CampChip(icon: "info", label: waiting ? "Детали записи" : "Подробнее о разборе") { about = true }
+                if r.isReady { CampChip(icon: "trash", label: "Удалить запись") { deleting = true } }
+            }
+            JournalSheet {
+                VStack(alignment: .leading, spacing: 18) {
+                    header(r, meal: meal, title: title, waiting: waiting)
+                    if waiting {
+                        pending(r)
+                    } else if let result = r.accepted {
+                        outcome(r, result)
+                    }
+                }.frame(maxWidth: .infinity, alignment: .leading)
+            }
+            Spacer(minLength: 0)
+            actions(r, waiting: waiting)
+        }
+        .padding(.horizontal, 12).padding(.top, 6).padding(.bottom, 8)
+        .sheet(isPresented: $album) {
+            MealAlbum(title: title, photos: meal.photos).presentationDragIndicator(.visible)
+        }
+        .sheet(isPresented: $about) {
+            words(r, meal: meal, waiting: waiting).presentationDetents([.medium]).presentationDragIndicator(.visible)
+        }
+        .fullScreenCover(isPresented: $editing) {
+            StoryCamera(original: r) {
+                editing = false
+                previous = false
+            }
+        }
+        .onAppear {
+            announceChange = r.isNew
+            if r.isNew && r.isReady { showArrival() }
+            session.markSeen(id)
+        }
+        .onChange(of: r.accepted?.submission) {
+            previous = false
+            announceChange = true
+            opened = nil
+            showArrival()
+            session.markSeen(id)
+        }
+        .task(id: arrival) {
+            guard !landed else { return }
+            try? await Task.sleep(for: .milliseconds(650))
+            landed = true
+        }
+    }
+
+    /// The pieces start from where the meal found them and step to where it left them.
+    private func showArrival() {
+        guard !reduced else { return }
+        landed = false
+        arrival += 1
+    }
+
+    // MARK: The photo and the name
+
+    private func header(_ r: Meal, meal: MealInput, title: String, waiting: Bool) -> some View {
+        HStack(alignment: .center, spacing: 16) {
+            Button {
+                album = true
+            } label: {
+                PhotoStack(photos: meal.photos, size: 92)
+                    .overlay(alignment: .bottomTrailing) {
+                        if waiting {
+                            CampIcon("check").frame(width: 16, height: 16).padding(5)
+                                .background(Color.campDock, in: Circle())
+                                .overlay { Circle().strokeBorder(Color.campRim, lineWidth: 1.2) }
+                                .accessibilityHidden(true)
+                        }
+                    }
+            }
+            .accessibilityLabel("Открыть снимок блюда")
+            .accessibilityValue(waiting ? "Фото сохранено" : "")
+            VStack(alignment: .leading, spacing: 7) {
+                Text(title).campHeading(22).fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 12) {
+                    Text(r.time).font(.subheadline.weight(.semibold)).accessibilityLabel("Запись в " + r.time)
+                    if meal.photos.count > 1 {
+                        Button {
+                            album = true
+                        } label: {
+                            HStack(spacing: 4) {
+                                CampIcon("photos").frame(width: 22, height: 22)
+                                Text("\(meal.photos.count)").font(.subheadline.weight(.bold))
+                            }.frame(minHeight: 44)
+                        }.accessibilityLabel("Снимки · \(meal.photos.count)")
+                    }
+                }.foregroundStyle(Color.campDockInk.opacity(0.75))
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    // MARK: Waiting for the analysis
+
+    @ViewBuilder private func pending(_ r: Meal) -> some View {
+        HStack(alignment: r.issue == nil ? .center : .top, spacing: 12) {
+            StatusMark(meal: r, size: 38)
+            if let issue = r.issue {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(issue.title).campHeading(19)
+                    Text(issue.message).font(.subheadline).fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
+                Text(r.status).campHeading(19)
+            }
+        }
+        if r.accepted != nil { CampButton(title: "Открыть прежний разбор") { previous = true } }
+    }
+
+    // MARK: The result
+
+    private struct Fed: Identifiable {
+        let component: StoryDesign.Component
+        let share: Contribution.Share?
+        let before, after: Int
+        var id: String { component.id }
+    }
+
+    private func normalized(_ label: String) -> String {
+        label.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    }
+
+    @ViewBuilder private func outcome(_ r: Meal, _ result: AcceptedResult) -> some View {
+        let summary = result.summary
+        // Always in the order of the camp shelf: shelter, fire, supplies, garden.
+        let fed: [Fed] = Direction.allCases.compactMap { direction in
+            guard let c = session.campComponents.first(where: { $0.direction == direction }) else { return nil }
+            let share = result.contribution.shares[direction]
+            let before = result.before[direction] ?? 0
+            let after = result.after[direction] ?? 0
+            return share != nil || before != after ? Fed(component: c, share: share, before: before, after: after) : nil
+        }
+        let named = Set(summary.named)
+        let placed = Set(fed.flatMap { $0.share?.sources ?? [] }.map(normalized))
+        // Products that are clear and feed none of the pieces.
+        let loose = (summary.seen + summary.named).filter { !placed.contains($0) }
+
+        if previous && !r.isReady {
+            Text("Прежний разбор · готовится уточнение").font(.caption.bold())
+        }
+        // Two pieces in a row; a piece left alone stands in the middle.
+        ForEach(Array(stride(from: 0, to: fed.count, by: 2)), id: \.self) { start in
+            HStack(alignment: .top, spacing: 10) {
+                ForEach(fed[start..<min(start + 2, fed.count)]) { item in
+                    piece(item, named: named)
+                }
+            }
+            .frame(maxWidth: .infinity)
+        }
+        if let item = fed.first(where: { $0.component.direction == opened }) {
+            link(item, today: r.day == session.today)
+        }
+        if summary.headline == .noted {
+            Text(summary.headline.title).campHeading(17)
+        }
+        if !loose.isEmpty {
+            FlowLayout(centred: false) {
+                ForEach(loose, id: \.self) { ProductTag(text: $0, kind: named.contains($0) ? .named : .seen) }
+            }
+            .accessibilityElement(children: .ignore).accessibilityAddTraits(.isStaticText)
+            .accessibilityLabel("Ещё в блюде: " + loose.joined(separator: ", "))
+        }
+        if !summary.unclear.isEmpty {
+            HStack(alignment: .top, spacing: 8) {
+                CampIcon("question").frame(width: 30, height: 30)
+                FlowLayout(centred: false) {
+                    ForEach(summary.unclear, id: \.self) { ProductTag(text: $0, kind: .unclear) }
+                }.padding(.top, 2)
+            }
+            .accessibilityElement(children: .ignore).accessibilityAddTraits(.isStaticText)
+            .accessibilityLabel("Неясно: " + summary.unclear.joined(separator: ", "))
+        }
+        if let hint = summary.headline.hint {
+            Text(hint).font(.subheadline).fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel(summary.headline.title + ". " + hint)
+        }
+    }
+
+    /// One piece of the camp: where the meal found it, where it left it, and the products that fed it.
+    private func piece(_ item: Fed, named: Set<String>) -> some View {
+        let c = item.component
+        let sources = item.share?.sources ?? []
+        let stage = landed ? item.after : item.before
+        let isOpen = opened == c.direction
+        return Button {
+            opened = isOpen ? nil : c.direction
+        } label: {
+            VStack(spacing: 9) {
+                HStack(alignment: .bottom, spacing: 3) {
+                    if item.before != item.after {
+                        Art(c.drawing(item.before)).frame(width: 50, height: 50, alignment: .bottom)
+                            .saturation(0.7).opacity(0.7)
+                        CampIcon("arrow").frame(width: 16, height: 16).padding(.bottom, 11).opacity(0.8)
+                    }
+                    StylePiece(asset: c.asset, stage: stage, moving: !reduced)
+                        .frame(width: 96, height: 88, alignment: .bottom)
+                }
+                .frame(height: 90, alignment: .bottom)
+                if !sources.isEmpty {
+                    FlowLayout {
+                        ForEach(sources, id: \.self) { source in
+                            ProductTag(
+                                text: normalized(source), kind: named.contains(normalized(source)) ? .named : .seen)
+                        }
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 8).padding(.horizontal, 4)
+            .background(isOpen ? Color.campSage.opacity(0.7) : .clear, in: RoundedRectangle(cornerRadius: 16))
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel(c.name)
+        .accessibilityValue(spoken(item, named: named))
+        .accessibilityAddTraits(isOpen ? .isSelected : [])
+    }
+
+    /// The same link in words, for the person who asks and for VoiceOver.
+    private func stages(_ item: Fed) -> String {
+        let states = item.component.states
+        guard item.share != nil else { return "Прежний вклад снят" }
+        return item.before == item.after ? states[item.after] : states[item.before] + " → " + states[item.after]
+    }
+    private func spoken(_ item: Fed, named: Set<String>) -> String {
+        guard let share = item.share else { return stages(item) }
+        let products = share.sources.map { source in
+            named.contains(normalized(source)) ? normalized(source) + " (с твоих слов)" : normalized(source)
+        }
+        return stages(item) + ". " + products.joined(separator: ", ") + " · " + item.component.mapping.lowercased()
+    }
+
+    private func link(_ item: Fed, today: Bool) -> some View {
+        let c = item.component
+        return HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(c.name + " · " + c.mapping.lowercased()).font(.subheadline.bold())
+                Text(stages(item)).font(.footnote)
+            }
+            Spacer(minLength: 0)
+            if today {
+                Button {
+                    nav.locate(c.direction)
+                } label: {
+                    Text("В лагере").font(.footnote.bold()).padding(.horizontal, 12).frame(minHeight: 44)
+                        .campSticker(.campDock, radius: 14, edge: 2)
+                }.accessibilityLabel("Показать в лагере · \(c.name)")
+            }
+        }
+        .padding(.horizontal, 12).padding(.vertical, 8)
+        .background(Color.campSage.opacity(0.7), in: RoundedRectangle(cornerRadius: 16))
+    }
+
+    // MARK: Actions
+
+    private func actions(_ r: Meal, waiting: Bool) -> some View {
+        let fromHistory = nav.path.dropLast().contains { page in
+            if case .journal(.some) = page { return true }
+            return false
+        }
+        let shelter = session.campComponents.first { $0.direction == .protein }?.drawing(2)
+        return HStack(spacing: 10) {
+            if r.isReady {
+                CampButton(
+                    title: r.accepted?.summary.headline.needsCorrection == true ? "Уточнить состав" : "Уточнить",
+                    icon: StyleV1.icon("pencil")
+                ) { editing = true }
+            }
+            if previous && !r.isReady { CampButton(title: "К уточнению") { previous = false } }
+            CampButton(
+                title: fromHistory ? "К дню" : "В лагерь", primary: r.issue == nil, icon: fromHistory ? nil : shelter
+            ) {
+                if fromHistory {
+                    nav.back()
+                } else {
+                    nav.camp(after: r, session: session, announce: announceChange)
+                }
+            }
+            if waiting && r.issue != nil {
+                if !r.canRetry {
+                    CampButton(title: "Уточнить запись", primary: true, icon: StyleV1.icon("pencil")) { editing = true }
+                } else {
+                    CampButton(
+                        title: r.accepted == nil ? "Повторить разбор" : "Повторить уточнение", primary: true,
+                        icon: StyleV1.icon("retry")
+                    ) { session.retry(id) }
+                }
+            }
+        }
+    }
+
+    // MARK: The words behind the drawings
+
+    private func words(_ r: Meal, meal: MealInput, waiting: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Text(waiting ? "Детали записи" : "Подробнее о разборе").campHeading(20)
+                Spacer()
+                BackChip(label: "Закрыть", close: true) { about = false }
+            }
+            HStack(spacing: 8) {
+                CampIcon(meal.portion.bowl).frame(width: 30, height: 30)
+                Text("Порция: \(meal.portion.name.lowercased()).")
+            }
+            if !meal.notes.isEmpty { Text("Твои детали: " + meal.notes) }
+            if waiting {
+                if r.issue == nil { Text("Готовый разбор появится в лагере и в дневнике «Сегодня».") }
+                CampButton(title: r.accepted == nil ? "Отменить разбор" : "Отменить уточнение") { cancelling = true }
+            } else {
+                Text("Количество соли и свободных сахаров по снимку не установлено.")
+                Text("Вклад складывается из продуктов, которые удалось узнать в этом блюде.")
+            }
+            Spacer(minLength: 0)
+        }
+        .font(.subheadline).foregroundStyle(Color.campInk)
+        .padding(20).padding(.top, 8).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.campPaper.ignoresSafeArea())
+        .alert(r.accepted == nil ? "Отменить разбор?" : "Отменить уточнение?", isPresented: $cancelling) {
+            Button("Продолжить разбор", role: .cancel) {}
+            Button("Отменить", role: .destructive) {
+                about = false
+                session.cancelPending(id)
+                if record == nil { nav.back() }
+            }
+        }
+    }
+}
+
+extension Portion {
+    /// The bowl that stands for the portion.
+    var bowl: String {
+        switch self {
+        case .small: "bowl-small"
+        case .regular: "bowl-regular"
+        case .large: "bowl-large"
+        }
+    }
+}

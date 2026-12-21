@@ -145,7 +145,7 @@ struct StoryCamera: View {
     private var camera: some View {
         VStack(spacing: 9) {
             HStack(spacing: 12) {
-                BackChip(label: original != nil ? "К уточнению" : "Назад", dark: true, action: leave)
+                BackChip(label: original != nil ? "К уточнению" : "Назад", action: leave)
                 Text(
                     shooting
                         ? (draft.photos.isEmpty ? "Добавить еду" : "Ещё фото этого блюда")
@@ -258,7 +258,7 @@ struct StoryCamera: View {
                             Text(original == nil ? "Сохранить и разобрать  →" : "К уточнению").font(.subheadline.bold())
                                 .frame(maxWidth: .infinity, minHeight: 50).campPanel(Color.campGold).foregroundStyle(
                                     Color.campInk)
-                        }
+                        }.accessibilityLabel(original == nil ? "Сохранить и разобрать" : "К уточнению")
                     }
                 } else if !galleryOnly {
                     HStack {

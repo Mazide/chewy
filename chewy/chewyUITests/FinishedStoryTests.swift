@@ -17,9 +17,10 @@ final class FinishedStoryTests: XCTestCase {
         return bytes
     }
 
-    /// A list of the meal result as the screen reads it: «На фото  овсянка · клубника».
-    private func products(_ caption: String, _ names: String...) -> String {
-        caption + "  " + names.joined(separator: "\u{00a0}· ")
+    /// What a piece of the camp says about the meal on its result:
+    /// «Листья → Бутоны. клубника, голубика · овощи и фрукты».
+    @MainActor private func piece(_ app: XCUIApplication, _ name: String) -> String {
+        app.buttons[name].firstMatch.value as? String ?? ""
     }
 
     private func assertSamePortrait(_ lhs: [UInt8], _ rhs: [UInt8], file: StaticString = #filePath, line: UInt = #line) {
@@ -112,7 +113,7 @@ final class FinishedStoryTests: XCTestCase {
         }
         tap("Добавить еду")
         tap("Снять блюдо")
-        tap("Сохранить и разобрать  →")
+        tap("Сохранить и разобрать")
         tap("Рюкзак")
         for (category, item) in [("Наряды", "Походный наряд"), ("Реквизит", "Палочка с зефиром")] {
             tap("Магазин")
@@ -169,7 +170,7 @@ final class FinishedStoryTests: XCTestCase {
         tap("Ещё фото этого блюда")
         tap("Снять кадр")
         capture("Two photos")
-        tap("Сохранить и разобрать  →")
+        tap("Сохранить и разобрать")
         let meal = app.buttons.containing(
             NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Овсянка с ягодами", "2 фото")
         ).firstMatch
@@ -179,26 +180,34 @@ final class FinishedStoryTests: XCTestCase {
         tap("Открыть дневник еды за сегодня")
         XCTAssertTrue(meal.waitForExistence(timeout: 6))
         meal.tap()
-        XCTAssertTrue(app.staticTexts["Вклад этого блюда"].waitForExistence(timeout: 28))
-        XCTAssertTrue(app.staticTexts["Есть вклад"].exists)
-        XCTAssertTrue(app.staticTexts[products("На фото", "овсянка", "клубника", "голубика")].exists)
+        // The result has come when the words behind its drawings can be opened.
+        let result = app.buttons["Подробнее о разборе"]
+        XCTAssertTrue(result.waitForExistence(timeout: 28))
+        XCTAssertTrue(piece(app, "Костёр").contains("овсянка"))
+        XCTAssertTrue(piece(app, "Ромашки").contains("клубника, голубика"))
+        XCTAssertFalse(app.buttons["Палатка"].exists, "a piece the meal did not feed stays off the page")
         capture("Result")
         tap("Открыть снимок блюда")
         XCTAssertTrue(app.staticTexts["Фото 1 из 2"].waitForExistence(timeout: 5))
         tap("Фото 2")
         XCTAssertTrue(app.staticTexts["Фото 2 из 2"].exists)
         tap("К записи")
+        // A tap on a piece spells its link to the meal out and offers to show the piece in the camp.
+        tap("Костёр")
+        XCTAssertTrue(app.staticTexts["Костёр · углеводы"].waitForExistence(timeout: 4))
+        capture("Result with the words of a piece")
         tap("Показать в лагере · Костёр")
         tap("К разбору")
         tap("Уточнить")
         tap("Отправить уточнение")
         tap("Открыть прежний разбор")
-        XCTAssertTrue(app.staticTexts["Вклад этого блюда"].exists)
+        XCTAssertTrue(app.staticTexts["Прежний разбор · готовится уточнение"].waitForExistence(timeout: 4))
+        XCTAssertTrue(piece(app, "Костёр").contains("овсянка"))
         tap("К уточнению")
         app.buttons["Детали записи"].tap()
         tap("Отменить уточнение")
         tap("Отменить")
-        XCTAssertTrue(app.staticTexts["Вклад этого блюда"].waitForExistence(timeout: 6))
+        XCTAssertTrue(result.waitForExistence(timeout: 6))
         tap("В лагерь")
         tap("Рюкзак")
         tap("Магазин")
@@ -248,7 +257,7 @@ final class FinishedStoryTests: XCTestCase {
         XCTAssertEqual(app.buttons["Время суток"].value as? String, "Ночь")
         tap("Добавить еду")
         tap("Снять блюдо")
-        tap("Сохранить и разобрать  →")
+        tap("Сохранить и разобрать")
         tap("Рюкзак")
         tap("Магазин")
         // The supplies fill one of five looks; a light only decorates the camp, and it starts without one.
@@ -312,7 +321,7 @@ final class FinishedStoryTests: XCTestCase {
         tap("Выбрать из галереи")
         tap("Выбрать фото: Ужин")
         tap("Добавить фото · 1")
-        tap("Сохранить и разобрать  →")
+        tap("Сохранить и разобрать")
         let notice = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Курица с картофелем")).firstMatch
         XCTAssertTrue(notice.waitForExistence(timeout: 6))
         notice.tap()
@@ -320,8 +329,8 @@ final class FinishedStoryTests: XCTestCase {
         XCTAssertTrue(retry.waitForExistence(timeout: 6))
         XCTAssertTrue(app.staticTexts["Нет связи"].exists)
         retry.tap()
-        XCTAssertTrue(app.staticTexts["Вклад этого блюда"].waitForExistence(timeout: 6))
-        XCTAssertTrue(app.staticTexts["Поднят вход"].exists)
+        XCTAssertTrue(app.buttons["Подробнее о разборе"].waitForExistence(timeout: 6))
+        XCTAssertTrue(piece(app, "Палатка").contains("Поднят вход"))
         tap("Удалить запись")
         tap("Удалить")
         tap("Открыть дневник еды за сегодня")
@@ -335,7 +344,7 @@ final class FinishedStoryTests: XCTestCase {
         app.launch()
         app.buttons["Добавить еду"].tap()
         app.buttons["Снять блюдо"].tap()
-        app.buttons["Сохранить и разобрать  →"].tap()
+        app.buttons["Сохранить и разобрать"].tap()
         let waiting = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Ждёт связи")).firstMatch
         XCTAssertTrue(waiting.waitForExistence(timeout: 6))
         waiting.tap()
@@ -370,17 +379,18 @@ final class FinishedStoryTests: XCTestCase {
         }
         tap("Добавить еду")
         tap("Снять блюдо")
-        tap("Сохранить и разобрать  →")
+        tap("Сохранить и разобрать")
         let ready = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Готов частичный разбор"))
             .firstMatch
         XCTAssertTrue(ready.waitForExistence(timeout: 8))
         ready.tap()
-        XCTAssertTrue(app.staticTexts["Состав понятен частично"].waitForExistence(timeout: 6))
-        XCTAssertTrue(app.staticTexts[products("На фото", "брокколи", "морковь", "кабачок", "нут")].exists)
-        XCTAssertTrue(app.staticTexts[products("Неясно", "крупа", "заправка")].exists)
-        XCTAssertTrue(app.staticTexts["Остальные ингредиенты можно уточнить."].exists)
-        XCTAssertTrue(app.buttons["Показать в лагере · Палатка"].exists)
-        XCTAssertFalse(app.buttons["Показать в лагере · Корзинка"].exists, "an unclear product adds nothing to the camp")
+        XCTAssertTrue(
+            app.staticTexts["Состав понятен частично. Остальные ингредиенты можно уточнить."]
+                .waitForExistence(timeout: 6))
+        XCTAssertTrue(piece(app, "Ромашки").contains("брокколи, морковь, кабачок"))
+        XCTAssertTrue(piece(app, "Палатка").contains("нут"))
+        XCTAssertTrue(app.staticTexts["Неясно: крупа, заправка"].exists)
+        XCTAssertFalse(app.buttons["Корзинка"].exists, "an unclear product adds nothing to the camp")
         capture("Partial result")
 
         tap("Уточнить состав")
@@ -389,23 +399,27 @@ final class FinishedStoryTests: XCTestCase {
         notes.tap()
         notes.typeText("С оливковым маслом")
         tap("Отправить уточнение")
-        XCTAssertTrue(app.staticTexts["Разные группы вместе"].waitForExistence(timeout: 8))
-        XCTAssertTrue(app.staticTexts[products("С твоих слов", "оливковое масло")].exists)
-        XCTAssertTrue(app.staticTexts[products("Неясно", "крупа", "заправка")].exists)
-        XCTAssertTrue(app.buttons["Показать в лагере · Корзинка"].exists)
+        XCTAssertTrue(app.buttons["Корзинка"].waitForExistence(timeout: 8))
+        XCTAssertTrue(piece(app, "Корзинка").contains("оливковое масло (с твоих слов)"))
+        XCTAssertTrue(app.staticTexts["Неясно: крупа, заправка"].exists)
+        XCTAssertFalse(app.staticTexts["Состав понятен частично. Остальные ингредиенты можно уточнить."].exists)
         XCTAssertTrue(app.buttons["Уточнить"].exists)
         capture("Result with a named product")
         tap("Подробнее о разборе")
         XCTAssertTrue(app.staticTexts["Твои детали: С оливковым маслом"].waitForExistence(timeout: 4))
         XCTAssertTrue(app.staticTexts["Порция: обычная."].exists)
-        app.swipeUp()
         capture("Result details")
+        tap("Закрыть")
 
         tap("В лагерь")
         tap("Открыть дневник еды за сегодня")
-        XCTAssertTrue(app.staticTexts["Разные группы на месте"].waitForExistence(timeout: 6))
-        XCTAssertTrue(
-            app.staticTexts["В записях есть белок, углеводы с клетчаткой, ненасыщенные жиры, овощи и фрукты."].exists)
+        // The line about the day keeps its sentence for whoever asks.
+        let verdict = app.buttons["Разные группы на месте"]
+        XCTAssertTrue(verdict.waitForExistence(timeout: 6))
+        XCTAssertEqual(
+            verdict.value as? String,
+            "В записях есть белок, углеводы с клетчаткой, ненасыщенные жиры, овощи и фрукты.")
+        XCTAssertTrue((app.buttons["Жиры"].value as? String ?? "").contains("оливковое масло"))
         capture("Day")
     }
 
@@ -457,7 +471,7 @@ final class FinishedStoryTests: XCTestCase {
         tap("Убрать фото")
         XCTAssertTrue(app.buttons["Ещё из галереи"].waitForExistence(timeout: 4))
         XCTAssertFalse(app.staticTexts["В одной записи до 6 снимков."].exists)
-        tap("Сохранить и разобрать  →")
+        tap("Сохранить и разобрать")
 
         // The demo analysis knows the example dishes only.
         let ready = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Готово · нужны детали"))
@@ -472,8 +486,8 @@ final class FinishedStoryTests: XCTestCase {
         XCTAssertTrue(meal.waitForExistence(timeout: 6))
         capture("Own photos in the journal")
         meal.tap()
-        XCTAssertTrue(app.staticTexts["Нужны детали"].waitForExistence(timeout: 6))
-        XCTAssertTrue(app.staticTexts[products("Неясно", "состав блюда")].exists)
+        XCTAssertTrue(app.staticTexts["Нужны детали. Укажи ингредиенты, чтобы разобрать блюдо."].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.staticTexts["Неясно: состав блюда"].exists)
         capture("Own photo result")
         tap("Открыть снимок блюда")
         XCTAssertTrue(app.staticTexts["Фото 1 из 5"].waitForExistence(timeout: 5))
@@ -487,7 +501,7 @@ final class FinishedStoryTests: XCTestCase {
         XCTAssertTrue(send.isEnabled)
         capture("Correction of an own photo")
         send.tap()
-        XCTAssertTrue(app.staticTexts["Нужны детали"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Нужны детали. Укажи ингредиенты, чтобы разобрать блюдо."].waitForExistence(timeout: 10))
         tap("Удалить запись")
         tap("Удалить")
         // Deleting returns to the journal of the day.
@@ -579,7 +593,7 @@ final class FinishedStoryTests: XCTestCase {
         tap("Добавить еду")
         tap("Выбрать из галереи")
         XCTAssertTrue(app.staticTexts["+11 монет за запись"].waitForExistence(timeout: 8))
-        tap("Сохранить и разобрать  →")
+        tap("Сохранить и разобрать")
         // The server keeps the job, so the answer finds the meal after the app was closed.
         app.terminate()
         app.launch()
@@ -587,7 +601,7 @@ final class FinishedStoryTests: XCTestCase {
             .firstMatch
         XCTAssertTrue(ready.waitForExistence(timeout: 15))
         ready.tap()
-        XCTAssertTrue(app.staticTexts["Нужны детали"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.staticTexts["Нужны детали. Укажи ингредиенты, чтобы разобрать блюдо."].waitForExistence(timeout: 6))
         // The words of the server's mock, not of the demo.
         let unknown = app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", "mock не распознаёт"))
         XCTAssertTrue(unknown.firstMatch.exists)
@@ -668,12 +682,12 @@ final class FinishedStoryTests: XCTestCase {
         screen.name = "Continued entry"
         screen.lifetime = .keepAlways
         add(screen)
-        tap("Сохранить и разобрать  →")
+        tap("Сохранить и разобрать")
         let meal = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Овсянка с ягодами")).firstMatch
         XCTAssertTrue(meal.waitForExistence(timeout: 6))
         XCTAssertTrue(app.buttons["11 монет"].exists, "one reward for one meal")
         meal.tap()
-        XCTAssertTrue(app.staticTexts["Вклад этого блюда"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["Подробнее о разборе"].waitForExistence(timeout: 8))
         tap("В лагерь")
 
         // Leaving on purpose drops the photos.

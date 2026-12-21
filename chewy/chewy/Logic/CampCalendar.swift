@@ -26,6 +26,10 @@ nonisolated enum CampCalendar {
     static func label(_ key: String) -> String {
         date(key)?.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(russian)) ?? key
     }
+    /// «20 дек.» for a small chip.
+    static func short(_ key: String) -> String {
+        date(key)?.formatted(.dateTime.day().month(.abbreviated).locale(russian)) ?? key
+    }
     static func coins(_ n: Int) -> String {
         let suffix =
             (11...14).contains(n % 100)

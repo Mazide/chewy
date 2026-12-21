@@ -1,7 +1,7 @@
 // Writes the drawings of Chewy Art Style v1 for the iOS app. For each stage of a
 // camp piece: the drawing itself (`v1-<piece>-<stage>`), the drawing with its idle
 // loops (`-motion`) and the transition into it from the stage before (`-arrive`).
-// The same for the pets (`v1-pet-<pet>`), and the menu icons (`v1-icon-<icon>`).
+// The same for the pets (`v1-pet-<pet>`), and the menu icons and marks (`v1-icon-<icon>`).
 // The app draws these files as they are: chewy/chewy/VectorArt.swift.
 //
 //   node scripts/export-style-art.mjs [origin] [folder]
@@ -27,7 +27,7 @@ try {
   const files=await page.evaluate(async()=>{
     const {motionSource}=await import('/src/core/StyleMotion.jsx');
     const {collection,artUrl}=await import('/src/core/chewy-style.js');
-    const {pets,petPath,controls}=await import('/src/core/style-catalog.js');
+    const {pets,petPath,controls,marks}=await import('/src/core/style-catalog.js');
     const text=url=>decodeURIComponent(url.slice(url.indexOf(',')+1));
     const still=async path=>(await fetch(artUrl(path))).text();
     const out={};
@@ -43,7 +43,7 @@ try {
       out['v1-pet-'+id]=await still(petPath(id));
       out['v1-pet-'+id+'-motion']=text(motionSource(petPath(id)));
     }
-    for(const id of Object.keys(controls))out['v1-icon-'+id]=await still('icons/'+id);
+    for(const id of Object.keys({...controls,...marks}))out['v1-icon-'+id]=await still('icons/'+id);
     return out;
   });
   assert.deepEqual(errors,[]);

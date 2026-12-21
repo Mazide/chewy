@@ -1,7 +1,7 @@
 import { outdoorArt } from './style-series';
 import {transitionDuration} from './stage-transition';
 import {stylePlate} from './chewy-style';
-import { pets,petPath,controls,scenes } from './style-catalog';
+import { pets,petPath,controls,marks,scenes } from './style-catalog';
 import { StyleMotion, motionSource } from './StyleMotion';
 import { CampBackdrop } from './CampBackdrop';
 import { useEffect, useRef, useState } from 'react';
@@ -360,6 +360,30 @@ function CampCollection() {
   </main>;
 }
 export const Catalog = {name:'Весь лагерь · общий лист',render:()=><CampCollection/>};
+
+function IconSheet() {
+  const drawings = Object.entries({...controls, ...marks}).map(([id, name]) =>
+    ({ id, name, src: artUrl('icons/' + id) }));
+  return <main className="icon-sheet" lang="ru">
+    <header><h1>Значки</h1><span>Chewy v1 · 26 px</span></header>
+    <section aria-label="Значки в интерфейсе">
+      {['Меню', 'Бумага', 'Камера'].map(surface =>
+        <div key={surface} aria-label={surface} role="group">
+          {drawings.map(({id, name, src}) =>
+            <img key={id} src={src} alt={name} title={id} width="26" height="26" />)}
+        </div>)}
+    </section>
+    <header><h2>Все рисунки</h2><span>96 px</span></header>
+    <div className="icon-grid">
+      {drawings.map(({id, name, src}) => <figure key={id}>
+        <img src={src} alt="" width="96" height="96" />
+        <figcaption>{name}<span>{id}</span></figcaption>
+      </figure>)}
+    </div>
+  </main>;
+}
+
+export const Icons = { name:'Значки', render:() => <IconSheet /> };
 
 function SourcePair({item,stage}) {
   const canvas = useRef(null);

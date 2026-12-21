@@ -35,8 +35,19 @@ extension View {
                     .allowsHitTesting(false)
             }
     }
+    /// The heavy rounded letters of the camp, in the text style nearest to the size.
     func campHeading(_ size: CGFloat = 23) -> some View {
-        font(.custom("Georgia-Bold", size: size, relativeTo: .title3))
+        let style: Font.TextStyle =
+            size >= 27 ? .title : size >= 21 ? .title2 : size >= 19 ? .title3 : size >= 16
+            ? .headline : size >= 14 ? .subheadline : .footnote
+        return font(.system(style, design: .rounded, weight: .heavy))
+    }
+}
+
+/// A control gives way a little under the finger, like a card button.
+struct CampPress: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.offset(y: configuration.isPressed ? 2 : 0)
     }
 }
 
@@ -48,34 +59,24 @@ struct CampButton: View {
     var action: () -> Void
     @Environment(\.isEnabled) private var enabled
     var body: some View {
+        // The main action of a screen is the amber of the camera in the camp menu; the rest are its cream.
         Button(action: action) {
             HStack(spacing: 7) {
-                if let icon { Art(icon).frame(width: 25, height: 25) }
+                if let icon { Art(icon).frame(width: 26, height: 26) }
                 Text(title).font(.subheadline.bold()).multilineTextAlignment(.center)
             }
-            .padding(.horizontal, 8).frame(maxWidth: .infinity, minHeight: height)
-            .foregroundStyle(
-                enabled ? (primary ? Color.campCard : Color.campInk) : Color.campInk.opacity(0.45)
-            )
-            .campPanel(enabled ? (primary ? Color.campPine : Color.campCard) : Color.campLine.opacity(0.35))
-        }.buttonStyle(.plain)
+            .padding(.horizontal, 10).frame(maxWidth: .infinity, minHeight: height)
+            .foregroundStyle(Color.campDockInk.opacity(enabled ? 1 : 0.45))
+            .campSticker(
+                enabled ? (primary ? Color.campAmber : Color.campDock) : Color.campPaper, edge: enabled ? 3 : 1)
+        }.buttonStyle(CampPress())
     }
 }
 struct BackChip: View {
     var label = "Назад"
     var close = false
-    /// On photos and the dark camera background.
-    var dark = false
     let action: () -> Void
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: close ? "xmark" : "arrow.left")
-                .font(.system(size: 17, weight: .semibold)).frame(width: 44, height: 44)
-                .foregroundStyle(dark ? Color.campCard : Color.campInk)
-                .background(dark ? Color.black.opacity(0.35) : Color.campCard.opacity(0.93), in: Circle())
-                .overlay(Circle().strokeBorder(dark ? Color.clear : Color.campLine))
-        }.buttonStyle(.plain).accessibilityLabel(label)
-    }
+    var body: some View { CampChip(icon: close ? "close" : "back", label: label, action: action) }
 }
 struct PageHeader: View {
     let title: String
@@ -139,7 +140,13 @@ struct Art: View {
     init(_ name: String) { self.name = name }
     var body: some View {
         // The drawings of the style are vector files; the rest are images of the asset catalogue.
-        if name.hasPrefix("v1-") { StyleArt(name) } else { Image(decorative: name).resizable().scaledToFit() }
+        if name.hasPrefix("v1-icon-") {
+            CampIcon(String(name.dropFirst("v1-icon-".count)))
+        } else if name.hasPrefix("v1-") {
+            StyleArt(name)
+        } else {
+            Image(decorative: name).resizable().scaledToFit()
+        }
     }
 }
 extension MealPhoto {
@@ -240,8 +247,17 @@ struct PhotoPrint: View {
     let photo: MealPhoto?
     var size: CGFloat = 50
     var body: some View {
+        // A print with its paper border; a large one is held by a strip of tape.
         DishPhoto(photo: photo).frame(width: size, height: size)
-            .padding(3).background(Color.campCard).overlay(Rectangle().strokeBorder(Color.campLine))
+            .padding(max(3, size * 0.06)).background(Color.campCard)
+            .overlay(Rectangle().strokeBorder(Color.campRim.opacity(0.4)))
+            .overlay(alignment: .top) {
+                if size >= 60 {
+                    Rectangle().fill(Color.campAmber.opacity(0.6))
+                        .frame(width: size * 0.36, height: size * 0.14)
+                        .rotationEffect(.degrees(5)).offset(y: -size * 0.07)
+                }
+            }
             .rotationEffect(.degrees(-3))
     }
 }

@@ -80,6 +80,8 @@ struct chewyApp: App {
             }
             .environment(session).environment(navigation)
             .environment(\.locale, CampCalendar.russian)
+            // The letters of the camp: rounded everywhere.
+            .fontDesign(.rounded)
             .tint(Color.campPine).foregroundStyle(Color.campInk).preferredColorScheme(.light)
             .alert(
                 "Лагерь", isPresented: Binding(get: { session.error != nil }, set: { if !$0 { session.error = nil } })

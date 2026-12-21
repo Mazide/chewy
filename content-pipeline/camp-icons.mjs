@@ -1,4 +1,33 @@
 const icon = body => '<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" stroke="#24241b" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round">'+body+'</svg>';
+
+// The same landscape on a single print and at the front of the stack.
+const print = `
+  <path d="M5 4L30 4Q31 4 31 6L31.5 30Q31.5 32 30 32L6 32Q5 32 5 30Z" fill="#fff7df"/>
+  <path d="M8 7H28V25L8 24.5Z" fill="#bdd6cd" stroke-width=".8"/>
+  <circle cx="22.5" cy="12" r="2.8" fill="#ffcf5c" stroke-width=".75"/>
+  <path d="M8 18L13 12Q14 11 15 13L24 25L8 24.5Z" fill="#77864c" stroke-width=".85"/>
+  <path d="M12 24.6Q17 19 23 17Q26 16 28 17V25Z" fill="#9baa70" stroke-width=".85"/>`;
+
+// Keep the lip, foot and viewing angle fixed across the three portions.
+const bowl = food => icon(`
+  <path d="M11 27V31Q17 34 25 31V27Z" fill="#55574b"/>
+  <path d="M2 15C3 25 10 31 18 31Q31 31 34 15Z" fill="#647655"/>
+  <ellipse cx="18" cy="15" rx="16" ry="6.5" fill="#efeacf"/>
+  <ellipse cx="18" cy="15" rx="13.5" ry="4.6" fill="#76523c" stroke-width=".8"/>
+  ${food}
+  <path d="M2 15C2 23.5 34 24 34 15L31.5 15C31.5 21.2 4.5 21.2 4.5 15Z" fill="#efeacf" stroke="none"/>
+  <path d="M2 15C2 23.5 34 24 34 15M4.5 15C4.5 21.2 31.5 21.2 31.5 15" fill="none"/>
+  <path d="M7 22Q9 25 12 26" fill="none" stroke="#9baa70" stroke-width="1.6"/>`);
+
+// A narrow paper edge keeps the brush marks legible over the dark camera.
+const ink = (d, reverse = false) => icon(`
+  <g${reverse ? ' transform="translate(36 0) scale(-1 1)"' : ''}>
+    <path d="${d}" fill="#24241b" stroke="#fff7df" stroke-width="3.2"/>
+    <path d="${d}" fill="#24241b" stroke="none"/>
+  </g>`);
+const arrow = 'M5 16Q12 15 24 15.6L17 9Q15 7 17 5.5Q18.5 4.5 20.5 6L32 16Q34 18 31.5 20L20 30Q18 31.5 16.5 30Q15 28 17 26L24 20Q13 21 5 20.5C1.5 20 2 16.4 5 16Z';
+const waves = 'M8 3Q-2 13 8 23M28 3Q38 13 28 23M12 7Q6 13 12 19M24 7Q30 13 24 19';
+
 export const icons = {
   map: icon(`
     <path d="M4 6Q9 7 14 10Q18 8 24 10L32 6L35 28L24 32Q19 30 13 32L1 29Z" fill="#f0d59e"/>
@@ -30,4 +59,75 @@ export const icons = {
     <circle cx="18" cy="20" r="8" fill="#efeacf"/><circle cx="18" cy="20" r="5.5" fill="#50665c"/>
     <path d="M15 20Q15 17 18 17" fill="none" stroke="#fff7df" stroke-width="1.6"/>
     <circle cx="29" cy="13" r="1.5" fill="#ffcf5c"/>`),
+  lens:icon(`
+    <path d="M19 22L22 19 32.5 28Q35 31 32 33Q30 34.5 28 32Z" fill="#976b49"/>
+    <path d="M20 23L23 20 26 22.5 22.5 26Z" fill="#ddb84f"/>
+    <path d="M26 26L30 30" stroke="#d7a56e" stroke-width="1.4"/>
+    <circle cx="14" cy="14" r="11.5" fill="#ddb84f"/>
+    <circle cx="14" cy="14" r="8.8" fill="#bdd6cd"/>
+    <path d="M8.5 14Q9 9 14 8.5M16.5 19L19 16.5" fill="none" stroke="#fff7df" stroke-width="2"/>`),
+  photos:icon(`
+    <path d="M1.5 7L23 2 28 25 7 30Z" fill="#efeacf"/>
+    <path d="M5 9L21 5 24 19 8 23Z" fill="#647655" stroke-width=".8"/>
+    <g transform="translate(6 5) rotate(9 15 15) scale(.84)">${print}</g>`),
+  gallery:icon(`<g transform="rotate(-9 18 18)">${print}</g>`),
+  pencil:icon(`
+    <path d="M3 33L6 24 25 4Q26 3 27 3.5L32.5 9Q33 10 32 11L12.5 30Z" fill="#ddb84f"/>
+    <path d="M6 24L9 24 10 27 12 27 12.5 30 3 33Z" fill="#f0c58a"/>
+    <path d="M3 33L4.5 28.5 7.5 31.5Z" fill="#24241b"/>
+    <path d="M10 24L24 9" stroke="#fff7df" stroke-width="1.4"/>
+    <path d="M12 27L27 12M22.5 7L29.5 13.5" fill="none" stroke-width=".8"/>`),
+  'bowl-small':bowl(`
+    <path d="M10 18.5Q11 15 15 15.5Q17 13 20 15.5Q24 15 26 18.5Q18 21 10 18.5Z" fill="#ffcf5c"/>`),
+  'bowl-regular':bowl(`
+    <path d="M6 17Q7 13 11 13.5Q14 10.5 18 12Q22 10.5 25 13Q29 13 30 17Q28 20 18 20Q7 20 6 17Z" fill="#ffcf5c"/>
+    <path d="M13 16L15 15M22 15L23 16" stroke-width=".9"/>`),
+  'bowl-large':bowl(`
+    <path d="M4.5 15Q5 10 9 9Q10 5 14 5Q17 1 22 5Q27 5 28 10Q31 10 31.5 15C31 22 5 22 4.5 15Z" fill="#ffcf5c"/>
+    <path d="M10 14L12 13M16 9L18 8M23 12L25 13M18 15L19 16" stroke-width=".9"/>`),
+  offline:icon(`
+    <path d="${waves}" fill="none" stroke="#efeacf" stroke-width="4.5"/>
+    <path d="${waves}" fill="none" stroke-width="2.4"/>
+    <path d="M10 33L17 14H19L26 33H22L21 30H15L14 33Z" fill="#d7a56e"/>
+    <path d="M16 26L18 20 20 26Z" fill="#55574b" stroke-width=".75"/>
+    <circle cx="18" cy="13" r="3.5" fill="#ffcf5c"/>
+    <path d="M4 29L30 3Q31.5 1.5 33 3Q34.5 4.5 33 6L7 32Q5.5 33.5 4 32Q2.5 30.5 4 29Z" fill="#df8c42"/>`),
+  retry:icon(`
+    <path d="M26 10C18 1 3 11 9 23C13 31 25 30 28 21Q29 19 31.5 20Q34 21 32 25C26 38 6 36 3 22C-1 5 19 -4 30 7L33 3Q34 2 34 5L33 16Q33 17 31 16.5L21 14Q19 13 21 12Z" fill="#ddb84f"/>
+    <path d="M5.5 15Q6.5 9 13 6" fill="none" stroke="#fff7df" stroke-width="1.5"/>`),
+  question:icon(`
+    <g transform="rotate(-11 18 19)">
+      <path d="M6 13L13 6H23L30 13V31Q30 33 28 33H8Q6 33 6 31Z" fill="#f0d59e"/>
+      <circle cx="18" cy="9.5" r="1.8" fill="#976b49" stroke-width=".8"/>
+      <path d="M18 9.5C14 4 20 1 23 4Q26 7 30 4" fill="none" stroke-width="2.6"/>
+      <path d="M18 9.5C14 4 20 1 23 4Q26 7 30 4" fill="none" stroke="#d7a56e" stroke-width="1.2"/>
+      <path d="M13.5 18C13 12 23 12 22.5 17.5C22 21 17.5 20 17.5 23.5" fill="none" stroke-width="3"/>
+      <path d="M17.5 28V28.3" stroke-width="3.5"/>
+    </g>`),
+  star:icon(`
+    <path d="M16 4Q18 0 20 4L24 12 32 13Q36 13 33 16L26 22 27.5 30Q28 34 24 32L17.5 28 10 32Q6 34 7 30L9 21.5 3 15Q0 12 4 12L12 11Z" fill="#ffcf5c"/>
+    <path d="M9 29L18 24 25 29 24 22 31 15 26 22 27 31.5 17.5 27.5Z" fill="#df8c42" stroke="none"/>
+    <path d="M7 15L14 14 17 8" fill="none" stroke="#fff7df" stroke-width="2"/>`),
+  check:ink('M4 17Q6 15 8 17L14 23Q22 12 29 6Q31 4 32.5 6Q34 7.5 32 10Q24 19 17 29Q14.5 32 12 29L4 21Q2 19 4 17Z'),
+  arrow:ink(arrow),
+  trash:icon(`
+    <path d="M6 11L30 10 27 31Q18 35 9 31Z" fill="#647655"/>
+    <path d="M11 16L12.5 27M18 16V29M25 15L23.5 27" fill="none" stroke="#9baa70" stroke-width="2"/>
+    <g transform="rotate(-6 18 10)">
+      <path d="M13 8V5Q13 3 16 3H21Q23 3 23 5V8H20V6H16V8Z" fill="#976b49"/>
+      <path d="M4 12Q3 8 7 8Q17 6 29 8Q33 8 32 12Z" fill="#9baa70"/>
+    </g>`),
+  info:icon(`
+    <path d="M2 7Q10 4 18 9Q26 5 34 7L35 30Q26 28 20 32H16Q10 28 1 30Z" fill="#976b49"/>
+    <path d="M4 5Q11 3 18 8Q25 3 32 5L33 27Q26 26 18 30Q12 26 3 27Z" fill="#efeacf"/>
+    <path d="M18 8V30M7 12L14 13M7 16L13 17M7 20L11 20.5" fill="none" stroke-width=".9"/>
+    <path d="M25.5 11V11.3M23.5 16H25.5L25 22H27" fill="none" stroke-width="2.8"/>`),
+  coin:icon(`
+    <circle cx="18" cy="19" r="14.5" fill="#976b49"/>
+    <circle cx="18" cy="17" r="14.5" fill="#ffcf5c"/>
+    <circle cx="18" cy="17" r="10.5" fill="#ddb84f" stroke="#976b49" stroke-width="1.5"/>
+    <path d="M7 12Q9 7 15 5M26 26L28 24" fill="none" stroke="#fff7df" stroke-width="1.7"/>`),
+  plus:ink('M15.5 15Q15 10 15.5 6C16 2 20.5 2.5 21 6L20.7 15 30 15.5C34 16 33 20.5 30 21L20.5 20.5 20 30C19.5 34 15 33 15 30L15.3 20.5 6 21C2 21 2 16 6 15.5Z'),
+  back:ink(arrow, true),
+  close:ink('M7 7Q9 5 11 7L18 14Q22 9 25 6.5C28 4 31 7.5 29 10L22 18 29 25Q31 27.5 29 29Q27 31 25 29L18 22 10.5 29.5C8 32 4 28 7 25L14.5 18 7 11Q5 9 7 7Z'),
 };
