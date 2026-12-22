@@ -93,7 +93,7 @@ CLI пишет JSON в stdout, служебные ID — в stderr. Для ут�
 
 ```bash
 python3 benchmarks/food-analysis/bench.py prepare repeated-view --output /tmp/chewy-repeat-request.json
-curl --fail-with-body -X POST http://127.0.0.1:8787/v1/meals/bench-repeat-01/analyses -H 'Content-Type: application/json' -H 'Idempotency-Key: bench-repeat-01' --data-binary @/tmp/chewy-repeat-request.json
+curl --fail-with-body -X POST http://127.0.0.1:8787/v1/meals/bench-repeat-01/analyses -H 'Content-Type: application/json' -H 'Idempotency-Key: bench-repeat-01' -H 'X-Chewy-Consent: gemini' --data-binary @/tmp/chewy-repeat-request.json
 ```
 
 Ответ POST содержит `id` задачи; получить её через `GET /v1/jobs/{id}` после

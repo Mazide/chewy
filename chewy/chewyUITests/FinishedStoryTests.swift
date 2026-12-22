@@ -990,9 +990,15 @@ final class FinishedStoryTests: XCTestCase {
         tap(say("Save and analyze"))
         tap(say("Open today’s food journal"))
         XCTAssertTrue(meal(word("Oatmeal with berries")).waitForExistence(timeout: 6))
-        XCTAssertFalse(meal(word("Veggies with grains")).exists)
+        // Yesterday's entry stands apart until its result has been seen, and it belongs to its own day.
+        let earlier = app.staticTexts[say("From earlier days")]
+        XCTAssertTrue(earlier.exists)
+        XCTAssertLessThan(meal(word("Oatmeal with berries")).frame.minY, earlier.frame.minY)
+        XCTAssertLessThan(earlier.frame.minY, meal(word("Veggies with grains")).frame.minY)
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", say("Day · %@", ""))).firstMatch.tap()
+        XCTAssertTrue(app.staticTexts[say("A day at camp")].waitForExistence(timeout: 6))
         XCTAssertTrue(meal(word("Veggies with grains")).waitForExistence(timeout: 6))
+        XCTAssertFalse(meal(word("Oatmeal with berries")).exists)
     }
 
     /// A camp that does not open says so and has a way out, instead of an empty camp where nothing works.

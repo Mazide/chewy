@@ -307,6 +307,7 @@ final class ScreenTourTests: XCTestCase {
         tap(say("Add a meal"))
         tap(say("Take a photo"))
         tap(say("Save and analyze"))
+        tap(say("I agree"))
         tap(say("Open today’s food journal"))
         let ready = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", say("Result is ready"))).firstMatch
         // A model on this computer answers in seconds, but its first answer waits until it is loaded.
