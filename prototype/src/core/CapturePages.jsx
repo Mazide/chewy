@@ -20,7 +20,7 @@ function PhotoActions({ trigger, galleryOnly, onClose, onEdit, onRemove }) {
   </dialog>;
 }
 
-function PhotoRow({ photos, selected, onSelect, onCamera, onGallery, galleryOnly, full }) {
+export function PhotoThumbs({ photos, selected, onSelect }) {
   const strip = useRef(null);
   useLayoutEffect(() => {
     const row = strip.current;
@@ -30,12 +30,16 @@ function PhotoRow({ photos, selected, onSelect, onCamera, onGallery, galleryOnly
     if (item.right > frame.right - 4) row.scrollLeft += item.right - frame.right + 4;
     if (item.left < frame.left + 4) row.scrollLeft += item.left - frame.left - 4;
   }, [selected]);
-  return <div className="draft-photos">
-    {photos.length > 1 && <div ref={strip} className="draft-thumbs" role="group" aria-label="Снимки одного приёма пищи">
+  return photos.length > 1 && <div ref={strip} className="draft-thumbs" role="group" aria-label="Снимки одного приёма пищи">
       {photos.map((photo, index) => <button type="button" key={photo.id} data-photo-id={photo.id}
         aria-label={`Фото ${index + 1} из ${photos.length}`} aria-pressed={selected === photo.id} onClick={() => onSelect(photo.id)}>
         <img src={samplePhoto(photo.imageKey).src} alt="" /></button>)}
-    </div>}
+    </div>;
+}
+
+function PhotoRow({ photos, selected, onSelect, onCamera, onGallery, galleryOnly, full }) {
+  return <div className="draft-photos">
+    <PhotoThumbs {...{photos, selected, onSelect}} />
     {!full && <>
       {!galleryOnly && <button type="button" className="draft-add" aria-label={photos.length ? 'Ещё фото этого блюда' : 'Сфотографировать еду'}
         onClick={onCamera}><Mark name="camera" /><Mark name="plus" /></button>}

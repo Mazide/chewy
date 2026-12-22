@@ -1,6 +1,6 @@
 import { DEMO_GARDEN_COSTS } from './demo-config.js';
 
-// One representative slot, with placeholder names and art for the prototype.
+// Original garden IDs remain valid in older sessions.
 export const DEMO_GARDEN_ITEMS = Object.freeze([
   { id: 'garden-base', name: 'Базовый сад', description: 'Знакомый маленький сад у лагеря.' },
   { id: 'flowers', name: 'Цветы', description: 'Цветы рядом с садом Чуви.' },

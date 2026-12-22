@@ -166,3 +166,50 @@ div.meal-record {
   .record-actions .record-mark { width: 21px; height: 21px; }
   .record-details .record-paper { padding: 15px; gap: 12px; }
 }
+
+.screen-study .study-phone:has(.meal-record) { container-type: inline-size; padding: 0; }
+.record-tools:has(.record-title) > :first-child { margin-right: 0; }
+.record-tools .record-title {
+  display: flex; align-items: center; margin: 0 auto 0 0; padding: 5px 11px; min-height: 44px;
+  background: var(--dock); color: var(--ink); border: 1.5px solid var(--rim);
+  box-shadow: 0 3px var(--rim); border-radius: 14px; font: 800 16px/1.12 ui-rounded, system-ui, sans-serif;
+}
+.meal-record .gear-tabs {
+  display: flex; padding: 2px; border: 1px solid #68482d55; border-radius: 15px; background: #fff7df;
+  overflow-x: auto; scrollbar-width: none; flex: none;
+}
+.meal-record .gear-tabs button, .meal-record button.gear-tile {
+  display: flex; align-items: center; justify-content: center; gap: 4px; border-radius: 11px;
+  background: transparent; box-shadow: none; padding: 2px; border: 1px solid transparent; font-size: 14px; flex: 1;
+}
+.meal-record button.gear-tile { position: relative; background: #fff7df; border-color: #68482d40; flex-direction: column; }
+.meal-record :is(.gear-tabs button, button.gear-tile)[aria-pressed=true] {
+  background: #e0e3b4; border-color: #887246; box-shadow: inset 0 0 0 .5px #887246;
+}
+.gear-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.meal-record .gear-grid button { flex: none; font-size: clamp(11px, 3.35cqw, 14px); line-height: 1.16; padding: 5px 4px; }
+.gear-grid strong { min-height: 2.32em; display: grid; place-items: center; text-wrap: balance; overflow-wrap: anywhere; font-weight: 800; }
+.gear-art { display: grid; place-items: center; width: 100%; min-height: 0; position: relative; }
+.gear-art > * { grid-area: 1/1; }
+.gear-art > :is(img,svg,.study-media) { width: 100%; height: 100%; object-fit: contain; position: absolute; inset: 0; }
+.gear-check, .gear-price {
+  display: flex; align-items: center; gap: 3px; font-size: 12px; white-space: nowrap;
+}
+.gear-tile :is(.gear-check,.gear-price), .hero-mirror-swatch-mark {
+  position: absolute; top: 3px; right: 3px; padding: 2px; border: 1px solid var(--rim);
+  background: var(--dock); border-radius: 20px;
+}
+.gear-tile .gear-price { padding-inline: 4px; }
+.meal-record :is(.gear-check,.gear-price) .record-mark { width: 16px; height: 16px; }
+.meal-record .gear-grid button:focus-visible, .meal-record .gear-tabs button:focus-visible { outline-offset: -3px; }
+
+/* Keep the SVG and its masks at their common aspect ratio. Crop around the horizon. */
+.camp-look-plate { position: absolute; inset: 0; overflow: hidden; container-type: size; }
+.art-v1 .sandbox-background .camp-look-plate > .camp-backdrop,
+.record-landscape .camp-look-plate > .camp-backdrop {
+  position: absolute; width: max(100%, 46.27cqh); height: auto; top: 31%; left: 50%; translate: -50% -31%;
+}
+.camp-flowers { display: flex; align-items: end; justify-content: center; width: 100%; height: 100%; position: absolute; }
+.camp-flowers img { max-width: 100%; height: 100%; object-fit: contain; }
+.camp-flowers img:not(:only-child) { width: 57%; margin-inline: -5%; }
+.camp-flowers img + img { transform: scaleX(-1); height: 83%; }

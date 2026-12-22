@@ -56,34 +56,32 @@
 .meal-stage-steady { color: #62553e; }
 .meal-object-icon img { display: block; width: 100%; height: 40px; object-fit: contain; }
 
-.chewy-app .saved-meal-album[open] {
+.saved-meal-album[open] {
   position: fixed; inset: auto; box-sizing: border-box; max-width: none; max-height: none;
-  display: grid; grid-template-rows: auto minmax(0,1fr) auto;
-  margin: 0; padding: 0; border: 0; border-radius: inherit; overflow: hidden;
-  color: #fff5d9; background: #182a21; font-family: ui-rounded, 'Avenir Next', system-ui, sans-serif;
+  margin: 0; padding: 0; border: 0; border-radius: inherit; overflow: hidden; background: transparent;
+  container-type: size;
 }
-.chewy-app .saved-meal-album::backdrop { background: #17281dcc; }
-.chewy-app .saved-meal-album > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: max(10px,env(safe-area-inset-top)) 14px 7px; background: #243a2f; }
-.chewy-app .saved-meal-album > header button { display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 5px 10px; border: 1px solid #849581; border-radius: 9px; background: transparent; color: #fff4d7; font: inherit; font-size: 14px; cursor: pointer; }
-.chewy-app .saved-meal-album > header svg { width: 22px; height: 22px; stroke: currentColor; }
-.chewy-app .saved-meal-album > header > span { font-size: 13px; color: #e9e3c9; }
-.chewy-app .saved-meal-album figure { min-height: 0; margin: 0; }
-.chewy-app .saved-meal-album figure img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.chewy-app .saved-meal-album > footer { padding: 10px 14px max(13px,env(safe-area-inset-bottom)); background: #243a2f; border-top: 1px solid #78836a; }
-.chewy-app .saved-meal-album h3 { margin: 0; color: #fff4d7; font: 800 18px/1.2 ui-rounded, 'Avenir Next', system-ui, sans-serif; }
-.chewy-app .saved-album-caption > div:first-child { min-width: 0; overflow-wrap: anywhere; }
-.chewy-app .saved-album-caption small { display: block; margin-bottom: 2px; color: #dbe0ce; font-size: 12px; }
-.chewy-app .saved-meal-album .capture-photo-strip { gap: 8px; min-height: 0; margin: 6px 0 0; padding: 4px 3px; }
-.chewy-app .saved-meal-album .capture-photo-thumb { flex-basis: 48px; height: 50px; }
-.chewy-app .saved-meal-album .capture-photo-thumb[aria-pressed=true] { outline-color: #f2d07f; }
-.chewy-app .saved-meal-album figure { touch-action: pan-y pinch-zoom; }
-.chewy-app .saved-album-caption { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.chewy-app .saved-album-pager { flex: 0 0 auto; display: flex; gap: 5px; }
-.chewy-app .saved-album-pager button {
-  width: 44px; height: 44px; padding: 0; border: 1px solid #a4b197; border-radius: 9px;
-  background: #324c3b; color: #fff5d9; font: 24px/1 ui-rounded, system-ui, sans-serif; cursor: pointer;
+.saved-meal-album::backdrop { background: #17281d66; }
+.saved-meal-album .album-page { padding: max(12px, var(--capture-safe-top)) 0 0; background: transparent; }
+.album-page .record-paper {
+  display: grid; grid-template-rows: auto minmax(0,1fr) auto; height: 100%;
+  padding: 14px 14px max(19px, env(safe-area-inset-bottom), var(--capture-safe-bottom));
+  border-radius: 30px 30px 0 0; border-bottom: 0; gap: 20px;
 }
-.chewy-app .saved-album-pager button[aria-disabled=true] { border-color: #647560; color: #a7b09b; background: transparent; cursor: default; }
+.album-page header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.album-page header h3 { max-height: 24cqh; overflow: auto; }
+.album-page figure {
+  display: grid; place-items: center; position: relative; min-height: 0; margin: 0;
+  touch-action: pan-y pinch-zoom; container-type: size;
+}
+.album-page .draft-print {
+  width: fit-content; height: fit-content; max-width: none; aspect-ratio: auto; display: flex;
+}
+.album-page .draft-print > img { width: auto; height: auto; max-width: 96cqw; max-height: 90cqh; }
+.album-page figure button { position: absolute; inset: 0 auto 0 0; width: 33%; cursor: w-resize; }
+.album-page figure button:last-child { left: auto; right: 0; cursor: e-resize; }
+.album-page figure [aria-disabled=true] { cursor: default; }
+.album-page .draft-thumbs { margin-inline: auto; max-width: 100%; }
 
 .chewy-app .capture-result-screen:has(.capture-result-editor) {
   display: grid; grid-template-rows: auto minmax(0,1fr) auto; gap: 8px;

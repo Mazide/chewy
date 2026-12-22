@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { EXPLORATION_ROUTES } from './exploration-study.js';
 import { Headwear, HeroAppearance } from './Headwear.jsx';
+import { BackChip, Mark, RecordPage } from './RecordPage.jsx';
 import './found-wardrobe.css';
 
-export function FoundWardrobe({ inventory, store, onCamp, onExplore, backLabel = 'В лагерь', initialFindingId }) {
+export function FoundWardrobe({ inventory, landscape, store, onCamp, onExplore, backLabel = 'В лагерь', initialFindingId }) {
   const items = EXPLORATION_ROUTES.filter(route => inventory.owned.includes(route.findingId));
   const applied = inventory.applied.headwear ?? null;
   const initialFindingOwned = items.some(item => item.findingId === initialFindingId);
@@ -34,7 +35,7 @@ export function FoundWardrobe({ inventory, store, onCamp, onExplore, backLabel =
   useEffect(() => {
     if (!previewId) {
       if (restoreFocus.current === 'try') tryButton.current?.focus();
-      if (restoreFocus.current === 'item') selectedButton.current?.focus();
+      if (restoreFocus.current === 'item') (selectedButton.current ?? heading.current)?.focus();
       restoreFocus.current = null;
       return;
     }
@@ -44,26 +45,46 @@ export function FoundWardrobe({ inventory, store, onCamp, onExplore, backLabel =
     return () => document.removeEventListener('keydown', escape);
   }, [previewId, notice]);
 
-  return <>
-    <header className="study-top found-wardrobe-heading"><button type="button" aria-label={previewId ? 'Отменить примерку' : backLabel} onClick={previewId ? cancelPreview : onCamp}>←</button><h1 ref={heading} tabIndex={-1}>{previewId ? 'Примерка' : 'Находки'}</h1></header>
-    <div className="found-wardrobe-scroll">
-      <div className="found-wardrobe-portrait"><HeroAppearance headwearId={previewId ?? applied} /><span aria-hidden="true" /></div>
-      {!items.length ? <div className="found-wardrobe-copy"><h2>Здесь будут находки</h2><p>В окрестностях встречаются вещи, которые можно взять с собой. Посмотрим, что найдётся?</p></div> : <>
-        <div className="found-wardrobe-copy"><small>{selected.name}</small><h2>{selected.findingName}</h2><p>{previewId ? 'Как тебе? Можно оставить этот образ или вернуться к прежнему.' : selected.findingId === 'hat-bucket' ? 'Панама с тихого берега. Маленькое напоминание о воде и приключении.' : 'Шляпа с тропы среди сосен. В ней можно отправляться к новым местам.'}</p></div>
-        {!previewId && <div className="found-wardrobe-collection" aria-label="Найденные головные уборы">
-          {items.map(item => <button ref={selected.findingId === item.findingId ? selectedButton : undefined} type="button" key={item.findingId} aria-pressed={selected.findingId === item.findingId} aria-label={`Выбрать: ${item.findingName}`} onClick={() => { setSelectedId(item.findingId); setNotice(''); setError(''); }}>
-            <Headwear id={item.findingId} /><strong>{item.findingName}</strong><small>{applied === item.findingId ? 'На Чуви' : item.name}</small>
+  const tools = <>
+    <BackChip label={previewId ? 'Отменить примерку' : backLabel} onBack={previewId ? cancelPreview : onCamp} />
+    <h1 className="capture-sr-only" ref={heading} tabIndex={-1}>{previewId ? 'Примерка' : 'Находки'}</h1>
+  </>;
+  const actions = <div className="found-wardrobe-actions" data-preview={!!previewId}>
+    {previewId ? <>
+      <button type="button" className="record-button" onClick={cancelPreview}>Отменить примерку</button>
+      <button ref={applyButton} type="button" className="record-button" data-primary onClick={() => apply(previewId)}>Надеть</button>
+    </> : <>
+      {selected && (equipped
+        ? <button type="button" className="record-button" onClick={() => apply(null)}>Снять головной убор</button>
+        : <button ref={tryButton} type="button" className="record-button" data-primary onClick={() => { setPreviewId(selected.findingId); setNotice(''); setError(''); }}>Примерить</button>)}
+      {onExplore && <button type="button" className="record-button" data-primary={!selected} onClick={onExplore}>
+        <Mark name="map" />{selected ? 'К окрестностям' : 'Исследовать окрестности'}
+      </button>}
+    </>}
+  </div>;
+  return <RecordPage {...{inventory, landscape, tools, actions}} clearing={!previewId} className="found-page">
+    <section className="record-paper record-page found-wardrobe-scroll">
+      {!selected ? <>
+        <span className="record-print"><Mark name="backpack" /></span>
+        <h2>Здесь будут находки</h2>
+        <p>В окрестностях встречаются вещи, которые можно взять с собой. Посмотрим, что найдётся?</p>
+      </> : <>
+        {previewId ? <div className="found-wardrobe-portrait"><HeroAppearance headwearId={previewId} stick={!!inventory.applied.prop} /></div>
+          : <Headwear id={selected.findingId} />}
+        <h2>{selected.findingName}</h2>
+        {!previewId && <p>{selected.findingId === 'hat-bucket' ? 'Панама с тихого берега. Маленькое напоминание о воде и приключении.' : 'Шляпа с тропы среди сосен. В ней можно отправляться к новым местам.'}</p>}
+        {!previewId && items.length > 1 && <div className="found-wardrobe-collection gear-grid" aria-label="Найденные головные уборы">
+          {items.map(item => <button ref={selected.findingId === item.findingId ? selectedButton : undefined}
+            className="gear-tile" type="button" key={item.findingId}
+            aria-pressed={selected.findingId === item.findingId} aria-label={'Выбрать: ' + item.findingName}
+            onClick={() => { setSelectedId(item.findingId); setNotice(''); setError(''); }}>
+            <Headwear id={item.findingId} /><strong>{item.findingName}</strong>
+            {applied === item.findingId && <span className="gear-check"><Mark name="check" /></span>}
           </button>)}
         </div>}
       </>}
-    </div>
-    <footer className="found-wardrobe-actions">
       {error && <p role="alert">{error}</p>}
-      <p role="status">{notice || (previewId ? 'Выбор применится, когда нажмёшь «Надеть».' : equipped ? 'Сейчас на Чуви.' : '')}</p>
-      {!items.length ? onExplore && <button type="button" className="study-primary" onClick={onExplore}>Исследовать окрестности</button> : previewId ? <><button ref={applyButton} type="button" className="study-primary" onClick={() => apply(previewId)}>Надеть</button><button type="button" onClick={cancelPreview}>Отменить примерку</button></> : <>
-        {equipped ? <button type="button" onClick={() => apply(null)}>Снять головной убор</button> : <button ref={tryButton} type="button" className="study-primary" onClick={() => { setPreviewId(selected.findingId); setNotice(''); setError(''); }}>Примерить</button>}
-        {onExplore && <button type="button" onClick={onExplore}>К окрестностям</button>}
-      </>}
-    </footer>
-  </>;
+      <span className="capture-sr-only" role="status">{notice || (previewId ? 'Выбор применится, когда нажмёшь «Надеть».' : equipped ? 'Сейчас на Чуви.' : '')}</span>
+    </section>
+  </RecordPage>;
 }

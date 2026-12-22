@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { StudyMedia } from './StudyMedia.jsx';
+import { Mark } from './RecordPage.jsx';
+import { artUrl } from './chewy-style.js';
 import { HeroAppearance } from './Headwear.jsx';
 import { DAY_PHASES, JOURNEY_BIOMES, JOURNEY_STOPS, JOURNEY_REGIONS, JOURNEY_WORLD_HEIGHT } from './journey-world.js';
 import { formatJourneyDay } from './journey-history.js';
@@ -22,6 +23,7 @@ export function ForestPath({ state, progress: earnedSteps, phase, onCamp, onAdd,
   const [selectedDay, setSelectedDay] = useState(initialDayKey ?? null);
   const scroll = useRef(null);
   const dayButton = useRef(null);
+  const note = useRef(null);
   const current = JOURNEY_STOPS[progress];
   const chosen = JOURNEY_STOPS[selected] ?? current;
   const chosenRef = useRef(chosen);
@@ -33,7 +35,9 @@ export function ForestPath({ state, progress: earnedSteps, phase, onCamp, onAdd,
     const element = scroll.current;
     if (!element) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    element.scrollTo({top:element.scrollHeight * stop.y / 100 - element.clientHeight*.46, behavior:reduced ? 'auto' : behavior});
+    const stopY = element.firstElementChild.offsetHeight * stop.y / 100;
+    const available = note.current.offsetTop;
+    element.scrollTo({ top:stopY - available * .72, behavior:reduced ? 'auto' : behavior });
   };
   useEffect(() => {
     // On returning from a day, restore the inspected stop, not a new position.
@@ -45,7 +49,8 @@ export function ForestPath({ state, progress: earnedSteps, phase, onCamp, onAdd,
   }, [progress]);
   const description = selected > progress ? 'Дальше по дороге. Твой лагерь пока на текущей стоянке.' : selected < progress ? 'Здесь вы уже были вместе.' : firstMeeting ? 'Первый снимок начнёт вашу историю.' : `${JOURNEY_BIOMES[current.biome].name}. ${DAY_PHASES[phase]} в твоём лагере.`;
 
-  return <section className={`forest-path forest-time-${phase}`} aria-label="Большая дорога по биомам">
+  return <div className="meal-record path-page">
+    <section className={`forest-path forest-time-${phase}`} aria-label="Большая дорога по биомам">
     <div ref={scroll} className="forest-path-scroll" tabIndex={0} aria-label="Дорога. Прокручивай, чтобы увидеть другие места">
       <div className="forest-path-world" style={{aspectRatio:`1000 / ${JOURNEY_WORLD_HEIGHT}`}}>
         <div className="forest-path-background" aria-hidden="true">
@@ -57,8 +62,10 @@ export function ForestPath({ state, progress: earnedSteps, phase, onCamp, onAdd,
             const today = index === progress, future = index > progress;
             const hasDays = historyDays.some(day => day.stopIndex === index);
             return <button type="button" key={stop.name} className={`forest-path-stop ${today?'forest-stop-today':future?'forest-stop-future':'forest-stop-past'}`} style={{left:`${stop.x}%`,top:`${stop.y}%`}} data-stop-index={index} aria-label={`${stop.name}${today?' · твой лагерь':future?' · впереди':''}${hasDays?' · есть записи дней':''}`} aria-pressed={selected === index} onClick={() => { selectStop(index); setSelectedDay(null); }}>
-              <span className="forest-stop-scene" aria-hidden="true"><span className="forest-stop-ground" />
-                {today ? <><StudyMedia kind="tent" className="forest-stop-tent" /><HeroAppearance headwearId={headwearId} className="forest-stop-hero" /><StudyMedia kind={firstMeeting?'camp-stones':'fire'} className="forest-stop-fire" /></> : future ? <span className="forest-waystone" /> : <StudyMedia kind="fire" className="forest-stop-fire" />}
+              <span className="forest-stop-scene" aria-hidden="true">
+                {today ? <><img className="forest-stop-tent" src={artUrl('tent/03-assembled')} alt="" />
+                  <HeroAppearance headwearId={headwearId} className="forest-stop-hero" /></>
+                  : <Mark name={future ? 'signpost' : 'campfire-out'} />}
               </span>
               <span className="forest-stop-label"><strong>{today?'Твой лагерь':stop.name}</strong>{today && <small>{stop.name}</small>}</span>
             </button>;
@@ -66,13 +73,28 @@ export function ForestPath({ state, progress: earnedSteps, phase, onCamp, onAdd,
         </div>
       </div>
     </div>
-    <header className="forest-path-header"><button type="button" className="forest-path-back" aria-label="В лагерь" onClick={onCamp}>←</button><div><h1>Твой путь</h1><p>{firstDayGuide ? 'Каждый день с фото добавляет шаг' : 'Листай дорогу вверх и вниз'}</p></div><button type="button" className="forest-path-locate" aria-label="Показать мою стоянку" onClick={() => {selectStop(progress);setSelectedDay(null);scrollToStop(current);}}>⌖</button></header>
-    <footer className="forest-path-note"><div aria-live="polite"><h2>{selected === progress?'Ты здесь':chosen.name}</h2><p>{description}</p></div>
+    <header className="forest-path-header record-tools">
+      <button type="button" className="forest-path-back record-button record-chip" aria-label="В лагерь" onClick={onCamp}><Mark name="back" /></button>
+      <h1 className="record-title">Твой путь</h1>
+      <span className="capture-sr-only">{firstDayGuide ? 'Каждый день с фото добавляет шаг' : 'Листай дорогу вверх и вниз'}</span>
+      <button type="button" className="forest-path-locate record-button record-chip" aria-label="Показать мою стоянку"
+        onClick={() => { selectStop(progress); setSelectedDay(null); scrollToStop(current); }}><Mark name="compass" /></button>
+    </header>
+    <footer ref={note} className="forest-path-note record-paper">
+      <div aria-live="polite"><h2>{selected === progress ? 'Ты здесь' : chosen.name}</h2><p>{description}</p></div>
       {stopDays.length > 0 && onOpenDay ? <>
-        <label className="forest-history-date">День на стоянке<select value={dayKey} onChange={event => setSelectedDay(event.target.value)}>{stopDays.map(day => <option key={day.dayKey} value={day.dayKey}>{formatJourneyDay(day.dayKey)}{day.dayKey === todayKey ? ' · сегодня' : ''}</option>)}</select></label>
-        <button ref={dayButton} type="button" className="study-primary" onClick={() => onOpenDay(dayKey)}>Открыть день</button>
-      </> : <button type="button" className="study-primary" onClick={firstMeeting && selected === progress ? onAdd : onCamp}>{firstMeeting && selected === progress?'Добавить еду':'К моему лагерю'}</button>}
-      {selected === progress && onExplore && <button type="button" className="forest-explore" onClick={onExplore}>Исследовать рядом</button>}
+        <label className="forest-history-date">
+          <Mark name="notes" /><span className="capture-sr-only">День на стоянке</span>
+          <select value={dayKey} disabled={stopDays.length === 1} onChange={event => setSelectedDay(event.target.value)}>
+            {stopDays.map(day => <option key={day.dayKey} value={day.dayKey}>{formatJourneyDay(day.dayKey)}{day.dayKey === todayKey ? ' · сегодня' : ''}</option>)}
+          </select>
+        </label>
+        <button ref={dayButton} type="button" className="record-button" data-primary onClick={() => onOpenDay(dayKey)}>Открыть день</button>
+      </> : <button type="button" className="record-button" data-primary onClick={firstMeeting && selected === progress ? onAdd : onCamp}>
+        {firstMeeting && selected === progress ? 'Добавить еду' : 'К моему лагерю'}
+      </button>}
+      {selected === progress && onExplore && <button type="button" className="forest-explore record-button" onClick={onExplore}><Mark name="map" />Исследовать рядом</button>}
     </footer>
-  </section>;
+    </section>
+  </div>;
 }

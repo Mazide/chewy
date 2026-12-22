@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { usePhoneDialog } from './usePhoneDialog.js';
-import { CaptureIcon } from './CaptureInstrument.jsx';
-import { CapturePhotoStrip } from './CapturePhotoSet.jsx';
+import { Mark } from './RecordPage.jsx';
+import { PhotoThumbs } from './CapturePages.jsx';
 import { samplePhoto } from './study-content.js';
 
 export function SavedMealAlbum({ dish, photos, selected, onSelect, onClose, returnFocus, contextLabel, closeLabel = 'К разбору' }) {
@@ -29,12 +29,23 @@ export function SavedMealAlbum({ dish, photos, selected, onSelect, onClose, retu
   };
   return <dialog ref={dialog} className="saved-meal-album" aria-label={`Снимки блюда «${dish}»`} onKeyDown={onKey}
     onCancel={event => { event.preventDefault(); onClose(); }}>
-    <header><button type="button" onClick={onClose}><CaptureIcon kind="back" /><span aria-live="polite">{closeLabel}</span></button><span role="status">Фото {index + 1} из {photos.length}</span></header>
-    <figure onPointerDown={startSwipe} onPointerUp={endSwipe} onPointerCancel={() => { touch.current = null; }}><img src={samplePhoto(photos[index].imageKey).src} alt={`${dish}, снимок ${index + 1}`} /></figure>
-    <footer><div className="saved-album-caption"><div>{contextLabel && <small>{contextLabel}</small>}<h3>{dish}</h3></div>{photos.length > 1 && <div className="saved-album-pager">
-      <button type="button" aria-label="Предыдущее фото" aria-disabled={index === 0} onClick={() => step(-1)}>‹</button>
-      <button type="button" aria-label="Следующее фото" aria-disabled={index === photos.length - 1} onClick={() => step(1)}>›</button>
-    </div>}</div>{photos.length > 1 && <CapturePhotoStrip photos={photos} selected={photos[index].id} onSelect={onSelect} revealSelected />}</footer>
+    <div className="meal-record album-page">
+      <section className="record-paper">
+        <header>
+          <h3>{dish}</h3>
+          <button type="button" className="record-button record-chip" aria-label={closeLabel} onClick={onClose}><Mark name="close" /></button>
+          <span className="capture-sr-only" role="status">Фото {index + 1} из {photos.length}</span>
+          {contextLabel && <small className="capture-sr-only">{contextLabel}</small>}
+        </header>
+        <figure onPointerDown={startSwipe} onPointerUp={endSwipe} onPointerCancel={() => { touch.current = null; }}>
+          <span className="record-print draft-print"><img src={samplePhoto(photos[index].imageKey).src} alt={dish + ', снимок ' + (index + 1)} /></span>
+          {photos.length > 1 && <>
+            <button type="button" aria-label="Предыдущее фото" aria-disabled={index === 0} onClick={() => step(-1)} />
+            <button type="button" aria-label="Следующее фото" aria-disabled={index === photos.length - 1} onClick={() => step(1)} />
+          </>}
+        </figure>
+        <PhotoThumbs photos={photos} selected={photos[index].id} onSelect={onSelect} />
+      </section>
+    </div>
   </dialog>;
 }
-

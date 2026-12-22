@@ -34,3 +34,5 @@ export const DEMO_GARDEN_COSTS = Object.freeze({
   'garden-lush': 8,
   'garden-bloom': 30,
 });
+
+export const DEMO_GEAR_COST = 5;

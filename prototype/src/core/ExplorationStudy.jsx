@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { StudyContentContext, StudyMedia } from './StudyMedia.jsx';
-import { HeroAppearance } from './Headwear.jsx';
+import { Mark, BackChip, RecordPage } from './RecordPage.jsx';
+import { artUrl } from './chewy-style.js';
+import { usePhoneDialog } from './usePhoneDialog.js';
+import { Headwear, HeroAppearance } from './Headwear.jsx';
 import { FoundWardrobe } from './FoundWardrobe.jsx';
 import { SANDBOX_DEVICES } from './sandbox-scene-layout.js';
 import { JOURNEY_STOPS } from './journey-world.js';
@@ -39,25 +42,30 @@ export function ExplorationControls({ state, dayKey, onActivity, source, onSourc
 }
 
 function VicinityMap({ route, progress, found, headwearId }) {
-  const ratio = Math.min(1, progress / EXPLORATION_DEMO.progressPerDiscovery);
-  return <div className={`exploration-map exploration-map-${route?.id ?? 'all'}`} role="img" aria-label={found ? 'Место исследовано' : ratio ? 'Чуви идёт по тропинке' : 'Две тропинки рядом с лагерем'}>
-    <svg viewBox="0 0 340 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <path d="M-20 45Q70 15 130 60T365 35V240H-20Z" fill="#c2d1a0" />
-      <path d="M-15 178Q58 107 160 164T360 132V245H-15Z" fill="#a4bc81" />
-      <path d="M-15 97Q52 74 93 99T191 86" fill="none" stroke="#8fb9bc" strokeWidth="35" />
-      <path d="M-15 91Q53 69 92 94T189 81" fill="none" stroke="#c3ded9" strokeWidth="3" />
-      <g fill="#638565" stroke="#47694f" strokeWidth="2"><path d="M254 32L231 78H242L225 108H285L270 78H280Z" /><path d="M303 62L283 104H292L279 129H327L315 104H323Z" /></g>
-      <path d="M167 218Q180 168 141 145T93 116M167 218Q180 168 220 145T259 119" fill="none" stroke="#e9dfba" strokeWidth="12" strokeLinecap="round" />
-      {route && <path d={route.id === 'brook' ? 'M167 218Q180 168 141 145T93 116' : 'M167 218Q180 168 220 145T259 119'} pathLength="1" strokeDasharray={`${ratio} 1`} fill="none" stroke="#47694f" strokeWidth="4" strokeLinecap="round" />}
-      <circle cx="93" cy="113" r="12" fill={route?.id === 'brook' && found ? '#38594b' : '#f3eedc'} stroke="#47694f" strokeWidth="2" />
-      <circle cx="260" cy="117" r="12" fill={route?.id === 'pines' && found ? '#38594b' : '#f3eedc'} stroke="#47694f" strokeWidth="2" />
-    </svg>
-    <span className="exploration-map-label exploration-map-label-brook">Тихий берег</span><span className="exploration-map-label exploration-map-label-pines">Сосновая тропа</span>
-    <HeroAppearance headwearId={headwearId} className="exploration-map-hero" />
+  const fraction = found ? .58 : .58 * Math.min(1, progress / EXPLORATION_DEMO.progressPerDiscovery);
+  const [x, y] = route?.id === 'brook' ? [27, 47] : [77, 49];
+  const position = t => ({ left:(50 + (x - 50) * t) + '%', top:(80 + (y - 80) * t) + '%' });
+  return <div className={'exploration-map exploration-map-' + (route?.id ?? 'all')} role="img"
+    aria-label={found ? 'Место исследовано' : fraction ? 'Чуви идёт по тропинке' : 'Две тропинки рядом с лагерем'}>
+    <img src={artUrl('maps/vicinity')} alt="" />
+    {found && <span style={position(1)}><Mark name="star" /></span>}
+    <div className="exploration-map-hero" style={position(fraction)}><HeroAppearance headwearId={found ? route.findingId : headwearId} /></div>
   </div>;
 }
 
-export function ExplorationView({ state, headwearId, source = 'sample', onSelectRoute, onFindings, onBack, currentStopIndex = 0 }) {
+function ActivityInfo({ trigger, onClose, children }) {
+  const dialog = usePhoneDialog(trigger);
+  return <dialog ref={dialog} className="record-details" aria-label="Окрестности"
+    onClick={event => { if (event.target === event.currentTarget) onClose(); }}
+    onCancel={event => { event.preventDefault(); onClose(); }}>
+    <section className="record-paper">
+      <header><h3>Окрестности</h3><button type="button" className="record-button record-chip" aria-label="Закрыть" onClick={onClose}><Mark name="close" /></button></header>
+      {children}
+    </section>
+  </dialog>;
+}
+
+export function ExplorationView({ state, headwearId, inventory = { applied:{headwear:headwearId} }, landscape, source = 'sample', onSelectRoute, onFindings, onBack, currentStopIndex = 0 }) {
   const heading = useRef(null);
   const [error, setError] = useState('');
   useEffect(() => { heading.current?.focus(); }, []);
@@ -67,15 +75,41 @@ export function ExplorationView({ state, headwearId, source = 'sample', onSelect
   const origin = route ? state.originStops?.[route.id] : null;
   const oldStop = origin != null && origin !== currentStopIndex;
   const sourceCopy = source === 'not-connected' ? 'Данные активности пока не подключены. Можно осмотреть окрестности и свои находки.' : source === 'no-data' ? 'Новых данных об активности пока нет. Всё, что уже открыли, остаётся с нами.' : 'Прогулки, велосипед, плавание и другие занятия помогают Чуви исследовать окрестности.';
-  return <>
-    <header className="study-top"><button type="button" aria-label="К карте" onClick={onBack}>←</button><h1 ref={heading} tabIndex={-1}>Окрестности</h1></header>
-    <div className="exploration-scroll">
-      <VicinityMap route={route} progress={progress} found={found} headwearId={headwearId} />
-      <div className="exploration-routes" aria-label="Места рядом с лагерем">{EXPLORATION_ROUTES.map(item => <button type="button" key={item.id} aria-pressed={item.id === state.selectedRouteId} onClick={() => { setError(onSelectRoute(item.id) === false ? 'Не удалось сохранить выбор места. Попробуй ещё раз.' : ''); }}><strong>{item.name}</strong><span>{state.found.includes(item.findingId) ? 'Исследовано' : item.id === state.selectedRouteId ? 'Идём сюда' : state.progress[item.id] ? 'Тропинка уже знакома' : 'Пока незнакомое место'}</span></button>)}</div>
-      <div className="exploration-copy" aria-live="polite"><h2>{found ? 'Смотри, что нашлось!' : !route ? 'Выберем, куда заглянуть' : progress ? progress >= EXPLORATION_DEMO.progressPerDiscovery / 2 ? 'Уже виднеется за поворотом' : 'Тропинка становится знакомой' : 'Начало маленького приключения'}</h2><p>{found ? `${route.findingName}. Она уже в рюкзаке — можно примерить.` : sourceCopy}</p>{oldStop && <p className="exploration-origin">Начали у стоянки «{JOURNEY_STOPS[Math.min(origin, JOURNEY_STOPS.length - 1)]?.name}». Можно закончить эту тропу и после переезда.</p>}{route && !found && <p className="exploration-gentle">Спешить некуда. Продолжим, когда захочется.</p>}</div>
-    </div>
-    <footer className="exploration-actions">{error && <p role="alert">{error}</p>}<button type="button" className="study-primary" onClick={() => found ? onFindings(route.findingId) : onBack()}>{found ? 'Рассмотреть находку' : 'Вернуться к карте'}</button><button type="button" onClick={() => onFindings()}>Мои находки</button></footer>
+  const [info, setInfo] = useState(null);
+  const tools = <>
+    <BackChip label="К карте" onBack={onBack} />
+    <h1 ref={heading} tabIndex={-1} className="capture-sr-only">Окрестности</h1>
+    <button type="button" className="record-button record-chip" aria-label="Подробнее" aria-haspopup="dialog" onClick={event => setInfo(event.currentTarget)}><Mark name="info" /></button>
+    <button type="button" className="record-button record-chip" aria-label="Мои находки" onClick={() => onFindings()}><Mark name="star" /></button>
   </>;
+  const actions = found && <button type="button" className="record-button" data-primary onClick={() => onFindings(route.findingId)}><Mark name="star" />Рассмотреть находку</button>;
+  return <RecordPage {...{inventory, landscape, tools, actions}} className="vicinity-page">
+    <section className="record-paper record-page exploration-scroll">
+      <VicinityMap {...{route, progress, found, headwearId}} />
+      <div className="exploration-routes" aria-label="Места рядом с лагерем">
+        {EXPLORATION_ROUTES.map(item => {
+          const done = state.found.includes(item.findingId);
+          const current = item.id === state.selectedRouteId;
+          const status = done ? 'Исследовано' : current ? 'Идём сюда' : state.progress[item.id] ? 'Тропинка уже знакома' : 'Пока незнакомое место';
+          return <button type="button" className="gear-tile" key={item.id} aria-pressed={current} aria-label={item.name + ' ' + status}
+            onClick={() => setError(onSelectRoute(item.id) === false ? 'Не удалось сохранить выбор места. Попробуй ещё раз.' : '')}>
+            {done ? <Headwear id={item.findingId} /> : <Mark name={current || state.progress[item.id] ? 'footprints' : 'signpost'} />}
+            <strong>{item.name}</strong>
+          </button>;
+        })}
+      </div>
+      <div className="exploration-copy" aria-live="polite">
+        <h2>{found ? 'Смотри, что нашлось!' : !route ? 'Выберем, куда заглянуть' : progress ? progress >= EXPLORATION_DEMO.progressPerDiscovery / 2 ? 'Уже виднеется за поворотом' : 'Тропинка становится знакомой' : 'Начало маленького приключения'}</h2>
+        {found && <p>{route.findingName}. Она уже в рюкзаке — можно примерить.</p>}
+      </div>
+      {error && <p role="alert">{error}</p>}
+    </section>
+    {info && <ActivityInfo trigger={info} onClose={() => setInfo(null)}>
+      <p>{sourceCopy}</p>
+      {oldStop && <p className="exploration-origin">Начали у стоянки «{JOURNEY_STOPS[Math.min(origin, JOURNEY_STOPS.length - 1)]?.name}». Можно закончить эту тропу и после переезда.</p>}
+      {route && !found && <p className="exploration-gentle">Спешить некуда. Продолжим, когда захочется.</p>}
+    </ActivityInfo>}
+  </RecordPage>;
 }
 
 export function ExplorationStudy() {

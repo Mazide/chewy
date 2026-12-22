@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DEMO_GARDEN_ITEMS, applyGardenAppearance, buyGardenAppearance, gardenAppearance, ownsGardenAppearance } from './demo-inventory.js';
+import { backpackItems, tryItem } from './backpack-items.js';
 import { createDemoSession, createDemoSessionStore, DEMO_STORAGE_KEY } from './demo-session.js';
 
 const price = id => DEMO_GARDEN_ITEMS.find(item => item.id === id).cost;
@@ -157,4 +158,37 @@ test('unreadable saves block inventory mutations instead of replacing saved data
   assert.equal(store.purchaseAppearance('garden-base'), false);
   assert.equal(store.applyAppearance('garden-base'), false);
   assert.equal(storage.getItem(DEMO_STORAGE_KEY), '{broken');
+});
+
+test('gear previews stay local, shopping never equips, and a free look restores just its slot', () => {
+  const storage = memoryStorage();
+  const store = createDemoSessionStore({ storage, initialSession:{ ...createDemoSession(), inventory:inventory(50) } });
+  const read = () => store.getSnapshot().session.inventory;
+  for (const id of ['wagon','01-lake','rabbit','lantern','provisions-crate','kettle-fire','sunflowers','outfit-trail','prop-stick']) {
+    const before = read();
+    const item = backpackItems.find(item => item.id === id);
+    const preview = tryItem(before, item);
+    assert.equal(preview.applied[item.slot], id);
+    assert.notEqual(read().applied[item.slot], id);
+    assert.equal(store.applyAppearance(id), false);
+    assert.equal(store.purchaseAppearance(id), true);
+    assert.deepEqual(read().applied, before.applied);
+    assert.equal(store.applyAppearance(id), true);
+  }
+  assert.equal(store.purchaseAppearance('hat-bucket'), false);
+  assert.equal(store.applyAppearance('hat-bucket'), false);
+  assert.equal(store.applyAppearance('tent'), true);
+  assert.equal(store.applyAppearance('world-auto'), true);
+  assert.equal(store.applyAppearance('light-none'), true);
+  const reloaded = createDemoSessionStore({ storage }).getSnapshot().session;
+  assert.deepEqual(reloaded.inventory, read());
+  assert.equal(reloaded.inventory.applied.pet, 'rabbit');
+  assert.equal(reloaded.inventory.applied.shelter, null);
+  assert.equal(reloaded.inventory.applied.background, null);
+  assert.equal(reloaded.inventory.applied.light, null);
+  assert.equal(reloaded.heroAppearance.topStyle, 'vest');
+  assert.equal(store.applyHeroAppearance({ ...reloaded.heroAppearance, shoes:'wraps' }, undefined, null, false), true);
+  assert.equal(read().applied.prop, undefined);
+  assert.equal(read().applied.outfit, undefined);
+  assert.equal(read().applied.pet, 'rabbit');
 });

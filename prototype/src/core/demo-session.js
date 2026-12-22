@@ -4,7 +4,7 @@ import { awardPhotoEntry } from './demo-rewards.js';
 import { DEMO_REWARDS, HERO_DEMO_TIMING } from './demo-config.js';
 import { shouldWelcomeBack } from './hero-state.js';
 import { canWearHeadwear, DEFAULT_HERO_APPEARANCE, isValidHeroAppearance, normalizeHeroAppearance } from './hero-appearance.js';
-import { applyGardenAppearance, buyGardenAppearance, ownsGardenAppearance } from './demo-inventory.js';
+import { backpackItems, buyItem, ownsItem, trailLook, tryItem } from './backpack-items.js';
 import { acquireSessionAccess } from './demo-session-access.js';
 import { createExplorationStudy, EXPLORATION_ACTIVITIES, EXPLORATION_DEMO, EXPLORATION_ROUTES,
   observeExplorationActivity, selectExplorationRoute, validateExplorationStudy } from './exploration-study.js';
@@ -261,12 +261,18 @@ export function createDemoSessionStore({ storage, storageKey = DEMO_STORAGE_KEY,
     updateOnboarding: patch => !!snapshot.session.onboarding && update(session => ({
       ...session, onboarding: { ...session.onboarding, ...patch },
     })),
-    applyHeroAppearance: (appearance, friendName, headwearId = snapshot.session.inventory.applied.headwear ?? null) => {
+    applyHeroAppearance: (appearance, friendName, headwearId = snapshot.session.inventory.applied.headwear ?? null, stick) => {
       if (!isValidHeroAppearance(appearance) || !canWearHeadwear(headwearId, snapshot.session.inventory.owned)) return false;
+      const inventory = equipHeadwear(snapshot.session.inventory, headwearId);
+      const applied = { ...inventory.applied };
+      if (stick && !inventory.owned.includes('prop-stick')) return false;
+      if (stick) applied.prop = 'prop-stick';
+      if (stick === false) delete applied.prop;
+      if (applied.outfit && Object.entries(trailLook).some(([key, value]) => appearance[key] !== value)) delete applied.outfit;
       return update(session => ({
         ...session,
         heroAppearance: normalizeHeroAppearance(appearance),
-        inventory: equipHeadwear(session.inventory, headwearId),
+        inventory: { ...inventory, applied },
         ...(session.onboarding && friendName !== undefined ? { onboarding: { ...session.onboarding, name: friendName } } : {}),
       }));
     },
@@ -301,16 +307,22 @@ export function createDemoSessionStore({ storage, storageKey = DEMO_STORAGE_KEY,
     setInventory: change => update(session => ({ ...session, inventory: typeof change === 'function' ? change(session.inventory) : change })),
     purchaseAppearance: id => {
       if (blocked || !writable) return false;
+      const item = backpackItems.find(item => item.id === id);
       const previous = snapshot.session.inventory;
-      if (ownsGardenAppearance(previous, id)) return true;
-      const inventory = buyGardenAppearance(previous, id);
+      if (!item || item.finding) return false;
+      if (ownsItem(previous, item)) return true;
+      const inventory = buyItem(previous, item);
       return inventory !== previous && update(session => ({ ...session, inventory }));
     },
     applyAppearance: id => {
-      if (blocked || !writable || !ownsGardenAppearance(snapshot.session.inventory, id)) return false;
+      const item = backpackItems.find(item => item.id === id);
       const previous = snapshot.session.inventory;
-      const inventory = applyGardenAppearance(previous, id);
-      return inventory === previous || update(session => ({ ...session, inventory }));
+      if (blocked || !writable || !item || !ownsItem(previous, item)) return false;
+      const inventory = tryItem(previous, item);
+      return inventory === previous || update(session => ({
+        ...session, inventory,
+        ...(item.slot === 'outfit' && { heroAppearance:{ ...session.heroAppearance, ...trailLook } }),
+      }));
     },
     selectExplorationRoute: id => {
       if (blocked || !writable || !EXPLORATION_ROUTES.some(route => route.id === id)) return false;

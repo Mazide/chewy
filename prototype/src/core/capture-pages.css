@@ -11,7 +11,7 @@
   align-self: center; max-width: calc(100% - 24px); width: fit-content; aspect-ratio: auto;
   height: min(68cqw, 32dvh, 283px); margin-bottom: 6px;
 }
-.draft-page .draft-print > img {
+.meal-record .draft-print > img {
   position: static; height: 100%; width: auto; max-width: 100%; object-fit: contain; background: #fff9e9;
   border-width: 7px; transform: rotate(-1.5deg);
 }

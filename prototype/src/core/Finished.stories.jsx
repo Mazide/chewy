@@ -14,8 +14,6 @@ import { pets,petPath,controls,scenes } from './style-catalog';
 import { collection,artUrl } from './chewy-style';
 import { useSyncExternalStore } from 'react';
 import { ScreenStudy } from './ScreenStudy.jsx';
-import './finished-app.css';
-import './camp-layout-study.css';
 import basket from './previews/provisions-basket.png';
 
 const compactViewport = window.matchMedia('(max-width: 359px), (max-height: 720px)');

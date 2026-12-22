@@ -6,7 +6,7 @@ export function usePhoneDialog(returnFocus) {
   const dialog = useRef(null);
   useLayoutEffect(() => {
     const element = dialog.current;
-    const phone = element.closest('.capture-phone, .sandbox-phone');
+    const phone = element.closest('.capture-phone, .sandbox-phone, .study-phone');
     const fit = () => {
       const { left, top, width, height } = phone.getBoundingClientRect();
       Object.assign(element.style, { left: left + 'px', top: top + 'px', width: width + 'px', height: height + 'px' });

@@ -1,7 +1,8 @@
+import { backpackItems } from './backpack-items.js';
 import { Mark } from './RecordPage.jsx';
 import { stageUrl, artUrl } from './chewy-style';
 import { StyleMotion } from './StyleMotion';
-import { JourneyBackdrop, camps } from './JourneyBackdrop';
+import { campAt, CampLight, CampPiece, CampView } from './CampLook.jsx';
 import { controls, petPath, pets } from './style-catalog';
 import { CaptureIcon } from './CaptureInstrument.jsx';
 import { VariantMotion, VARIANT_SLOTS } from './VariantMotion.jsx';
@@ -99,18 +100,21 @@ export function CampSandbox({ journalCamp, previewArt, appLayout = false, initia
   const pieces = journalData?.pieces;
   const located = appLayout && supplyMoment?.requested && pieces?.find(item => item.metric === supplyMoment.metric);
   const locationStage = located && located.stages[dailyStages[located.metric]][1];
-  const camp = journalCamp && camps[Math.min(journalData.page.landscape.step, camps.length - 1)];
+  const camp = journalCamp && campAt(journalData.page.landscape.step, journalData.page.inventory.applied.background);
   const looks = journalCamp ? Object.fromEntries(pieces.map(item => ['data-' + item.slot, item.id])) : {};
   if (journalCamp) {
-    const { pet } = journalData.page.inventory.applied;
+    const { pet, background, light } = journalData.page.inventory.applied;
+    const scenery = backpackItems.find(item => item.slot === 'background' && item.id === background);
+    if (scenery && worldLabel) worldLabel = worldLabel.replace(/^[^·]+/, scenery.name + ' ');
     previewArt = {
-      background: phase => <JourneyBackdrop camp={camp} phase={phase} motion />,
+      background: phase => <CampView camp={camp} background={background} phase={phase} motion />,
+      decor: <CampLight id={light} />,
       icons: Object.fromEntries(Object.keys(controls).map(id => [id, <img className="camp-ink-icon" src={artUrl('icons/' + id)} alt="" />])),
       pet: pets[pet] || !pet ? <StyleMotion path={petPath(pet || 'pet')} label={pets[pet || 'pet']} enabled /> : objectReplacements.pet,
     };
     for (const item of pieces) {
       const stage = dailyStages[item.metric];
-      previewArt[item.zone] = <StyleMotion path={item.id + '/' + item.poses[stage]} label={item.name + ' · ' + item.stages[stage][1]} enabled />;
+      previewArt[item.zone] = <CampPiece {...{item, stage}} inventory={journalData.page.inventory} label={item.name + ' · ' + item.stages[stage][1]} motion />;
     }
   }
   const dismissLocation = () => { onDismissLocation(); phone.current?.querySelector('.food-journal-summary')?.focus({ preventScroll: true }); };

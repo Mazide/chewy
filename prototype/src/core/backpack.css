@@ -1,27 +1,50 @@
-.study-screen-backpack { gap:0; }
-.backpack-heading h1 { font-size:20px; }
-.backpack-heading .reward-wallet { margin-left:auto; }
-.backpack-scroll { flex:1; min-height:0; overflow-y:auto; padding:2px 2px 12px; scrollbar-width:thin; }
-.backpack-item-card { display:flex; align-items:center; gap:18px; min-height:185px; margin-bottom:16px; padding:18px 14px; border:1px solid #c5b17e; border-radius:18px 14px 18px 12px; background:#fff8e5; }
-.backpack-item-card > .garden-appearance { width:43%; height:145px; flex-shrink:0; }
-.backpack-item-card h2 { font-size:20px; margin:3px 0 8px; }
-.backpack-item-card small { font-size:10px; color:#756849; }
-.backpack-item-card p { margin:0; font-size:12px; }
-.study-screen-backpack .backpack-catalog { flex:none; overflow:visible; grid-auto-rows:minmax(132px,auto); min-height:0; }
-.backpack-catalog .garden-appearance { flex-shrink:0; width:100%; height:64px; }
-.backpack-actions { display:grid; gap:8px; flex-shrink:0; border-top:1px dashed #b49a69; padding-top:10px; }
-.backpack-actions p { margin:0; font-size:12px; }
-.backpack-notice { min-height:34px; }
-.backpack-preview-body { display:flex; flex:1; min-height:0; flex-direction:column; overflow-y:auto; padding:4px 0 16px; }
-.backpack-preview-body .backpack-camp-preview { flex:1; min-height:175px; max-height:380px; }
-.study-screen-backpack .backpack-camp-preview { border-radius:16px; }
-.backpack-preview-body h2 { font-size:20px; margin:14px 0 3px; }
-.backpack-preview-body p { font-size:12px; margin:0; }
-.study-device-compact .backpack-item-card { min-height:130px; padding:10px; gap:12px; margin-bottom:12px; }
-.study-device-compact .backpack-item-card > .garden-appearance { height:110px; }
-.study-device-compact .backpack-item-card h2 { font-size:17px; }
-.study-device-compact .backpack-heading { gap:6px; }
-.screen-study .study-device-compact .backpack-heading h1 { font-size:18px; }
-.screen-study .study-device-compact .study-screen-backpack .backpack-heading h1::before { display:none; }
-.study-device-compact .backpack-actions { padding-top:6px; gap:6px; }
-.study-device-compact .backpack-preview-body h2 { margin-top:8px; }
+.backpack-page .record-tools { align-items: center; }
+.backpack-page .reward-wallet-button {
+  flex-direction: row; background: var(--dock); border: 1.5px solid var(--rim);
+  box-shadow: 0 3px var(--rim); border-radius: 27px; padding-inline: 10px; gap: 5px;
+}
+.backpack-page .reward-wallet-button::before {
+  content: ''; width: 17px; height: 17px; background: url('../../../content-pipeline/art-review/chewy-style-v1/icons/coin.svg') center/contain no-repeat;
+}
+.backpack-page .reward-wallet-button small { display: none; }
+.backpack-page .reward-wallet-button strong { font-size: 14px; }
+.backpack-scroll { display: flex; flex-direction: column; padding: 13px; gap: 11px; min-height: 0; }
+.backpack-scroll > :not(.backpack-catalog) { flex: none; }
+.backpack-shelves .record-mark { width: 21px; height: 21px; }
+.backpack-kinds { display: flex; overflow-x: auto; gap: 6px; scrollbar-width: none; }
+.backpack-kinds button.gear-tile { flex: none; min-width: 56px; padding: 5px; font-size: 11px; gap: 2px; }
+.backpack-kinds .gear-art { height: 27px; width: 35px; }
+.backpack-kinds .gear-art .record-mark { position: static; width: 25px; height: 25px; }
+.backpack-catalog { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; grid-auto-rows: clamp(96px, 31cqw, 125px); }
+.backpack-scroll .gear-art .backpack-scenery { border-radius: 7px; object-fit: cover; object-position: 50% 30%; background: #b2d5d8; }
+.backpack-trace { filter: grayscale(1); opacity: .27; }
+.gear-art .backpack-trace + .record-mark { position: static; width: 40%; height: 40%; }
+.backpack-item-card { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 13px; }
+.backpack-item-card h2 { font-size: 18px; }
+.backpack-item-card p { margin-top: 2px; line-height: 1.25; font-weight: 500; }
+.backpack-page .record-actions button { font-size: 14px; padding-inline: 5px; gap: 4px; }
+.backpack-page .record-actions .record-mark { width: 22px; }
+.backpack-camp-preview::after { background: none; }
+.backpack-camp-preview .record-landscape [data-scene-object="hero"] { scale: 1; translate: -50% 0; }
+.backpack-camp-preview .record-landscape [data-scene-object="pet"] { left: var(--x) !important; top: auto !important; }
+@container (max-width: 359px) {
+  .backpack-scroll { padding: 9px; gap: 8px; }
+  .backpack-shelves.gear-tabs button { font-size: 12px; gap: 2px; }
+  .backpack-shelves .record-mark { width: 17px; height: 17px; }
+  .backpack-catalog { gap: 6px; }
+  .backpack-page .record-actions button { font-size: 12px; gap: 2px; }
+  .backpack-page .record-actions .record-mark { width: 18px; }
+  .backpack-item-card { font-size: 12px; }
+  .backpack-item-card h2 { font-size: 16px; }
+}
+
+.backpack-page .record-actions button:disabled { opacity: 1; color: #78593a; background: #e2c08a; }
+.backpack-page .record-actions button:disabled img { opacity: .65; }
+
+.backpack-catalog strong {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  min-height: 0; overflow: hidden; max-width: 100%;
+}
+.backpack-catalog button.gear-tile { display: grid; grid-template-rows: minmax(0,1fr) 2.32em; grid-template-columns: minmax(0,1fr); }
+.backpack-catalog .gear-art { height: 100%; }
+.backpack-camp-preview .record-title { overflow-wrap: anywhere; }

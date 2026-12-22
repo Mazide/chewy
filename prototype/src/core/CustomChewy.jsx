@@ -133,7 +133,7 @@ function Vest({ fitted, fabric }) {
   </g>;
 }
 
-function UpperBody({ look, fabric, skin, customArms }) {
+function UpperBody({ look, fabric, skin, customArms, stick }) {
   const fitted = look.base === 'girl';
   const underlayer = look.topStyle === 'vest' ? linen : fabric;
   return <g transform={fitted ? 'translate(19.5 0) scale(.925 1)' : undefined}>
@@ -151,6 +151,12 @@ function UpperBody({ look, fabric, skin, customArms }) {
     {look.topStyle === 'vest' && <Vest fitted={fitted} fabric={fabric} />}
     {look.topStyle === 'lava' && <LavaJacket fitted={fitted} fabric={fabric} customArms={customArms} />}
     {customArms && customArms({skin,fabric:underlayer})}
+    {/* Existing hero-actions rig, at the same hand socket as export_mirror_art. */}
+    {stick && !customArms && <g transform="translate(382 552) rotate(-20.626)" fill="none">
+      <path d="M0 0Q2 100 -5 231" stroke="#79583b" strokeWidth="5" />
+      <path d="M-19 202Q-17 195 -7 196L8 199Q16 201 14 211L9 233Q7 240 -3 238L-20 234Q-27 232 -24 223Z" fill="#f4e2bb" strokeWidth="2.7" />
+      <path d="M-21 231Q-5 233 8 229" stroke="#c49a61" strokeWidth="2.7" />
+    </g>}
     {skin && !customArms && ['left', 'right'].map(side => <g key={side}>
       <MasterPath layer={side + '-hand'} fill={skin} />
       <MasterPath layer={side + '-fingers'} /><MasterPath layer={side + '-knuckles'} />
@@ -291,7 +297,7 @@ export function MirrorItemArt({ field, option, appearance }) {
   }
 }
 
-export function CustomChewy({ gesture, stride, happy=false, expression, customArms, appearance, headwearId = null, className = '', animated = false, ...svgProps }) {
+export function CustomChewy({ stick, gesture, stride, happy=false, expression, customArms, appearance, headwearId = null, className = '', animated = false, ...svgProps }) {
   const look = normalizeHeroAppearance(appearance);
   const skin = colorOf('skin', look.skin);
   const fabric = colorOf('shirt', look.shirt);
@@ -316,7 +322,7 @@ export function CustomChewy({ gesture, stride, happy=false, expression, customAr
       {legs}
       <g transform={stride?`translate(${stride.facing*9-1} ${-6.5-stride.rise*stride.turn*12})`:"translate(-1 -6.5)"}><g className="custom-chewy-breath">
         <g transform={gesture && `rotate(${gesture.tilt} 258 600)`}>
-        <g className="chewy-shoulders" transform={gesture && `translate(0 600) scale(1 ${1+gesture.lift/210}) translate(0 -600)`}><UpperBody look={look} fabric={fabric} skin={skin} customArms={customArms} /></g>
+        <g className="chewy-shoulders" transform={gesture && `translate(0 600) scale(1 ${1+gesture.lift/210}) translate(0 -600)`}><UpperBody look={look} fabric={fabric} skin={skin} customArms={customArms} stick={stick} /></g>
         <g transform={gesture && `translate(0 ${-gesture.lift})`}>
           <Head gesture={gesture} look={look} skin={skin} fabric={fabric} headwearId={headwearId} expression={expression??(happy?"happy":undefined)} animated={animated} />
         </g></g>
