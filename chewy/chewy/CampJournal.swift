@@ -182,7 +182,7 @@ struct CampJournal: View {
                 }
                 .padding(.vertical, 3).contentShape(Rectangle())
             }
-            .accessibilityLabel(spoken(meal))
+            .accessibilityLabel(spoken(meal, fed: fed))
             .opacity(about == nil || fed.contains(where: { $0.direction == about }) ? 1 : 0.35)
             if meal.canRetry {
                 CampButton(
@@ -196,18 +196,20 @@ struct CampJournal: View {
     }
 
     /// What the row of a meal says to VoiceOver: the words the drawings stand for.
-    private func spoken(_ meal: Meal) -> String {
+    /// The arrow is only for a piece this meal moved on.
+    private func spoken(_ meal: Meal, fed: [StoryDesign.Component]) -> String {
         var parts = [meal.meta, meal.title, meal.status]
-        if meal.isReady, let result = meal.accepted,
-            let c = session.campComponents.first(where: { result.before[$0.direction] != result.after[$0.direction] })
-        {
-            parts.append(c.name + " → " + c.states[result.after[c.direction] ?? 0].lowercased())
+        if let result = meal.accepted {
+            parts += fed.map { c in
+                let after = result.after[c.direction] ?? 0
+                let moved = (result.before[c.direction] ?? 0) != after
+                return moved ? c.name + " → " + c.states[after].lowercased() : c.name
+            }
         }
         return parts.joined(separator: ", ")
     }
 }
 
-/// The photos of a meal, one at a time.
 /// The prints of one meal, one at a time. The small prints say which one is open and how many there are.
 struct MealAlbum: View {
     let title: String
