@@ -414,6 +414,8 @@ def _evidence(form: dict, words: dict, request: dict, learned: dict[str, foods.F
     def settled(name, food):
         """A person who says "whole grain bread" or just "rye" answers what the photo left open about the bread."""
         return any(foods.closer(said, name) or foods.takes_place(kind, food) for said, kind in told)
+    # "Toast" of the first reading and "white bread" of the second are one bread.
+    told = [(name, food) for name, food in told if not (food.question and settled(name, food))]
 
     shown: dict[str, list[str]] = {}
     seen = []

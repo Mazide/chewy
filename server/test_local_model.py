@@ -276,6 +276,8 @@ class LocalModelTests(unittest.TestCase):
         # Only the answer is taken from the second reading: beside the question the model repeats its words.
         self.assertEqual([item["label"] for item in result["components"]], ["ham", "dumplings", "white bread"])
         self.assertEqual(result["unknowns"], [])
+        toast = self.ask(form("egg", "bread"), words("toast"), words("white bread"), request={**meal(notes="just white toast"), "language": "en"})
+        self.assertEqual(([item["label"] for item in toast["components"]], toast["unknowns"]), (["egg", "white bread"], []))
         self.ask(form("dumpling"), words(), words(), request={**meal(notes="so good"), "language": "en"})
         self.assertEqual(json.loads(self.sent[2]["messages"][1]["content"])["asked"], ["filling of the dumplings"])
 
