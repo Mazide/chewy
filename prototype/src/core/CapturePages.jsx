@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { Mark, BackChip, RecordPage } from './RecordPage.jsx';
+import { Mark, BackChip, OpenQuestions, RecordPage } from './RecordPage.jsx';
 import { HERO_WORDS } from './hero-words.js';
 import { samplePhoto } from './study-content.js';
 import { usePhoneDialog } from './usePhoneDialog.js';
@@ -50,7 +50,7 @@ function PhotoRow({ photos, selected, onSelect, onCamera, onGallery, galleryOnly
 }
 
 export function EntryPage({ page, backLabel, onBack, photos, photo, onSelect, onEdit, onRemove, onCamera, onGallery,
-  galleryOnly, limit, reward, portion, onPortion, notes, onNotes, editing, nameField, children, submit }) {
+  galleryOnly, limit, reward, portion, onPortion, unclear, notes, onNotes, editing, nameField, children, submit }) {
   const [trigger, setTrigger] = useState(null);
   const hero = page.landscape.heroState;
   const tools = <>
@@ -80,6 +80,7 @@ export function EntryPage({ page, backLabel, onBack, photos, photo, onSelect, on
             {portion === index && <span>{name}</span>}
           </button>)}
       </div>
+      {unclear?.length > 0 && <OpenQuestions names={unclear} />}
       <label className="draft-note"><Mark name="pencil" />
         <textarea rows={1} maxLength={500} aria-label={editing ? 'Что уточнить?' : 'Что осталось за кадром?'}
           placeholder={editing ? 'Например, соус с йогуртом' : 'Состав, соус или размер порции'}

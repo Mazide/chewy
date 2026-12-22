@@ -140,6 +140,8 @@ async function run(viewport) {
     await tap('Уточнить состав');
     const ingredientNote = app.getByLabel('Что уточнить?', { exact: true });
     assert.equal(await focused(ingredientNote), true);
+    assert.deepEqual(await tags(partial), ['Неясно: крупа', 'Неясно: заправка'], 'the questions stay beside the line for the answer');
+    await snap('partial-answer');
     await dish.fill('Домашний завтрак'); await tap('Отправить уточнение'); await tap('В лагерь'); await page.clock.fastForward(21000);
     await tap('Открыть дневник еды за сегодня'); await partialState(/, Домашний завтрак, Готово · нужны детали$/);
     assert.equal(await mark(partialCard), 'question');

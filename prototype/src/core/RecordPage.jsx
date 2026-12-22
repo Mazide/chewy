@@ -5,6 +5,7 @@ import { campAt, CampLight, CampPiece, CampView } from './CampLook.jsx';
 import { HeroAppearance } from './Headwear';
 import { pets, petPath } from './style-catalog';
 import { recordObjects } from './meal-record.js';
+import { LIST_WORDS } from './meal-words.js';
 import './meal-record.css';
 
 export function useRecordObjects(inventory, looks) {
@@ -14,6 +15,24 @@ export function useRecordObjects(inventory, looks) {
 
 export function Mark({ name }) {
   return <img className="record-mark" src={artUrl('icons/' + name)} alt="" draggable={false} />;
+}
+
+export function Tags({ names, reading }) {
+  return <span className="record-tags">{names.map(name => {
+    const kind = !reading ? 'unclear' : reading.named.includes(name) ? 'named' : 'seen';
+    return <span className="record-tag" key={name} data-products={kind}>
+      <span className="capture-sr-only">{LIST_WORDS[kind]}: </span>
+      {kind === 'named' && <Mark name="pencil" />}{name}
+    </span>;
+  })}</span>;
+}
+
+// What the answer left open: on the page of the result and above the line where a person can tell it.
+export function OpenQuestions({ names, children }) {
+  return <div className="record-question">
+    <Mark name="question" />
+    <div>{names.length > 0 && <Tags names={names} />}{children}</div>
+  </div>;
 }
 
 function Landscape({ objects, stages = {}, step = 0, phase = 'day', preview, inventory, cast, heroState }) {

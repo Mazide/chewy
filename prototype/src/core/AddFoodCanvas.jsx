@@ -8,7 +8,7 @@ import { createCampSupplyMoment } from './camp-supply-metaphors.js';
 import { MealRecord } from './MealRecord.jsx';
 import { MealFoodAssessment } from './FoodAssessment.jsx';
 import { SavedMealAlbum } from './SavedMealAlbum.jsx';
-import { CAPTURE_THEMES, CAPTURE_OUTCOMES, DEFAULT_CAPTURE_DELAY, localDayKey, captureAttention, captureJournalDay, addCapturePhotos, capturePhotoRoom, capturePhotos, completeDueCaptures, createCapture, formatCaptureTime, reviseCapture } from './capture-session.js';
+import { CAPTURE_THEMES, CAPTURE_OUTCOMES, DEFAULT_CAPTURE_DELAY, localDayKey, captureAttention, captureJournalDay, addCapturePhotos, capturePhotoRoom, capturePhotos, captureReading, completeDueCaptures, createCapture, formatCaptureTime, reviseCapture } from './capture-session.js';
 import { createDemoSession, sessionWithJobs, SESSION_WRITE_ERROR, WORKBENCH_STORAGE_KEY } from './demo-session.js';
 import { effectiveMultiplier } from './demo-rewards.js';
 import { dailyCampContributions } from './food-assessment.js';
@@ -439,6 +439,7 @@ export function AddFoodCanvas({ compact = false, appLayout = false, previewArt, 
     onGallery={openGallery} onEdit={editPhoto} onRemove={removePhoto} limit={photoLimit}
     reward={!editingResult && reward && newAward === reward.entryId ? reward : null}
     portion={editingResult ? correction.portion : portion} onPortion={editingResult ? value => editField({portion:value}) : setPortion}
+    unclear={editingResult && captureReading(active)?.unclear}
     notes={editingResult ? correction.notes : notes} onNotes={editingResult ? value => editField({notes:value}) : setNotes}
     nameField={editingResult && <>
       <input className="draft-name" aria-label="Название блюда" placeholder="Название блюда" value={correction.dishName} maxLength={100}

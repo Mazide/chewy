@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { BackChip, Mark, RecordPage, useRecordObjects } from './RecordPage.jsx';
+import { BackChip, Mark, OpenQuestions, RecordPage, Tags, useRecordObjects } from './RecordPage.jsx';
 import { stageUrl } from './chewy-style';
 import { StyleMotion } from './StyleMotion';
 import { CAPTURE_FAILURE_COPY, capturePhotos, formatCaptureTime } from './capture-session.js';
@@ -29,16 +29,6 @@ function RecordHeader({ job, photos, selected, waiting, dayLabel, openAlbum }) {
       </div>
     </div>
   </header>;
-}
-
-function Tags({ names, reading, unclear = false }) {
-  return <span className="record-tags">{names.map(name => {
-    const kind = unclear ? 'unclear' : reading.named.includes(name) ? 'named' : 'seen';
-    return <span className="record-tag" key={name} data-products={kind}>
-      <span className="capture-sr-only">{LIST_WORDS[kind]}: </span>
-      {kind === 'named' && <Mark name="pencil" />}{name}
-    </span>;
-  })}</span>;
 }
 
 function RecordOutcome({ outcome, onLocate, initialMetric, animate, previous }) {
@@ -81,13 +71,9 @@ function RecordOutcome({ outcome, onLocate, initialMetric, animate, previous }) 
     </div>
     {reading.headline === 'noted' && <h3>{reading.title}</h3>}
     {loose.length > 0 && <Tags names={loose} reading={reading} />}
-    {(reading.unclear.length > 0 || reading.hint) && <div className="record-question">
-      <Mark name="question" />
-      <div>
-        {reading.unclear.length > 0 && <Tags names={reading.unclear} reading={reading} unclear />}
-        {reading.hint && <p><span className="capture-sr-only">{reading.title}. </span>{reading.hint}</p>}
-      </div>
-    </div>}
+    {(reading.unclear.length > 0 || reading.hint) && <OpenQuestions names={reading.unclear}>
+      {reading.hint && <p><span className="capture-sr-only">{reading.title}. </span>{reading.hint}</p>}
+    </OpenQuestions>}
   </>;
 }
 
