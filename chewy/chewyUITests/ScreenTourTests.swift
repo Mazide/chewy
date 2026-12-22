@@ -178,7 +178,8 @@ final class ScreenTourTests: XCTestCase {
         tap("Сохранить и разобрать")
         tap("Открыть дневник еды за сегодня")
         let ready = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "готов")).firstMatch
-        XCTAssertTrue(ready.waitForExistence(timeout: 20))
+        // A model on this computer answers in seconds, but its first answer waits until it is loaded.
+        XCTAssertTrue(ready.waitForExistence(timeout: 60))
         capture("long-today")
         ready.tap()
         XCTAssertTrue(app.buttons["Подробнее о разборе"].waitForExistence(timeout: 8))
