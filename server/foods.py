@@ -4,6 +4,7 @@ The model only says in English what it sees. What a food means is decided here, 
 read, checked and corrected without the model. The rules behind the letters: docs/NUTRITION.md.
 
 One line of the table is one food: Russian name | what it gives | English names | open question.
+The first English name is the one people see.
 P protein, C carbohydrates with fibre, F unsaturated fats, V vegetables and fruit, - none of them.
 A small letter is something the word says and a photo cannot show: "whole grain bread" counts from
 the words of the person and stays a doubt on a photo. With "?" the word leaves it open as well, so
@@ -28,11 +29,11 @@ _LETTERS = dict(zip("PCFV", DIRECTIONS))
 _TABLE = """
 # Meat and poultry
 курица | P | chicken, chicken breast, chicken thigh, chicken leg, chicken drumstick, poultry, chicken marsala, chicken piccata, chicken cacciatore, chicken cordon bleu
-куриные крылышки | P | chicken wing, buffalo wing, hot wing
+куриные крылышки | P | chicken wings, buffalo wing, hot wing
 курица пармиджана | P | chicken parmesan, chicken parmigiana, chicken parm
 курица тикка масала | P | chicken tikka masala, tikka masala, butter chicken
 курица в панировке | P | fried chicken, breaded chicken, chicken tender, chicken strip, chicken finger, popcorn chicken, chicken katsu, katsu, orange chicken, general tso chicken, sweet and sour chicken
-наггетсы | P | nugget, chicken nugget
+наггетсы | P | chicken nuggets, nugget
 индейка | P | turkey, turkey breast
 утка | P | duck, duck breast
 говядина | P | beef, roast beef, pot roast, brisket, corned beef, barbacoa, carne asada
@@ -44,45 +45,45 @@ _TABLE = """
 тушёная говядина | P | beef stew, braised beef
 стейк | P | steak, beef steak, ribeye, rib eye, sirloin, filet mignon, tenderloin, beef tenderloin
 свинина | P | pork, pork chop, pulled pork, pork belly, pork rib, carnitas, al pastor, pork tenderloin, pork loin, pork shoulder, char siu, sweet and sour pork
-рёбрышки | P | rib, spare rib
+рёбрышки | P | ribs, spare rib
 баранина | P | lamb, mutton, lamb chop
 мясо | P | meat, sliced meat
 мясной фарш | P | ground meat, minced meat, ground beef, minced beef, mince, ground pork, ground turkey, meat sauce, bolognese sauce
 мясной рулет | P | meatloaf, meat loaf
-котлета | P | cutlet, patty, meat patty, beef patty, burger patty, chicken cutlet, meat cutlet, veggie patty
+котлета | P | patty, cutlet, meat patty, beef patty, burger patty, chicken cutlet, meat cutlet, veggie patty
 рыбная котлета | P | fish cake, fish cutlet, salmon cake
 крабовая котлета | P | crab cake
-котлета из нута | PC | chickpea cutlet, chickpea patty
-котлета из чечевицы | PC | lentil cutlet, lentil patty
-котлета из фасоли | PC | bean cutlet, bean patty, black bean patty
-фрикадельки | P | meatball
-шашлык | P | shashlik, kebab, skewer, meat skewer, shish kebab, chicken skewer
-фахитас | PV | fajita, fajita mix
+котлета из нута | PC | chickpea patty, chickpea cutlet
+котлета из чечевицы | PC | lentil patty, lentil cutlet
+котлета из фасоли | PC | bean patty, bean cutlet, black bean patty
+фрикадельки | P | meatballs
+шашлык | P | kebab, shashlik, skewer, meat skewer, shish kebab, chicken skewer
+фахитас | PV | fajitas, fajita mix
 шницель | P | schnitzel
 гуляш | P | goulash
 ветчина | P | ham, prosciutto, jamon, spam
 колбаса | P | sausage, salami, pepperoni, bologna, chorizo, kielbasa, bratwurst, breakfast sausage, sausage link, link sausage
 мясная нарезка | P | deli meat, cold cut, lunch meat, luncheon meat, sandwich meat, charcuterie
 вяленое мясо | P | jerky, beef jerky, meat stick
-сосиски | P | frankfurter, wiener, hot dog sausage
+сосиски | P | frankfurters, wiener, hot dog sausage
 бекон | P | bacon
 печень | P | liver, chicken liver, beef liver
-паштет | P | pate, liver pate
+паштет | P | pâté, liver pate
 
 # Fish
 лосось | PF | salmon, smoked salmon, salmon fillet, salmon steak, lox
 форель | PF | trout
 скумбрия | PF | mackerel
 сельдь | PF | herring
-сардины | PF | sardine
-анчоусы | PF | anchovy
+сардины | PF | sardines
+анчоусы | PF | anchovies
 тунец | P | tuna, canned tuna
 треска | P | cod
 сибас | P | sea bass, seabass
 дорадо | P | sea bream, dorado
 рыба | P | fish, white fish, fried fish, fish fillet, tilapia, halibut, haddock, pollock, pike perch, catfish, mahi mahi, swordfish, snapper, red snapper, grouper, flounder, perch, whitefish
 поке | P | poke, poke bowl, ahi poke
-рыбные палочки | P | fish stick, fish finger
+рыбные палочки | P | fish sticks, fish finger
 темпура | - | tempura | начинка
 рыба с картофелем фри | P | fish and chips
 икра | P | caviar, roe, salmon roe
@@ -94,26 +95,26 @@ _TABLE = """
 раки | P | crawfish, crayfish
 кальмар | P | squid, calamari
 осьминог | P | octopus
-мидии | P | mussel
-моллюски | P | clam, cockle, shellfish
-устрицы | P | oyster
-гребешки | P | scallop
+мидии | P | mussels
+моллюски | P | clams, cockle, shellfish
+устрицы | P | oysters
+гребешки | P | scallops
 краб | P | crab, crab meat
-крабовые палочки | P | crab stick, surimi, imitation crab
+крабовые палочки | P | crab sticks, surimi, imitation crab
 морепродукты | P | seafood
 сашими | P | sashimi
 суши | - | sushi, nigiri | начинка
-роллы | - | sushi roll, maki, maki roll, california roll, salmon roll, tuna roll, cucumber roll | начинка
+роллы | - | sushi rolls, maki, maki roll, california roll, salmon roll, tuna roll, cucumber roll | начинка
 
 # Eggs
 яйцо | P | egg
 варёное яйцо | P | boiled egg, hard boiled egg, soft boiled egg
 яичница | P | fried egg, sunny side up egg
-болтунья | P | scrambled egg, scramble, egg scramble
+болтунья | P | scrambled eggs, scramble, egg scramble
 яйцо пашот | P | poached egg
-омлет | P | omelette, omelet, frittata, egg foo young
-яичные маффины | P | egg bite, egg muffin, egg cup
-яйца бенедикт | P | eggs benedict
+омлет | P | omelet, omelette, frittata, egg foo young
+яичные маффины | P | egg bites, egg muffin, egg cup
+яйца бенедикт | P | eggs Benedict
 яичный салат | P | egg salad
 шакшука | PV | shakshuka
 перепелиное яйцо | P | quail egg
@@ -122,14 +123,14 @@ _TABLE = """
 
 # Milk
 творог | P | cottage cheese, curd, farmer cheese, tvorog, quark
-сырники | P | syrniki, cottage cheese pancake, cheese pancake
+сырники | P | cottage cheese pancakes, syrniki, cheese pancake
 творожная запеканка | P | cottage cheese casserole
 рикотта | P | ricotta, ricotta cheese
 йогурт | P | yogurt, yoghurt, greek yogurt, plain yogurt
 йогурт с фруктами | PV | yogurt parfait, parfait, fruit parfait
 кефир | P | kefir
 молоко | - | milk
-растительное молоко | - | almond milk, oat milk, soy milk, coconut milk, plant milk, rice milk, cashew milk
+растительное молоко | - | plant milk, almond milk, oat milk, soy milk, coconut milk, rice milk, cashew milk
 сметана | - | sour cream
 сливки | - | cream, whipped cream, heavy cream, half and half, creamer, coffee creamer
 сливочное масло | - | butter
@@ -149,45 +150,46 @@ _TABLE = """
 маскарпоне | - | mascarpone
 
 # Beans
-нут | PC | chickpea, garbanzo, garbanzo bean
+нут | PC | chickpeas, garbanzo, garbanzo bean
 чана масала | PC | chana masala, chole
-фасоль | PC | bean, kidney bean, black bean, white bean, red bean, baked bean, pinto bean, refried bean, black eyed pea, cowpea
+фасоль | PC | beans, kidney bean, black bean, white bean, red bean, baked bean, pinto bean, refried bean, black eyed pea, cowpea
 паста из фасоли | PC | bean dip, black bean dip
-чечевица | PC | lentil, red lentil, green lentil
+чечевица | PC | lentils, red lentil, green lentil
 дал | PC | dal, dahl, daal
-горох | PC | split pea, yellow pea, pea puree
-зелёный горошек | CV | pea, green pea
-стручковый горошек | V | snap pea, sugar snap pea, snow pea, pea pod
+горох | PC | split peas, yellow pea, pea puree
+зелёный горошек | CV | green peas, pea
+стручковый горошек | V | snap peas, sugar snap pea, snow pea, pea pod
 эдамаме | PC | edamame, soybean, soy bean
 тофу | P | tofu
-соевое мясо | P | soy meat, soy mince, soy protein, soya chunk, plant based meat, vegan meat, vegetarian meat, meat substitute, seitan
+соевое мясо | P | plant-based meat, soy meat, soy mince, soy protein, soya chunk, vegan meat, vegetarian meat, meat substitute, seitan
 темпе | P | tempeh
 тофу-скрэмбл | P | tofu scramble
 хумус | PC | hummus
 фалафель | PC | falafel
-стручковая фасоль | V | green bean, string bean, french bean
+стручковая фасоль | V | green beans, string bean, french bean
 
 # Grains
 овсянка | C | oatmeal, oat, oat porridge, rolled oat, overnight oat, oat flake
 гречка | C | buckwheat, buckwheat porridge, buckwheat groat, kasha
 булгур | C | bulgur, bulgur wheat
 киноа | C | quinoa
-перловка | C | pearl barley, barley
-полба | C | spelt, farro
+перловка | C | barley, pearl barley
+полба | C | farro, spelt
 пшено | C | millet, millet porridge
 мюсли | C | muesli
 гранола | C | granola, granola cereal
 отруби | C | bran, wheat bran, oat bran
 каша | c? | porridge, hot cereal | вид крупы
-крупа | c? | grain, cooked grain, groat, mixed grain, cereal grain | вид крупы
+крупа | c? | grains, cooked grain, groat, mixed grain, cereal grain | вид крупы
 хлопья | c? | cereal, breakfast cereal | вид хлопьев
 овсяные колечки | C | oat cereal, cheerio
 цельнозерновые хлопья | C | whole grain cereal, whole wheat cereal, shredded wheat, bran flake, wheat flake, raisin bran, bran cereal
 сладкие хлопья | - | sweet cereal, frosted flake, fruit loop, froot loop, lucky charm, cocoa puff, rice cereal, rice krispie, puffed rice, corn cereal
-кукурузные хлопья | - | corn flake, cornflake
-манная каша | - | semolina, semolina porridge, cream of wheat, farina
+кукурузные хлопья | - | corn flakes, cornflake
+манная каша | - | semolina porridge, semolina, cream of wheat, farina
 рисовая каша | - | rice porridge, congee
-полента | - | polenta, cornmeal, grit
+полента | - | polenta, cornmeal
+кукурузная каша | - | grits, cornmeal porridge
 кускус | - | couscous
 рис | - | rice, white rice, steamed rice, fried rice, sushi rice
 бурый рис | c | brown rice, whole grain rice
@@ -197,7 +199,7 @@ _TABLE = """
 джамбалайя | P | jambalaya
 бибимбап | PV | bibimbap
 боул | - | rice bowl, burrito bowl, grain bowl, buddha bowl, taco bowl | состав боула
-асаи-боул | V | acai bowl, acai
+асаи-боул | V | açaí bowl, acai
 ризотто | - | risotto
 паэлья | - | paella
 
@@ -216,17 +218,17 @@ _TABLE = """
 сладкий хлеб | - | sweet bread, pumpkin bread, zucchini bread, cinnamon bread, raisin bread
 кукурузный хлеб | - | cornbread, corn bread
 хлебцы | c? | crispbread, crisp bread, rice cake | вид хлебцев
-гренки | - | crouton
-сухари | - | breadcrumb, bread crumb, rusk
+гренки | - | croutons
+сухари | - | breadcrumbs, bread crumb, rusk
 булочка | - | bun, bread roll, roll, brioche, burger bun, hamburger bun, sesame bun, sesame seed bun, dinner roll, onion roll, onion bun, cheese roll
-английский маффин | - | english muffin
+английский маффин | - | English muffin
 бискит | - | biscuit, buttermilk biscuit
 скон | - | scone
 булочка с корицей | - | cinnamon roll, cinnamon bun, sticky bun
-хлебные палочки | - | breadstick, bread stick, grissini
+хлебные палочки | - | breadsticks, bread stick, grissini
 хлебная начинка | - | stuffing, bread stuffing
 бейгл | - | bagel
-лаваш | - | lavash, flatbread, flat bread
+лаваш | - | flatbread, lavash, flat bread
 пита | - | pita, pita bread
 наан | - | naan, naan bread
 чапати | c | chapati, chapatti, roti
@@ -238,79 +240,79 @@ _TABLE = """
 цельнозерновая тортилья | c | whole wheat tortilla, whole grain tortilla
 макароны | - | pasta, macaroni, penne, fusilli, farfalle, rigatoni, tagliatelle, fettuccine, linguine, rotini, ziti, orzo, cavatappi, pappardelle, orecchiette, pasta shell, angel hair
 спагетти | - | spaghetti
-спагетти болоньезе | PV | spaghetti bolognese, pasta bolognese, bolognese
-паста альфредо | - | fettuccine alfredo, alfredo, pasta alfredo
-запечённая паста | P | baked ziti, baked pasta, stuffed shell, manicotti, cannelloni
+спагетти болоньезе | PV | spaghetti Bolognese, pasta bolognese, bolognese
+паста альфредо | - | fettuccine Alfredo, alfredo, pasta alfredo
+запечённая паста | P | baked pasta, baked ziti, stuffed shell, manicotti, cannelloni
 цельнозерновые макароны | c | whole wheat pasta, whole grain pasta, wholegrain pasta, whole wheat spaghetti, whole grain spaghetti
-лапша | - | noodle, ramen noodle, udon, egg noodle, rice noodle, glass noodle, udon noodle, vermicelli, rice vermicelli
-жареная лапша | - | chow mein, lo mein, yakisoba, stir fried noodle | состав вока
-пад-тай | P | pad thai
+лапша | - | noodles, ramen noodle, udon, egg noodle, rice noodle, glass noodle, udon noodle, vermicelli, rice vermicelli
+жареная лапша | - | stir-fried noodles, chow mein, lo mein, yakisoba | состав вока
+пад-тай | P | pad Thai
 чапче | V | japchae
-гречневая лапша | c | soba, buckwheat noodle, soba noodle
+гречневая лапша | c | soba noodles, soba, buckwheat noodle
 макароны с сыром | P | macaroni and cheese, mac and cheese, mac n cheese
 лазанья | P | lasagna, lasagne
-пельмени | - | dumpling, pelmeni, wonton, momo | начинка
+пельмени | - | dumplings, pelmeni, wonton, momo | начинка
 гёдза | - | gyoza, potsticker | начинка
 хинкали | - | khinkali | начинка
 манты | - | manti | начинка
-вареники | - | vareniki, varenyky, pierogi | начинка
+вареники | - | pierogi, vareniki, varenyky | начинка
 равиоли | - | ravioli, tortellini | начинка
 бао | - | bao, bao bun, baozi | начинка
 бао со свининой | P | pork bun
 ньокки | - | gnocchi
-блины | - | blini, crepe, thin pancake
-оладьи | - | pancake, fritter
-вафли | - | waffle
+блины | - | crepes, blini, thin pancake
+оладьи | - | pancakes, fritter
+вафли | - | waffles
 пицца | P | pizza, pizza crust, margherita pizza, pepperoni pizza, pizza roll, pizza bagel, bagel bite
 кальцоне | P | calzone, stromboli, hot pocket
 хачапури | P | khachapuri
 пирог | - | pie, savory pie | начинка
 пирог с курицей | P | pot pie, chicken pot pie
 пастуший пирог | P | shepherd's pie, cottage pie
-пирожок | - | pirozhok, pirozhki, hand pie, turnover | начинка
+пирожок | - | hand pie, pirozhok, pirozhki, turnover | начинка
 киш | P | quiche
 спанакопита | PV | spanakopita
 чебурек | - | cheburek | начинка
-самса | - | samsa, samosa | начинка
-спринг-роллы | - | spring roll, egg roll, summer roll | начинка
+самса | - | samosa, samsa | начинка
+спринг-роллы | - | spring rolls, egg roll, summer roll | начинка
 бургер | P | burger, hamburger, cheeseburger, chicken burger, veggie burger, slider
 хот-дог | P | hot dog, chili dog, corn dog
 сэндвич | - | sandwich, panini, club sandwich, sub sandwich, sub, hoagie | начинка
 сэндвич с яйцом | P | breakfast sandwich, egg mcmuffin
-сэндвич с беконом | PV | blt, blt sandwich
+сэндвич с беконом | PV | BLT, blt sandwich
 сэндвич с говядиной и сыром | P | cheesesteak, philly cheesesteak, philly cheese steak, french dip
-сэндвич «Рубен» | PV | reuben, reuben sandwich
+сэндвич «Рубен» | PV | Reuben sandwich, reuben
 слоппи джо | P | sloppy joe
-горячий сэндвич с сыром | P | grilled cheese, grilled cheese sandwich, toastie
+горячий сэндвич с сыром | P | grilled cheese sandwich, grilled cheese, toastie
 сэндвич с тунцом | P | tuna sandwich, tuna melt, tuna salad sandwich
 сэндвич с арахисовой пастой | PF | peanut butter sandwich, peanut butter and jelly sandwich, peanut butter and jelly, pbj
 бан-ми | PV | banh mi
-бутерброд | - | open sandwich, open faced sandwich | начинка
+бутерброд | - | open-faced sandwich, open sandwich | начинка
 шаурма | P | shawarma, doner, doner kebab, gyro
 буррито | - | burrito, chimichanga | начинка
 буррито с яйцом | P | breakfast burrito, breakfast taco
-энчилада | P | enchilada
-такитос | P | taquito, flauta
-тамале | - | tamale | начинка
+энчилада | P | enchiladas
+такитос | P | taquitos, flauta
+тамале | - | tamales | начинка
 тостада | - | tostada | начинка
-тако | - | taco | начинка
+тако | - | tacos | начинка
 кесадилья | P | quesadilla
 тост с авокадо | FV | avocado toast
-французский тост | - | french toast
+французский тост | - | French toast
 
 # Potatoes
-картофель | - | potato, boiled potato, baked potato, roasted potato, potato wedge, new potato
-картофельное пюре | - | mashed potato, potato puree
-картофель фри | - | fry, french fry, potato fry
-жареный картофель | - | home fry, potato hash, hash, breakfast hash, breakfast potato, fried potato
-драники | - | potato pancake, latke
-хашбраун | - | hash brown, hashbrown
-картофельные крокеты | - | tater tot, potato croquette
+картофель | - | potatoes, boiled potato, baked potato, roasted potato, potato wedge, new potato
+картофельное пюре | - | mashed potatoes, potato puree
+картофель фри | - | french fries, fry, potato fry
+жареный картофель | - | home fries, potato hash, hash, breakfast hash, breakfast potato, fried potato
+драники | - | potato pancakes, latke
+хашбраун | - | hash browns, hashbrown
+картофельные крокеты | - | tater tots, potato croquette
 картофельный салат | - | potato salad
-чипсы | - | chip, potato chip, crisp, potato crisp
-начос с сыром | P | nacho, loaded nacho
-чипсы начос | - | tortilla chip, corn chip, dorito
-кукурузные палочки | - | cheese puff, cheeto, cheese curl, corn puff, veggie straw
+чипсы | - | chips, potato chip, crisp, potato crisp
+начос с сыром | P | nachos, loaded nacho
+чипсы начос | - | tortilla chips, corn chip, dorito
+кукурузные палочки | - | cheese puffs, cheeto, cheese curl, corn puff, veggie straw
 батат | - | sweet potato, yam, sweet potato fry
 плантан | - | plantain, fried plantain, plantain chip, tostone
 кассава | - | cassava, yuca, yucca
@@ -326,10 +328,10 @@ _TABLE = """
 гамбо | P | gumbo
 бульон | - | broth, stock, bone broth
 борщ | V | borscht, borsch, beet soup
-щи | V | shchi, cabbage soup
+щи | V | cabbage soup, shchi
 солянка | - | solyanka | состав супа
 окрошка | V | okroshka
-уха | P | ukha, fish soup
+уха | P | fish soup, ukha
 куриный суп | P | chicken soup, chicken noodle soup
 овощной суп | V | vegetable soup, minestrone
 томатный суп | V | tomato soup, gazpacho
@@ -344,40 +346,40 @@ _TABLE = """
 рагу | - | stew, ragout | состав рагу
 овощное рагу | V | vegetable stew, ratatouille
 карри | - | curry, korma, vindaloo | состав карри
-чили кон карне | PC | chili con carne, chilli con carne, bean chili, beef chili, turkey chili, chicken chili, vegetarian chili, vegan chili, chili bean, chili, chilli, chili bowl
+чили кон карне | PC | chili, chili con carne, chilli con carne, bean chili, beef chili, turkey chili, chicken chili, vegetarian chili, vegan chili, chili bean, chilli, chili bowl
 запеканка | - | casserole, gratin | состав запеканки
-вок | - | stir fry, wok | состав вока
-голубцы | V | cabbage roll, stuffed cabbage
+вок | - | stir-fry, wok | состав вока
+голубцы | V | cabbage rolls, stuffed cabbage
 долма | - | dolma, dolmade, stuffed grape leaf | начинка
 мусака | PV | moussaka
-фаршированный перец | V | stuffed pepper
+фаршированный перец | V | stuffed peppers
 
 # Salads
 салат | V | salad, green salad, mixed salad, vegetable salad, garden salad, side salad
-греческий салат | V | greek salad
-салат «Цезарь» | V | caesar salad
-«Цезарь» с курицей | PV | chicken caesar salad, chicken caesar
-салат «Кобб» | PV | cobb salad, chef salad
+греческий салат | V | Greek salad
+салат «Цезарь» | V | Caesar salad
+«Цезарь» с курицей | PV | chicken Caesar salad, chicken caesar
+салат «Кобб» | PV | Cobb salad, chef salad
 тако-салат | PV | taco salad
 салат с макаронами | - | pasta salad, macaroni salad | состав салата
 табуле | CV | tabbouleh, tabouli
 салат с тунцом | PV | tuna salad
 салат с курицей | PV | chicken salad
 салат из капусты | V | coleslaw, cabbage salad, slaw, coleslaw mix
-капрезе | PV | caprese, caprese salad
-винегрет | V | vinegret, beet salad
-оливье | - | olivier, olivier salad, russian salad | состав салата
+капрезе | PV | Caprese salad, caprese
+винегрет | V | beet salad, vinegret
+оливье | - | Olivier salad, olivier, russian salad | состав салата
 селёдка под шубой | PV | herring under fur coat, shuba
 салат из водорослей | V | seaweed salad, chuka
 фруктовый салат | V | fruit salad
 
 # Vegetables
-помидоры | V | tomato, sliced tomato, plum tomato, roasted tomato
-помидоры черри | V | cherry tomato, grape tomato
-вяленые помидоры | V | sun dried tomato, dried tomato
+помидоры | V | tomatoes, sliced tomato, plum tomato, roasted tomato
+помидоры черри | V | cherry tomatoes, grape tomato
+вяленые помидоры | V | sun-dried tomatoes, dried tomato
 огурцы | V | cucumber
-солёные огурцы | V | pickle, pickled cucumber, gherkin, dill pickle, pickle chip, pickle spear
-морковь | V | carrot, baby carrot
+солёные огурцы | V | pickles, pickled cucumber, gherkin, dill pickle, pickle chip, pickle spear
+морковь | V | carrots, baby carrot
 капуста | V | cabbage, white cabbage, green cabbage
 краснокочанная капуста | V | red cabbage, purple cabbage
 пекинская капуста | V | napa cabbage, chinese cabbage
@@ -386,26 +388,26 @@ _TABLE = """
 кимчи | V | kimchi
 брокколи | V | broccoli, broccolini
 цветная капуста | V | cauliflower, cauliflower rice, cauliflower mash
-брюссельская капуста | V | brussels sprout, brussel sprout
+брюссельская капуста | V | Brussels sprouts
 кольраби | V | kohlrabi
 кейл | V | kale, kale chip
 кабачок | V | zucchini, courgette, summer squash, zucchini noodle, zoodle
 баклажан | V | eggplant, aubergine
 баклажаны пармиджана | PV | eggplant parmesan, eggplant parmigiana
 баба гануш | V | baba ganoush, baba ghanoush
-тыква | V | pumpkin, squash, butternut squash
+тыква | V | squash, pumpkin, butternut squash
 сладкий перец | V | bell pepper, sweet pepper, red pepper, yellow pepper, green pepper, orange pepper, capsicum
-перец | V | pepper, roasted pepper
+перец | V | peppers, roasted pepper
 острый перец | V | chili pepper, chilli pepper, jalapeno, hot pepper, red chili, chile, green chili, chile pepper, serrano, habanero
-маринованный перец | V | pickled pepper, pepperoncini, pickled jalapeno
+маринованный перец | V | pickled peppers, pepperoncini, pickled jalapeno
 лук | V | onion, white onion, yellow onion, fried onion
 красный лук | V | red onion
 маринованный лук | V | pickled onion
-зелёный лук | V | scallion, green onion, spring onion, chive
+зелёный лук | V | scallions, green onion, spring onion, chive
 лук-порей | V | leek
-луковые кольца | - | onion ring
-свёкла | V | beet, beetroot
-редис | V | radish
+луковые кольца | - | onion rings
+свёкла | V | beets, beetroot
+редис | V | radishes
 дайкон | V | daikon, daikon radish
 репа | V | turnip
 пастернак | V | parsnip
@@ -413,29 +415,29 @@ _TABLE = """
 хикама | V | jicama
 горькая дыня | V | bitter melon, bitter gourd
 томатильо | V | tomatillo
-водяной орех | V | water chestnut
-побеги бамбука | V | bamboo shoot
+водяной орех | V | water chestnuts
+побеги бамбука | V | bamboo shoots
 шпинат | V | spinach
 дип со шпинатом | V | spinach dip, spinach artichoke dip
 руккола | V | arugula, rocket
 листья салата | V | lettuce, salad leaf, leafy green, salad green, mixed green, romaine, iceberg lettuce, spring mix, salad mix, endive, radicchio, watercress, baby green
-листовая капуста | V | collard green, collard, mustard green, turnip green, beet green
-мангольд | V | swiss chard, chard, rainbow chard
-микрозелень | V | microgreen
+листовая капуста | V | collard greens, collard, mustard green, turnip green, beet green
+мангольд | V | Swiss chard, chard, rainbow chard
+микрозелень | V | microgreens
 сельдерей | V | celery
 спаржа | V | asparagus
 артишоки | V | artichoke
 фенхель | V | fennel
 бамия | V | okra
 кукуруза | V | corn, sweet corn, sweetcorn, corn on the cob, corn kernel, baby corn, elote
-грибы | V | mushroom, wild mushroom, shiitake, portobello, portabella, cremini, baby bella, chanterelle, enoki
-шампиньоны | V | champignon, button mushroom
-ростки | V | sprout, bean sprout, soybean sprout
+грибы | V | mushrooms, wild mushroom, shiitake, portobello, portabella, cremini, baby bella, chanterelle, enoki
+шампиньоны | V | button mushrooms, champignon
+ростки | V | sprouts, bean sprout, soybean sprout
 морская капуста | V | seaweed, wakame
-овощи | V | vegetable, mixed vegetable, vegetable mix, veggie, steamed vegetable, stir fried vegetable, succotash, vegetable medley, crudite, vegetable skewer, veggie skewer, vegetable kabob
+овощи | V | vegetables, mixed vegetable, vegetable mix, veggie, steamed vegetable, stir fried vegetable, succotash, vegetable medley, crudite, vegetable skewer, veggie skewer, vegetable kabob
 авокадо | FV | avocado
 гуакамоле | FV | guacamole
-оливки | F | olive, black olive, green olive, kalamata olive
+оливки | F | olives, black olive, green olive, kalamata olive
 сальса | V | salsa, pico de gallo, salsa verde
 томатный соус | V | tomato sauce, marinara, marinara sauce, tomato puree, tomato paste, pasta sauce, spaghetti sauce, pizza sauce, red sauce
 
@@ -446,17 +448,17 @@ _TABLE = """
 апельсин | V | orange, orange slice
 мандарин | V | mandarin, tangerine, clementine, mandarin orange, satsuma, cutie
 грейпфрут | V | grapefruit
-виноград | V | grape
-клубника | V | strawberry
-голубика | V | blueberry
-малина | V | raspberry
-ежевика | V | blackberry
-вишня | V | cherry, sour cherry
-черешня | V | sweet cherry
-смородина | V | currant, blackcurrant, redcurrant, black currant, red currant
-крыжовник | V | gooseberry
-клюква | V | cranberry
-ягоды | V | berry, mixed berry
+виноград | V | grapes
+клубника | V | strawberries
+голубика | V | blueberries
+малина | V | raspberries
+ежевика | V | blackberries
+вишня | V | cherries, sour cherry
+черешня | V | sweet cherries
+смородина | V | currants, blackcurrant, redcurrant, black currant, red currant
+крыжовник | V | gooseberries
+клюква | V | cranberries
+ягоды | V | berries, mixed berry
 слива | V | plum
 персик | V | peach
 нектарин | V | nectarine
@@ -470,7 +472,7 @@ _TABLE = """
 гранат | V | pomegranate, pomegranate seed
 питахайя | V | dragon fruit, dragonfruit, pitaya
 хурма | V | persimmon
-инжир | V | fig
+инжир | V | figs
 маракуйя | V | passion fruit
 карамбола | V | starfruit, star fruit
 гуава | V | guava
@@ -480,35 +482,35 @@ _TABLE = """
 фрукты | V | fruit, mixed fruit, fruit cup, fruit cocktail, fruit bowl, fruit platter, fruit skewer, fruit kabob
 яблочное пюре | V | applesauce, apple sauce
 сухофрукты | V | dried fruit
-курага | V | dried apricot
-изюм | V | raisin
-финики | V | date
-чернослив | V | prune
-вяленая клюква | V | dried cranberry, craisin
+курага | V | dried apricots
+изюм | V | raisins
+финики | V | dates
+чернослив | V | prunes
+вяленая клюква | V | dried cranberries, craisin
 лимон | - | lemon
 лайм | - | lime
 кокос | - | coconut, coconut flake, shredded coconut
 
 # Nuts, seeds and oils
-орехи | PF | nut, mixed nut, macadamia
+орехи | PF | nuts, mixed nut, macadamia
 смесь орехов с изюмом | PF | trail mix
-миндаль | PF | almond
-грецкие орехи | PF | walnut
-кешью | PF | cashew
-фундук | PF | hazelnut
-фисташки | PF | pistachio
-арахис | PF | peanut
-пекан | PF | pecan
-кедровые орехи | PF | pine nut
+миндаль | PF | almonds
+грецкие орехи | PF | walnuts
+кешью | PF | cashews
+фундук | PF | hazelnuts
+фисташки | PF | pistachios
+арахис | PF | peanuts
+пекан | PF | pecans
+кедровые орехи | PF | pine nuts
 арахисовая паста | PF | peanut butter
 ореховая паста | PF | nut butter, almond butter, cashew butter, sunflower butter
-семечки | PF | seed, sunflower seed, mixed seed
-тыквенные семечки | PF | pumpkin seed, pepita
-семена чиа | F | chia, chia seed
+семечки | PF | seeds, sunflower seed, mixed seed
+тыквенные семечки | PF | pumpkin seeds, pepita
+семена чиа | F | chia seeds, chia
 чиа-пудинг | F | chia pudding
 семена льна | F | flaxseed, flax seed, linseed, flax
-кунжут | F | sesame, sesame seed
-мак | - | poppy seed
+кунжут | F | sesame seeds, sesame
+мак | - | poppy seeds
 тахини | F | tahini
 оливковое масло | f | olive oil
 подсолнечное масло | f | sunflower oil
@@ -516,9 +518,9 @@ _TABLE = """
 масло | f? | oil, cooking oil | вид масла
 заправка | f? | dressing, salad dressing | состав заправки
 заправка с маслом | f | vinaigrette, italian dressing, balsamic vinaigrette, balsamic dressing, greek dressing
-соус ранч | f | ranch, ranch dressing, ranch dip
-соус «Цезарь» | f | caesar dressing
-соус «Тысяча островов» | f | thousand island, thousand island dressing
+соус ранч | f | ranch dressing, ranch, ranch dip
+соус «Цезарь» | f | Caesar dressing
+соус «Тысяча островов» | f | Thousand Island dressing, thousand island
 заправка с голубым сыром | f | blue cheese dressing, blue cheese dip
 тартар | f | tartar sauce
 чимичурри | f | chimichurri
@@ -531,7 +533,7 @@ _TABLE = """
 соевый соус | - | soy sauce
 кетчуп | - | ketchup
 горчица | - | mustard
-терияки | - | teriyaki, teriyaki sauce
+терияки | - | teriyaki sauce, teriyaki
 сливочный соус | - | cream sauce, white sauce, bechamel, alfredo sauce
 сырный соус | - | cheese sauce, queso, queso dip, nacho cheese, cheese dip
 йогуртовый соус | - | yogurt sauce, yoghurt sauce, tzatziki, yogurt dip, raita
@@ -542,7 +544,7 @@ _TABLE = """
 карамель | - | caramel, caramel sauce, butterscotch, dulce de leche
 рыбный соус | - | fish sauce
 устричный соус | - | oyster sauce, hoisin sauce, hoisin
-голландский соус | - | hollandaise, hollandaise sauce
+голландский соус | - | hollandaise sauce, hollandaise
 клюквенный соус | - | cranberry sauce
 чатни | - | chutney
 релиш | - | relish, sweet relish, pickle relish
@@ -558,7 +560,7 @@ _TABLE = """
 шоколадная паста | - | chocolate spread, nutella, hazelnut spread
 
 # Greens and seasoning that are seen but only touch a dish
-зелень | - | herb, green, fresh herb, garnish, thyme, oregano, sage, tarragon, bay leaf
+зелень | - | herbs, green, fresh herb, garnish, thyme, oregano, sage, tarragon, bay leaf
 петрушка | - | parsley
 укроп | - | dill
 кинза | - | cilantro, coriander
@@ -567,7 +569,7 @@ _TABLE = """
 розмарин | - | rosemary
 чеснок | - | garlic
 нори | - | nori
-каперсы | - | caper
+каперсы | - | capers
 
 # Sweets and snacks
 торт | - | cake, chocolate cake, birthday cake, layer cake
@@ -582,20 +584,20 @@ _TABLE = """
 маффин | - | muffin
 капкейк | - | cupcake
 брауни | - | brownie, blondie
-печенье | - | cookie, oreo, shortbread, macaron, macaroon, biscotti, gingersnap, wafer
+печенье | - | cookies, oreo, shortbread, macaron, macaroon, biscotti, gingersnap, wafer
 пряник | - | gingerbread
 шоколад | - | chocolate, chocolate chip, chocolate bar
 конфеты | - | candy, sweet, bonbon, truffle, candy corn, candy bar, snicker, m&m, peanut butter cup, skittle, toffee, fudge, lollipop
-мармелад | - | gummy, jelly bean, gummy bear
+мармелад | - | gummies, jelly bean, gummy bear
 фруктовая пастила | - | fruit leather, fruit snack, fruit roll up, fruit strip
-рисовый батончик | - | rice krispie treat, rice crispy treat
+рисовый батончик | - | rice crispy treat, rice krispie treat
 зефир | - | marshmallow, zefir
 халва | - | halva
 мороженое | - | ice cream, gelato, sorbet, ice cream sandwich, ice cream bar, ice cream cone, sundae, sherbet, soft serve, frozen yogurt
 фруктовый лёд | - | popsicle, ice pop
 глазурь | - | frosting, icing
 пудинг | - | pudding, custard, panna cotta
-крем-брюле | - | creme brulee
+крем-брюле | - | crème brûlée
 рисовый пудинг | - | rice pudding
 тирамису | - | tiramisu
 желе | - | jello, gelatin
@@ -603,10 +605,10 @@ _TABLE = """
 злаковый батончик | C | granola bar, oat bar, muesli bar, clif bar
 батончик | c? | snack bar, cereal bar, energy bar, breakfast bar | состав батончика
 батончик с орехами | PF | nut bar, kind bar
-крекеры | - | cracker, saltine, ritz, cheez it, goldfish, matzo
-цельнозерновые крекеры | c | whole wheat cracker, whole grain cracker, wheat cracker, triscuit, wheat thin
+крекеры | - | crackers, saltine, ritz, cheez it, goldfish, matzo
+цельнозерновые крекеры | c | whole grain crackers, whole wheat cracker, wheat cracker, triscuit, wheat thin
 снек-микс | - | snack mix, chex mix, party mix
-крендель | - | pretzel
+крендель | - | pretzels
 попкорн | c | popcorn, kettle corn, caramel corn, caramel popcorn
 
 # Drinks
@@ -620,7 +622,7 @@ _TABLE = """
 томатный сок | - | tomato juice, vegetable juice
 смузи | v? | smoothie, green smoothie, smoothie bowl | состав смузи
 компот | - | compote, kompot
-морс | - | mors, berry drink
+морс | - | berry drink, mors
 лимонад | - | lemonade
 газировка | - | soda, cola, soft drink, root beer, coke, diet coke, pepsi, sprite, ginger ale
 спортивный напиток | - | sports drink, gatorade
