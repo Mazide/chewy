@@ -18,9 +18,15 @@ struct ShelterInside: View {
         // He fills the window's width and hangs from its top.
         let tall = width / StoryHero.aspect
         let hero = StoryHero(save, animated: moving, living: true, action: action).frame(width: width, height: tall)
-        TimelineView(CampFrames(paused: !moving)) { timeline in
+        let loop = action == "peek" ? inside.peek : inside.doze
+        // He shows up and looks out quickly; dozing, he hardly moves.
+        let frames = CampFrames(paused: !moving) { [since, emerge = inside.emerge.seconds, peeks = action == "peek"] date in
+            let time = date.timeIntervalSince(since)
+            return time < emerge || peeks && HeroLoop.moves(loop, at: time) ? .quick : .calm
+        }
+        TimelineView(frames) { timeline in
             let time = moving ? timeline.date.timeIntervalSince(since) : 0
-            let shift = moving ? HeroLoop.value(of: action == "peek" ? inside.peek : inside.doze, at: time).first ?? 0 : 0
+            let shift = moving ? HeroLoop.value(of: loop, at: time).first ?? 0 : 0
             let shown = moving ? CSSCurve.easeOut(time / inside.emerge.seconds) : 1
             hero
                 .offset(y: shift * tall)
