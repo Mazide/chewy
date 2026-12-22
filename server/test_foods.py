@@ -75,14 +75,13 @@ class FoodTests(unittest.TestCase):
         self.assertEqual(sorted(shown), sorted(set(shown)), "two foods would look the same")
         for food in known:
             with self.subTest(food=food.name):
-                self.assertRegex(food.called("en"), r"^[A-Za-zéèêûñ'’\- ]{2,40}$")
+                self.assertRegex(food.called("en"), r"^[A-Za-zçâéèêíûñ'’\- ]{2,40}$")
                 self.assertEqual(food.called("ru"), food.name)
                 # Every question of the table has its English text: `asked` fails without it.
                 self.assertRegex(food.asked("en"), r"^[a-z’\- ]*$")
                 self.assertEqual(bool(food.asked("en")), bool(food.question))
                 # What a person reads is still the same food when it comes back in a note.
                 self.assertEqual(foods.find(food.called("en")).name, food.name)
-        self.assertLessEqual(set(foods._SHOWN), {food.name for food in known}, "a display name without its food")
         self.assertEqual(foods.listing(["salmon", "rice"], "en"), "Salmon and rice")
         self.assertEqual(foods.listing(["salmon", "rice", "kale"], "en"), "Salmon, rice, and kale")
 

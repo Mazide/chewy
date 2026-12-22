@@ -4,7 +4,6 @@ The model only says in English what it sees. What a food means is decided here, 
 read, checked and corrected without the model. The rules behind the letters: docs/NUTRITION.md.
 
 One line of the table is one food: Russian name | what it gives | English names | open question.
-The first English name is the one people see.
 P protein, C carbohydrates with fibre, F unsaturated fats, V vegetables and fruit, - none of them.
 A small letter is something the word says and a photo cannot show: "whole grain bread" counts from
 the words of the person and stays a doubt on a photo. With "?" the word leaves it open as well, so
@@ -15,7 +14,7 @@ A dish may be named after what is in it: "turkey sandwich" is turkey and a sandw
 asked about the filling. Such a pair needs no line of its own, see `_FILLED`.
 
 The Russian name tells one food from another. To a person who reads English a food is shown by the first
-of its English names, or by the words in `_SHOWN` where a person says it otherwise.
+of its English names.
 """
 
 from __future__ import annotations
@@ -707,35 +706,6 @@ _QUESTIONS = {
     "состав карри": "what’s in the curry", "состав рагу": "what’s in the stew", "состав салата": "what’s in the salad",
     "состав смузи": "what’s in the smoothie", "состав соуса": "what’s in the sauce", "состав супа": "what’s in the soup",
 }
-# A model names one thing, "cherry tomato"; a person has "cherry tomatoes".
-_SHOWN = {
-    "наггетсы": "chicken nuggets", "рёбрышки": "ribs", "котлета": "patty", "котлета из нута": "chickpea patty",
-    "котлета из чечевицы": "lentil patty", "котлета из фасоли": "bean patty", "фрикадельки": "meatballs",
-    "шашлык": "kebab", "сосиски": "frankfurters", "сардины": "sardines", "анчоусы": "anchovies",
-    "рыбные палочки": "fish sticks", "мидии": "mussels", "гребешки": "scallops", "крабовые палочки": "crab sticks",
-    "роллы": "sushi rolls", "болтунья": "scrambled eggs", "нут": "chickpeas", "фасоль": "beans", "чечевица": "lentils",
-    "горох": "split peas", "зелёный горошек": "peas", "стручковая фасоль": "green beans", "крупа": "grains",
-    "кукурузные хлопья": "corn flakes", "гренки": "croutons", "сухари": "breadcrumbs", "лапша": "noodles",
-    "оладьи": "pancakes", "вафли": "waffles", "спринг-роллы": "spring rolls",
-    "тако": "tacos", "французский тост": "French toast", "картофель": "potatoes", "картофельное пюре": "mashed potatoes",
-    "картофель фри": "fries", "драники": "potato pancakes", "чипсы": "chips", "вок": "stir-fry",
-    "голубцы": "cabbage rolls", "греческий салат": "Greek salad", "салат «Цезарь»": "Caesar salad",
-    "помидоры": "tomatoes", "помидоры черри": "cherry tomatoes", "вяленые помидоры": "sun-dried tomatoes",
-    "солёные огурцы": "pickles", "морковь": "carrots", "брюссельская капуста": "Brussels sprouts",
-    "острый перец": "hot pepper", "луковые кольца": "onion rings", "свёкла": "beets", "редис": "radishes",
-    "репа": "turnips", "микрозелень": "microgreens", "артишоки": "artichokes", "грибы": "mushrooms",
-    "шампиньоны": "button mushrooms", "ростки": "sprouts", "овощи": "vegetables", "оливки": "olives",
-    "виноград": "grapes", "клубника": "strawberries", "голубика": "blueberries", "малина": "raspberries",
-    "ежевика": "blackberries", "вишня": "cherries", "черешня": "sweet cherries", "смородина": "currants",
-    "крыжовник": "gooseberries", "клюква": "cranberries", "ягоды": "berries", "инжир": "figs",
-    "курага": "dried apricots", "изюм": "raisins", "финики": "dates", "чернослив": "prunes",
-    "вяленая клюква": "dried cranberries", "орехи": "nuts", "миндаль": "almonds", "грецкие орехи": "walnuts",
-    "кешью": "cashews", "фундук": "hazelnuts", "фисташки": "pistachios", "арахис": "peanuts", "пекан": "pecans",
-    "кедровые орехи": "pine nuts", "семечки": "seeds", "тыквенные семечки": "pumpkin seeds", "семена чиа": "chia seeds",
-    "кунжут": "sesame seeds", "мак": "poppy seeds", "маринованный имбирь": "pickled ginger", "зелень": "herbs",
-    "каперсы": "capers", "крем-брюле": "crème brûlée", "печенье": "cookies", "мармелад": "gummies",
-    "зефир": "marshmallows", "крекеры": "crackers",
-}
 
 
 def _words(text: str) -> list[str]:
@@ -772,7 +742,7 @@ def _read_table() -> tuple[dict[str, Food], dict[str, set[str]]]:
         part.add(name)
         letters = gives.strip("-?")
         directions = tuple(_LETTERS[letter] for letter in letters.upper())
-        shown = _SHOWN.get(name) or english.split(",")[0].strip()
+        shown = english.split(",")[0].strip()
         if gives.endswith("?"):
             food = Food(name, question=question[0], open=directions, english=shown)
         else:

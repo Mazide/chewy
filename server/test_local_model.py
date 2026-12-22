@@ -233,7 +233,7 @@ class LocalModelTests(unittest.TestCase):
                         request=english(notes="No cheese, cooked in olive oil"))
         self.assertNotRegex(self.sent[1]["messages"][0]["content"], "[А-Яа-я]")
         self.assertEqual(self.labels(said), [
-            ("burger", "image", "clear"), ("fries", "image", "clear"), ("olive oil", "user", "clear")])
+            ("burger", "image", "clear"), ("french fries", "image", "clear"), ("olive oil", "user", "clear")])
         dark = self.ask(form(kind="unclear"), request=english())
         self.assertEqual(dark["unknowns"], ["what’s in the dish"])
 
