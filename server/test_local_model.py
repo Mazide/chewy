@@ -223,6 +223,18 @@ class LocalModelTests(unittest.TestCase):
             with self.subTest(note=note):
                 self.assertEqual(left(note, seen, "rice"), left("tasty", "rice"))
 
+    def test_on_whole_wheat_names_the_bread(self):
+        def bread(note):
+            result = self.ask(form("turkey"), words("bread"), request={**meal(notes=note), "language": "en"})
+            return result["components"][-1]["label"], result["unknowns"]
+        for note, name in (("Turkey on whole wheat", "whole grain bread"), ("on toasted rye, extra mustard", "rye bread"),
+                           ("Turkey on wholewheat with lettuce", "whole grain bread"), ("on white please", "white bread")):
+            with self.subTest(note=note):
+                self.assertEqual(bread(note), (name, []))
+        for note in ("Turkey on bread", "not on rye, just bread", "Turkey on white rice, bread on the side"):
+            with self.subTest(note=note):
+                self.assertEqual(bread(note), ("bread", ["kind of bread"]))
+
     def test_a_long_table_keeps_what_feeds_the_camp(self):
         """Nineteen foods on three photos, and only the last of them gives fats: the answer broke the contract."""
         request = {**meal(3), "language": "en"}

@@ -66,6 +66,9 @@ _BEHIND = {"без", "нет", "ни", "кроме", "вместо", "не", "у
 _JOINED = {"и", "или", "and", "or"}
 _ARTICLES = {"a", "an", "the", "any", "my"}
 _CYRILLIC = re.compile("[а-я]")
+# "PB&J on whole wheat", "turkey on rye": the kind of bread without the word bread, which the model then calls just bread.
+_ON_BREAD = re.compile(r"(?<!\bnot )\bon (?:toasted |some |an? )*(whole[ -]?wheat|whole[ -]?grain|multi[ -]?grain|rye|white)\b"
+                       r"(?! (?:rice|pasta|spaghetti|noodles?|beans?|tortillas?|wraps?|pitas?|crackers?|fish|plates?)\b)", re.IGNORECASE)
 _ADJECTIVE = re.compile(r"\w+(?:ого|его|ой|ей|ых|их)")
 # Everyday words that share no beginning with the name in the table.
 _EVERYDAY = {"яиц": "яйца", "картошка": "картофель", "картошки": "картофеля", "картошку": "картофель"}
@@ -244,7 +247,12 @@ def _listen(claim: dict, model: str, timeout: float, language: str = "ru") -> di
     """The foods the words of the person add and take away."""
     fields = {"told": _texts(MAX_TOLD), "denied": _texts(MAX_TOLD)}
     words = _ask(model, _LISTEN[language], {"content": json.dumps(claim, ensure_ascii=False)}, fields, timeout)
-    return words if _DENIAL.search(" ".join(claim.values())) else {**words, "denied": []}
+    text = " ".join(claim.values())
+    kind = _ON_BREAD.search(text)
+    if kind and type(words.get("told")) is list:
+        bread = re.sub(r"[ -]+", " ", kind.group(1).lower()) + " bread"
+        words = {**words, "told": [bread if name in ("bread", "toast") else name for name in words["told"]]}
+    return words if _DENIAL.search(text) else {**words, "denied": []}
 
 
 def _akin(word: str, other: str) -> bool:
