@@ -409,6 +409,7 @@ async function run(viewport) {
       const remaining = unread.length - i;
       assert.equal(await summary.getAttribute('aria-description'), remaining > 1 ? 'Новые разборы · ' + remaining : null);
       assert.deepEqual(await summary.locator('b').allInnerTexts(), remaining > 1 ? [String(remaining)] : []);
+      assert.equal(await summary.evaluate(el => getComputedStyle(el, '::after').content !== 'none'), remaining === 1, 'the dot never covers the number of new answers');
       assert.match(await ready().innerText(), /Разбор готов/);
       await ready().click(); await app.getByRole('heading', { name: job.result.name, exact: true }).waitFor(); await tap('В лагерь');
     }
@@ -443,6 +444,15 @@ async function run(viewport) {
     await piece('protein').getByText('курица').waitFor();
     assert.doesNotMatch(await piece('protein').getAttribute('aria-description'), /→/);
     assert.equal(await pictures.count(), 1, 'older records without stage history only confirm the contribution');
+
+    // The campfire glows at night. The ring of the opened piece still lies under the logs.
+    await page.clock.setSystemTime(new Date('2026-11-30T22:30:00Z')); await reload();
+    await journal(); await note(oats).click(); await piece('carbs').click(); await tap('Показать в лагере · Костёр');
+    await app.locator('.camp-meal-highlight').waitFor({ state: 'attached' });
+    const fire = await app.locator('[data-camp-component="carbs"]').boundingBox(), [fireRing, ...moreRings] = await rings();
+    assert.deepEqual([fireRing?.metric, moreRings.length], ['carbs', 0]);
+    assert.ok(Math.abs(fireRing.y + fireRing.height / 2 - fire.y - fire.height) < 6 && fireRing.width < fire.width, 'the night ring lies under the logs');
+    await snap('locate-night');
     assert.deepEqual(errors, []);
     console.log('PASS', viewport, 'empty, pending reload, two meals / three photos, direct camp result, diary return, stage change and stable stage, failed analysis and retry');
   } finally { await context.close(); }

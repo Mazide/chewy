@@ -59,7 +59,8 @@
 }
 .dock .food-journal-summary-copy strong { font: 700 12px/1.2 system-ui; }
 .dock .food-journal-summary-copy small { display: none; }
-.dock .food-journal-summary[data-has-activity]::after {
+/* The number of new answers says it already. */
+.dock .food-journal-summary[data-has-activity]:not(:has(.food-journal-book b))::after {
   content: ''; position: absolute; right: 14%; top: 6px; width: 9px; height: 9px;
   background: #c75726; border: 2px solid var(--paper); border-radius: 50%;
   z-index: 2; /* over the photos of a meal that is being analysed */
@@ -158,7 +159,8 @@
 .scene-trial .sandbox-time-night [data-scene-object="fuel"]:not([data-daily-stage="0"]) .camp-daily-garden {
   filter: drop-shadow(0 0 10px #ffaf3e66);
 }
-.scene-trial .sandbox-time-night [data-scene-object="fuel"]:not([data-daily-stage="0"])::after {
+/* The ring of the opened piece takes the place of the glow. */
+.scene-trial .sandbox-time-night [data-scene-object="fuel"]:not([data-daily-stage="0"], [data-meal-highlight])::after {
   content: ''; position: absolute; inset: 22% -62% -34%; pointer-events: none;
   background: radial-gradient(ellipse 50% 44% at 50% 56%, #ffa42940, #ffac351a 58%, transparent 100%);
   mix-blend-mode: screen;
