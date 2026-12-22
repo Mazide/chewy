@@ -41,6 +41,13 @@ class SubmitTests(unittest.TestCase):
         self.assertNotIn(payload["photos"][0]["dataBase64"], self.stdout.getvalue())
         self.assertNotIn(payload["photos"][0]["dataBase64"], self.stderr.getvalue())
 
+    def test_the_token_of_a_server_open_to_the_phone_is_brought(self):
+        for value, header in (("secret-token-of-16", "Bearer secret-token-of-16"), ("", None)):
+            with patch.dict(submit.os.environ, {"CHEWY_SERVER_TOKEN": value}), \
+                    patch.object(submit, "urlopen", return_value=io.BytesIO(b"{}")) as call:
+                submit.api_request("http://127.0.0.1:8787", "/health")
+            self.assertEqual(call.call_args.args[0].get_header("Authorization"), header)
+
     def test_meal_lookup_failure_does_not_submit_a_new_timestamp(self):
         with patch.object(submit, "api_request", side_effect=submit.APIError(503, "Unavailable")) as request:
             self.assertEqual(submit.main([str(self.photo), "--meal-id", "meal-1"]), 1)

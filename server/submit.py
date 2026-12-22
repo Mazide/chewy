@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import re
 import sys
@@ -36,6 +37,10 @@ class APIError(ClientError):
 
 def api_request(base_url, path, *, payload=None, idempotency_key=None, timeout=30):
     headers = {"Accept": "application/json"}
+    token = os.environ.get("CHEWY_SERVER_TOKEN", "").strip()
+    if token:
+        # A server open to the phone asks every caller for its token.
+        headers["Authorization"] = "Bearer " + token
     data = None
     if payload is not None:
         data = json.dumps(payload).encode("utf-8")
