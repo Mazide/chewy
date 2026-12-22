@@ -1,6 +1,5 @@
 """The local model behind Ollama: what is asked, what is believed. No call leaves the test."""
 
-import copy
 import http.client
 import io
 import json
@@ -21,12 +20,12 @@ def meal(photos=1, **words):
     }
 
 
-def product(en="tomato", ru="помидор", groups=("vegetablesFruit",), sure=True, **more):
-    return {"en": en, "ru": ru, "groups": list(groups), "sure": sure, **more}
+def form(*seen, kind="food", maybe=(), dish="", **more):
+    return {"kind": kind, "photo1": list(seen), "maybe": list(maybe), "dish": dish, **more}
 
 
-def form(*products, kind="food", dish="Обед", hidden=()):
-    return {"seen": "A plate.", "kind": kind, "products": list(products), "dish": dish, "hidden": list(hidden)}
+def words(*told, denied=()):
+    return {"told": list(told), "denied": list(denied)}
 
 
 def reply(value, **envelope):
@@ -37,127 +36,181 @@ def reply(value, **envelope):
 
 
 class LocalModelTests(unittest.TestCase):
-    def ask(self, value, request=None, **envelope):
-        with patch.object(local_model._OPENER, "open", return_value=reply(value, **envelope)) as call:
+    def setUp(self):
+        # The photos of these tests are no pictures: nothing to make smaller.
+        tool = patch.object(local_model.shutil, "which", return_value=None)
+        tool.start()
+        self.addCleanup(tool.stop)
+
+    def ask(self, *values, request=None, **envelope):
+        """The evidence of a meal when the model answers with these forms, one for each call."""
+        with patch.object(local_model._OPENER, "open", side_effect=[reply(value, **envelope) for value in values]) as call:
             result = analyzer.analyze(request or meal(), provider="ollama", model="qwen:4b", timeout=9)
-        self.sent = json.loads(call.call_args.args[0].data)
-        self.call = call.call_args
+        self.assertEqual(call.call_count, len(values))
+        self.calls = call.call_args_list
+        self.sent = [json.loads(one.args[0].data) for one in self.calls]
         return result
 
-    def refused(self, value, request=None, **envelope):
+    def refused(self, value, **envelope):
         with self.assertRaises(analyzer.AnalysisError) as caught:
-            self.ask(value, request, **envelope)
+            self.ask(value, **envelope)
         return caught.exception.code
+
+    def labels(self, result):
+        return [(item["label"], item["source"], item["certainty"]) for item in result["components"]]
 
     def test_the_request_holds_the_photos_the_form_and_no_date_of_the_meal(self):
         with patch.dict(os.environ, {"OLLAMA_HOST": ""}):
-            result = self.ask(form(product()), meal(portion="большая"))
-        self.assertEqual(self.call.args[0].full_url, "http://127.0.0.1:11434/api/chat")
-        self.assertEqual(self.call.kwargs["timeout"], 9)
-        self.assertEqual((self.sent["model"], self.sent["stream"], self.sent["think"]), ("qwen:4b", False, False))
-        self.assertEqual(self.sent["messages"][1]["images"], ["cGhvdG81"])
-        self.assertEqual(self.sent["options"]["presence_penalty"], 0)
-        fields = self.sent["format"]["properties"]["products"]["items"]["properties"]
-        self.assertNotIn("photos", fields)
-        self.assertNotIn("from", fields)
-        text = json.dumps(self.sent, ensure_ascii=False)
+            result = self.ask(form("tomato", photo2=[]), request=meal(2, portion="большая"))
+        sent = self.sent[0]
+        self.assertEqual(self.calls[0].args[0].full_url, "http://127.0.0.1:11434/api/chat")
+        self.assertAlmostEqual(self.calls[0].kwargs["timeout"], 9, delta=0.5)
+        self.assertEqual((sent["model"], sent["stream"], sent["think"]), ("qwen:4b", False, False))
+        self.assertEqual(sent["messages"][1]["images"], ["cGhvdG81", "cGhvdG82"])
+        self.assertEqual(sent["options"]["presence_penalty"], 0)
+        self.assertEqual(list(sent["format"]["properties"]), ["kind", "photo1", "photo2", "maybe", "dish"])
+        text = json.dumps(sent, ensure_ascii=False)
         for private in ("2026-10-29", "Europe/London", "photo-1", "большая"):
             self.assertNotIn(private, text)
         self.assertEqual(result["provenance"], {
             "provider": "ollama", "model": "qwen:4b", "promptVersion": local_model.PROMPT_VERSION,
             "rulesVersion": analyzer.RULES_VERSION})
 
-    def test_a_plain_answer_becomes_evidence(self):
-        result = self.ask(form(
-            product(), product("chickpeas", "Нут", ("protein", "fiberRichCarbs")),
-            product("sesame", "кунжут", ("unsaturatedFats",), sure=False), hidden=["состав соуса"]))
+    def test_a_list_of_foods_becomes_evidence(self):
+        result = self.ask(form("Tomatoes", "chickpea", "plate", "sliced bread", maybe=["feta cheese"], dish="chickpea salad"))
         self.assertEqual(result["outcome"], "food")
-        self.assertEqual([item["label"] for item in result["components"]], ["помидор", "нут", "кунжут"])
-        self.assertEqual({item["photoIds"][0] for item in result["components"]}, {"photo-1"})
+        self.assertEqual(self.labels(result), [
+            ("помидоры", "image", "clear"), ("нут", "image", "clear"), ("хлеб", "image", "clear"),
+            ("фета", "image", "uncertain")])
         self.assertEqual(result["assessment"]["directions"], {
-            "protein": "present", "fiberRichCarbs": "present", "unsaturatedFats": "unknown",
+            "protein": "present", "fiberRichCarbs": "present", "unsaturatedFats": "not_observed",
             "vegetablesFruit": "present"})
-        self.assertEqual(result["unknowns"], ["состав соуса"])
+        self.assertEqual((result["dishName"], result["unknowns"]), ("Салат", ["вид хлеба"]))
 
-    def test_several_photos_are_named_for_the_model_and_found_again(self):
-        result = self.ask(form(product(photos=["p2", "p2", "p9"]), product("egg", "яйцо", ("protein",), photos=[])),
-                          meal(photos=2))
-        fields = self.sent["format"]["properties"]["products"]["items"]["properties"]
-        self.assertEqual(fields["photos"]["items"]["enum"], ["p1", "p2"])
-        # A food no photo shows and nobody named has no evidence.
-        self.assertEqual([(item["label"], item["photoIds"]) for item in result["components"]],
-                         [("помидор", ["photo-2"])])
+    def test_every_photo_keeps_what_it_shows(self):
+        result = self.ask(form("tomato", "egg", photo2=["rice", "tomatoes"], photo3=[], maybe=["feta"]), request=meal(3))
+        self.assertEqual([(item["label"], item["photoIds"]) for item in result["components"]], [
+            ("помидоры", ["photo-1", "photo-2"]), ("яйцо", ["photo-1"]), ("рис", ["photo-2"]),
+            ("фета", ["photo-1", "photo-2", "photo-3"])])
+        self.assertEqual(result["dishName"], "Помидоры, яйцо и рис")
 
-    def test_words_of_the_person_count_only_when_there_are_any(self):
-        oil = product("olive oil", "оливковое масло", ("unsaturatedFats",), **{"from": "words"})
-        said = self.ask(form(product(**{"from": "photo"}), oil), meal(notes="Заправлено оливковым маслом"))
-        self.assertIn("Заправлено оливковым маслом", self.sent["messages"][1]["content"])
-        self.assertEqual((said["components"][1]["source"], said["components"][1]["photoIds"]), ("user", []))
-        self.assertEqual(said["assessment"]["directions"]["unsaturatedFats"], "present")
-        # Nobody wrote anything: the same line is a guess about the photo.
-        silent = self.ask(form(product(), oil))
-        self.assertEqual((silent["components"][1]["source"], silent["components"][1]["certainty"]), ("image", "uncertain"))
-        self.assertEqual(silent["assessment"]["directions"]["unsaturatedFats"], "unknown")
+    def test_what_a_photo_cannot_show_stays_open(self):
+        bread = self.ask(form("whole grain bread"))
+        self.assertEqual(self.labels(bread), [("цельнозерновой хлеб", "image", "uncertain")])
+        self.assertEqual(bread["assessment"]["directions"]["fiberRichCarbs"], "unknown")
+        plain = self.ask(form("bread", "olive oil"))
+        self.assertEqual(self.labels(plain), [("хлеб", "image", "clear"), ("оливковое масло", "image", "uncertain")])
+        self.assertEqual(plain["components"][0]["directions"], [])
+        self.assertEqual(plain["assessment"]["directions"], {
+            "protein": "not_observed", "fiberRichCarbs": "unknown", "unsaturatedFats": "unknown",
+            "vegetablesFruit": "not_observed"})
+        # A filling may be anything.
+        filled = self.ask(form("dumpling", "sour cream"))
+        self.assertEqual((filled["dishName"], filled["unknowns"]), ("Пельмени и сметана", ["начинка"]))
+        self.assertEqual(set(filled["assessment"]["directions"].values()), {"unknown"})
 
-    def test_a_photo_does_not_prove_whole_grain_or_the_kind_of_fat(self):
-        cases = [
-            ("white bread", ["fiberRichCarbs"], [], "clear"), ("rice", ["fiberRichCarbs"], [], "clear"),
-            ("french fries", ["fiberRichCarbs", "vegetablesFruit"], ["vegetablesFruit"], "clear"),
-            ("whole grain bread", ["fiberRichCarbs"], ["fiberRichCarbs"], "uncertain"),
-            ("brown rice", ["fiberRichCarbs"], ["fiberRichCarbs"], "uncertain"),
-            ("butter", ["unsaturatedFats"], [], "clear"), ("salad dressing", ["unsaturatedFats"], ["unsaturatedFats"], "uncertain"),
-            ("buckwheat", ["fiberRichCarbs"], ["fiberRichCarbs"], "clear"), ("walnuts", ["unsaturatedFats"], ["unsaturatedFats"], "clear"),
-        ]
-        for name, groups, kept, certainty in cases:
-            with self.subTest(name=name):
-                item = self.ask(form(product(name, "продукт", groups)))["components"][0]
-                self.assertEqual((item["directions"], item["certainty"]), (kept, certainty))
-        # The person knows what they ate.
-        rice = product("brown rice", "бурый рис", ("fiberRichCarbs",), **{"from": "words"})
-        self.assertEqual(self.ask(form(rice), meal(notes="рис бурый"))["components"][0]["certainty"], "clear")
+    def test_the_words_of_the_person_are_believed(self):
+        request = meal(notes="Хлеб цельнозерновой, заправлено оливковым маслом")
+        seen = form("tomato", "Bread")
+        result = self.ask(seen, words("whole grain bread", "olive oil", "tomato"), request=request)
+        # The words are read apart from the photo and cannot change what is seen on it.
+        self.assertNotIn("оливковым", json.dumps(self.sent[0], ensure_ascii=False))
+        self.assertIn("заправлено оливковым маслом", self.sent[1]["messages"][1]["content"])
+        self.assertNotIn("images", self.sent[1]["messages"][1])
+        self.assertEqual(self.labels(result), [
+            ("помидоры", "image", "clear"), ("цельнозерновой хлеб", "user", "clear"),
+            ("оливковое масло", "user", "clear")])
+        self.assertEqual(result["components"][1]["photoIds"], [])
+        self.assertEqual(set(result["assessment"]["directions"].values()), {"present", "not_observed"})
+        self.assertEqual(result["unknowns"], [])
+        # The photo shows it and the words settle its kind.
+        both = self.ask(form("rye bread"), words("rye bread"), request=request)
+        self.assertEqual(self.labels(both), [("ржаной хлеб", "image", "clear")])
+        # A filling that was named is no question any more; the kind of an oil still is.
+        filled = self.ask(form("dumpling"), words("chicken", "oil"), request=request)
+        self.assertEqual(filled["unknowns"], ["вид масла"])
+        # Words make a meal of a photo nobody can read.
+        dark = self.ask(form(kind="unclear"), words("chicken", "rice"), request=request)
+        self.assertEqual((dark["outcome"], dark["dishName"]), ("food", "Курица и рис"))
 
-    def test_repairs_only_take_away(self):
-        result = self.ask(form(
-            product(ru="  Помидор\n черри "), product(ru="помидор черри"), product(en="", ru=""), "tomato",
-            product("cucumber", "огурец", ("vegetablesFruit", "sugar", "vegetablesFruit"), sure="yes"),
-            dish="", hidden=["огурец", "состав соуса", "состав соуса", 7, ""]))
-        self.assertEqual([item["label"] for item in result["components"]], ["помидор черри", "огурец"])
-        self.assertEqual(result["components"][1]["directions"], ["vegetablesFruit"])
-        self.assertEqual(result["components"][1]["certainty"], "uncertain")
-        self.assertEqual(result["dishName"], "Блюдо")
-        self.assertEqual(result["unknowns"], ["состав соуса"])
+    def test_what_the_person_denies_is_taken_back(self):
+        result = self.ask(form("chicken", "potato", "sauce", maybe=["cheese"], dish="chicken and potatoes"),
+                          words("turkey", denied=["chicken", "sauce", "cheese"]),
+                          request=meal(notes="Это индейка, а не курица. Без соуса и сыра"))
+        self.assertEqual(self.labels(result), [("картофель", "image", "clear"), ("индейка", "user", "clear")])
+        self.assertEqual((result["dishName"], result["unknowns"]), ("Картофель и индейка", []))
+        # Nothing is denied in these words, whatever the model says of them.
+        for note in ("Это курица", "Очень вкусно, съели на веранде"):
+            kept = self.ask(form("chicken"), words(denied=["chicken"]), request=meal(notes=note))
+            self.assertEqual(self.labels(kept), [("курица", "image", "clear")])
+        # Named and denied at once: the word that adds a food wins, and nothing known is lost.
+        odd = self.ask(form("chicken"), words("chicken", denied=["chicken"]), request=meal(notes="не то курица"))
+        self.assertEqual(self.labels(odd), [("курица", "image", "clear")])
+
+    def test_a_food_the_table_does_not_know_is_asked_about_without_the_photo(self):
+        result = self.ask(form("tomato", "quail", "zorbfruit", dish="quail"), {
+            "quail": {"ru": "Перепел", "groups": ["protein", "sugar"]}, "zorbfruit": {"ru": "zorb", "groups": "protein"}})
+        self.assertEqual(list(self.sent[1]["format"]["properties"]), ["quail", "zorbfruit"])
+        self.assertNotIn("images", self.sent[1]["messages"][1])
+        self.assertLessEqual(self.calls[1].kwargs["timeout"], 9)
+        self.assertEqual([(item["label"], item["directions"]) for item in result["components"]],
+                         [("помидоры", ["vegetablesFruit"]), ("перепел", ["protein"]), ("zorbfruit", [])])
+        self.assertEqual(result["dishName"], "Помидоры, перепел и zorbfruit")
 
     def test_answers_that_contradict_themselves_ask_for_details(self):
-        for value in (form(), form(product(), kind="not_food"), form(product(), kind="unclear"), form(kind="unclear")):
+        for value in (form(), form("tomato", kind="not_food"), form("tomato", kind="unclear"), form(kind="unclear"),
+                      form("plate"), form(maybe=["tomato"])):
             with self.subTest(form=value):
                 result = self.ask(value)
-                self.assertEqual(result["outcome"], "insufficient_evidence")
+                self.assertEqual((result["outcome"], result["dishName"]), ("insufficient_evidence", ""))
                 self.assertEqual(set(result["assessment"]["directions"].values()), {"unknown"})
                 self.assertEqual({item["certainty"] for item in result["components"]} - {"uncertain"}, set())
                 self.assertEqual(result["unknowns"], ["состав блюда"])
         self.assertEqual(self.ask(form(kind="not_food"))["outcome"], "non_food")
 
     def test_no_answer_can_break_the_contract(self):
-        junk = [None, 1, "x", [], {}, True, ["p1"], "protein", "a\u0000b", "я" * 500]
-        for field in ("en", "ru", "groups", "sure", "photos", "from"):
+        request = meal(notes="нут")
+        junk = [None, 1, "x", [], {}, True, ["tomato", "tomato"], "protein", "a\u0000b", ["", " , ", "и", 7, None, ["x"]]]
+        learn = patch.object(local_model, "_learn", side_effect=lambda names, *_: {
+            name: local_model.foods.Food(name) for name in names})
+        with learn:
             for value in junk:
-                item = product(photos=["p1"], **{"from": "photo"})
-                item[field] = value
-                with self.subTest(field=field, value=value):
-                    self.ask(form(item, copy.deepcopy(item)), meal(photos=2, notes="нут"))
-        for field in ("dish", "hidden", "seen"):
-            for value in junk:
-                with self.subTest(field=field, value=value):
-                    self.ask({**form(product()), field: value})
-        self.assertLessEqual(len(self.ask(form(*[product(ru=f"продукт {n}") for n in range(40)]))["components"]), 16)
+                for field in ("maybe", "dish"):
+                    with self.subTest(field=field, value=value):
+                        self.ask({**form("tomato"), field: value})
+                for field in ("told", "denied"):
+                    with self.subTest(field=field, value=value):
+                        self.ask(form("tomato"), {**words(), field: value}, request=request)
+            many = [f"{first} {second}" for first in ("rice and", "egg with", "nut,") for second in (
+                "tomato", "carrot", "beet", "apple", "pear", "plum", "fig", "kiwi", "leek", "kale")]
+            result = self.ask(form(*many, maybe=many), words(*many), request=request)
+            self.assertLessEqual(len(result["components"]), 16)
+        for value in junk:
+            with self.subTest(learned=value):
+                self.ask(form("quail"), {"quail": value})
+                self.ask(form("quail"), {"quail": {"ru": value, "groups": value}})
+
+    def test_photos_are_made_smaller_by_the_tool_of_the_mac(self):
+        made = []
+
+        def sips(command, **_options):
+            made.append(command)
+            local_model.Path(command[-1]).write_bytes(b"small")
+        with patch.object(local_model.shutil, "which", return_value="/usr/bin/sips"), \
+                patch.object(local_model.subprocess, "run", side_effect=sips):
+            self.assertEqual(local_model._smaller("cGhvdG81"), "c21hbGw=")
+        self.assertEqual(made[0][:3], ["/usr/bin/sips", "-Z", str(local_model.PHOTO_SIDE)])
+        with patch.object(local_model.shutil, "which", return_value="/usr/bin/sips"), \
+                patch.object(local_model.subprocess, "run", side_effect=OSError()):
+            self.assertEqual(local_model._smaller("cGhvdG81"), "cGhvdG81")
 
     def test_what_is_no_form_is_refused(self):
-        for value in ("not json", [], {"kind": "food"}, form(kind="dish"), {**form(), "products": "eggs"}):
+        for value in ("not json", [], {"kind": "food"}, form(kind="dish"), {**form(), "photo1": "eggs"}):
             with self.subTest(value=value):
                 self.assertEqual(self.refused(value), "provider_invalid_response")
-        self.assertEqual(self.refused(form(product()), done_reason="length"), "provider_invalid_response")
-        self.assertEqual(self.refused(form(product()), done=False), "provider_invalid_response")
-        self.assertEqual(self.refused(form(product()), message=None), "provider_invalid_response")
+        self.assertEqual(self.refused(form("tomato"), done_reason="length"), "provider_invalid_response")
+        self.assertEqual(self.refused(form("tomato"), done=False), "provider_invalid_response")
+        self.assertEqual(self.refused(form("tomato"), message=None), "provider_invalid_response")
 
     def test_troubles_of_the_service_have_stable_codes(self):
         def http_error(status):
