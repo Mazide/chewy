@@ -77,7 +77,7 @@ struct HeroArms: View {
     var body: some View {
         let ends = action == "joy" ? design.cheer.seconds * Double(design.cheer.count) : design.lift.seconds
         let still = !moving || (settled && action != "water")
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: still)) { timeline in
+        TimelineView(CampFrames(paused: still)) { timeline in
             let time = still ? .infinity : timeline.date.timeIntervalSince(since)
             GeometryReader { geometry in
                 let scale = geometry.size.width / 506

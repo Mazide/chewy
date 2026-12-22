@@ -27,18 +27,31 @@ nonisolated struct FacePose: Equatable, Sendable {
 /// A loop of the story's CSS keyframes, eased in and out between its keys as `ease-in-out` does.
 nonisolated enum HeroLoop {
     static func value(of loop: StoryDesign.Hero.Loop, at seconds: Double) -> [Double] {
-        guard var previous = loop.keys.first else { return [] }
-        guard loop.seconds > 0 else { return Array(previous.dropFirst()) }
+        guard let (from, to, part) = keys(of: loop, at: seconds) else { return [] }
+        let u = BackdropPainter.easeInOut(part)
+        return zip(from, to).map { $0 + ($1 - $0) * u }
+    }
+
+    /// Whether the loop is on its way from one place to another and does not rest between two equal keys.
+    static func moves(_ loop: StoryDesign.Hero.Loop, at seconds: Double) -> Bool {
+        keys(of: loop, at: seconds).map { $0.from != $0.to } ?? false
+    }
+
+    /// The keys around a moment, without their times, and how far it is from one to the other.
+    private static func keys(
+        of loop: StoryDesign.Hero.Loop, at seconds: Double
+    ) -> (from: ArraySlice<Double>, to: ArraySlice<Double>, part: Double)? {
+        guard var previous = loop.keys.first else { return nil }
+        guard loop.seconds > 0 else { return (previous.dropFirst(), previous.dropFirst(), 1) }
         let t = (max(seconds, 0) / loop.seconds).truncatingRemainder(dividingBy: 1)
         for key in loop.keys.dropFirst() {
             if t <= key[0] {
                 let span = key[0] - previous[0]
-                let u = span > 0 ? BackdropPainter.easeInOut((t - previous[0]) / span) : 1
-                return zip(previous.dropFirst(), key.dropFirst()).map { $0 + ($1 - $0) * u }
+                return (previous.dropFirst(), key.dropFirst(), span > 0 ? (t - previous[0]) / span : 1)
             }
             previous = key
         }
-        return Array(previous.dropFirst())
+        return (previous.dropFirst(), previous.dropFirst(), 1)
     }
 
     /// The blink of the hero's eyes: `chewy-dressed-blink`, 5.3 s.
@@ -46,6 +59,12 @@ nonisolated enum HeroLoop {
         let t = (max(seconds, 0) / 5.3).truncatingRemainder(dividingBy: 1)
         if t <= 0.86 || t >= 0.91 { return 1 }
         return t < 0.885 ? 1 - (t - 0.86) / 0.025 * 0.91 : 0.09 + (t - 0.885) / 0.025 * 0.91
+    }
+
+    /// How full the chest is: `chewy-dressed-breath`, in and out in 4 s.
+    static func breath(at seconds: Double) -> Double {
+        let t = (max(seconds, 0) / 4).truncatingRemainder(dividingBy: 1)
+        return BackdropPainter.easeInOut(t < 0.5 ? t * 2 : 2 - t * 2)
     }
 }
 
@@ -248,9 +267,20 @@ struct HeroHead: View {
         return FacePose.between(from, target, at: time, delays: design.face.delays)
     }
 
+    /// Quick while the face or the hold of the head changes, in a glance and in a blink. In between only the
+    /// fringe sways.
+    private var frames: CampFrames {
+        if morph.from != nil || settle != nil { return CampFrames() }
+        let since = since, life = design.life, glances = action == "idle", blinks = !asleep
+        return CampFrames(paused: !moving) { date in
+            let time = date.timeIntervalSince(since)
+            if blinks, HeroLoop.blink(at: time) < 1 { return .quick }
+            return glances && (HeroLoop.moves(life.glance, at: time) || HeroLoop.moves(life.watch, at: time)) ? .quick : .calm
+        }
+    }
+
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !moving && morph.from == nil && settle == nil)) {
-            timeline in
+        TimelineView(frames) { timeline in
             head(
                 pose: pose(at: timeline.date), lean: lean(at: timeline.date),
                 time: moving ? timeline.date.timeIntervalSince(since) : nil)

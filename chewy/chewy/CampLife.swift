@@ -17,12 +17,12 @@ struct ShelterInside: View {
         let height = window.height
         // He fills the window's width and hangs from its top.
         let tall = width / StoryHero.aspect
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !moving)) { timeline in
+        let hero = StoryHero(save, animated: moving, living: true, action: action).frame(width: width, height: tall)
+        TimelineView(CampFrames(paused: !moving)) { timeline in
             let time = moving ? timeline.date.timeIntervalSince(since) : 0
             let shift = moving ? HeroLoop.value(of: action == "peek" ? inside.peek : inside.doze, at: time).first ?? 0 : 0
             let shown = moving ? CSSCurve.easeOut(time / inside.emerge.seconds) : 1
-            StoryHero(save, animated: moving, living: true, action: action)
-                .frame(width: width, height: tall)
+            hero
                 .offset(y: shift * tall)
                 .frame(width: width, height: height, alignment: .top)
                 .clipped()

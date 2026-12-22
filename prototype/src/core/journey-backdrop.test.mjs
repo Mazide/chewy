@@ -152,7 +152,7 @@ test('what the birds and the air write inline is written the same in the app', (
   }
   const stylesheet = [
     ['[data-live=true] .journey-birds {animation:journey-cross 29s linear infinite}', 'time / 29'],
-    ['@keyframes journey-cross {from{transform:translate(-155px,16px)}to{transform:translate(580px,-55px)}}', 'c.translateBy(x: -155 + 735 * p, y: 16 - 71 * p)'],
+    ['@keyframes journey-cross {from{transform:translate(-155px,16px)}to{transform:translate(580px,-55px)}}', 'CGSize(width: -155 + 735 * p, height: 16 - 71 * p)'],
     ['[data-live=true] .journey-fall {animation:journey-fall linear infinite}', '`journey-fall`, linear'],
     ['@keyframes journey-fall {0%{opacity:0}20%,75%{opacity:.85}50%{transform:translate(-26px,75px) rotate(100deg)}100%{opacity:0;transform:translate(16px,160px) rotate(260deg)}}',
       'let opacity = p < 0.2 ? 0.85 * p / 0.2 : p < 0.75 ? 0.85 : 0.85 * (1 - p) / 0.25'],

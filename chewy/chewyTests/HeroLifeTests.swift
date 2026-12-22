@@ -52,6 +52,19 @@ import Testing
         #expect(HeroLoop.blink(at: 1) == 1)
         #expect(abs(HeroLoop.blink(at: 0.885 * 5.3) - 0.09) < 1e-6)
         #expect(abs(HeroLoop.blink(at: 0.91 * 5.3) - 1) < 1e-6)
+        // In for two seconds and out for two.
+        #expect(HeroLoop.breath(at: 0) < 1e-6 && HeroLoop.breath(at: 2) > 1 - 1e-6 && HeroLoop.breath(at: 4) < 1e-6)
+        #expect(abs(HeroLoop.breath(at: 1) - 0.5) < 1e-6 && abs(HeroLoop.breath(at: 7) - 0.5) < 1e-6)
+    }
+
+    @Test func aLoopRestsBetweenEqualKeys() {
+        let glance = hero.life.glance
+        // He looks ahead, turns, looks aside and turns back.
+        #expect([0.1, 0.36, 0.6, 0.85].allSatisfy { !HeroLoop.moves(glance, at: $0 * 8) })
+        #expect([0.28, 0.45, 0.76, 0.93, 1.28].allSatisfy { HeroLoop.moves(glance, at: $0 * 8) })
+        #expect(HeroLoop.moves(hero.life.tuft, at: 1))
+        #expect(!HeroLoop.moves(StoryDesign.Hero.Loop(seconds: 0, keys: [[0, 1]]), at: 3))
+        #expect(!HeroLoop.moves(StoryDesign.Hero.Loop(seconds: 2, keys: []), at: 3))
     }
 
     @Test func theHeadTurnsAboutItsNeckOnTheLayersPage() {
