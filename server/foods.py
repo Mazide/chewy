@@ -201,16 +201,17 @@ _TABLE = """
 гранола | C | granola, granola cereal
 отруби | C | bran, wheat bran, oat bran
 каша | c? | porridge, hot cereal | вид крупы
+цельнозерновая каша | c | whole grain porridge, whole wheat porridge, multigrain porridge
 крупа | c? | grains, cooked grain, groat, mixed grain, cereal grain | вид крупы
 хлопья | c? | cereal, breakfast cereal | вид хлопьев
 овсяные колечки | C | oat cereal, cheerio
-цельнозерновые хлопья | C | whole grain cereal, whole wheat cereal, shredded wheat, bran flake, wheat flake, raisin bran, bran cereal
+цельнозерновые хлопья | C | whole grain cereal, whole wheat cereal, shredded wheat, bran flake, wheat flake, raisin bran, bran cereal, multigrain cereal
 сладкие хлопья | - | sweet cereal, frosted flake, fruit loop, froot loop, lucky charm, cocoa puff, rice cereal, rice krispie, puffed rice, corn cereal
 кукурузные хлопья | - | corn flakes, cornflake
 манная каша | - | semolina porridge, semolina, cream of wheat, farina
 рисовая каша | - | rice porridge, congee
 полента | - | polenta, cornmeal, mamaliga
-кукурузная каша | - | grits, cornmeal porridge
+кукурузная каша | - | grits, cornmeal porridge, corn porridge
 кускус | - | couscous
 рис | - | rice, white rice, steamed rice, fried rice, sushi rice
 бурый рис | c | brown rice, whole grain rice
@@ -231,8 +232,8 @@ _TABLE = """
 хлеб | c? | bread, toast, loaf, sourdough, sourdough bread | вид хлеба
 цельнозерновой хлеб | c | whole grain bread, wholegrain bread, whole wheat bread, wholewheat bread, wholemeal bread, multigrain bread, grain bread, whole grain toast, whole wheat toast, wholegrain toast, whole wheat english muffin, whole wheat bagel, whole wheat roll, whole wheat bun, whole grain roll, whole wheat, whole grain, multigrain
 зерновой хлеб | c | seeded bread, seed bread, seeded toast
-ржаной хлеб | c | rye bread, rye toast, pumpernickel, borodinsky bread, rye
-тёмный хлеб | c? | dark bread, brown bread, black bread | вид хлеба
+ржаной хлеб | c | rye bread, rye toast, pumpernickel, borodinsky bread, borodino bread, black bread, rye
+тёмный хлеб | c? | brown bread, dark bread | вид хлеба
 белый хлеб | - | white bread, white toast, italian bread, french bread, challah, milk bread, potato bread
 багет | - | baguette
 чиабатта | - | ciabatta
@@ -241,7 +242,10 @@ _TABLE = """
 банановый хлеб | - | banana bread
 сладкий хлеб | - | sweet bread, pumpkin bread, zucchini bread, cinnamon bread, raisin bread, panettone, stollen
 кукурузный хлеб | - | cornbread, corn bread
-хлебцы | c? | crispbread, crisp bread, rice cake, knackebrod | вид хлебцев
+хлебцы | c? | crispbread, crisp bread, knackebrod | вид хлебцев
+ржаные хлебцы | c | rye crispbread, rye crisp bread, rye cracker, wasa, ryvita
+цельнозерновые хлебцы | c | whole grain crispbread, whole wheat crispbread, multigrain crispbread, seeded crispbread
+рисовые хлебцы | - | rice cakes, rice cracker, puffed rice cake
 овсяные лепёшки | C | oatcake
 гренки | - | croutons
 сухари | - | breadcrumbs, bread crumb, rusk
@@ -560,7 +564,8 @@ _TABLE = """
 тахини | F | tahini
 оливковое масло | f | olive oil, evoo
 подсолнечное масло | f | sunflower oil
-растительное масло | f | vegetable oil, canola oil, rapeseed oil, plant oil, sesame oil, peanut oil, avocado oil, corn oil
+растительное масло | f | vegetable oil, canola oil, rapeseed oil, plant oil, sesame oil, peanut oil, avocado oil, corn oil, soybean oil, grapeseed oil, flaxseed oil, walnut oil, truffle oil, chili oil
+кокосовое масло | - | coconut oil, palm oil
 масло | f? | oil, cooking oil | вид масла
 заправка | f? | dressing, salad dressing | состав заправки
 заправка с маслом | f | vinaigrette, italian dressing, balsamic vinaigrette, balsamic dressing, greek dressing
@@ -689,13 +694,16 @@ _TABLE = """
 """
 
 # What a model lists by mistake: things of the table and what no diary needs.
-_NO_FOOD = """
-water, sparkling water, ice, ice cube, salt, sugar, spice, seasoning, black pepper, pepper flake, powdered sugar,
-cinnamon, vinegar, plate, bowl, cup, glass, mug, fork, knife, spoon, chopstick, napkin, tray, board, cutting board,
+_SEASONING = """
+salt, sugar, spice, seasoning, black pepper, pepper flake, powdered sugar, cinnamon, vinegar, balsamic vinegar, lemon juice,
+lime juice, salt and pepper, chili flake, chili powder, paprika, garlic powder, onion powder, garlic salt, celery salt
+"""
+_NO_FOOD = _SEASONING + """,
+water, sparkling water, ice, ice cube, plate, bowl, cup, glass, mug, fork, knife, spoon, chopstick, napkin, tray, board, cutting board,
 table, tablecloth, packaging, wrapper, bottle, jar, coffee bean, food, meal, dish, breakfast, lunch, dinner, snack,
-sprinkle, topping, crumb, salt and pepper, chili flake, chili powder, paprika, garlic powder, sweetener, stevia, seltzer,
+sprinkle, topping, crumb, sweetener, stevia, seltzer,
 club soda, tonic water, paper towel, paper plate, foil, lid, container, toothpick, checkerboard, marker, platter, basket, skillet, pan, pot,
-garlic salt, celery salt, onion powder, la croix, tapas, appetizer, side dish, main course, leftover
+la croix, tapas, appetizer, side dish, main course, leftover
 """
 
 # Words around a food that are not the food: "slice of lemon", "lettuce leaf".
@@ -712,6 +720,37 @@ _FILLED = {
     "potsticker", "pierogi", "samosa", "tempura", "pasta", "spaghetti", "penne", "linguine", "fettuccine", "alfredo", "lasagna",
     "ravioli", "tortellini", "noodle", "mein", "rice", "risotto", "pilaf", "biryani", "omelette", "omelet", "frittata", "quiche",
     "scramble", "oatmeal", "porridge", "smoothie",
+}
+# The answers to the question about a nameless food. What a person names here is that very food and takes its place:
+# "rye bread" of "bread", "ketchup" of "sauce". A bare "whole grain" is bread in this table, whatever it was said of.
+_GRAIN_BREADS = "цельнозерновой хлеб, зерновой хлеб, ржаной хлеб"
+_SAUCES = """заправка с маслом, соус ранч, соус «Цезарь», соус «Тысяча островов», заправка с голубым сыром, тартар, чимичурри,
+    арахисовый соус, майонез, песто, тахини, хумус, гуакамоле, сальса, томатный соус"""
+_KINDS = {
+    "вид хлеба": _GRAIN_BREADS + """, белый хлеб, багет, чиабатта, фокачча, чесночный хлеб, банановый хлеб, сладкий хлеб,
+        кукурузный хлеб, ржаные хлебцы, цельнозерновые хлебцы, рисовые хлебцы, булочка, английский маффин, крампет, бискит, бейгл,
+        лаваш, пита, наан, чапати, тортилья, цельнозерновая тортилья""",
+    "вид крупы": _GRAIN_BREADS + """, овсянка, гречка, булгур, киноа, перловка, полба, пшено, отруби, цельнозерновая каша,
+        манная каша, рисовая каша, полента, кукурузная каша, кускус, рис, бурый рис, дикий рис, плов, ризотто""",
+    "вид хлопьев": _GRAIN_BREADS + """, овсянка, мюсли, гранола, отруби, овсяные колечки, цельнозерновые хлопья,
+        сладкие хлопья, кукурузные хлопья""",
+    "вид хлебцев": _GRAIN_BREADS + """, ржаные хлебцы, цельнозерновые хлебцы, рисовые хлебцы, овсяные лепёшки, крекеры,
+        цельнозерновые крекеры""",
+    "вид масла": """оливковое масло, подсолнечное масло, растительное масло, кокосовое масло, сливочное масло, маргарин,
+        топлёное масло""",
+    "состав соуса": _SAUCES, "состав заправки": _SAUCES,
+    "состав батончика": "протеиновый батончик, злаковый батончик, батончик с орехами, рисовый батончик, шоколад, конфеты",
+    "состав смузи": "протеиновый коктейль, молочный коктейль, сок",
+}
+# These say what is in a sauce or a dressing, which stays what it is. A filling or a smoothie is told by any food.
+_IN_SAUCES = """йогурт, сметана, сливки, кефир, молоко, растительное молоко, сливочное масло, топлёное масло, маргарин,
+    оливковое масло, подсолнечное масло, растительное масло, кокосовое масло, арахисовая паста, ореховая паста, кунжут, чеснок,
+    зелень, петрушка, укроп, кинза, базилик, мята, лимон, лайм, каперсы"""
+# Words that leave a food nameless: after "homemade bread" there is still something to ask, after "sourdough" there is not.
+_PLAIN = {
+    "bread", "toast", "loaf", "porridge", "cereal", "grain", "groat", "crispbread", "crisp", "knackebrod", "oil", "dressing", "sauce",
+    "dip", "bar", "smoothie", "bowl", "snack", "energy", "breakfast", "salad", "green", "cooked", "cooking", "dipping", "mixed",
+    "homemade", "home", "made", "fresh", "warm", "hot", "cold", "toasted", "sliced", "little", "small", "big", "plain",
 }
 _SMALL_WORDS = {"a", "an", "the", "some", "of", "and", "or"}
 _JOINTS = re.compile(r",|;|\bw/|/|\+|\b(?:with|on|in|over|plus|served|topped|by)\b")
@@ -814,6 +853,72 @@ def _read_table() -> tuple[dict[str, Food], dict[str, set[str]]]:
 
 
 _KNOWN, _PARTS_OF_TABLE = _read_table()
+
+
+def _listed(text: str) -> set[str]:
+    names = {" ".join(name.split()) for name in text.split(",")}
+    if unknown := names - {food.name for food in _KNOWN.values()}:
+        raise ValueError(f"not in the table: {unknown}")
+    return names
+
+
+_RUSSIAN = {food.name.lower().replace("ё", "е"): food.english for food in _KNOWN.values() if food is not NOTHING}
+_KINDS = {question: _listed(names) for question, names in _KINDS.items()}
+for _question in ("состав соуса", "состав заправки"):
+    _KINDS[_question] |= _PARTS_OF_TABLE["Sauces and spreads without a direction"]
+_IN_SAUCES, _GRAIN_BREADS = _listed(_IN_SAUCES), _listed(_GRAIN_BREADS)
+_SEASONING = {_key(name) for name in _SEASONING.split(",")}
+
+
+def takes_place(said: Food, nameless: Food) -> bool:
+    """Whether what a person named is the food a photo left open: "quinoa" for "grains", "ketchup" for "sauce"."""
+    return said.name in _KINDS.get(nameless.question, ())
+
+
+def explains(name: str, said: Food, dish: Food) -> bool:
+    """Whether a food a person named says what is in a dish: "yogurt" in a sauce, any food in a dumpling.
+
+    A name the table does not know is taken for a sauce it does not know."""
+    if dish.question in ("состав соуса", "состав заправки"):
+        return said.name in _IN_SAUCES or _key(name) in _SEASONING or find(name) is None
+    return said is not NOTHING and not dish.question.startswith("вид ")
+
+
+def as_said(name: str, food: Food) -> Food:
+    """The food by the word of a person. Who says "brown bread" has told what they know of the bread: no more questions."""
+    if not food.question or food.open == DIRECTIONS or _PLAIN.issuperset(words := _words(name)):
+        return food
+    # "Buckwheat grain" is buckwheat, "rye cereal" is still cereal and gives what rye gives.
+    before = (_KNOWN.get(" ".join(words[:end])) for end in range(len(words) - 1, 0, -1))
+    kind = next((kind for kind in before if kind and takes_place(kind, food)), None)
+    if kind and kind.name not in _GRAIN_BREADS:
+        return kind
+    return food._replace(question="", open=(), directions=kind.directions if kind else ())
+
+
+def plain(text: str) -> list[str]:
+    """The foods of a note that is nothing but their names, in either language: "rye bread", «сметана, укроп». Else nothing."""
+    text = " ".join(text.lower().replace("ё", "е").strip(" .!").split())
+    if text in _RUSSIAN or _key(text) in _KNOWN:
+        return [_RUSSIAN.get(text, text)]
+    parts = next((parts for joint in (r"[,;+]", r"\band\b|&|\bи\b") if len(parts := re.split(joint, text)) > 1), [])
+    names = [plain(part) for part in parts if part.strip()]
+    return [name for part in names for name in part] if all(names) else []
+
+
+def answer(text: str, nameless: Food) -> str:
+    """The food a bare word means as the answer to the question: "olive" is an oil and "soy" a sauce when that was asked."""
+    name = f"{text} {nameless.english.split()[-1]}"
+    kind = _KNOWN.get(_key(name)) if _key(text) else None
+    return name if kind and takes_place(kind, nameless) else ""
+
+
+def answers(name: str, nameless: Food) -> bool:
+    """Whether a food a person named leaves nothing to ask about the nameless one."""
+    said = as_said(name, find(name) or Food(name))
+    if said.name == nameless.name:
+        return not said.question
+    return takes_place(said, nameless) or explains(name, said, nameless)
 
 
 def kin(names: set[str]) -> set[str]:

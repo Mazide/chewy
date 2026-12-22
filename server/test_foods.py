@@ -122,6 +122,64 @@ class FoodTests(unittest.TestCase):
                 self.assertEqual(foods.find(text).question, question)
         self.assertEqual(foods.dish("turkey sandwich", []), "Сэндвич")
 
+    def test_an_answer_takes_the_place_of_a_nameless_food(self):
+        for nameless, *kinds in (("toast", "rye", "whole wheat", "white bread", "baguette", "bagel"), ("grains", "quinoa", "rice"),
+                                 ("cereal", "corn flakes", "granola"), ("oil", "olive oil", "butter", "coconut oil"),
+                                 ("sauce", "ketchup", "pesto", "tomato sauce", "hummus"), ("dressing", "ranch", "honey"),
+                                 ("crispbread", "rice cake", "rye crispbread"), ("snack bar", "protein bar")):
+            for kind in kinds:
+                with self.subTest(nameless=nameless, kind=kind):
+                    self.assertTrue(foods.takes_place(foods.find(kind), foods.find(nameless)))
+        for nameless, other in (("bread", "butter"), ("bread", "bread"), ("oil", "olives"), ("grains", "chicken"), ("sauce", "yogurt"),
+                                ("dumpling", "pork"), ("chicken", "turkey")):
+            with self.subTest(nameless=nameless, other=other):
+                self.assertFalse(foods.takes_place(foods.find(other), foods.find(nameless)))
+        # Every question of a kind can be answered, and every answer says what it gives.
+        questions = {food.question for food in foods._KNOWN.values() if food.question.startswith("вид ")}
+        self.assertLessEqual(questions, set(foods._KINDS))
+        for question, kinds in foods._KINDS.items():
+            asked = {food.name for food in foods._KNOWN.values() if food.question and food.question == question}
+            self.assertFalse(asked & kinds, question)
+
+    def test_words_tell_what_is_in_a_dish(self):
+        for name, dish, explains in (("yogurt", "sauce", True), ("vinegar", "dressing", True), ("chicken", "sauce", False),
+                                     ("plate", "sauce", False), ("pork", "dumpling", True), ("salt", "dumpling", False),
+                                     ("banana", "smoothie", True), ("butter", "bread", False)):
+            with self.subTest(name=name, dish=dish):
+                self.assertIs(foods.explains(name, foods.find(name), foods.find(dish)), explains)
+        self.assertTrue(foods.explains("ajika", foods.Food("аджика"), foods.find("sauce")))
+
+    def test_a_note_may_be_nothing_but_names(self):
+        for text, names in {"Rye bread": ["rye bread"], "banana, strawberries and milk.": ["banana", "strawberries", "milk"],
+                            "mac and cheese": ["mac and cheese"], "Сметана, укроп и чеснок": ["sour cream", "dill", "garlic"],
+                            "Перловка": ["barley"], "olive oil + vinegar": ["olive oil", "vinegar"]}.items():
+            with self.subTest(text=text):
+                self.assertEqual(foods.plain(text), names)
+        for text in ("no cheese", "белый", "with rice", "rice, not noodles", "", " , ", "без риса", "zorbfruit", "7"):
+            with self.subTest(text=text):
+                self.assertEqual(foods.plain(text), [])
+
+    def test_a_bare_word_answers_the_question(self):
+        for text, nameless, name in (("olive", "oil", "olive oil"), ("soy", "sauce", "soy sauce"), ("white", "bread", "white bread"),
+                                     ("rye", "crispbread", "rye crispbread"), ("butter", "oil", ""), ("pork", "dumpling", ""),
+                                     ("cheese", "bread", ""), ("", "bread", ""), ("ржаной", "bread", "")):
+            with self.subTest(text=text, nameless=nameless):
+                self.assertEqual(foods.answer(text, foods.find(nameless)), name)
+        for name, nameless, heard in (("bread", "bread", False), ("sourdough", "bread", True), ("butter", "bread", False),
+                                      ("sauce", "sauce", False), ("quail", "bread", False), ("ajika", "sauce", True), ("dumpling", "dumpling", False)):
+            with self.subTest(name=name, nameless=nameless):
+                self.assertIs(foods.answers(name, foods.find(nameless)), heard)
+
+    def test_a_person_is_not_asked_twice_what_they_have_said(self):
+        for name, open_still in (("bread", True), ("homemade bread", True), ("sourdough", False), ("brown bread", False), ("sauce", True),
+                                 ("creamy sauce", False), ("fried dumplings", True), ("chocolate cereal", False), ("rye bread", False)):
+            with self.subTest(name=name):
+                self.assertIs(bool(foods.as_said(name, foods.find(name)).question), open_still)
+        # The word before the nameless one may be the food itself, or say what it gives.
+        self.assertEqual(foods.as_said("buckwheat grain", foods.find("buckwheat grain")).name, "гречка")
+        rye = foods.as_said("rye cereal", foods.find("rye cereal"))
+        self.assertEqual((rye.name, rye.directions), ("хлопья", (C,)))
+
     def test_american_dishes_are_what_they_are_in_america(self):
         cases = {
             "biscuit": ("бискит", ()), "jelly": ("варенье", ()), "chili": ("чили кон карне", (P, C)), "root beer": ("газировка", ()),

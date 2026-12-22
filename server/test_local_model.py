@@ -101,7 +101,7 @@ class LocalModelTests(unittest.TestCase):
         for seen, notes, labels in ((("tomato", "feta", "olive"), "", ["помидоры", "фета", "оливки"]),
                                     (("bread",), "без феты", ["хлеб", "греческий салат"])):
             with self.subTest(seen=seen, notes=notes):
-                result = self.ask(form(*seen, dish=dish), *([words()] if notes else []), request=meal(notes=notes))
+                result = self.ask(form(*seen, dish=dish), *([words()] * 2 if notes else []), request=meal(notes=notes))
                 self.assertEqual([item["label"] for item in result["components"]], labels)
         self.assertEqual(self.ask(form(kind="not_food", dish="salad"))["outcome"], "non_food")
         self.assertEqual(self.ask(form(kind="unclear", dish="salad"))["components"], [])
@@ -235,6 +235,69 @@ class LocalModelTests(unittest.TestCase):
             with self.subTest(note=note):
                 self.assertEqual(bread(note), ("bread", ["kind of bread"]))
 
+    def test_an_answer_ends_the_question(self):
+        """The app asked for the kind of bread, the person wrote "rye", and it asked again."""
+        def after(seen, *told, again=()):
+            result = self.ask(form(*seen), words(*told), *again, request={**meal(notes="an answer"), "language": "en"})
+            return [item["label"] for item in result["components"]], result["unknowns"], {
+                direction for direction, status in result["assessment"]["directions"].items() if status == "present"}
+        for seen, told, labels, present in (
+                (["ham", "toast"], ["rye"], ["ham", "rye bread"], {"protein", "fiberRichCarbs"}),
+                (["ham", "bread"], ["baguette"], ["ham", "baguette"], {"protein"}),
+                (["ham", "bread"], ["dark bread"], ["ham", "brown bread"], {"protein"}),
+                (["grain"], ["quinoa"], ["quinoa"], {"fiberRichCarbs"}),
+                (["potato", "oil"], ["olive oil"], ["potatoes", "olive oil"], {"unsaturatedFats"}),
+                (["chicken", "sauce"], ["ketchup"], ["chicken", "ketchup"], {"protein"}),
+                (["chicken", "sauce"], ["mayo", "garlic"], ["chicken", "mayonnaise", "garlic"], {"protein", "unsaturatedFats"}),
+                # What is in it leaves the thing itself on the plate.
+                (["chicken", "sauce"], ["sour cream", "dill"], ["chicken", "sauce", "sour cream", "dill"], {"protein"}),
+                (["lettuce", "dressing"], ["balsamic vinegar"], ["lettuce", "dressing"], {"vegetablesFruit"}),
+                (["smoothie"], ["banana", "milk"], ["smoothie", "banana", "milk"], {"vegetablesFruit"}),
+                (["dumpling"], ["dumpling", "pork"], ["dumplings", "pork"], {"protein"})):
+            with self.subTest(seen=seen, told=told):
+                self.assertEqual(after(seen, *told), (labels, [], present))
+        # Words about something else leave the question where it was.
+        for seen, told, question in ((["ham", "bread"], ["butter"], "kind of bread"), (["ham", "bread"], ["homemade bread"], "kind of bread"),
+                                     (["chicken", "sauce"], ["rice"], "what’s in the sauce"),
+                                     (["dumpling", "green salad"], ["dumpling", "green salad"], "filling")):
+            with self.subTest(seen=seen, told=told):
+                self.assertEqual(after(seen, *told, again=[words()])[1], [question])
+
+    def test_a_word_is_read_beside_the_question_it_answers(self):
+        """"As usual, white" names no food, until the model knows that the bread was asked about."""
+        result = self.ask(form("ham", "toast", "dumpling"), words("ham"), words("white bread", "chicken", "cereal"),
+                          request={**meal(notes="as usual, white"), "language": "en"})
+        first, second = self.sent[1]["messages"], self.sent[2]["messages"]
+        self.assertEqual(json.loads(first[1]["content"]), {"notes": "as usual, white"})
+        self.assertNotIn("asked", first[0]["content"])
+        # The filling was explained by the ham already, as far as anybody can tell.
+        self.assertEqual(json.loads(second[1]["content"]), {"asked": ["kind of bread"], "notes": "as usual, white"})
+        self.assertIn('"rye" is "rye bread"', second[0]["content"])
+        # Only the answer is taken from the second reading: beside the question the model repeats its words.
+        self.assertEqual([item["label"] for item in result["components"]], ["ham", "dumplings", "white bread"])
+        self.assertEqual(result["unknowns"], [])
+        self.ask(form("dumpling"), words(), words(), request={**meal(notes="so good"), "language": "en"})
+        self.assertEqual(json.loads(self.sent[2]["messages"][1]["content"])["asked"], ["filling of the dumplings"])
+
+    def test_a_second_reading_that_fails_leaves_the_first(self):
+        for trouble in ({"told": 1}, "no form", {"told": ["bread"]}, {}):
+            with self.subTest(trouble=trouble):
+                result = self.ask(form("bread"), words("butter"), trouble, request={**meal(notes="with butter"), "language": "en"})
+                self.assertEqual([item["label"] for item in result["components"]], ["bread", "butter"])
+                self.assertEqual(result["unknowns"], ["kind of bread"])
+
+    def test_names_of_foods_are_read_without_the_model(self):
+        for seen, note, language, labels in (
+                (["ham", "toast"], "Rye", "en", ["ham", "rye bread"]), (["ham", "bread"], "white", "en", ["ham", "white bread"]),
+                (["potato", "oil"], "olive", "en", ["potatoes", "olive oil"]), (["chicken", "sauce"], "soy", "en", ["chicken", "soy sauce"]),
+                (["crispbread"], "whole grain", "en", ["whole grain crispbread"]), (["chicken"], "mac and cheese", "en", ["chicken", "macaroni and cheese"]),
+                (["smoothie"], "banana, strawberries and milk.", "en", ["smoothie", "banana", "strawberries", "milk"]),
+                (["grain"], "Киноа", "ru", ["киноа"]), (["chicken", "sauce"], "сметана и укроп", "ru", ["курица", "соус", "сметана", "укроп"])):
+            with self.subTest(note=note):
+                result = self.ask(form(*seen), request={**meal(notes=note), "language": language})
+                self.assertEqual([item["label"] for item in result["components"]], labels)
+                self.assertEqual(result["unknowns"], [])
+
     def test_a_long_table_keeps_what_feeds_the_camp(self):
         """Nineteen foods on three photos, and only the last of them gives fats: the answer broke the contract."""
         request = {**meal(3), "language": "en"}
@@ -317,7 +380,7 @@ class LocalModelTests(unittest.TestCase):
         self.assertEqual(self.ask(form(kind="not_food"))["outcome"], "non_food")
 
     def test_no_answer_can_break_the_contract(self):
-        request = meal(notes="нут")
+        request = meal(notes="с нутом")
         junk = [None, 1, "x", [], {}, True, ["tomato", "tomato"], "protein", "a\u0000b", ["", " , ", "и", 7, None, ["x"]]]
         learn = patch.object(local_model, "_learn", side_effect=lambda names, *_: {
             name: local_model.foods.Food(name) for name in names})
