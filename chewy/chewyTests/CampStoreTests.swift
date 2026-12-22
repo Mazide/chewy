@@ -19,15 +19,25 @@ struct CampStoreTests {
     }
     @Test func everyStateSurvivesARelaunch() throws {
         var camp = CampSave()
-        let ids = (0..<6).map { camp.add(photos("meal", "chicken"), at: moment(5, 9 + $0)) }
+        let ids = (0..<7).map { camp.add(photos("meal", "chicken"), at: moment(5, 9 + $0)) }
         camp.accept(evidence(["нут"], .protein), for: camp.request(of: ids[0]))
         camp.markSent(camp.request(of: ids[1]), job: "job/1")
         camp.markUndelivered(camp.request(of: ids[2]))
         camp.markFailed(camp.request(of: ids[3]), .timeout)
         camp.accept(evidence(.nonFood, []), for: camp.request(of: ids[4]))
+        camp.markPostponed(camp.request(of: ids[5]), until: moment(6, 0))
+        camp.allow(Consent(partner: .gemini, date: moment(5)))
+        camp.sharesUsage = false
         _ = camp.startDraft(photos("breakfast"), at: moment(6))
         camp.firstDays = FirstDays(invited: true)
         camp.reminder = Reminder(choice: .on, minute: 1170)
+        try store.write(camp)
+        #expect(try store.load() == camp)
+
+        camp.disallow()
+        #expect(camp.consent == nil && camp.withdrawals == [.everything])
+        for id in [ids[1], ids[2], ids[5], ids[6]] { #expect(camp.meal(id)?.pending?.state == .needsConsent) }
+        #expect(camp.meal(ids[3])?.pending?.state == .failed(reason: .timeout), "nobody waits for this one")
         try store.write(camp)
         #expect(try store.load() == camp)
     }

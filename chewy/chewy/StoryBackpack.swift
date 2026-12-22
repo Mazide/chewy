@@ -224,7 +224,7 @@ struct StoryBackpack: View {
                         }
                         if owned {
                             CampButton(title: "Use it", primary: true) {
-                                if session.change({ selected.apply(to: &$0) }) { preview = false }
+                                if session.use(selected) { preview = false }
                             }
                         } else {
                             CampButton(
@@ -243,13 +243,7 @@ struct StoryBackpack: View {
         .alert("Buy “\(selected.name)”?", isPresented: $confirm) {
             Button("Cancel", role: .cancel) {}
             Button("Buy for \(CampCalendar.coins(selected.cost))") {
-                guard !selected.owned(session.save), session.save.coins >= selected.cost else { return }
-                if session.change({
-                    $0.coins -= selected.cost
-                    $0.owned.append(selected.id)
-                }) {
-                    shop = false
-                }
+                if session.buy(selected) { shop = false }
             }
         } message: {
             Text(

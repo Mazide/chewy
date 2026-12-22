@@ -11,11 +11,18 @@ nonisolated struct AnalysisRejected: Error, Equatable, Sendable {
     let code: String
 }
 
+/// The analysis has done all it does in one day. The same request is welcome after this moment.
+nonisolated struct AnalysisPostponed: Error, Equatable, Sendable {
+    let until: Date
+}
+
 /// Where meals are analysed. The session does not know whether a demo or a server answers.
 nonisolated protocol MealAnalyzer: Sendable {
+    /// Meals leave the phone for this analysis, so the person is asked first.
+    var isAway: Bool { get }
     /// Starts an analysis and returns its job. The same request always gets the same job.
-    /// `AnalysisRejected` means that the request is refused for good. Any other error means
-    /// that it was not delivered; the session sends it again later.
+    /// `AnalysisRejected` means that the request is refused for good, `AnalysisPostponed` that it is refused
+    /// for today. Any other error means that it was not delivered; the session sends it again later.
     func send(_ request: Submission, for meal: Meal) async throws -> String
     /// Throwing means that the job could not be reached now; it keeps its state.
     func reply(to request: Submission, job: String) async throws -> AnalysisReply
@@ -24,6 +31,19 @@ nonisolated protocol MealAnalyzer: Sendable {
     func cancel(job: String) async throws
     /// Removes a meal with its photos and answers from the analysis. Throwing as for `cancel`.
     func forget(meal: UUID) async throws
+    /// Removes everything this phone has ever sent. Throwing as for `cancel`.
+    func forgetEverything() async throws
+}
+
+/// For a Release build that was given no server. Meals wait as they do without a network:
+/// no example answers in the place of an analysis.
+nonisolated struct NoAnalyzer: MealAnalyzer {
+    let isAway = false
+    func send(_ request: Submission, for meal: Meal) async throws -> String { throw URLError(.cannotFindHost) }
+    func reply(to request: Submission, job: String) async throws -> AnalysisReply { throw URLError(.cannotFindHost) }
+    func cancel(job: String) async throws {}
+    func forget(meal: UUID) async throws {}
+    func forgetEverything() async throws {}
 }
 
 nonisolated enum DemoReply: String, Codable, Sendable { case success, uncertain, offline, error, timeout, notFood }
@@ -31,6 +51,7 @@ nonisolated enum DemoReply: String, Codable, Sendable { case success, uncertain,
 /// Authored answers for the bundled example photos. It remembers nothing: the job says
 /// what to answer and when, so a request survives a relaunch like a real one.
 nonisolated struct DemoAnalyzer: MealAnalyzer {
+    let isAway = false
     var delay: TimeInterval = 2
     /// Answer to new requests. Another try after a problem always succeeds.
     var firstReply = DemoReply.success
@@ -58,6 +79,7 @@ nonisolated struct DemoAnalyzer: MealAnalyzer {
     // The demo keeps nothing, so there is nothing to stop or to remove.
     func cancel(job: String) async throws {}
     func forget(meal: UUID) async throws {}
+    func forgetEverything() async throws {}
 
     /// Only an unchanged dish keeps the products of its example photo.
     /// The demo sees nothing on the person's own photos.

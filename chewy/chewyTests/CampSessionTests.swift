@@ -4,11 +4,16 @@ import Testing
 @testable import chewy
 
 private final class FakeAnalyzer: MealAnalyzer {
+    /// Stands for a server: meals leave the phone, so the person is asked first.
+    let isAway: Bool
+    init(isAway: Bool = false) { self.isAway = isAway }
     @MainActor var online = true
     @MainActor var reply = AnalysisReply.working
     @MainActor private(set) var sent: [UUID] = []
     /// The analysis refuses every request with this code.
     @MainActor var refusal: String?
+    /// The analysis takes nothing before this moment.
+    @MainActor var opensAt: Date?
     @MainActor private(set) var cancelled: [String] = []
     @MainActor private(set) var forgotten: [UUID] = []
     /// What the person does while the request is on its way.
@@ -20,6 +25,7 @@ private final class FakeAnalyzer: MealAnalyzer {
         meanwhile()
         guard online else { throw URLError(.notConnectedToInternet) }
         if let refusal { throw AnalysisRejected(code: refusal) }
+        if let opensAt { throw AnalysisPostponed(until: opensAt) }
         return "job-\(sent.count)"
     }
     /// How many times the analysis was asked to take something back, answered or not.
@@ -31,6 +37,12 @@ private final class FakeAnalyzer: MealAnalyzer {
     @MainActor func forget(meal: UUID) async throws {
         try await takeBack()
         forgotten.append(meal)
+    }
+    /// How many times everything was taken back, and how many requests had come before each time.
+    @MainActor private(set) var emptied: [Int] = []
+    @MainActor func forgetEverything() async throws {
+        try await takeBack()
+        emptied.append(sent.count)
     }
     @MainActor private func takeBack() async throws {
         await Task.yield()
@@ -279,6 +291,164 @@ private final class FakeAnalyzer: MealAnalyzer {
         analyzer.meanwhile = {}
         await session.sync()
         #expect(session.save.meal(id)?.pending?.state == .analyzing(job: "job-2"))
+    }
+
+    // MARK: Consent
+
+    private let server = FakeAnalyzer(isAway: true)
+    /// The camp with a server that shows the photos to `partner`.
+    private func away(_ partner: Consent.Partner? = .gemini) -> CampSession {
+        CampSession(store: store, analyzer: server, partner: partner)
+    }
+    private func send(_ key: String = "meal", in session: CampSession) throws -> UUID {
+        #expect(session.startDraft(photos(key)) != nil)
+        #expect(session.submitDraft(photos(key)))
+        return try #require(session.save.meals.last?.id)
+    }
+
+    @Test func nothingLeavesThePhoneWithoutThePersonsWord() async throws {
+        let session = away()
+        #expect(session.needsConsent)
+        #expect(!session.asksConsent, "the question comes with the first meal, not with the camp")
+        let id = try send(in: session)
+        #expect(session.asksConsent)
+        for _ in 0..<3 { await session.sync() }
+        #expect(server.sent.isEmpty)
+        #expect(session.save.meal(id)?.pending?.state == .needsConsent)
+        #expect(session.save.coins == 11, "the entry, its day and its coins are there already")
+
+        // Without an answer it goes on waiting, through closing the app too.
+        let reopened = away()
+        await reopened.sync()
+        #expect(server.sent.isEmpty)
+        #expect(!reopened.asksConsent, "nobody is asked again by themselves")
+        #expect(reopened.giveConsent())
+        #expect(!reopened.needsConsent)
+        #expect(reopened.save.consent?.partner == .gemini)
+        await reopened.sync()
+        #expect(server.sent.count == 1)
+        #expect(reopened.save.meal(id)?.pending?.state == .analyzing(job: "job-1"))
+
+        // One word is enough for the meals that follow.
+        _ = try send("breakfast", in: reopened)
+        #expect(!reopened.asksConsent)
+        await reopened.sync()
+        #expect(server.sent.count == 2)
+    }
+    @Test func theDemoAsksNothing() async {
+        #expect(!session.needsConsent)
+        _ = addMeal()
+        #expect(!session.asksConsent)
+        await session.sync()
+        #expect(analyzer.sent.count == 1)
+    }
+    /// The word was about one receiver. Another one is another question, for meals on their way too.
+    @Test func theWordIsAboutWhoSeesThePhotos() async throws {
+        let first = away(nil)
+        #expect(first.giveConsent())
+        let id = try send(in: first)
+        #expect(!first.asksConsent)
+
+        let second = away(.gemini)
+        #expect(second.needsConsent)
+        await second.sync()
+        #expect(server.sent.isEmpty)
+        #expect(second.save.meal(id)?.pending?.state == .needsConsent)
+        #expect(second.giveConsent())
+        await second.sync()
+        #expect(server.sent.count == 1)
+        #expect(!away(nil).needsConsent, "whoever allows the partner allows the server alone")
+    }
+    @Test func takingTheWordBackTakesEverythingBack() async throws {
+        let session = away()
+        #expect(session.giveConsent())
+        let ready = try send(in: session)
+        server.reply = answer
+        await session.sync()
+        await session.sync()
+        #expect(session.save.meal(ready)?.isReady == true)
+        server.reply = .working
+        let waiting = try send("breakfast", in: session)
+        await session.sync()
+        #expect(session.save.meal(waiting)?.pending?.state == .analyzing(job: "job-2"))
+
+        server.online = false
+        #expect(session.withdrawConsent())
+        #expect(session.needsConsent)
+        #expect(session.save.meal(waiting)?.pending?.state == .needsConsent)
+        #expect(session.save.withdrawals == [.everything])
+        await session.sync()
+        #expect(server.emptied.isEmpty)
+
+        // The server hears about it when it can, after the next launch at the latest.
+        server.online = true
+        server.reply = answer
+        let reopened = away()
+        await reopened.sync()
+        await reopened.sync()
+        #expect(server.emptied == [2], "told once")
+        #expect(server.sent.count == 2, "nothing more was sent")
+        #expect(reopened.save.withdrawals == nil)
+        #expect(reopened.save.meal(waiting)?.accepted == nil, "nobody waits for that answer any more")
+        #expect(reopened.save.meal(ready)?.isReady == true, "the journal stays")
+    }
+    /// The request left before the person took the word back and arrives after it.
+    @Test func aRequestOnItsWayGoesWithEverythingElse() async throws {
+        let session = away()
+        #expect(session.giveConsent())
+        let id = try send(in: session)
+        server.meanwhile = { [server] in
+            server.meanwhile = {}
+            #expect(session.withdrawConsent())
+        }
+        await session.sync()
+        #expect(server.sent.count == 1)
+        #expect(server.emptied == [1], "the server deletes after it has got the last request")
+        #expect(session.save.meal(id)?.pending?.state == .needsConsent)
+        #expect(session.save.withdrawals == nil)
+    }
+    /// The person changed their mind twice while the server was out of reach.
+    @Test func theServerForgetsBeforeItGetsAnythingNew() async throws {
+        let session = away()
+        #expect(session.giveConsent())
+        _ = try send(in: session)
+        await session.sync()
+        server.online = false
+        #expect(session.withdrawConsent())
+        await session.sync()
+        #expect(session.giveConsent())
+        await session.sync()
+        #expect(server.sent.count == 1, "new requests wait for the old ones to be forgotten")
+        server.online = true
+        await session.sync()
+        #expect(server.emptied == [1])
+        #expect(server.sent.count == 2)
+        #expect(session.save.withdrawals == nil)
+    }
+
+    // MARK: The limit of a day
+
+    @Test func mealsOverTheLimitLeaveByThemselvesLater() async throws {
+        let moment = Date.now.addingTimeInterval(3600)
+        analyzer.opensAt = moment
+        let first = addMeal(), second = addMeal("chicken")
+        for _ in 0..<3 { await session.sync() }
+        #expect(analyzer.sent.count == 1, "the others wait without asking")
+        for id in [first, second] { #expect(session.save.meal(id)?.pending?.state == .postponed(until: moment)) }
+        #expect(session.save.meals.allSatisfy { $0.pending?.hasProblem == false }, "nothing has gone wrong")
+        #expect(try store.load() == session.save)
+
+        // The moment has passed.
+        analyzer.opensAt = nil
+        session.change { camp in
+            for id in [first, second] { camp.markPostponed(camp.request(of: id), until: .now.addingTimeInterval(-1)) }
+        }
+        let reopened = CampSession(store: store, analyzer: analyzer)
+        await reopened.sync()
+        #expect(analyzer.sent.count == 3)
+        #expect(Set(analyzer.sent).count == 2, "the same requests as before")
+        #expect(reopened.save.meal(first)?.pending?.state == .analyzing(job: "job-2"))
+        #expect(reopened.save.meal(second)?.pending?.state == .analyzing(job: "job-3"))
     }
 
     // MARK: Draft

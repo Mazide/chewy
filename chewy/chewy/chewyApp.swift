@@ -5,7 +5,7 @@ enum CampPage: Hashable {
     case journal(String?)
     case capture
     case record(UUID)
-    case backpack, mirror, path, vicinity, findings
+    case backpack, mirror, path, vicinity, findings, consent
 }
 
 struct CampMoment {
@@ -114,12 +114,20 @@ struct chewyApp: App {
                 while !Task.isCancelled {
                     session.refresh()
                     try? await Task.sleep(for: .seconds(1))
+                    // By now a tap on the reminder has arrived too, if that was what opened the app.
+                    session.countVisit(from: ReminderCenter.shared.takeTap() ? .push : .direct)
                 }
             }
             .task(id: ReminderUpdate(plan: session.reminderPlan, visiting: phase == .active)) {
                 // A camp that does not open says nothing about the reminders.
                 guard phase == .active, session.trouble == nil else { return }
                 await ReminderCenter.shared.follow(session.reminderPlan)
+            }
+            // The person has asked for an analysis nobody may send yet. The page lies over whatever they return to.
+            .onChange(of: session.asksConsent) {
+                guard session.asksConsent else { return }
+                session.asksConsent = false
+                if navigation.path.last != .consent { navigation.open(.consent) }
             }
             // Apart from the clock: a slow upload must not stop it.
             .task(id: phase) {
@@ -148,6 +156,7 @@ struct chewyApp: App {
                         case .path: StoryPath()
                         case .vicinity: StoryVicinity()
                         case .findings: StoryFindings()
+                        case .consent: ConsentPage()
                         }
                     }.toolbar(.hidden, for: .navigationBar)
                 }

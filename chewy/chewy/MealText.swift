@@ -104,6 +104,16 @@ extension Contribution.Share {
 extension Submission {
     var issue: (title: String, message: String)? {
         switch state {
+        case .needsConsent:
+            (
+                .localized("Chewy needs your OK"),
+                .localized("The photos are still on this iPhone. Once you allow it, they’ll go out for analysis.")
+            )
+        case .postponed:
+            (
+                .localized("That’s all the analyses for today"),
+                .localized("Your photos are saved. Tomorrow this meal will go out by itself.")
+            )
         case .waitingToSend(offline: true):
             (
                 .localized("No connection"),
@@ -129,10 +139,21 @@ extension Submission {
 extension Meal {
     var title: String { pending?.input.title ?? accepted?.title ?? input.title }
     var issue: (title: String, message: String)? { pending?.issue }
-    /// Unrecognised photos need a correction. Other problems can be repeated as they are.
-    var canRetry: Bool { pending?.hasProblem == true && pending?.state != .notFood }
+    /// What moves an entry that has stopped. `nil`: nothing has to be done about it.
+    enum Remedy { case allow, retry, correct }
+    var remedy: Remedy? {
+        switch pending?.state {
+        case .needsConsent: .allow
+        case .waitingToSend(offline: true), .failed: .retry
+        // Unrecognised photos need a correction. Other problems can be repeated as they are.
+        case .notFood: .correct
+        case .waitingToSend(offline: false), .postponed, .analyzing, nil: nil
+        }
+    }
     var status: String {
         switch pending?.state {
+        case .needsConsent: .localized("Waiting for your OK")
+        case .postponed: .localized("Goes out tomorrow")
         case .waitingToSend(offline: true): .localized("Waiting for a connection")
         // Nobody looks at the photos until they have arrived.
         case .waitingToSend(offline: false):

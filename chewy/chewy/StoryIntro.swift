@@ -22,6 +22,10 @@ nonisolated enum IntroText {
     static let tryExample: LocalizedStringResource = "Try an example"
     static let skip: LocalizedStringResource = "Go straight to camp"
 
+    /// Only in a build that counts anything.
+    static let counts: LocalizedStringResource =
+        "Chewy counts visits and purchases to get better, never photos, food or names. To turn it off, tap the name of the place at camp, then Privacy."
+
     static let exampleTitle: LocalizedStringResource = "Tap the chickpeas"
     static let exampleText: LocalizedStringResource = "Pick a food and see what changes at camp."
     static let photo: LocalizedStringResource = "A plate of chickpeas, grains and roasted vegetables"
@@ -90,6 +94,12 @@ struct StoryIntro: View {
                 Spacer(minLength: 0)
                 CampButton(title: IntroText.tryExample, primary: true, action: session.showExample)
                 CampButton(title: IntroText.skip, action: session.finishIntroduction)
+                if session.canCount {
+                    Text(IntroText.counts).font(.caption).multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 12).padding(.vertical, 7)
+                        .background(Color.campPaper.opacity(0.92), in: RoundedRectangle(cornerRadius: 12))
+                }
             }
             .padding(.horizontal, 14).padding(.top, 8).padding(.bottom, 8)
         }

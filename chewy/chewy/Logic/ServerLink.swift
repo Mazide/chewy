@@ -1,5 +1,4 @@
 import Foundation
-import Security
 
 /// Where the analysis server is and the word that opens it.
 nonisolated struct ServerLink: Equatable, Sendable {
@@ -18,8 +17,7 @@ nonisolated struct ServerLink: Equatable, Sendable {
             parts.user == nil, parts.password == nil, parts.query == nil,
             parts.path.isEmpty || parts.path == "/"
         else { return nil }
-        let local = host == "127.0.0.1" || host == "localhost"
-        guard scheme == "https" || (scheme == "http" && local) else { return nil }
+        guard scheme == "https" || (scheme == "http" && Self.isThisComputer(host)) else { return nil }
         var word: String?
         if let fragment = parts.fragment, !fragment.isEmpty {
             guard fragment.hasPrefix("token=") else { return nil }
@@ -36,6 +34,8 @@ nonisolated struct ServerLink: Equatable, Sendable {
         token = word
     }
 
+    static func isThisComputer(_ host: String?) -> Bool { host == "127.0.0.1" || host == "localhost" }
+
     /// The same line again, as it is kept.
     var line: String { base.absoluteString + (token.map { "/#token=" + $0 } ?? "") }
     /// What a screen may show: never the token.
@@ -51,28 +51,9 @@ nonisolated struct ServerLink: Equatable, Sendable {
 /// The link the person gave this phone lives in the keychain: it holds a secret,
 /// it stays through launches, and it is not copied to other devices.
 extension ServerLink {
-    private static var item: [CFString: Any] {
-        [kSecClass: kSecClassGenericPassword, kSecAttrService: "chewy.analysis-server", kSecAttrAccount: "link"]
-    }
+    private static let word = KeychainWord(service: "chewy.analysis-server", account: "link")
 
-    static var kept: ServerLink? {
-        var query = item
-        query[kSecReturnData] = true
-        query[kSecMatchLimit] = kSecMatchLimitOne
-        var found: CFTypeRef?
-        guard SecItemCopyMatching(query as CFDictionary, &found) == errSecSuccess, let data = found as? Data,
-            let line = String(data: data, encoding: .utf8)
-        else { return nil }
-        return ServerLink(line: line)
-    }
-
+    static var kept: ServerLink? { word.kept.flatMap(ServerLink.init) }
     /// `nil` forgets the link. `false`: the keychain did not take it.
-    @discardableResult static func keep(_ link: ServerLink?) -> Bool {
-        SecItemDelete(item as CFDictionary)
-        guard let link else { return true }
-        var entry = item
-        entry[kSecValueData] = Data(link.line.utf8)
-        entry[kSecAttrAccessible] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-        return SecItemAdd(entry as CFDictionary, nil) == errSecSuccess
-    }
+    @discardableResult static func keep(_ link: ServerLink?) -> Bool { word.keep(link?.line) }
 }

@@ -9,7 +9,11 @@ private final class Wire: @unchecked Sendable {
     private let lock = NSLock()
     private var answers: [Answer]
     private var asked: [URLRequest] = []
-    init(_ answers: Answer...) { self.answers = answers }
+    private let headers: [String: String]
+    init(_ answers: Answer..., headers: [String: String] = [:]) {
+        self.answers = answers
+        self.headers = headers
+    }
 
     var calls: [URLRequest] { lock.withLock { asked } }
     var transport: ServerAnalyzer.Transport {
@@ -19,7 +23,8 @@ private final class Wire: @unchecked Sendable {
                 return answers.isEmpty ? .failure(URLError(.unknown)) : answers.removeFirst()
             }
             let (status, body) = try answer.get()
-            let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!
+            let response = HTTPURLResponse(
+                url: request.url!, statusCode: status, httpVersion: nil, headerFields: headers)!
             return (Data(body.utf8), response)
         }
     }
@@ -191,6 +196,74 @@ struct ServerAnalyzerTests {
         for answer in later {
             await #expect(throws: URLError.self) { try await analyzer(Wire(answer)).send(request, for: meal) }
         }
+    }
+
+    /// The server takes no more today and says how long the day still lasts.
+    @Test func theLimitOfADayPostponesTheRequest() async throws {
+        let (meal, request) = meal(stored(1))
+        func wait(_ headers: [String: String]) async -> TimeInterval? {
+            let wire = Wire(.success((429, refusal("daily_limit_reached"))), headers: headers)
+            do { _ = try await analyzer(wire).send(request, for: meal) } catch let later as AnalysisPostponed {
+                return later.until.timeIntervalSinceNow.rounded()
+            } catch { Issue.record(error) }
+            return nil
+        }
+        #expect(await wait(["Retry-After": "7200"]) == 7200)
+        #expect(await wait([:]) == 3600, "a proxy may drop the header")
+        #expect(await wait(["Retry-After": "0"]) == 60)
+        #expect(await wait(["Retry-After": "99999999"]) == 36 * 3600)
+        #expect(await wait(["Retry-After": "Wed, 21 Oct 2026 07:28:00 GMT"]) == 3600)
+    }
+
+    // MARK: Consent and the name of the phone
+
+    @Test func onlyACallWithPhotosNamesThePartner() async throws {
+        let (meal, request) = meal(stored(1))
+        let wire = Wire(
+            .success((202, job("queued"))), .success((200, job("running"))), .success((200, job("cancelled"))),
+            .success((200, #"{"deleted":true,"mealId":"m"}"#)), .success((200, #"{"deleted":true}"#)))
+        var analyzer = analyzer(wire)
+        analyzer.installation = "3F2504E0-4F89-41D3-9A0C-0305E82C3301"
+        analyzer.partner = .gemini
+        _ = try await analyzer.send(request, for: meal)
+        _ = try await analyzer.reply(to: request, job: "job-1")
+        try await analyzer.cancel(job: "job-1")
+        try await analyzer.forget(meal: meal.id)
+        try await analyzer.forgetEverything()
+        #expect(wire.calls.map { $0.value(forHTTPHeaderField: "X-Chewy-Consent") } == ["gemini", nil, nil, nil, nil])
+        for call in wire.calls {
+            #expect(call.value(forHTTPHeaderField: "X-Chewy-Installation") == analyzer.installation)
+        }
+        #expect(wire.calls.last?.httpMethod == "DELETE")
+        #expect(wire.calls.last?.url?.path == "/v1/installation")
+
+        // A server with a model of its own needs no such word.
+        let own = Wire(.success((202, job("queued"))))
+        _ = try await self.analyzer(own).send(request, for: meal)
+        #expect(own.calls.first?.value(forHTTPHeaderField: "X-Chewy-Consent") == nil)
+        #expect(own.calls.first?.value(forHTTPHeaderField: "X-Chewy-Installation") == nil)
+    }
+    @Test func everythingIsForgottenOnlyWhenTheServerSaysSo() async {
+        await #expect(throws: AnalysisRejected(code: "consent_required")) {
+            let (meal, request) = meal(stored(1))
+            _ = try await analyzer(Wire(.success((403, refusal("consent_required"))))).send(request, for: meal)
+        }
+        await #expect(throws: AnalysisRejected(code: "invalid_installation")) {
+            try await analyzer(Wire(.success((400, refusal("invalid_installation"))))).forgetEverything()
+        }
+        await #expect(throws: URLError.self) {
+            try await analyzer(Wire(.failure(URLError(.timedOut)))).forgetEverything()
+        }
+    }
+    @Test func thePhoneKeepsOneName() throws {
+        #expect(UUID(uuidString: Installation.id) != nil)
+        #expect(KeychainWord(service: "chewy.installation", account: "id").kept == Installation.id)
+        let word = KeychainWord(service: "chewy.test", account: UUID().uuidString)
+        #expect(word.kept == nil)
+        #expect(word.keep("one") && word.keep("two"))
+        #expect(word.kept == "two")
+        #expect(word.keep(nil))
+        #expect(word.kept == nil)
     }
 
     // MARK: Answers

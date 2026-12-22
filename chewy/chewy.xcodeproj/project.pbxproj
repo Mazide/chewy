@@ -8,12 +8,15 @@
 
 /* Begin PBXBuildFile section */
 		C00800000000000000000001 /* RiveRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = C00800000000000000000002 /* RiveRuntime */; };
+		C00A00000000000000000001 /* TelemetryDeck in Frameworks */ = {isa = PBXBuildFile; productRef = C00A00000000000000000002 /* TelemetryDeck */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		C01000000000000000000002 = { isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = chewyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C00900000000000000000002 = { isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = chewyUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		D677C8BD2F49FDA700A60533 /* chewy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = chewy.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C00A00000000000000000005 /* Chewy.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Chewy.xcconfig; sourceTree = "<group>"; };
+		C00A00000000000000000006 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -34,6 +37,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C00800000000000000000001 /* RiveRuntime in Frameworks */,
+				C00A00000000000000000001 /* TelemetryDeck in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -46,8 +50,18 @@
 				C01000000000000000000001 /* chewyTests */,
 				C00900000000000000000001 /* chewyUITests */,
 				D677C8BF2F49FDA700A60533 /* chewy */,
+				C00A00000000000000000004 /* Config */,
 				D677C8BE2F49FDA700A60533 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		C00A00000000000000000004 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				C00A00000000000000000005 /* Chewy.xcconfig */,
+				C00A00000000000000000006 /* Info.plist */,
+			);
+			path = Config;
 			sourceTree = "<group>";
 		};
 		D677C8BE2F49FDA700A60533 /* Products */ = {
@@ -69,6 +83,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = D677C8CA2F49FDA900A60533 /* Build configuration list for PBXNativeTarget "chewy" */;
 			buildPhases = (
+				C00A00000000000000000007 /* Check the server of the build */,
 				D677C8B92F49FDA700A60533 /* Sources */,
 				D677C8BA2F49FDA700A60533 /* Frameworks */,
 				D677C8BB2F49FDA700A60533 /* Resources */,
@@ -83,6 +98,7 @@
 			name = chewy;
 			packageProductDependencies = (
 				C00800000000000000000002 /* RiveRuntime */,
+				C00A00000000000000000002 /* TelemetryDeck */,
 			);
 			productName = chewy;
 			productReference = D677C8BD2F49FDA700A60533 /* chewy.app */;
@@ -92,10 +108,12 @@
 
 /* Begin XCRemoteSwiftPackageReference section */
 		C00800000000000000000003 /* rive-ios */ = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/rive-app/rive-ios.git"; requirement = {kind = exactVersion; version = 6.31.0; }; };
+		C00A00000000000000000003 /* SwiftSDK */ = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/TelemetryDeck/SwiftSDK"; requirement = {kind = exactVersion; version = 3.0.1; }; };
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
 		C00800000000000000000002 /* RiveRuntime */ = {isa = XCSwiftPackageProductDependency; package = C00800000000000000000003 /* rive-ios */; productName = RiveRuntime; };
+		C00A00000000000000000002 /* TelemetryDeck */ = {isa = XCSwiftPackageProductDependency; package = C00A00000000000000000003 /* SwiftSDK */; productName = TelemetryDeck; };
 /* End XCSwiftPackageProductDependency section */
 
 /* Begin PBXContainerItemProxy section */
@@ -131,7 +149,7 @@
 			);
 			mainGroup = D677C8B42F49FDA700A60533;
 			minimizedProjectReferenceProxies = 1;
-			packageReferences = (C00800000000000000000003 /* rive-ios */);
+			packageReferences = (C00800000000000000000003 /* rive-ios */, C00A00000000000000000003 /* SwiftSDK */);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = D677C8BE2F49FDA700A60533 /* Products */;
 			projectDirPath = "";
@@ -155,6 +173,20 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		C00A00000000000000000007 /* Check the server of the build */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			name = "Check the server of the build";
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Without a server a Release build cannot analyse a meal, so it must not reach anybody: Config/Chewy.xcconfig.\nif [ \"$CONFIGURATION\" = Release ] && [ -z \"$CHEWY_SERVER\" ]; then\n  if [ \"$ACTION\" = install ]; then\n    echo \"error: CHEWY_SERVER is empty. Set it in Config/Chewy.local.xcconfig.\"\n    exit 1\n  fi\n  echo \"warning: CHEWY_SERVER is empty: this build keeps meals waiting. See Config/Chewy.xcconfig.\"\nfi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		C01000000000000000000003 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
@@ -291,6 +323,7 @@
 		};
 		D677C8CB2F49FDA900A60533 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = C00A00000000000000000005 /* Chewy.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -300,6 +333,7 @@
 				ENABLE_PREVIEWS = YES;
 				EXCLUDED_SOURCE_FILE_NAMES = Secrets.plist;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Take photos of your meals for the journal.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
@@ -332,6 +366,7 @@
 		};
 		D677C8CC2F49FDA900A60533 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = C00A00000000000000000005 /* Chewy.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -341,6 +376,7 @@
 				ENABLE_PREVIEWS = YES;
 				EXCLUDED_SOURCE_FILE_NAMES = Secrets.plist;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Take photos of your meals for the journal.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;

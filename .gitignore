@@ -15,6 +15,7 @@ xcuserdata/
 
 # API keys — never commit
 chewy/chewy/Secrets.plist
+chewy/Config/*.local.xcconfig
 .env
 
 # Gemini benchmark — personal photos + results stay local

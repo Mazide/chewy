@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>ChewyServer</key>
+	<string>$(CHEWY_SERVER)</string>
+	<key>ChewyServerToken</key>
+	<string>$(CHEWY_SERVER_TOKEN)</string>
+	<key>ChewyAnalysisPartner</key>
+	<string>$(CHEWY_ANALYSIS_PARTNER)</string>
+	<key>ChewyPrivacyPolicy</key>
+	<string>$(CHEWY_PRIVACY_POLICY)</string>
+	<key>ChewyTelemetryApp</key>
+	<string>$(CHEWY_TELEMETRY_APP)</string>
+	<key>ChewyTelemetrySpace</key>
+	<string>$(CHEWY_TELEMETRY_NAMESPACE)</string>
+</dict>
+</plist>

@@ -555,6 +555,10 @@ struct StoryCampView: View {
                                             Text($0.name).tag(String?($0.rawValue))
                                         }
                                     }
+                                    if hasPrivacy {
+                                        Divider()
+                                        Button("Privacy", systemImage: "hand.raised") { nav.open(.consent) }
+                                    }
                                     #if DEBUG
                                         Divider()
                                         Button {
@@ -580,7 +584,9 @@ struct StoryCampView: View {
                                     .shadow(color: Color.campSkyShade, radius: 1.5, y: 2)
                                     .shadow(color: Color.campSkyShade, radius: 3.5)
                                     .frame(minHeight: 44)
-                                }.accessibilityLabel("Time of day").accessibilityValue(phaseName)
+                                }
+                                .accessibilityLabel(hasPrivacy ? "Time of day and privacy" : "Time of day")
+                                .accessibilityValue(phaseName)
                                 #if DEBUG
                                     .sheet(isPresented: $serverSheet) { ServerSheet() }
                                 #endif
@@ -665,6 +671,8 @@ struct StoryCampView: View {
         return CampShopItem.items.first { $0.id == chosen }?.name ?? session.stop.place
     }
     private var phaseName: String { CampPhase(hour: session.campHour).name }
+    /// Something leaves the phone, so there is something to decide about it.
+    private var hasPrivacy: Bool { session.sendsMeals || session.canCount }
 }
 
 /// A note of the first days over the camp: the invitation to the first meal, or why the pieces start over

@@ -441,6 +441,16 @@
         }
       }
     },
+    "An AI on Chewy’s own server. Nobody else gets them." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ИИ на собственном сервере Чуви. Больше никто."
+          }
+        }
+      }
+    },
     "Analysis server" : {
       "localizations" : {
         "ru" : {
@@ -881,6 +891,26 @@
         }
       }
     },
+    "Chewy counts visits and purchases to get better, never photos, food or names. To turn it off, tap the name of the place at camp, then Privacy." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы становиться лучше, Чуви считает посещения и покупки, но не снимки, еду и имена. Отключить можно в лагере: нажми на название места, затем «Приватность»."
+          }
+        }
+      }
+    },
+    "Chewy counts visits, meals sent and purchases, along with the app version, language and region. Photos, food and names are never part of it." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чуви считает посещения, отправленные записи и покупки, а ещё версию приложения, язык и регион. Снимков, еды и имён там нет."
+          }
+        }
+      }
+    },
     "Chewy found a new hat" : {
       "localizations" : {
         "ru" : {
@@ -931,12 +961,32 @@
         }
       }
     },
+    "Chewy needs your OK" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужно твоё разрешение"
+          }
+        }
+      }
+    },
     "Chewy says hi" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Чуви приветствует тебя"
+          }
+        }
+      }
+    },
+    "Chewy’s server and %@, an AI that recognizes the food. It may keep a copy for a limited time to check for misuse." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер Чуви и %@ — ИИ, который узнаёт продукты. Он может хранить копию ограниченное время, чтобы выявлять нарушения."
           }
         }
       }
@@ -1281,6 +1331,16 @@
         }
       }
     },
+    "Everything you’ve sent will be deleted from the server, and new meals won’t be analyzed until you allow it again. Your journal and your camp stay as they are." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всё отправленное удалится с сервера, а новые блюда не будут разбираться, пока ты снова не разрешишь. Дневник и лагерь останутся как есть."
+          }
+        }
+      }
+    },
     "Example" : {
       "localizations" : {
         "ru" : {
@@ -1471,6 +1531,16 @@
         }
       }
     },
+    "Goes out tomorrow" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправится завтра"
+          }
+        }
+      }
+    },
     "Golden Grove" : {
       "localizations" : {
         "ru" : {
@@ -1561,6 +1631,16 @@
         }
       }
     },
+    "Help make Chewy better" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помочь Чуви стать лучше"
+          }
+        }
+      }
+    },
     "Hi! Good to see you." : {
       "localizations" : {
         "ru" : {
@@ -1597,6 +1677,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Как еда меняет лагерь"
+          }
+        }
+      }
+    },
+    "How long they’re kept" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сколько хранится"
+          }
+        }
+      }
+    },
+    "I agree" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешаю"
+          }
+        }
+      }
+    },
+    "If you change your mind" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если передумаешь"
           }
         }
       }
@@ -1817,6 +1927,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Палочка с зефиром"
+          }
+        }
+      }
+    },
+    "May Chewy send your meals for analysis?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Можно отправлять снимки еды на разбор?"
           }
         }
       }
@@ -2057,6 +2177,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пока незнакомое место"
+          }
+        }
+      }
+    },
+    "Not now" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не сейчас"
           }
         }
       }
@@ -2447,6 +2577,16 @@
         }
       }
     },
+    "Please keep people and documents out of the picture." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пусть в кадре не будет людей и документов."
+          }
+        }
+      }
+    },
     "Please try again." : {
       "localizations" : {
         "ru" : {
@@ -2483,6 +2623,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Прежний разбор · готовится уточнение"
+          }
+        }
+      }
+    },
+    "Privacy" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приватность"
+          }
+        }
+      }
+    },
+    "Privacy policy" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Политика приватности"
           }
         }
       }
@@ -2777,6 +2937,16 @@
         }
       }
     },
+    "See what’s sent" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Посмотреть, что отправляется"
+          }
+        }
+      }
+    },
     "Send it, and it will go to the page of that day. New photos will be a meal of today." : {
       "localizations" : {
         "ru" : {
@@ -2977,6 +3147,36 @@
         }
       }
     },
+    "Stop and delete" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прекратить и удалить"
+          }
+        }
+      }
+    },
+    "Stop sending photos" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Больше не отправлять снимки"
+          }
+        }
+      }
+    },
+    "Stop sending photos?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Больше не отправлять снимки?"
+          }
+        }
+      }
+    },
     "Supplies" : {
       "localizations" : {
         "ru" : {
@@ -3047,12 +3247,32 @@
         }
       }
     },
+    "Tap the name of the place at camp, then Privacy. Everything you’ve sent will be deleted from the server." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажми на название места в лагере, затем «Приватность». Всё отправленное удалится с сервера."
+          }
+        }
+      }
+    },
     "That didn’t work" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не получилось разобрать"
+          }
+        }
+      }
+    },
+    "That’s all the analyses for today" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На сегодня разборы закончились"
           }
         }
       }
@@ -3197,6 +3417,16 @@
         }
       }
     },
+    "The photos are still on this iPhone. Once you allow it, they’ll go out for analysis." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снимки пока на этом iPhone. Когда разрешишь, они отправятся на разбор."
+          }
+        }
+      }
+    },
     "The photos of this meal haven’t been sent yet." : {
       "localizations" : {
         "ru" : {
@@ -3213,6 +3443,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Прежний разбор останется в дневнике."
+          }
+        }
+      }
+    },
+    "The server deletes everything after %lld days. Your journal stays on this iPhone." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The server deletes everything after %lld day. Your journal stays on this iPhone."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The server deletes everything after %lld days. Your journal stays on this iPhone."
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сервер удаляет всё через %lld день. Дневник остаётся на этом iPhone."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сервер удаляет всё через %lld дня. Дневник остаётся на этом iPhone."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сервер удаляет всё через %lld дней. Дневник остаётся на этом iPhone."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Сервер удаляет всё через %lld дня. Дневник остаётся на этом iPhone."
+                }
+              }
+            }
           }
         }
       }
@@ -3363,6 +3645,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Время суток"
+          }
+        }
+      }
+    },
+    "Time of day and privacy" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время суток и приватность"
           }
         }
       }
@@ -3607,6 +3899,16 @@
         }
       }
     },
+    "Waiting for your OK" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ждёт твоего разрешения"
+          }
+        }
+      }
+    },
     "Walks, bike rides, swims and other activities help Chewy explore the area." : {
       "localizations" : {
         "ru" : {
@@ -3657,6 +3959,16 @@
         }
       }
     },
+    "What’s sent" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что отправляется"
+          }
+        }
+      }
+    },
     "When it’s ready, the result will show up at camp and in Today." : {
       "localizations" : {
         "ru" : {
@@ -3673,6 +3985,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Когда напомнить о фото?"
+          }
+        }
+      }
+    },
+    "Who sees them" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кто их увидит"
           }
         }
       }
@@ -3737,6 +4059,16 @@
         }
       }
     },
+    "You said yes on %@." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Согласие дано %@"
+          }
+        }
+      }
+    },
     "You two have already been here." : {
       "localizations" : {
         "ru" : {
@@ -3787,6 +4119,16 @@
         }
       }
     },
+    "Your meal photos, the name, notes and portion you add, and the time and time zone. The place where a photo was taken is removed first." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снимки еды, название, заметки и порция, которые ты укажешь, а ещё время и часовой пояс. Данные о месте съёмки удаляются заранее."
+          }
+        }
+      }
+    },
     "Your meals have %@." : {
       "localizations" : {
         "ru" : {
@@ -3807,12 +4149,32 @@
         }
       }
     },
+    "Your photos and privacy" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твои снимки и приватность"
+          }
+        }
+      }
+    },
     "Your photos are saved. They’ll go out by themselves once you’re back online." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Снимки сохранены. Отправим их сами, когда появится связь."
+          }
+        }
+      }
+    },
+    "Your photos are saved. Tomorrow this meal will go out by itself." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снимки сохранены. Завтра запись отправится сама."
           }
         }
       }

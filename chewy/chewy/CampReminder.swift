@@ -5,6 +5,13 @@ import UserNotifications
 final class ReminderCenter: NSObject, UNUserNotificationCenterDelegate {
     static let shared = ReminderCenter()
     private let phone = UNUserNotificationCenter.current()
+    /// A tap on a reminder brought the person here.
+    private var tapped = false
+    /// Tells about the tap once.
+    func takeTap() -> Bool {
+        defer { tapped = false }
+        return tapped
+    }
 
     /// Whether the phone lets reminders through. `nil`: the person has not been asked yet.
     func isAllowed() async -> Bool? {
@@ -36,6 +43,9 @@ final class ReminderCenter: NSObject, UNUserNotificationCenterDelegate {
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter, willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions { [] }
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
+    ) async { await MainActor.run { tapped = true } }
 }
 
 /// The reminder on the page of today: a question after the first result, then a line with its time.

@@ -25,11 +25,16 @@
 
 | Событие | Параметры |
 |---------|-----------|
-| `app_open` | source: direct / push (widget — позже) |
-| `feed` | plate_score, portion, reaction |
-| `shop_buy` | item_kind: outfit / pet / decor / theme |
-| `theme_switch` | theme |
-| `onboarding_done` | hero_named: bool, push_optin: bool |
+| `app_open` | `source`: direct / push (widget — позже); `hero_named`, `push_optin`: bool |
+| `onboarding_done` | `example`: bool — человек дошёл до примера, а не сразу в лагерь |
+| `feed` | `portion`: small / regular / large; `photos`: сколько снимков |
+| `shop_buy` | `item_kind`: outfit / pet / decor / theme |
+| `theme_switch` | `theme`: ID фона |
+
+Параметры приведены 2026-12-22 к нынешним правилам, до запуска; события, метрики и пороги прежние.
+Оценки тарелки и реакции на еду в игре больше нет. Имя героя и напоминание человек выбирает уже
+в лагере, поэтому `hero_named` и `push_optin` приходят с каждым визитом. Уточнение записи — не новое
+кормление и событием `feed` не считается.
 
 ## Метрики и пороги решений
 

@@ -676,7 +676,9 @@ final class FinishedStoryTests: XCTestCase {
 
         XCUIDevice.shared.press(.home)
         let call = springboard.descendants(matching: .any)
-            .matching(NSPredicate(format: "label CONTAINS %@", say("%@ is waiting by the campfire. Stop by?", say("Chewy"))))
+            .matching(
+                NSPredicate(format: "label CONTAINS %@", say("%@ is waiting by the campfire. Stop by?", say("Chewy")))
+            )
             .firstMatch
         XCTAssertTrue(call.waitForExistence(timeout: 240))
         capture("The reminder")
@@ -686,6 +688,126 @@ final class FinishedStoryTests: XCTestCase {
         tap(say("Turn off"))
         XCTAssertTrue(line.waitForExistence(timeout: 8))
         XCTAssertEqual(line.value as? String, say("Off"))
+    }
+
+    /// Nothing of a meal leaves the phone before the person has said yes, and they can take it back.
+    @MainActor func testPhotosWaitForConsentThatCanBeTakenBack() {
+        continueAfterFailure = false
+        let app = XCUIApplication.speaking()
+        // Nobody listens at this address: what is allowed to leave waits for the connection.
+        app.launchEnvironment = [
+            "CHEWY_TEST_SESSION": UUID().uuidString, "CHEWY_ANALYSIS_SERVER": "http://127.0.0.1:9",
+            "CHEWY_ANALYSIS_PARTNER": "gemini",
+        ]
+        app.launch()
+        func tap(_ label: String) {
+            let button = app.buttons[label].firstMatch
+            XCTAssertTrue(button.waitForExistence(timeout: 6), label)
+            button.tap()
+        }
+        func capture(_ name: String) {
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        func meal(_ status: String) -> XCUIElement {
+            app.buttons.containing(NSPredicate(format: "label CONTAINS %@", status)).firstMatch
+        }
+        let question = app.staticTexts[say("May Chewy send your meals for analysis?")]
+        tap(say("Add a meal"))
+        XCTAssertFalse(question.exists)
+        tap(say("Take a photo"))
+        tap(say("Save and analyze"))
+        XCTAssertTrue(question.waitForExistence(timeout: 6))
+        XCTAssertTrue(
+            app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Google Gemini")).firstMatch.exists,
+            "the page names who gets the photos")
+        capture("May the photos be sent")
+        tap(say("Not now"))
+
+        // The entry and its coins are there, and it says what it waits for, after a relaunch too.
+        XCTAssertTrue(meal(say("Waiting for your OK")).waitForExistence(timeout: 6))
+        XCTAssertTrue(app.buttons[say("%lld coins", 11)].exists)
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(meal(say("Waiting for your OK")).waitForExistence(timeout: 8))
+        XCTAssertFalse(question.exists, "the question is not repeated by itself")
+        meal(say("Waiting for your OK")).tap()
+        XCTAssertTrue(app.staticTexts[say("Chewy needs your OK")].waitForExistence(timeout: 6))
+        capture("An entry that waits for consent")
+        tap(say("See what’s sent"))
+        XCTAssertTrue(question.waitForExistence(timeout: 6))
+        tap(say("I agree"))
+        XCTAssertTrue(app.staticTexts[say("No connection")].waitForExistence(timeout: 12))
+        tap(say("Back to camp"))
+
+        // The next meal goes without a question.
+        tap(say("Add a meal"))
+        tap(say("Take a photo"))
+        tap(say("Save and analyze"))
+        XCTAssertTrue(meal(say("Waiting for a connection")).waitForExistence(timeout: 12))
+        XCTAssertFalse(question.exists)
+
+        tap(say("Time of day and privacy"))
+        tap(say("Privacy"))
+        XCTAssertTrue(app.staticTexts[say("Your photos and privacy")].waitForExistence(timeout: 6))
+        XCTAssertFalse(app.buttons[say("I agree")].exists)
+        capture("Photos and privacy")
+        tap(say("Stop sending photos"))
+        XCTAssertTrue(app.alerts.buttons[say("Cancel")].waitForExistence(timeout: 6))
+        app.alerts.buttons[say("Cancel")].tap()
+        tap(say("Stop sending photos"))
+        XCTAssertTrue(app.alerts.buttons[say("Stop and delete")].waitForExistence(timeout: 6))
+        app.alerts.buttons[say("Stop and delete")].tap()
+        XCTAssertTrue(meal(say("Waiting for your OK")).waitForExistence(timeout: 6))
+        XCTAssertFalse(meal(say("Waiting for a connection")).exists)
+    }
+
+    /// A build with the key of the counts says so before anything is counted, and the person can turn them off.
+    @MainActor func testCountsAreAnnouncedAndCanBeTurnedOff() {
+        continueAfterFailure = false
+        let app = XCUIApplication.speaking()
+        app.launchEnvironment = [
+            "CHEWY_TEST_SESSION": UUID().uuidString, "CHEWY_TEST_USAGE": "1", "CHEWY_STORY_INTRO": "1",
+        ]
+        app.launch()
+        func tap(_ label: String) {
+            let button = app.buttons[label].firstMatch
+            XCTAssertTrue(button.waitForExistence(timeout: 6), label)
+            button.tap()
+        }
+        func capture(_ name: String) {
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        let words = say(
+            "Chewy counts visits and purchases to get better, never photos, food or names. To turn it off, tap the name of the place at camp, then Privacy."
+        )
+        let notice = app.staticTexts.matching(NSPredicate(format: "label == %@", words)).firstMatch
+        XCTAssertTrue(notice.waitForExistence(timeout: 8))
+        capture("The first screen with the counts")
+        tap(say("Go straight to camp"))
+        tap(say("Later"))
+        let counts = app.switches.firstMatch
+        for expected in ["1", "0"] {
+            tap(say("Time of day and privacy"))
+            tap(say("Privacy"))
+            XCTAssertTrue(counts.waitForExistence(timeout: 6))
+            XCTAssertEqual(counts.value as? String, expected)
+            // The demo sends no photos, so there is nothing else to decide.
+            XCTAssertFalse(app.buttons[say("I agree")].exists)
+            if expected == "1" {
+                capture("The counts can be turned off")
+                counts.switches.firstMatch.tap()
+                XCTAssertEqual(counts.value as? String, "0")
+            }
+            app.terminate()
+            app.launchEnvironment["CHEWY_STORY_INTRO"] = nil
+            app.launch()
+        }
     }
 
     /// The app asks a running `server/` with the mock provider instead of the demo. Skipped without its address:
@@ -710,6 +832,8 @@ final class FinishedStoryTests: XCTestCase {
         tap(say("Choose from your photos"))
         XCTAssertTrue(app.staticTexts[say("+%@ for this meal", say("%lld coins", 11))].waitForExistence(timeout: 8))
         tap(say("Save and analyze"))
+        tap(say("I agree"))
+        XCTAssertTrue(app.buttons[say("Add a meal")].waitForExistence(timeout: 6))
         // The server keeps the job, so the answer finds the meal after the app was closed.
         app.terminate()
         app.launch()

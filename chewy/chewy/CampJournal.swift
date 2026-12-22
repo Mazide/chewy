@@ -234,7 +234,7 @@ struct CampJournal: View {
             }
             .accessibilityLabel(spoken(meal, fed: fed))
             .opacity(about == nil || fed.contains(where: { $0.direction == about }) ? 1 : 0.35)
-            if meal.canRetry {
+            if meal.remedy == .retry {
                 CampButton(
                     title: meal.accepted == nil ? "Try again" : "Try the update again",
                     icon: StyleV1.icon("retry")

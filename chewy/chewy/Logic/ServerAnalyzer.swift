@@ -9,8 +9,13 @@ nonisolated struct ServerAnalyzer: MealAnalyzer {
     let base: URL
     /// The file of a photo as the server takes it: a JPEG within its size limit. `nil` if the file is gone.
     let file: @Sendable (MealPhoto) -> Data?
+    let isAway = true
     /// The server's shared secret. A server on this computer asks for none.
     var token: String? = nil
+    /// The name of this phone: the server counts the analyses of its day and finds what to delete by it.
+    var installation: String? = nil
+    /// Who the person has allowed to see the photos besides the server.
+    var partner: Consent.Partner? = nil
     var transport: Transport = ServerAnalyzer.network
     var pause = Pause()
 
@@ -119,6 +124,8 @@ nonisolated struct ServerAnalyzer: MealAnalyzer {
         }
     }
 
+    func forgetEverything() async throws { _ = try await call("DELETE", "v1/installation") }
+
     // MARK: Greeting
 
     nonisolated enum Greeting: Equatable, Sendable {
@@ -181,7 +188,8 @@ nonisolated struct ServerAnalyzer: MealAnalyzer {
         return job
     }
 
-    /// One call. `AnalysisRejected` is the server's own refusal; any other error means it was not reached.
+    /// One call. `AnalysisRejected` and `AnalysisPostponed` are the server's own words; any other error means
+    /// it was not reached.
     private func call(_ method: String, _ path: String, body: Data? = nil, key: String? = nil) async throws -> Data {
         try pause.check()
         var request = URLRequest(url: base.appending(path: path))
@@ -189,7 +197,10 @@ nonisolated struct ServerAnalyzer: MealAnalyzer {
         if let body {
             request.httpBody = body
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            // Photos are in here. The server hands them on only to the partner the person agreed to.
+            if let partner { request.setValue(partner.rawValue, forHTTPHeaderField: "X-Chewy-Consent") }
         }
+        if let installation { request.setValue(installation, forHTTPHeaderField: "X-Chewy-Installation") }
         if let key { request.setValue(key, forHTTPHeaderField: "Idempotency-Key") }
         if let token { request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization") }
         let data: Data, response: HTTPURLResponse
@@ -204,9 +215,14 @@ nonisolated struct ServerAnalyzer: MealAnalyzer {
         }
         // Only the server refuses for good, and it says so in its own words.
         // A page from a proxy or a hotel network is not its answer; neither is "try later".
-        if (400..<500).contains(response.statusCode), ![408, 429].contains(response.statusCode),
-            let refusal = try? JSONDecoder().decode(Refusal.self, from: data)
-        {
+        let refusal = try? JSONDecoder().decode(Refusal.self, from: data)
+        if response.statusCode == 429, refusal?.error.code == "daily_limit_reached" {
+            pause.answered()
+            // Never at once and never for long, whatever the header says.
+            let seconds = response.value(forHTTPHeaderField: "Retry-After").flatMap(TimeInterval.init) ?? 3600
+            throw AnalysisPostponed(until: .now.addingTimeInterval(min(max(seconds, 60), 36 * 3600)))
+        }
+        if (400..<500).contains(response.statusCode), ![408, 429].contains(response.statusCode), let refusal {
             pause.answered()
             throw AnalysisRejected(code: refusal.error.code)
         }

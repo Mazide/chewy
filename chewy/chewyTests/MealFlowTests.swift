@@ -125,6 +125,33 @@ struct MealFlowTests {
         camp.markSent(camp.request(of: id), job: "job")
         #expect(camp.meal(id)?.status == "Updating the meal")
     }
+    /// Neither waiting for the person's word nor for the next day is a problem of the connection.
+    @Test(.english) func whatWaitsSaysForWhat() {
+        var camp = CampSave()
+        let id = camp.add(at: moment(5)), key = camp.request(of: id)
+        camp.hold()
+        #expect(camp.meal(id)?.status == "Waiting for your OK")
+        #expect(camp.meal(id)?.issue?.title == "Chewy needs your OK")
+        #expect(camp.meal(id)?.remedy == .allow)
+        #expect(camp.meal(id)?.mark == "question")
+        camp.markUndelivered(key)
+        camp.markPostponed(key, until: moment(6, 0))
+        camp.markDelivered(key, of: id, job: "job")
+        camp.retry(id, at: moment(5))
+        #expect(camp.meal(id)?.pending?.state == .needsConsent, "only the person's word moves it")
+
+        camp.allow(Consent(partner: nil, date: moment(5)))
+        #expect(camp.meal(id)?.status == "Sending your photos")
+        #expect(camp.request(of: id) == key, "the server gets the same request it never saw")
+        camp.markPostponed(key, until: moment(6, 0))
+        #expect(camp.meal(id)?.status == "Goes out tomorrow")
+        #expect(camp.meal(id)?.issue?.title == "That’s all the analyses for today")
+        #expect(camp.meal(id)?.remedy == nil, "it leaves by itself")
+        camp.retry(id, at: moment(5))
+        #expect(camp.meal(id)?.pending?.state == .postponed(until: moment(6, 0)))
+        camp.markUndelivered(key)
+        #expect(camp.meal(id)?.remedy == .retry)
+    }
     @Test func undeliveredRequestKeepsItsKey() {
         var camp = CampSave()
         let id = camp.add(at: moment(5)), key = camp.request(of: id)

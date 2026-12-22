@@ -21,6 +21,16 @@ import Observation
     private(set) var trouble: Trouble?
     private var canWrite: Bool { trouble == nil }
     private let introduces: Bool
+    /// Counts what the beta wants to know. `nil`: this build has no key for it.
+    private let usage: (any UsageLog)?
+    /// This visit is counted already.
+    private var counted = false
+    /// Who sees the photos besides the analysis server.
+    let partner: Consent.Partner?
+    /// The person has asked for an analysis that needs their word first. The app opens the page about it.
+    var asksConsent = false
+    /// The analysis takes no more before this moment.
+    private var opensAt: Date?
     /// The phone tells how much the person moves. Without that nobody gets anywhere on the walks nearby,
     /// so they are not offered.
     let followsActivity: Bool
@@ -43,18 +53,21 @@ import Observation
 
     /// - Parameter introduces: a camp nobody has had yet starts with the introduction.
     init(
-        store: CampStore, analyzer: any MealAnalyzer, link: ServerLink? = nil, examples: Bool = true,
-        introduces: Bool = false, followsActivity: Bool = false
+        store: CampStore, analyzer: any MealAnalyzer, link: ServerLink? = nil, partner: Consent.Partner? = nil,
+        examples: Bool = true, introduces: Bool = false, followsActivity: Bool = false,
+        usage: (any UsageLog)? = nil
     ) {
         self.store = store
         demo = analyzer
         self.link = link
+        self.partner = partner
         self.examples = examples
         self.introduces = introduces
         self.followsActivity = followsActivity
+        self.usage = usage
         let photos = store.photos
         self.photos = photos
-        self.analyzer = link.map { Self.server($0, photos: photos) } ?? analyzer
+        self.analyzer = link.map { Self.server($0, photos: photos, partner: partner) } ?? analyzer
         open()
     }
 
@@ -66,8 +79,11 @@ import Observation
             trouble = nil
         } catch {
             trouble = error is CampStore.NewerVersion ? .newer : .unreadable
+            // What the person has chosen about it cannot be read either.
+            usage?.allow(false)
             return
         }
+        usage?.allow(save.sharesUsage != false)
         if introduces && new { save.introduction = Introduction() }
         // The app was closed after the last photo had been removed, so there is nothing to continue.
         if save.draft?.input.photos.isEmpty == true { save.draft = nil }
@@ -140,10 +156,12 @@ import Observation
     func chooseExample(_ product: Direction) { change { $0.introduction?.product = product } }
     /// The person's own camp starts here. The example leaves nothing in it.
     func finishIntroduction() {
-        change {
+        let example = save.introduction?.step == .example
+        let done = change {
             $0.introduction = nil
             $0.firstDays = FirstDays()
         }
+        if done { count(.onboardingDone(example: example)) }
     }
     /// From the first screen again, whatever the camp.
     func restartIntroduction() { change { $0.introduction = Introduction() } }
@@ -187,6 +205,7 @@ import Observation
     func enter(at date: Date = .now) {
         guard !visiting else { return }
         visiting = true
+        counted = false
         returning = HeroRules.isReturning(lastSeenAt: save.lastSeenAt, now: date)
         lastPhotoAt = nil
         second = date
@@ -224,9 +243,26 @@ import Observation
     var leftover: MealDraft? { save.draft.flatMap { $0.day < CampCalendar.key(.now) ? $0 : nil } }
     func updateDraft(_ input: MealInput) { change { $0.draft?.input = input } }
     func discardDraft() { change { $0.draft = nil } }
-    func submitDraft(_ input: MealInput) -> Bool { change { $0.submitDraft(input, at: .now) } }
-    func revise(_ id: UUID, with input: MealInput) -> Bool { change { $0.revise(id, with: input, at: .now) } }
-    func retry(_ id: UUID) { change { $0.retry(id, at: .now) } }
+    func submitDraft(_ input: MealInput) -> Bool {
+        let before = save.meals.count
+        guard submit({ $0.submitDraft(input, at: .now) }) else { return false }
+        if save.meals.count > before { count(.feed(portion: input.portion, photos: input.photos.count)) }
+        return true
+    }
+    func revise(_ id: UUID, with input: MealInput) -> Bool { submit { $0.revise(id, with: input, at: .now) } }
+    func retry(_ id: UUID) { _ = submit { $0.retry(id, at: .now) } }
+    /// A change that gives the analysis something to do. Without the person's word it waits, and they are asked.
+    private func submit(_ update: (inout CampSave) -> Void) -> Bool {
+        let held = needsConsent
+        guard
+            change({
+                update(&$0)
+                if held { $0.hold() }
+            })
+        else { return false }
+        asksConsent = held
+        return true
+    }
     func cancelPending(_ id: UUID) {
         change { $0.cancelPending(id) }
         tidyPhotos()
@@ -236,6 +272,17 @@ import Observation
         return change { $0.removeMeal(id) }
     }
     func markSeen(_ id: UUID) { change { $0.markSeen(id) } }
+
+    // MARK: Consent
+
+    /// Meals leave the phone for the analysis. The demo keeps them here, so there is nothing to ask about.
+    var sendsMeals: Bool { analyzer.isAway }
+    var needsConsent: Bool { sendsMeals && save.consent?.covers(partner) != true }
+    func giveConsent(at date: Date = .now) -> Bool {
+        change { $0.allow(Consent(partner: partner, date: date)) }
+    }
+    /// Nothing is sent any more, and the server deletes what it has.
+    func withdrawConsent() -> Bool { change { $0.disallow() } }
 
     // MARK: Photos
 
@@ -266,17 +313,34 @@ import Observation
         guard !syncing else { return }
         syncing = true
         defer { syncing = false }
+        // After the person took everything back nothing new leaves before the analysis has been told.
+        if save.withdrawals?.contains(.everything) == true {
+            guard await tellWithdrawals() else { return }
+        }
         for id in save.meals.filter({ $0.pending != nil }).map(\.id) {
             // The person could change this meal while the previous one was on its way.
             guard let meal = save.meals.first(where: { $0.id == id }), let request = meal.pending else { continue }
+            guard !needsConsent else {
+                change { $0.hold() }
+                break
+            }
             switch request.state {
-            case .waitingToSend:
+            case .waitingToSend, .needsConsent, .postponed:
+                if case .postponed(let until) = request.state, until > .now { continue }
+                if let opensAt, opensAt > .now {
+                    change { $0.markPostponed(request.id, until: opensAt) }
+                    continue
+                }
                 do {
                     let job = try await analyzer.send(request, for: meal)
                     change { $0.markDelivered(request.id, of: id, job: job) }
                 } catch is AnalysisRejected {
                     // The analysis has the request and will not take it. Only the person can change it.
                     change { $0.markFailed(request.id, .error) }
+                } catch let refusal as AnalysisPostponed {
+                    // The other entries wait with this one instead of asking too.
+                    opensAt = refusal.until
+                    change { $0.markPostponed(request.id, until: refusal.until) }
                 } catch {
                     // Leaving the app stops a request too, but says nothing about the network.
                     guard !Task.isCancelled else { return }
@@ -294,11 +358,16 @@ import Observation
             }
         }
         // What the person took back is told last: a request that has just left may be among it.
+        _ = await tellWithdrawals()
+    }
+    /// `false`: the analysis was not reached. Everything left stays in the camp until the next time.
+    private func tellWithdrawals() async -> Bool {
         for note in save.withdrawals ?? [] where !refused.contains(note) {
             do {
                 switch note {
                 case .cancel(let job): try await analyzer.cancel(job: job)
                 case .forget(let meal): try await analyzer.forget(meal: meal)
+                case .everything: try await analyzer.forgetEverything()
                 }
             } catch is AnalysisRejected {
                 // The analysis answered and did not do it. Asking every second changes nothing:
@@ -306,17 +375,21 @@ import Observation
                 refused.insert(note)
                 continue
             } catch {
-                // Not reached. Everything left stays in the camp until the next time.
-                return
+                return false
             }
             change { $0.markTold(note) }
         }
+        return true
     }
 
     // MARK: Analysis server
 
-    private static func server(_ link: ServerLink, photos: PhotoStore) -> ServerAnalyzer {
-        ServerAnalyzer(base: link.base, file: { photos.file(of: $0) }, token: link.token)
+    private static func server(
+        _ link: ServerLink, photos: PhotoStore, partner: Consent.Partner?
+    ) -> ServerAnalyzer {
+        ServerAnalyzer(
+            base: link.base, file: { photos.file(of: $0) }, token: link.token, installation: Installation.id,
+            partner: partner)
     }
 
     /// Asks another analysis from now on; `nil` goes back to the demo. Meals still on their way
@@ -324,7 +397,8 @@ import Observation
     func connect(_ next: ServerLink?) {
         guard next != link else { return }
         link = next
-        analyzer = next.map { Self.server($0, photos: photos) } ?? demo
+        opensAt = nil
+        analyzer = next.map { Self.server($0, photos: photos, partner: partner) } ?? demo
         let waiting = save.meals.compactMap(\.pending).filter {
             if case .analyzing = $0.state { true } else { false }
         }
@@ -333,7 +407,40 @@ import Observation
 
     /// Who answers at a link, before the session trusts it with meals.
     func greet(_ link: ServerLink) async -> ServerAnalyzer.Greeting {
-        await Self.server(link, photos: photos).greet()
+        await Self.server(link, photos: photos, partner: partner).greet()
+    }
+
+    // MARK: Things of the camp
+
+    func buy(_ item: CampShopItem) -> Bool {
+        guard item.isForSale, !item.owned(save), save.coins >= item.cost,
+            change({
+                $0.coins -= item.cost
+                $0.owned.append(item.id)
+            })
+        else { return false }
+        count(.shopBuy(zone: item.zone))
+        return true
+    }
+    func use(_ item: CampShopItem) -> Bool {
+        guard change({ item.apply(to: &$0) }) else { return false }
+        if item.zone == "background" { count(.themeSwitch(item.id)) }
+        return true
+    }
+
+    // MARK: Counts of the beta
+
+    /// This build can count, so the person is told about it and may turn it off.
+    var canCount: Bool { usage != nil }
+    var sharesUsage: Bool { usage != nil && canWrite && save.sharesUsage != false }
+    func shareUsage(_ shares: Bool) { if change({ $0.sharesUsage = shares }) { usage?.allow(shares) } }
+    private func count(_ event: UsageEvent) { if sharesUsage { usage?.record(event) } }
+    /// Once for a visit. The app asks a moment after it began, when it knows what opened it.
+    func countVisit(from source: UsageEvent.Source) {
+        guard visiting, !counted else { return }
+        counted = true
+        let name = save.mirror["name"]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        count(.appOpen(source, named: !name.isEmpty, reminded: save.reminder?.choice == .on))
     }
 
     // MARK: Findings
@@ -373,22 +480,26 @@ import Observation
 
     // MARK: Launch
 
-    /// The simulator has no camera, and the demo analysis knows only the example dishes.
-    /// A Debug scheme can choose with `CHEWY_STORY_PHOTOS=examples|own`; UI tests use the examples.
+    /// A Release build takes the person's own photos and nothing else. In a Debug build the simulator has no camera,
+    /// and the demo analysis knows only the example dishes; a scheme can choose with
+    /// `CHEWY_STORY_PHOTOS=examples|own`, and UI tests use the examples.
     private static var usesExamples: Bool {
         #if DEBUG
             let env = ProcessInfo.processInfo.environment
             if let choice = env["CHEWY_STORY_PHOTOS"] ?? (env["CHEWY_TEST_SESSION"] == nil ? nil : "examples") {
                 return choice != "own"
             }
-        #endif
-        #if targetEnvironment(simulator)
-            return true
+            #if targetEnvironment(simulator)
+                return true
+            #else
+                return false
+            #endif
         #else
             return false
         #endif
     }
 
+    /// A Release build asks the server of `Config/Chewy.xcconfig`.
     /// A Debug build can ask the analysis server from `server/` instead of the demo. A scheme names it
     /// with `CHEWY_ANALYSIS_SERVER=http://127.0.0.1:8787`; without that, the link kept on this device
     /// through «Analysis server» in the camp is used, so a phone keeps its server when opened from
@@ -399,7 +510,7 @@ import Observation
             if let line = env["CHEWY_ANALYSIS_SERVER"] { return ServerLink(line: line) }
             return env["CHEWY_TEST_SESSION"] == nil ? ServerLink.kept : nil
         #else
-            return nil
+            return BuildSetup.current.server
         #endif
     }
 
@@ -409,9 +520,11 @@ import Observation
         let folder = URL.applicationSupportDirectory
         var store = CampStore(
             url: folder.appending(path: "chewy-camp.json"), legacyURL: folder.appending(path: "chewy-story-v1.json"))
-        var analyzer = DemoAnalyzer()
+        var partner = BuildSetup.current.partner
         #if DEBUG
+            var analyzer = DemoAnalyzer()
             let env = ProcessInfo.processInfo.environment
+            if let named = env["CHEWY_ANALYSIS_PARTNER"] { partner = Consent.Partner(rawValue: named) }
             // Give each UI test its own durable session, including across relaunches.
             if let raw = env["CHEWY_TEST_SESSION"], let id = UUID(uuidString: raw) {
                 store = CampStore(
@@ -420,6 +533,8 @@ import Observation
                 if env["CHEWY_TEST_SLOW_ANALYSIS"] == "1" { analyzer.delay = 20 }
             }
             analyzer.firstReply = env["CHEWY_STORY_OUTCOME"].flatMap(DemoReply.init) ?? .success
+        #else
+            let analyzer = NoAnalyzer()
         #endif
         #if DEBUG
             // UI tests with their own session start in the camp, as they did before the introduction existed.
@@ -438,9 +553,17 @@ import Observation
         #else
             let activity: Int? = nil
         #endif
+        #if DEBUG
+            // Tests count nothing. What a Debug build counts, TelemetryDeck keeps apart as a test.
+            let usage: (any UsageLog)? =
+                env["CHEWY_TEST_SESSION"] == nil
+                ? UsageCounter(BuildSetup.current.telemetry) : env["CHEWY_TEST_USAGE"] == "1" ? SilentLog() : nil
+        #else
+            let usage = UsageCounter(BuildSetup.current.telemetry)
+        #endif
         let session = CampSession(
-            store: store, analyzer: analyzer, link: serverLink, examples: usesExamples, introduces: introduces,
-            followsActivity: activity != nil)
+            store: store, analyzer: analyzer, link: serverLink, partner: partner, examples: usesExamples,
+            introduces: introduces, followsActivity: activity != nil, usage: usage)
         #if DEBUG
             // To look at the introduction again: it starts over at this launch, whatever the camp.
             if env["CHEWY_STORY_INTRO"] == "1" { session.restartIntroduction() }

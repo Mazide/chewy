@@ -4,7 +4,8 @@ import Testing
 @testable import chewy
 
 struct ReminderTests {
-    private func camp(_ choice: Reminder.Choice = .on, at minute: Int = 18 * 60, photos days: [String] = []) -> CampSave {
+    private func camp(_ choice: Reminder.Choice = .on, at minute: Int = 18 * 60, photos days: [String] = []) -> CampSave
+    {
         var camp = CampSave()
         camp.reminder = Reminder(choice: choice, minute: minute)
         camp.days = days

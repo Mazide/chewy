@@ -1,0 +1,19 @@
+// What a build of the app is told about the world outside. This file is committed without values:
+// put yours into Chewy.local.xcconfig next to it, which git ignores, or pass them to xcodebuild.
+// Two slashes start a comment here, so addresses are written without https and its slashes.
+
+// The analysis server: a host, or host:port. Release builds ask it; Debug builds have their own ways (AGENTS.md).
+// Without it a Release build keeps meals waiting, and an archive does not build.
+CHEWY_SERVER =
+// The word every call has to bring: the server's --token-file.
+CHEWY_SERVER_TOKEN =
+// Who the server shows the photos to, as the consent page names them: gemini,
+// or nothing when the server has a model of its own.
+CHEWY_ANALYSIS_PARTNER = gemini
+// The page with the privacy policy. Without it the app shows no link.
+CHEWY_PRIVACY_POLICY =
+// The key of TelemetryDeck: the ID of the app and the namespace of the account. Without both nothing is counted.
+CHEWY_TELEMETRY_APP =
+CHEWY_TELEMETRY_NAMESPACE =
+
+#include? "Chewy.local.xcconfig"

@@ -29,7 +29,8 @@ nonisolated struct ReminderPlan: Equatable, Sendable {
             days = []
             return
         }
-        let today = CampCalendar.key(now), passed = CampCalendar.minute(now) >= minute
+        let today = CampCalendar.key(now)
+        let passed = CampCalendar.minute(now) >= minute
         days = (0..<GameConfig.reminderDays).map { CampCalendar.day(today, plus: $0) }.filter { day in
             !save.days.contains(day) && !(day == today && passed)
         }

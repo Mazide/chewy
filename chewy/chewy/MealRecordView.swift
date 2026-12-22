@@ -321,7 +321,7 @@ struct MealRecordView: View {
             }
             if previous && !r.isReady { CampButton(title: "Back to the update") { previous = false } }
             CampButton(
-                title: fromHistory ? "Back to the day" : "Back to camp", primary: r.issue == nil,
+                title: fromHistory ? "Back to the day" : "Back to camp", primary: r.remedy == nil,
                 icon: fromHistory ? nil : shelter
             ) {
                 if fromHistory {
@@ -330,14 +330,20 @@ struct MealRecordView: View {
                     nav.camp(after: r, session: session, announce: announceChange)
                 }
             }
-            if waiting && r.issue != nil {
-                if !r.canRetry {
+            if waiting {
+                switch r.remedy {
+                case .allow:
+                    CampButton(title: "See what’s sent", primary: true, icon: StyleV1.icon("info")) {
+                        session.asksConsent = true
+                    }
+                case .correct:
                     CampButton(title: "Edit the meal", primary: true, icon: StyleV1.icon("pencil")) { editing = true }
-                } else {
+                case .retry:
                     CampButton(
                         title: r.accepted == nil ? "Try again" : "Try the update again", primary: true,
                         icon: StyleV1.icon("retry")
                     ) { session.retry(id) }
+                case nil: EmptyView()
                 }
             }
         }

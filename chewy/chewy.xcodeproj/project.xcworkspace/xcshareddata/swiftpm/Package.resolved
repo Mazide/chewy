@@ -1,5 +1,5 @@
 {
-  "originHash" : "fe80d800fd3546609c8e9654610353e79fda7758e5303f523f9d300219eddff7",
+  "originHash" : "116b7745fb1af4d296c72d2b70b23a5bc5d6d15236d146d04c0f82cdfbb374d5",
   "pins" : [
     {
       "identity" : "rive-ios",
@@ -8,6 +8,15 @@
       "state" : {
         "revision" : "1cc05ff11cf9a7d1cf25a3987b40225769f98e66",
         "version" : "6.31.0"
+      }
+    },
+    {
+      "identity" : "swiftsdk",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/TelemetryDeck/SwiftSDK",
+      "state" : {
+        "revision" : "1ff6c3d58be464592c8a4dd9bbc3479e6260541d",
+        "version" : "3.0.1"
       }
     }
   ],

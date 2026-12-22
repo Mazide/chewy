@@ -206,6 +206,69 @@ final class ScreenTourTests: XCTestCase {
         app.alerts.buttons[say("Remove")].tap()
         XCTAssertTrue(app.buttons[say("Take a photo")].waitForExistence(timeout: 8))
 
+        // The photos may leave the phone only with the person's word.
+        app.terminate()
+        app.launchEnvironment = [
+            "CHEWY_TEST_SESSION": UUID().uuidString, "CHEWY_ANALYSIS_SERVER": "http://127.0.0.1:9",
+            "CHEWY_ANALYSIS_PARTNER": "gemini", "CHEWY_TEST_USAGE": "1", "CHEWY_STORY_INTRO": "1",
+        ]
+        app.launch()
+        XCTAssertTrue(app.staticTexts[say("Hi, I’m Chewy!")].waitForExistence(timeout: 8))
+        capture("intro-counts")
+        tap(say("Go straight to camp"))
+        tap(say("Add a meal"))
+        tap(say("Take a photo"))
+        tap(say("Save and analyze"))
+        XCTAssertTrue(app.buttons[say("I agree")].waitForExistence(timeout: 8))
+        capture("consent")
+        app.swipeUp()
+        capture("consent-lower")
+        tap(say("Not now"))
+        capture("camp-needs-consent")
+        meal(say("Waiting for your OK")).tap()
+        capture("record-needs-consent")
+        tap(say("See what’s sent"))
+        tap(say("I agree"))
+        XCTAssertTrue(app.staticTexts[say("No connection")].waitForExistence(timeout: 12))
+        capture("record-offline")
+        tap(say("Back to camp"))
+        tap(say("Time of day and privacy"))
+        capture("camp-menu")
+        tap(say("Privacy"))
+        XCTAssertTrue(app.staticTexts[say("Your photos and privacy")].waitForExistence(timeout: 8))
+        capture("privacy")
+        app.swipeUp()
+        capture("privacy-lower")
+        tap(say("Stop sending photos"))
+        capture("privacy-stop")
+        app.alerts.buttons[say("Cancel")].tap()
+
+        // The same question when nobody but the server sees the photos, and an entry over the limit of the day.
+        app.terminate()
+        let now = Date.now.timeIntervalSinceReferenceDate, zone = TimeZone.current.identifier
+        let day = Date.now.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())
+        app.launchEnvironment = [
+            "CHEWY_TEST_SESSION": UUID().uuidString, "CHEWY_ANALYSIS_SERVER": "http://127.0.0.1:9",
+            "CHEWY_ANALYSIS_PARTNER": "none",
+            "CHEWY_TEST_SAVE": """
+            {"version":5,"rewards":[],"coins":11,"multiplierTenths":10,"days":["\(day)"],"owned":["garden-base"],\
+            "garden":"garden-base","mirror":{},"consent":{"version":1,"date":\(now)},"meals":[{"id":"\(UUID())",\
+            "firstPhotoAt":\(now),"day":"\(day)","timeZone":"\(zone)","pending":{"id":"\(UUID())","createdAt":\(now),\
+            "attempt":1,"state":{"postponed":{"until":\(now + 86400)}},"input":{"name":"","notes":"",\
+            "portion":"regular","photos":[{"id":"\(UUID())","demoKey":"meal"}]}}}]}
+            """,
+        ]
+        app.launch()
+        XCTAssertTrue(meal(say("Goes out tomorrow")).waitForExistence(timeout: 8))
+        capture("camp-tomorrow")
+        meal(say("Goes out tomorrow")).tap()
+        XCTAssertTrue(app.staticTexts[say("That’s all the analyses for today")].waitForExistence(timeout: 8))
+        capture("record-tomorrow")
+        tap(say("Back to camp"))
+        tap(say("Time of day and privacy"))
+        tap(say("Privacy"))
+        capture("privacy-own-server")
+
         // A saved camp nobody can read.
         app.terminate()
         app.launchEnvironment = ["CHEWY_TEST_SESSION": UUID().uuidString, "CHEWY_TEST_SAVE": "{"]

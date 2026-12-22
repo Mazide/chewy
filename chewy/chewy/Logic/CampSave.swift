@@ -69,6 +69,10 @@ nonisolated struct CampSave: Codable, Equatable, Sendable {
     var firstDays: FirstDays?
     /// `nil` until the person has answered whether Chewy may remind about photos.
     var reminder: Reminder?
+    /// The person's word that photos may be sent for analysis. `nil`: never asked, or taken back.
+    private(set) var consent: Consent?
+    /// The person's choice about the counts of the beta. `nil`: nobody changed it, and they are on.
+    var sharesUsage: Bool?
     /// Cancelled requests and deleted meals the analysis has not been told about yet.
     /// They wait here through closing the app and a lost connection.
     private(set) var withdrawals: [Withdrawal]?
@@ -155,7 +159,7 @@ nonisolated extension CampSave {
             meals[i].pending?.state = .waitingToSend(offline: false)
         case .failed:
             meals[i].pending = Submission(id: UUID(), input: old.input, createdAt: date, attempt: old.attempt + 1)
-        case .analyzing, .notFood: break
+        case .needsConsent, .postponed, .analyzing, .notFood: break
         }
     }
 
@@ -189,6 +193,31 @@ nonisolated extension CampSave {
         meals[i].accepted?.seen = true
     }
 
+    // MARK: Consent
+
+    /// Without the person's word nothing is sent and nobody waits for an answer.
+    mutating func hold() {
+        for i in meals.indices {
+            switch meals[i].pending?.state {
+            case .waitingToSend, .postponed, .analyzing: meals[i].pending?.state = .needsConsent
+            case .needsConsent, .failed, .notFood, nil: break
+            }
+        }
+    }
+    /// The person allows it: what was held leaves.
+    mutating func allow(_ consent: Consent) {
+        self.consent = consent
+        for i in meals.indices where meals[i].pending?.state == .needsConsent {
+            meals[i].pending?.state = .waitingToSend(offline: false)
+        }
+    }
+    /// The person takes the word back, and with it everything the analysis holds.
+    mutating func disallow() {
+        consent = nil
+        hold()
+        withdrawals = [.everything]
+    }
+
     // MARK: Analysis
     // An event names the request it belongs to. If the person has corrected, cancelled or deleted
     // the meal meanwhile, no meal waits for that request and the late event changes nothing.
@@ -201,15 +230,24 @@ nonisolated extension CampSave {
     /// nobody waits for this job, so the analysis is asked to stop it.
     /// A deleted meal is forgotten as a whole, with this job.
     mutating func markDelivered(_ request: UUID, of meal: UUID, job: String) {
-        if meals.contains(where: { $0.pending?.id == request }) {
-            markSent(request, job: job)
+        if let waiting = meals.first(where: { $0.pending?.id == request }) {
+            // Taken back while it was on its way: it goes from the analysis with everything else.
+            if waiting.pending?.state != .needsConsent { markSent(request, job: job) }
         } else if meals.contains(where: { $0.id == meal }) {
             withdraw(.cancel(job: job))
         }
     }
     mutating func markUndelivered(_ request: UUID) {
-        guard let i = meals.firstIndex(where: { $0.pending?.id == request }) else { return }
+        guard let i = meals.firstIndex(where: { $0.pending?.id == request }),
+            meals[i].pending?.state != .needsConsent
+        else { return }
         meals[i].pending?.state = .waitingToSend(offline: true)
+    }
+    mutating func markPostponed(_ request: UUID, until date: Date) {
+        guard let i = meals.firstIndex(where: { $0.pending?.id == request }),
+            meals[i].pending?.state != .needsConsent
+        else { return }
+        meals[i].pending?.state = .postponed(until: date)
     }
     mutating func markFailed(_ request: UUID, _ reason: Submission.Failure) {
         guard let i = meals.firstIndex(where: { $0.pending?.id == request }) else { return }

@@ -25,8 +25,12 @@ nonisolated struct MealInput: Codable, Equatable, Sendable {
 nonisolated struct Submission: Codable, Equatable, Identifiable, Sendable {
     nonisolated enum Failure: String, Codable, Sendable { case timeout, error }
     nonisolated enum State: Codable, Equatable, Sendable {
+        /// Only on the phone, and stays there until the person allows sending it.
+        case needsConsent
         /// Only on the phone so far. Sending repeats by itself until the server has the request.
         case waitingToSend(offline: Bool)
+        /// The analysis takes no more today. The request leaves by itself after this moment.
+        case postponed(until: Date)
         case analyzing(job: String)
         /// The analysis gave up. Only the person repeats it.
         case failed(reason: Failure)
@@ -46,7 +50,7 @@ nonisolated struct Submission: Codable, Equatable, Identifiable, Sendable {
     var hasProblem: Bool {
         switch state {
         case .waitingToSend(let offline): offline
-        case .analyzing: false
+        case .needsConsent, .postponed, .analyzing: false
         case .failed, .notFood: true
         }
     }
@@ -87,6 +91,8 @@ nonisolated enum Withdrawal: Codable, Hashable, Sendable {
     case cancel(job: String)
     /// A deleted meal. Its photos and answers go from the analysis too.
     case forget(meal: UUID)
+    /// All of it: the person does not allow sending any more.
+    case everything
 }
 
 /// Photos that are not sent yet. The entry, its day and its coins already exist.

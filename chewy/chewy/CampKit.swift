@@ -253,10 +253,10 @@ extension Meal {
     var mark: String {
         switch pending?.state {
         case .waitingToSend(offline: true): "offline"
-        case .waitingToSend(offline: false): "antenna"
+        case .waitingToSend(offline: false), .postponed: "antenna"
         case .analyzing: "lens"
         case .failed: "retry"
-        case .notFood: "question"
+        case .needsConsent, .notFood: "question"
         case nil: accepted?.summary.headline == .needsDetails ? "question" : isNew ? "star" : "check"
         }
     }

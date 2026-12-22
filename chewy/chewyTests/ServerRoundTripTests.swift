@@ -15,8 +15,11 @@ private let address = ProcessInfo.processInfo.environment["CHEWY_ANALYSIS_SERVER
 
     init() {
         let photos = store.photos
-        let analyzer = ServerAnalyzer(base: base, file: { try? Data(contentsOf: photos.url(of: $0.id)) })
+        // A phone of its own for every test.
+        let analyzer = ServerAnalyzer(
+            base: base, file: { try? Data(contentsOf: photos.url(of: $0.id)) }, installation: UUID().uuidString)
         session = CampSession(store: store, analyzer: analyzer, examples: false)
+        #expect(session.giveConsent())
     }
     /// The open app repeats `sync` every second. Here it is repeated until the meal is as expected.
     private func wait(_ done: () -> Bool) async -> Bool {
@@ -70,5 +73,29 @@ private let address = ProcessInfo.processInfo.environment["CHEWY_ANALYSIS_SERVER
         #expect(try await status(of: id) == 410)
         #expect(!FileManager.default.fileExists(atPath: session.photos.url(of: photo.id).path))
         #expect(session.save.coins == 11, "coins stay")
+    }
+
+    /// Whoever takes the word back leaves nothing on the server, and may say yes again.
+    @Test func theServerForgetsWhoeverTakesTheirWordBack() async throws {
+        let photo = try #require(await session.addPhoto(cameraFile(width: 800, height: 600, noise: true)))
+        let input = MealInput(photos: [photo])
+        #expect(session.startDraft(input) != nil)
+        #expect(session.submitDraft(input))
+        session.closeCamera()
+        let id = try #require(session.save.meals.first?.id)
+        #expect(await wait { session.save.meal(id)?.isReady == true })
+        #expect(session.revise(id, with: input))
+        await session.sync()
+        #expect(try await status(of: id) == 200)
+
+        #expect(session.withdrawConsent())
+        #expect(await wait { session.save.withdrawals == nil })
+        #expect(try await status(of: id) == 404, "no trace, not even of a deleted meal")
+        #expect(session.save.meal(id)?.accepted != nil, "the journal stays on the phone")
+        #expect(session.save.meal(id)?.pending?.state == .needsConsent)
+
+        #expect(session.giveConsent())
+        #expect(await wait { session.save.meal(id)?.isReady == true })
+        #expect(try await status(of: id) == 200)
     }
 }
