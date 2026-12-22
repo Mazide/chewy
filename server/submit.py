@@ -162,6 +162,7 @@ def make_parser():
     parser.add_argument("--name", default="", help="user-supplied dish name")
     parser.add_argument("--notes", default="", help="user-supplied ingredients or correction")
     parser.add_argument("--portion", default="", help="free-text description of the portion eaten")
+    parser.add_argument("--language", choices=("en", "ru"), default="ru", help="language of the names in the answer")
     parser.add_argument("--meal-id", help="reuse a meal ID for a correction or request retry")
     parser.add_argument("--idempotency-key", help="reuse with an unchanged request after a network error")
     parser.add_argument("--base-url", default="http://127.0.0.1:8787")
@@ -208,6 +209,8 @@ def main(argv=None):
             "photos": photos,
             "userInput": {"dishName": args.name, "notes": args.notes, "portion": args.portion},
         }
+        if args.language != "ru":
+            payload["language"] = args.language
         print(f"meal-id: {meal_id}\nidempotency-key: {idempotency_key}", file=sys.stderr)
         job = api_request(
             base_url, f"/v1/meals/{quote(meal_id, safe='')}/analyses",

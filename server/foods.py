@@ -1,4 +1,4 @@
-"""The foods a local model may name: what each is called in Russian and what it gives the camp.
+"""The foods a local model may name: what each is called and what it gives the camp.
 
 The model only says in English what it sees. What a food means is decided here, where it can be
 read, checked and corrected without the model. The rules behind the letters: docs/NUTRITION.md.
@@ -9,6 +9,9 @@ A small letter is something the word says and a photo cannot show: "whole grain 
 the words of the person and stays a doubt on a photo. With "?" the word leaves it open as well, so
 the food gives nothing until the question is answered: "bread", "oil", "sauce". A question without a
 letter is about something hidden, which may give anything: the filling of a dumpling.
+
+The Russian name tells one food from another. To a person who reads English a food is shown by the first
+of its English names, or by the words in `_SHOWN` where a person says it otherwise.
 """
 
 from __future__ import annotations
@@ -508,6 +511,13 @@ class Food(NamedTuple):
     # What stays unknown whoever names the food, and the directions behind it.
     question: str = ""
     open: tuple[str, ...] = ()
+    english: str = ""
+
+    def called(self, language: str) -> str:
+        return self.english if language == "en" else self.name
+
+    def asked(self, language: str) -> str:
+        return _QUESTIONS[self.question] if language == "en" and self.question else self.question
 
 
 NOTHING = Food("")
@@ -515,6 +525,45 @@ NOTHING = Food("")
 # One word for many foods of the table: its name, the English word, the part of the table.
 FAMILIES = {"мясо": ("meat", "Meat and poultry"), "рыба": ("fish", "Fish"), "морепродукты": ("seafood", "Seafood"),
             "яйцо": ("egg", "Eggs"), "сыр": ("cheese", "Cheese")}
+
+# The questions of the table for a person who reads English.
+_QUESTIONS = {
+    "вид крупы": "kind of grain", "вид масла": "kind of oil", "вид хлеба": "kind of bread",
+    "вид хлебцев": "kind of crispbread", "вид хлопьев": "kind of cereal", "начинка": "filling",
+    "состав батончика": "what’s in the bar", "состав вока": "what’s in the stir-fry",
+    "состав запеканки": "what’s in the casserole", "состав заправки": "what’s in the dressing",
+    "состав карри": "what’s in the curry", "состав рагу": "what’s in the stew", "состав салата": "what’s in the salad",
+    "состав смузи": "what’s in the smoothie", "состав соуса": "what’s in the sauce", "состав супа": "what’s in the soup",
+}
+# A model names one thing, "cherry tomato"; a person has "cherry tomatoes".
+_SHOWN = {
+    "наггетсы": "chicken nuggets", "рёбрышки": "ribs", "котлета": "patty", "котлета из нута": "chickpea patty",
+    "котлета из чечевицы": "lentil patty", "котлета из фасоли": "bean patty", "фрикадельки": "meatballs",
+    "шашлык": "kebab", "сосиски": "frankfurters", "сардины": "sardines", "анчоусы": "anchovies",
+    "рыбные палочки": "fish sticks", "мидии": "mussels", "гребешки": "scallops", "крабовые палочки": "crab sticks",
+    "роллы": "sushi rolls", "болтунья": "scrambled eggs", "нут": "chickpeas", "фасоль": "beans", "чечевица": "lentils",
+    "горох": "split peas", "зелёный горошек": "peas", "стручковая фасоль": "green beans", "крупа": "grains",
+    "кукурузные хлопья": "corn flakes", "гренки": "croutons", "сухари": "breadcrumbs", "лапша": "noodles",
+    "оладьи": "pancakes", "вафли": "waffles", "спринг-роллы": "spring rolls",
+    "тако": "tacos", "французский тост": "French toast", "картофель": "potatoes", "картофельное пюре": "mashed potatoes",
+    "картофель фри": "fries", "драники": "potato pancakes", "чипсы": "chips", "начос": "nachos", "вок": "stir-fry",
+    "голубцы": "cabbage rolls", "греческий салат": "Greek salad", "салат «Цезарь»": "Caesar salad",
+    "помидоры": "tomatoes", "помидоры черри": "cherry tomatoes", "вяленые помидоры": "sun-dried tomatoes",
+    "солёные огурцы": "pickles", "морковь": "carrots", "брюссельская капуста": "Brussels sprouts",
+    "острый перец": "hot pepper", "луковые кольца": "onion rings", "свёкла": "beets", "редис": "radishes",
+    "репа": "turnips", "микрозелень": "microgreens", "артишоки": "artichokes", "грибы": "mushrooms",
+    "шампиньоны": "button mushrooms", "ростки": "sprouts", "овощи": "vegetables", "оливки": "olives",
+    "виноград": "grapes", "клубника": "strawberries", "голубика": "blueberries", "малина": "raspberries",
+    "ежевика": "blackberries", "вишня": "cherries", "черешня": "sweet cherries", "смородина": "currants",
+    "крыжовник": "gooseberries", "клюква": "cranberries", "ягоды": "berries", "инжир": "figs",
+    "курага": "dried apricots", "изюм": "raisins", "финики": "dates", "чернослив": "prunes",
+    "вяленая клюква": "dried cranberries", "орехи": "nuts", "миндаль": "almonds", "грецкие орехи": "walnuts",
+    "кешью": "cashews", "фундук": "hazelnuts", "фисташки": "pistachios", "арахис": "peanuts", "пекан": "pecans",
+    "кедровые орехи": "pine nuts", "семечки": "seeds", "тыквенные семечки": "pumpkin seeds", "семена чиа": "chia seeds",
+    "кунжут": "sesame seeds", "мак": "poppy seeds", "маринованный имбирь": "pickled ginger", "зелень": "herbs",
+    "каперсы": "capers", "крем-брюле": "crème brûlée", "печенье": "cookies", "мармелад": "gummies",
+    "зефир": "marshmallows", "крекеры": "crackers",
+}
 
 
 def _words(text: str) -> list[str]:
@@ -551,10 +600,12 @@ def _read_table() -> tuple[dict[str, Food], dict[str, set[str]]]:
         part.add(name)
         letters = gives.strip("-?")
         directions = tuple(_LETTERS[letter] for letter in letters.upper())
+        shown = _SHOWN.get(name) or english.split(",")[0].strip()
         if gives.endswith("?"):
-            food = Food(name, question=question[0], open=directions)
+            food = Food(name, question=question[0], open=directions, english=shown)
         else:
-            food = Food(name, directions, letters == letters.upper(), *question, *([DIRECTIONS] if question else []))
+            food = Food(name, directions, letters == letters.upper(), *question, *([DIRECTIONS] if question else []),
+                        english=shown)
         for word in english.split(","):
             key = _key(word)
             if known.setdefault(key, food) != food:
@@ -595,9 +646,23 @@ def split(text: str) -> list[str]:
     return [part.strip() for part in _JOINTS.split(text.lower()) if part.strip()]
 
 
-def listing(names: list[str]) -> str:
-    """Names in one line, as a person says them: «Лосось, морковь и брокколи»."""
-    text = " и ".join([", ".join(names[:-1]), names[-1]]) if len(names) > 1 else "".join(names)
+def named(text: str) -> set[str]:
+    """The foods an English text names anywhere in it, by their Russian names.
+
+    "Cherry tomatoes" are tomatoes too, and no cherries."""
+    words, found, start = _words(text), set(), 0
+    while start < len(words):
+        end = next((end for end in range(len(words), start, -1) if " ".join(words[start:end]) in _KNOWN), start)
+        names = (" ".join(words[first:end]) for first in range(start, end))
+        found.update(_KNOWN[name].name for name in names if name in _KNOWN)
+        start = max(end, start + 1)
+    return found - {NOTHING.name}
+
+
+def listing(names: list[str], language: str = "ru") -> str:
+    """Names in one line, as a person says them: «Лосось, морковь и брокколи», “Salmon, carrots, and broccoli”."""
+    joint = " и " if language != "en" else " and " if len(names) == 2 else ", and "
+    text = joint.join([", ".join(names[:-1]), names[-1]]) if len(names) > 1 else "".join(names)
     return text[:1].upper() + text[1:]
 
 

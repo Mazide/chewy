@@ -66,6 +66,28 @@ class FoodTests(unittest.TestCase):
         for text in ("quail", "борщ", "zzz"):
             self.assertIsNone(foods.find(text), text)
 
+    def test_every_food_and_question_has_english_words(self):
+        known = {food for food in foods._KNOWN.values() if food is not foods.NOTHING}
+        shown = [food.called("en") for food in known]
+        self.assertEqual(sorted(shown), sorted(set(shown)), "two foods would look the same")
+        for food in known:
+            with self.subTest(food=food.name):
+                self.assertRegex(food.called("en"), r"^[A-Za-zéèêûñ'’\- ]{2,40}$")
+                self.assertEqual(food.called("ru"), food.name)
+                # Every question of the table has its English text: `asked` fails without it.
+                self.assertRegex(food.asked("en"), r"^[a-z’\- ]*$")
+                self.assertEqual(bool(food.asked("en")), bool(food.question))
+                # What a person reads is still the same food when it comes back in a note.
+                self.assertEqual(foods.find(food.called("en")).name, food.name)
+        self.assertLessEqual(set(foods._SHOWN), {food.name for food in known}, "a display name without its food")
+        self.assertEqual(foods.listing(["salmon", "rice"], "en"), "Salmon and rice")
+        self.assertEqual(foods.listing(["salmon", "rice", "kale"], "en"), "Salmon, rice, and kale")
+
+    def test_a_text_names_its_foods(self):
+        self.assertEqual(foods.named("Grilled chicken with cherry tomatoes on a plate"),
+                         {"курица", "помидоры черри", "помидоры"})
+        self.assertEqual(foods.named("Sunday special"), set())
+
     def test_one_entry_may_hold_two_foods(self):
         self.assertEqual(foods.split("rice and beans"), ["rice", "beans"])
         self.assertEqual(foods.split("Oatmeal with berries, honey"), ["oatmeal", "berries", "honey"])

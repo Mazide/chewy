@@ -96,6 +96,22 @@ class AnalyzerTests(unittest.TestCase):
         self.assertEqual(set(result["assessment"]["directions"].values()), {"unknown"})
         self.assertEqual(result["provenance"]["provider"], "mock")
 
+    def test_the_language_of_the_request_is_the_language_of_the_labels(self):
+        prompts = {}
+        for language in ("ru", "en", None):
+            request = meal() if language is None else {**meal(), "language": language}
+            with patch.object(analyzer.urllib.request, "urlopen", return_value=response()) as transport:
+                result = analyzer.analyze(request, provider="gemini", api_key="test-key")
+            payload = json.loads(transport.call_args.args[0].data)
+            prompts[language] = (payload["systemInstruction"]["parts"][0]["text"], result["provenance"]["promptVersion"])
+        self.assertEqual(prompts[None], prompts["ru"])
+        self.assertIn("Russian dish/component labels", prompts["ru"][0])
+        self.assertIn("American English dish/component labels", prompts["en"][0])
+        self.assertNotIn("Russian", prompts["en"][0])
+        self.assertEqual(prompts["en"][1], prompts["ru"][1] + "-en")
+        mock = analyzer.analyze({**meal(), "language": "en"}, provider="mock")
+        self.assertEqual(mock["unknowns"], ["The local mock does not recognize photos."])
+
     def test_missing_key_never_falls_back_to_mock(self):
         with self.assertRaises(analyzer.AnalysisError) as caught:
             analyzer.analyze(meal(), provider="gemini")

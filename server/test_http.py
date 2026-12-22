@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from contextlib import redirect_stderr
 from unittest.mock import Mock, patch
@@ -252,13 +253,27 @@ class HTTPTests(unittest.TestCase):
         invalid_image = copy.deepcopy(self.body)
         invalid_image["photos"][0]["dataBase64"] = base64.b64encode(b"not-an-image").decode()
         invalid_day = {**self.body, "localDate": "2026-10-29"}
-        for body in (invalid_image, invalid_day, {**self.body, "photos": []}):
+        for body in (invalid_image, invalid_day, {**self.body, "photos": []}, {**self.body, "language": "de"},
+                     {**self.body, "language": None}, {**self.body, "tongue": "en"}):
             with self.subTest(body=body):
                 self.assertEqual(self.submit(body)[0], 400)
         status, _, error = self.request("/v1/meals/meal-1/analyses", method="POST", body=self.body,
                                        headers={"Idempotency-Key": "request-1", "Content-Type": "text/plain"})
         self.assertEqual((status, error["error"]["code"]), (415, "expected_application_json"))
         self.assertEqual(self.request("/v1/meals/meal-1")[0], 404)
+
+    def test_the_language_belongs_to_the_request(self):
+        self.start_worker()
+        status, _, job = self.submit({**self.body, "language": "en"})
+        self.assertEqual(status, 202)
+        # The same photos asked for in another language are another request.
+        self.assertEqual(self.submit()[2]["error"]["code"], "idempotency_conflict")
+        self.assertEqual(self.submit({**self.body, "language": "en"})[2]["id"], job["id"])
+        deadline = time.monotonic() + 5
+        while self.request(f"/v1/jobs/{job['id']}")[2]["status"] != "succeeded" and time.monotonic() < deadline:
+            time.sleep(0.02)
+        result = self.request(f"/v1/jobs/{job['id']}")[2]["result"]
+        self.assertEqual(result["unknowns"], ["The local mock does not recognize photos."])
 
     def test_real_cli_wait_completes_with_explicit_mock_evidence(self):
         self.start_worker()

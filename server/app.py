@@ -29,6 +29,8 @@ MAX_PHOTO = 3 * 1024 * 1024
 MAX_ATTEMPTS = 3
 IDENTIFIER = re.compile(r"[A-Za-z0-9_-]{1,80}\Z")
 LOOPBACK = frozenset({"localhost", "127.0.0.1"})
+# What the answer may name foods in. A request that does not say is one of the older, Russian app.
+LANGUAGES = ("en", "ru")
 # The app takes the same alphabet: chewy/chewy/Logic/ServerLink.swift.
 TOKEN = re.compile(r"[A-Za-z0-9._~-]{16,256}\Z")
 HOST_NAME = re.compile(r"(?=.{1,253}\Z)[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*\Z")
@@ -38,8 +40,10 @@ TIMEOUT = {"mock": 30, "gemini": 30, "ollama": 240}
 
 def validate_request(data):
     required = {"firstPhotoAddedAt", "localDate", "timeZone", "photos"}
-    if not isinstance(data, dict) or not required <= data.keys() or data.keys() - required - {"userInput"}:
+    if not isinstance(data, dict) or not required <= data.keys() or data.keys() - required - {"userInput", "language"}:
         raise StoreError("invalid_request_fields", 400)
+    if "language" in data and data["language"] not in LANGUAGES:
+        raise StoreError("invalid_language", 400)
     if any(not isinstance(data[key], str) for key in required - {"photos"}):
         raise StoreError("invalid_date", 400)
     try:

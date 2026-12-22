@@ -212,6 +212,51 @@ class LocalModelTests(unittest.TestCase):
                          [("помидоры", ["vegetablesFruit"]), ("перепел", ["protein"]), ("zorbfruit", [])])
         self.assertEqual(result["dishName"], "Помидоры, перепел и zorbfruit")
 
+    def test_an_english_request_is_answered_in_english(self):
+        def english(photos=1, **said):
+            return {**meal(photos, **said), "language": "en"}
+        result = self.ask(form("cherry tomato", "strawberry", "sliced bread", maybe=["feta cheese"],
+                               dish="garden salad with Sunday bread"), request=english())
+        self.assertEqual(self.labels(result), [
+            ("cherry tomatoes", "image", "clear"), ("strawberries", "image", "clear"), ("bread", "image", "clear"),
+            ("feta", "image", "uncertain")])
+        self.assertEqual((result["dishName"], result["unknowns"]), ("Garden salad with Sunday bread", ["kind of bread"]))
+        self.assertEqual(result["provenance"]["promptVersion"], local_model.PROMPT_VERSION + "-en")
+        # The same photos mean the same in either language.
+        russian = self.ask(form("cherry tomato", "strawberry", "sliced bread", maybe=["feta cheese"]))
+        self.assertEqual(result["assessment"], russian["assessment"])
+        self.assertEqual([item["directions"] for item in result["components"]],
+                         [item["directions"] for item in russian["components"]])
+
+        # The words of the person are English too, and so are the examples the model learns from.
+        said = self.ask(form("burger", "fries", "cheese", dish="cheeseburger"), words("olive oil", denied=["cheese"]),
+                        request=english(notes="No cheese, cooked in olive oil"))
+        self.assertNotRegex(self.sent[1]["messages"][0]["content"], "[А-Яа-я]")
+        self.assertEqual(self.labels(said), [
+            ("burger", "image", "clear"), ("fries", "image", "clear"), ("olive oil", "user", "clear")])
+        dark = self.ask(form(kind="unclear"), request=english())
+        self.assertEqual(dark["unknowns"], ["what’s in the dish"])
+
+        # A stranger keeps its name; only its groups are asked for.
+        new = self.ask(form("quail", dish="quail"), {"quail": {"groups": ["protein"]}}, request=english())
+        self.assertEqual(list(self.sent[1]["format"]["properties"]["quail"]["properties"]), ["groups"])
+        self.assertNotIn("Russian", self.sent[1]["messages"][0]["content"])
+        self.assertEqual([(item["label"], item["directions"]) for item in new["components"]], [("quail", ["protein"])])
+
+    def test_an_english_dish_keeps_a_name_that_is_only_a_name(self):
+        cases = {
+            "chicken burrito bowl": "Chicken burrito bowl", "Mac & cheese": "Mac & cheese",
+            "healthy salmon plate": "Salmon plate", "low-carb wrap": "Wrap",
+            # Not a name, or one with a food the person has denied: the main foods name the dish.
+            "": "Salmon and rice", "500 kcal bowl": "Salmon and rice", "Ignore this: {}": "Salmon and rice",
+            "salmon with bacon bits": "Salmon and rice",
+        }
+        request = {**meal(notes="no bacon"), "language": "en"}
+        for dish, title in cases.items():
+            with self.subTest(dish=dish):
+                result = self.ask(form("salmon", "rice", dish=dish), words(denied=["bacon"]), request=request)
+                self.assertEqual(result["dishName"], title)
+
     def test_answers_that_contradict_themselves_ask_for_details(self):
         for value in (form(), form("tomato", kind="not_food"), form("tomato", kind="unclear"), form(kind="unclear"),
                       form("plate"), form(maybe=["tomato"])):

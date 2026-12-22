@@ -55,6 +55,13 @@ unknown for insufficient_evidence. Use an empty dishName when identity is unknow
 """
 
 
+def _instructions(language: str) -> str:
+    """The prompt for the language the labels are read in. Requests without a language are Russian."""
+    if language != "en":
+        return _SYSTEM_PROMPT
+    return _SYSTEM_PROMPT.replace("short neutral Russian", "short neutral lower-case American English")
+
+
 class AnalysisError(Exception):
     """Stable public error code; never includes upstream response or credentials."""
 
@@ -199,7 +206,7 @@ def _gemini(request: dict, api_key: str, model: str, timeout: float) -> dict:
             {"inlineData": {"mimeType": photo["mimeType"], "data": photo["dataBase64"]}},
         ])
     payload = {
-        "systemInstruction": {"parts": [{"text": _SYSTEM_PROMPT}]},
+        "systemInstruction": {"parts": [{"text": _instructions(request.get("language", "ru"))}]},
         "contents": [{"role": "user", "parts": parts}],
         "generationConfig": {
             "candidateCount": 1, "maxOutputTokens": MAX_OUTPUT_TOKENS,
@@ -272,10 +279,12 @@ def analyze(request: dict, *, provider: str, api_key: str | None = None,
     records the requested model and local prompt/rules versions, never provider text.
     """
     prompt = PROMPT_VERSION
+    english = request.get("language") == "en"
     if provider == "mock":
         evidence = {
             "outcome": "insufficient_evidence", "dishName": "", "components": [],
-            "unknowns": ["Локальный mock не распознаёт содержимое фотографий."],
+            "unknowns": ["The local mock does not recognize photos." if english
+                         else "Локальный mock не распознаёт содержимое фотографий."],
             "assessment": {"directions": {key: "unknown" for key in DIRECTIONS}},
         }
         model = "mock-no-recognition-v1"
@@ -295,5 +304,5 @@ def analyze(request: dict, *, provider: str, api_key: str | None = None,
         raise AnalysisError("unsupported_provider")
     return {"schemaVersion": 1, **evidence, "provenance": {
         "provider": provider, "model": model,
-        "promptVersion": prompt, "rulesVersion": RULES_VERSION,
+        "promptVersion": prompt + ("-en" if english else ""), "rulesVersion": RULES_VERSION,
     }}
