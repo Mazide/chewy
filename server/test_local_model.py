@@ -142,6 +142,9 @@ class LocalModelTests(unittest.TestCase):
         self.assertEqual(result["components"][1]["photoIds"], [])
         self.assertEqual(set(result["assessment"]["directions"].values()), {"present", "not_observed"})
         self.assertEqual(result["unknowns"], [])
+        # The words name the same food closer, in whatever number.
+        closer = self.ask(form("potato", "steak"), words("sweet potatoes"), request=request)
+        self.assertEqual([item["label"] for item in closer["components"]], ["стейк", "батат"])
         # The photo shows it and the words settle its kind.
         both = self.ask(form("rye bread"), words("rye bread"), request=request)
         self.assertEqual(self.labels(both), [("ржаной хлеб", "image", "clear")])
@@ -183,6 +186,8 @@ class LocalModelTests(unittest.TestCase):
             "beans instead of beef": ("bean", {"сыр", "курица", "яйцо", "фасоль"}),
             "не говядина, а курица": ("chicken", {"сыр", "курица", "яйцо"}),
             # Named elsewhere as well, or something else is denied.
+            "skipped the egg": ("", {"говядина", "курица", "сыр"}), "Курицу не ел": ("", {"говядина", "сыр", "яйцо"}),
+            "hold the cheese": ("", {"говядина", "курица", "яйцо"}),
             "без сыра внутри, сыр сверху": ("cheese", {"говядина", "курица", "сыр", "яйцо"}),
             "курица без кожи": ("chicken", {"говядина", "курица", "сыр", "яйцо"}),
             "не жареная курица": ("chicken", {"говядина", "курица", "сыр", "яйцо"}),

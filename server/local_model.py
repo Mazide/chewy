@@ -53,11 +53,14 @@ _KINDS = ("food", "not_food", "unclear")
 # The words of the app for a dish nobody could read.
 _NO_DETAILS = "состав блюда"
 # Nothing is taken back from a person who denied nothing: a small model repeats examples of its prompt.
-_DENIAL = re.compile(r"\b(?:без|не|нет|ни|кроме|вместо|убра\w*|without|no|not|except|instead)\b|n't\b", re.IGNORECASE)
+_DENIAL = re.compile(r"\b(?:без|не|нет|ни|кроме|вместо|убра\w*|остави\w*|without|no|not|except|instead|skip\w*|minus|hold|left)\b"
+                     r"|n't\b", re.IGNORECASE)
 # The model also takes "без сыра" for cheese in the meal, so the plainest denials are read without it.
 _WORDS = re.compile(r"[^\W\d_]+|[,.;:!?()\n]")
-_BEHIND = {"без", "нет", "ни", "кроме", "вместо", "не", "убрал", "убрала", "without", "no", "not", "except"}
+_BEHIND = {"без", "нет", "ни", "кроме", "вместо", "не", "убрал", "убрала",
+           "without", "no", "not", "except", "skipped", "minus", "hold"}
 _JOINED = {"и", "или", "and", "or"}
+_ARTICLES = {"a", "an", "the", "any", "my"}
 _ADJECTIVE = re.compile(r"\w+(?:ого|его|ой|ей|ых|их)")
 # Everyday words that share no beginning with the name in the table.
 _EVERYDAY = {"яиц": "яйца", "картошка": "картофель", "картошки": "картофеля", "картошку": "картофель"}
@@ -241,8 +244,9 @@ def _refused(claim: dict, foods_named: list[tuple[str, str]]) -> set[str]:
     "Без сыра и лука", "вместо мяса нут", "сыра нет", "no rice": the denial takes the next word, over an
     adjective, and those joined to it. A food named anywhere else as well stays."""
     text = " . ".join(claim.values()).lower().replace("ё", "е")
-    text = re.sub(r"\binstead of\b", "without", re.sub(r"\bне был\w*", "нет", text))
-    words = [_EVERYDAY.get(word, word) for word in _WORDS.findall(text)]
+    # "Сыра не было", "картошку не ел": a denial that stands behind its food.
+    text = re.sub(r"\binstead of\b", "without", re.sub(r"\bне (?:был|ел|съел|доел|клал)\w*", "нет", text))
+    words = [_EVERYDAY.get(word, word) for word in _WORDS.findall(text) if word not in _ARTICLES]
     ahead = lambda index: words[index] if index < len(words) and words[index].isalpha() else ""
     denied = set()
     for index, word in enumerate(words):
@@ -320,7 +324,7 @@ def _evidence(form: dict, words: dict, request: dict, learned: dict[str, foods.F
     for photo, pairs in photos.items():
         for name, food in pairs:
             # A person who says "whole grain bread" answers what the photo left open about the bread.
-            if not any(said != name and said.endswith(" " + name) for said, _ in told):
+            if not any(foods.closer(said, name) for said, _ in told):
                 seen.append((name, food))
                 shown.setdefault(food.name, []).append(photo)
     wrong = foods.kin({food.name for _, food in denied} | refused) - {food.name for _, food in told}
