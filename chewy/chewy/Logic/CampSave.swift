@@ -26,6 +26,15 @@ nonisolated struct Introduction: Codable, Equatable, Sendable {
     var product: Direction?
 }
 
+/// What the first days still have to say after the introduction: a note over the camp, each of them once.
+/// The meals themselves tell when a note is due.
+nonisolated struct FirstDays: Codable, Equatable, Sendable {
+    /// The invitation to add the first meal has been answered.
+    var invited = false
+    /// The first new day has been explained: the pieces start over, everything else stays.
+    var renewed = false
+}
+
 /// Everything that survives a relaunch. `CampStore` writes it as one file, so a meal,
 /// its day and its coins can never separate.
 nonisolated struct CampSave: Codable, Equatable, Sendable {
@@ -56,6 +65,10 @@ nonisolated struct CampSave: Codable, Equatable, Sendable {
     var lastSeenAt: Date?
     /// Where the person is in the introduction. `nil` after it, and in every camp saved before it existed.
     var introduction: Introduction?
+    /// `nil` in a camp that began before the first days had notes: its person knows the camp.
+    var firstDays: FirstDays?
+    /// `nil` until the person has answered whether Chewy may remind about photos.
+    var reminder: Reminder?
     /// Cancelled requests and deleted meals the analysis has not been told about yet.
     /// They wait here through closing the app and a lost connection.
     private(set) var withdrawals: [Withdrawal]?

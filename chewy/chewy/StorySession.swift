@@ -139,9 +139,43 @@ import Observation
     func showWelcome() { change { $0.introduction?.step = .welcome } }
     func chooseExample(_ product: Direction) { change { $0.introduction?.product = product } }
     /// The person's own camp starts here. The example leaves nothing in it.
-    func finishIntroduction() { change { $0.introduction = nil } }
+    func finishIntroduction() {
+        change {
+            $0.introduction = nil
+            $0.firstDays = FirstDays()
+        }
+    }
     /// From the first screen again, whatever the camp.
     func restartIntroduction() { change { $0.introduction = Introduction() } }
+
+    // MARK: First days and the reminder
+
+    /// What a note over the camp says in the first days.
+    nonisolated enum CampNote { case invitation, newDay }
+    var note: CampNote? {
+        guard let first = save.firstDays else { return nil }
+        if !first.renewed, save.days.contains(where: { $0 < today }) { return .newDay }
+        if !first.invited, save.meals.isEmpty, save.draft == nil { return .invitation }
+        return nil
+    }
+    /// The person has read a note, or answered it with a photo.
+    func closeNote(_ note: CampNote) {
+        change {
+            switch note {
+            case .invitation: $0.firstDays?.invited = true
+            case .newDay: $0.firstDays?.renewed = true
+            }
+        }
+    }
+    /// The question about the reminder comes with the first result: by then the person knows what the photos are for.
+    var offersReminder: Bool { save.reminder != nil || save.meals.contains { $0.accepted != nil } }
+    var reminderPlan: ReminderPlan { ReminderPlan(for: save, at: now) }
+    func setReminder(_ choice: Reminder.Choice, at minute: Int? = nil) -> Bool {
+        change {
+            $0.reminder = Reminder(
+                choice: choice, minute: minute ?? $0.reminder?.minute ?? GameConfig.reminderTime)
+        }
+    }
 
     // MARK: Hero
 
@@ -397,9 +431,9 @@ import Observation
             // Storybook supplies sample activity from its inspector; the native review
             // accepts the same cumulative daily sample from the Xcode scheme.
             let activity = env["CHEWY_STORY_ACTIVITY_TOTAL"].flatMap(Int.init)
-            // A UI test starts with a file nobody can read.
-            if env["CHEWY_TEST_SESSION"] != nil, env["CHEWY_TEST_BROKEN_SAVE"] == "1" {
-                try? Data("{".utf8).write(to: store.url)
+            // A UI test can start with a file of its own, one that cannot be read included.
+            if env["CHEWY_TEST_SESSION"] != nil, let save = env["CHEWY_TEST_SAVE"] {
+                try? Data(save.utf8).write(to: store.url)
             }
         #else
             let activity: Int? = nil

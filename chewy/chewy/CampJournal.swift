@@ -11,6 +11,8 @@ struct CampJournal: View {
     @State private var expanded: Direction?
     /// The sentence behind the line about the day is open.
     @State private var explained = false
+    /// The words about how food changes the camp are open.
+    @State private var learning = false
     private var history: Bool { archivedDay != nil }
     private static let grass = Color(red: 0.725, green: 0.788, blue: 0.545)
 
@@ -42,6 +44,11 @@ struct CampJournal: View {
                     shelf(entries)
                     if entries.contains(where: { $0.accepted != nil }) { verdict(entries) }
                     rows(entries, about: expanded)
+                }
+                if !history {
+                    // Whoever began with the introduction can look up here what it began to tell.
+                    if session.save.firstDays != nil { lesson }
+                    if session.offersReminder { ReminderRow() }
                 }
                 if !history && !past.isEmpty {
                     let earlier = session.save.meals.reversed().filter {
@@ -130,6 +137,49 @@ struct CampJournal: View {
         .accessibilityValue(spoken)
         .accessibilityAddTraits(chosen ? .isSelected : [])
     }
+
+    /// How food changes the camp: a line that opens into the four pieces and what helps each of them.
+    @ViewBuilder private var lesson: some View {
+        Button {
+            learning.toggle()
+        } label: {
+            HStack(spacing: 8) {
+                CampIcon("info").frame(width: 26, height: 26)
+                Text("How food changes the camp").font(.subheadline.bold())
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.down").font(.caption.bold()).rotationEffect(.degrees(learning ? 180 : 0))
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .accessibilityValue(learning ? "Open" : "Closed")
+        if learning {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("The camp changes with the meals in today’s journal. One meal can help several things at once.")
+                    .fixedSize(horizontal: false, vertical: true)
+                ForEach(pieces) { c in
+                    HStack(spacing: 12) {
+                        Art(c.drawing(2)).frame(width: 48, height: 48).accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(c.name).font(.subheadline.bold())
+                            if let lesson = Self.lessons[c.direction] {
+                                Text(lesson).fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                    }.accessibilityElement(children: .combine)
+                }
+            }
+            .font(.subheadline).padding(12).frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.campSage.opacity(0.7), in: RoundedRectangle(cornerRadius: 16))
+        }
+    }
+    /// Storybook says the same in Russian (`FirstDayJournal.jsx`).
+    private static let lessons: [Direction: LocalizedStringResource] = [
+        .protein: "Protein, like the one in chickpeas, helps Chewy put up the tent.",
+        .fiberRichCarbs: "Fiber-rich carbs, like the ones in oatmeal, keep the fire going.",
+        .unsaturatedFats: "Nuts and olive oil help Chewy stock up for the trail.",
+        .vegetablesFruit: "Veggies, fruit and berries help the daisies grow.",
+    ]
 
     /// One line about the day; its sentence opens on a tap.
     private func verdict(_ entries: [Meal]) -> some View {

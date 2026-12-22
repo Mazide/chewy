@@ -355,8 +355,10 @@ private final class FakeAnalyzer: MealAnalyzer {
         session.showExample()
         for product in Direction.allCases { session.chooseExample(product) }
         session.finishIntroduction()
-        #expect(session.save == CampSave(), "no entry, no coins, no day")
-        #expect(try! store.load() == CampSave())
+        var empty = CampSave()
+        empty.firstDays = FirstDays()
+        #expect(session.save == empty, "no entry, no coins, no day")
+        #expect(try! store.load() == empty)
     }
     @Test func campThatExistsIsNotIntroduced() throws {
         #expect(session.save.introduction == nil, "nobody asked for an introduction")
@@ -378,6 +380,61 @@ private final class FakeAnalyzer: MealAnalyzer {
         #expect(session.save.introduction == Introduction())
         session.finishIntroduction()
         #expect(session.save.meals.count == 1, "the camp is as it was")
+    }
+
+    // MARK: First days and the reminder
+
+    @Test func theCampInvitesToTheFirstMealOnce() {
+        #expect(session.note == nil, "a camp from before the notes knows its person")
+        let session = CampSession(store: store, analyzer: analyzer, introduces: true)
+        session.finishIntroduction()
+        #expect(session.note == .invitation)
+        session.closeNote(.invitation)
+        #expect(session.note == nil)
+        #expect(CampSession(store: store, analyzer: analyzer, introduces: true).note == nil)
+    }
+    @Test func theFirstMealAnswersTheInvitation() {
+        let session = CampSession(store: store, analyzer: analyzer, introduces: true)
+        session.finishIntroduction()
+        #expect(session.startDraft(photos("meal")) != nil)
+        #expect(session.note == nil)
+        #expect(session.submitDraft(photos("meal")))
+        #expect(session.note == nil)
+    }
+    @Test func theFirstNewDayIsExplainedOnce() {
+        let session = CampSession(store: store, analyzer: analyzer, introduces: true)
+        session.finishIntroduction()
+        let day: TimeInterval = 24 * 3600
+        session.refresh(at: .now + day)
+        #expect(session.note == .invitation, "nothing was put up yesterday, so nothing starts over")
+        session.refresh()
+        #expect(session.startDraft(photos("meal")) != nil && session.submitDraft(photos("meal")))
+        #expect(session.note == nil)
+        session.refresh(at: .now + day)
+        #expect(session.note == .newDay)
+        session.closeNote(.newDay)
+        #expect(session.note == nil)
+        session.refresh(at: .now + 2 * day)
+        #expect(session.note == nil)
+    }
+    @Test func theReminderIsOfferedAfterTheFirstResultAndKeepsItsTime() async {
+        #expect(!session.offersReminder)
+        _ = addMeal()
+        analyzer.reply = answer
+        await session.sync()
+        #expect(!session.offersReminder)
+        await session.sync()
+        #expect(session.offersReminder)
+
+        #expect(session.setReminder(.later))
+        #expect(session.save.reminder == Reminder(choice: .later, minute: GameConfig.reminderTime))
+        #expect(session.reminderPlan.days.isEmpty)
+        #expect(session.setReminder(.on, at: 19 * 60 + 30))
+        #expect(!session.reminderPlan.days.contains(session.today), "today has a photo already")
+        #expect(session.reminderPlan.days.count == GameConfig.reminderDays - 1)
+        #expect(session.setReminder(.off))
+        #expect(session.save.reminder?.minute == 19 * 60 + 30)
+        #expect(CampSession(store: store, analyzer: analyzer).save.reminder == session.save.reminder)
     }
 
     // MARK: Hero
@@ -492,7 +549,7 @@ private final class FakeAnalyzer: MealAnalyzer {
         #expect(session.save.introduction == Introduction(), "a new camp from the first screen")
         #expect(session.save.draft == nil && session.save.coins == 0)
         session.finishIntroduction()
-        #expect(CampSession(store: store, analyzer: analyzer, introduces: true).save == CampSave())
+        #expect(CampSession(store: store, analyzer: analyzer, introduces: true).save == session.save)
         let folder = store.url.deletingLastPathComponent()
         let name = store.url.deletingPathExtension().lastPathComponent + "-aside-"
         let kept = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasPrefix(name) }

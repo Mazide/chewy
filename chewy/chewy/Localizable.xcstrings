@@ -27,6 +27,16 @@
         }
       }
     },
+    "%@ is waiting by the campfire. Stop by?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ждёт у костра. Заглянешь?"
+          }
+        }
+      }
+    },
     "%@ · Your camp" : {
       "localizations" : {
         "ru" : {
@@ -219,6 +229,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Разные группы на месте"
+          }
+        }
+      }
+    },
+    "A new day at camp" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В лагере новый день"
           }
         }
       }
@@ -991,6 +1011,16 @@
         }
       }
     },
+    "Closed" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрыто"
+          }
+        }
+      }
+    },
     "Coins for showing up" : {
       "localizations" : {
         "ru" : {
@@ -1311,6 +1341,16 @@
         }
       }
     },
+    "Fiber-rich carbs, like the ones in oatmeal, keep the fire going." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Углеводы с клетчаткой, например из овсянки, поддерживают огонь."
+          }
+        }
+      }
+    },
     "Finds" : {
       "localizations" : {
         "ru" : {
@@ -1551,6 +1591,16 @@
         }
       }
     },
+    "How food changes the camp" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как еда меняет лагерь"
+          }
+        }
+      }
+    },
     "In the photo" : {
       "localizations" : {
         "ru" : {
@@ -1587,6 +1637,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Начали у стоянки «%@»."
+          }
+        }
+      }
+    },
+    "It comes once a day and skips the days that already have a photo." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приходит раз в день и пропускает дни, где уже есть фото."
           }
         }
       }
@@ -1667,6 +1727,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Большая"
+          }
+        }
+      }
+    },
+    "Later" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Позже"
           }
         }
       }
@@ -2021,12 +2091,72 @@
         }
       }
     },
+    "Notifications from Chewy are off in Settings. Turn them on there, and the reminder will work." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уведомления от Чуви выключены в Настройках. Включи их там — и напоминание заработает."
+          }
+        }
+      }
+    },
+    "Nuts and olive oil help Chewy stock up for the trail." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Орехи и оливковое масло помогают Чуви пополнить походные припасы."
+          }
+        }
+      }
+    },
+    "Off" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выключено"
+          }
+        }
+      }
+    },
+    "Off in Settings" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выключено в Настройках"
+          }
+        }
+      }
+    },
     "On Chewy" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "На Чуви"
+          }
+        }
+      }
+    },
+    "Open" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыто"
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть Настройки"
           }
         }
       }
@@ -2197,6 +2327,16 @@
         }
       }
     },
+    "Photo reminder" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминание о фото"
+          }
+        }
+      }
+    },
     "Photo saved" : {
       "localizations" : {
         "ru" : {
@@ -2233,6 +2373,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выбери продукт на учебном фото"
+          }
+        }
+      }
+    },
+    "Pick a good time for the next get-together." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбери удобное время для следующей встречи."
           }
         }
       }
@@ -2347,6 +2497,16 @@
         }
       }
     },
+    "Protein, like the one in chickpeas, helps Chewy put up the tent." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Белок из нута помогает Чуви ставить палатку."
+          }
+        }
+      }
+    },
     "Quiet Lake" : {
       "localizations" : {
         "ru" : {
@@ -2383,6 +2543,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Обычная"
+          }
+        }
+      }
+    },
+    "Reminder time" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время напоминания"
           }
         }
       }
@@ -2527,6 +2697,16 @@
         }
       }
     },
+    "Save" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить"
+          }
+        }
+      }
+    },
     "Save and analyze" : {
       "localizations" : {
         "ru" : {
@@ -2633,6 +2813,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отправляем снимки"
+          }
+        }
+      }
+    },
+    "Set it up" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настроить"
           }
         }
       }
@@ -2807,6 +2997,16 @@
         }
       }
     },
+    "Take a look around, or add your first meal to the journal." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Можно осмотреться или добавить первое блюдо в дневник."
+          }
+        }
+      }
+    },
     "Take a photo" : {
       "localizations" : {
         "ru" : {
@@ -2873,6 +3073,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Камера недоступна"
+          }
+        }
+      }
+    },
+    "The camp changes with the meals in today’s journal. One meal can help several things at once." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лагерь меняется от блюд в сегодняшнем дневнике. Одно блюдо может поддержать сразу несколько предметов."
           }
         }
       }
@@ -3037,6 +3247,16 @@
         }
       }
     },
+    "The tent is waiting to be put up again today. Your things are still with you, and past days are there to revisit on your journey." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня палатка снова ждёт сборки. Твои вещи с тобой. Прошлые дни можно посмотреть на пути."
+          }
+        }
+      }
+    },
     "The trail is getting familiar" : {
       "localizations" : {
         "ru" : {
@@ -3093,6 +3313,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Есть вклад"
+          }
+        }
+      }
+    },
+    "This is your camp" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это твой лагерь"
           }
         }
       }
@@ -3287,6 +3517,16 @@
         }
       }
     },
+    "Turn off" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выключить"
+          }
+        }
+      }
+    },
     "Up to %lld photos per meal." : {
       "localizations" : {
         "ru" : {
@@ -3337,6 +3577,16 @@
         }
       }
     },
+    "Veggies, fruit and berries help the daisies grow." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Овощи, фрукты и ягоды помогают ромашкам расти."
+          }
+        }
+      }
+    },
     "Viewed · needs details" : {
       "localizations" : {
         "ru" : {
@@ -3363,6 +3613,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Прогулки, велосипед, плавание и другие занятия помогают Чуви исследовать окрестности."
+          }
+        }
+      }
+    },
+    "Want a photo reminder?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напомнить о фото?"
           }
         }
       }
@@ -3403,6 +3663,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Готовый разбор появится в лагере и в дневнике «Сегодня»."
+          }
+        }
+      }
+    },
+    "When would you like a reminder?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда напомнить о фото?"
           }
         }
       }

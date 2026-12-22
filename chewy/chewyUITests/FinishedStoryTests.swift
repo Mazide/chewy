@@ -567,6 +567,9 @@ final class FinishedStoryTests: XCTestCase {
         // Straight to the camp, and the introduction again at the next launch that asks for it.
         tap(say("Go straight to camp"))
         XCTAssertTrue(app.buttons[say("Add a meal")].waitForExistence(timeout: 6))
+        let invitation = app.staticTexts[say("This is your camp")]
+        XCTAssertTrue(invitation.waitForExistence(timeout: 6))
+        capture("Invitation to the first meal")
         app.terminate()
         app.launch()
         XCTAssertTrue(app.staticTexts[say("Hi, I’m Chewy!")].waitForExistence(timeout: 8))
@@ -599,14 +602,90 @@ final class FinishedStoryTests: XCTestCase {
         tap(say("Try an example"))
         tap(say("Go to my camp"))
 
-        // The example left nothing in the person's own camp.
-        XCTAssertTrue(app.buttons[say("Add a meal")].waitForExistence(timeout: 6))
+        // The example left nothing in the person's own camp. It invites to the first meal until it is answered.
+        XCTAssertTrue(invitation.waitForExistence(timeout: 6))
+        tap(say("Later"))
+        XCTAssertTrue(invitation.waitForNonExistence(timeout: 6))
         tap(say("Open today’s food journal"))
         XCTAssertTrue(app.staticTexts[say("No meals yet")].waitForExistence(timeout: 6))
+        XCTAssertFalse(app.staticTexts[say("Want a photo reminder?")].exists, "there is nothing to remind about yet")
+        // The page keeps what the introduction began to tell.
+        let words = app.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS %@", say("Nuts and olive oil help Chewy stock up for the trail.")))
+        XCTAssertFalse(words.firstMatch.exists)
+        tap(say("How food changes the camp"))
+        XCTAssertTrue(words.firstMatch.waitForExistence(timeout: 6))
+        capture("How food changes the camp")
         app.terminate()
         app.launch()
         XCTAssertTrue(app.buttons[say("Add a meal")].waitForExistence(timeout: 8))
         XCTAssertFalse(app.staticTexts[say("Hi, I’m Chewy!")].exists)
+        XCTAssertFalse(invitation.exists)
+    }
+
+    /// The reminder is set on the page of today and comes at its time; a tap on it opens the camp.
+    @MainActor func testReminderComesAtTheChosenTime() {
+        continueAfterFailure = false
+        let app = XCUIApplication.speaking()
+        // A camp whose person has said "later": the line is there without a photo today, which would silence it.
+        app.launchEnvironment = [
+            "CHEWY_TEST_SESSION": UUID().uuidString,
+            "CHEWY_TEST_SAVE": """
+            {"version":5,"meals":[],"rewards":[],"coins":0,"multiplierTenths":10,"days":[],"owned":["garden-base"],\
+            "garden":"garden-base","mirror":{},"reminder":{"choice":"later","minute":1080}}
+            """,
+        ]
+        app.launch()
+        func tap(_ label: String) {
+            let button = app.buttons[label].firstMatch
+            XCTAssertTrue(button.waitForExistence(timeout: 8), label)
+            button.tap()
+        }
+        func capture(_ name: String) {
+            let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            attachment.name = name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        tap(say("Open today’s food journal"))
+        let line = app.buttons[say("Photo reminder")]
+        XCTAssertTrue(line.waitForExistence(timeout: 8))
+        XCTAssertEqual(line.value as? String, say("Off"))
+        line.tap()
+        XCTAssertTrue(app.staticTexts[say("When would you like a reminder?")].waitForExistence(timeout: 8))
+        let clock = Calendar.current.dateComponents([.hour, .minute], from: .now.addingTimeInterval(180))
+        let hour = clock.hour!, minute = String(format: "%02d", clock.minute!)
+        let wheels = app.pickerWheels
+        if wheels.count == 3 {
+            // The last wheel first: half a day turns the hours too.
+            wheels.element(boundBy: 2).adjust(toPickerWheelValue: hour < 12 ? "AM" : "PM")
+            wheels.element(boundBy: 0).adjust(toPickerWheelValue: String((hour + 11) % 12 + 1))
+        } else {
+            wheels.element(boundBy: 0).adjust(toPickerWheelValue: String(format: "%02d", hour))
+        }
+        wheels.element(boundBy: 1).adjust(toPickerWheelValue: minute)
+        capture("The time of the reminder")
+        tap(say("Save"))
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        // The system asks once for each installation.
+        let allow = springboard.alerts.buttons["Allow"]
+        if allow.waitForExistence(timeout: 6) { allow.tap() }
+        XCTAssertTrue(line.waitForExistence(timeout: 8))
+        XCTAssertTrue((line.value as? String ?? "").contains(minute), line.value as? String ?? "")
+        capture("The reminder is on")
+
+        XCUIDevice.shared.press(.home)
+        let call = springboard.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", say("%@ is waiting by the campfire. Stop by?", say("Chewy"))))
+            .firstMatch
+        XCTAssertTrue(call.waitForExistence(timeout: 240))
+        capture("The reminder")
+        call.tap()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10))
+        line.tap()
+        tap(say("Turn off"))
+        XCTAssertTrue(line.waitForExistence(timeout: 8))
+        XCTAssertEqual(line.value as? String, say("Off"))
     }
 
     /// The app asks a running `server/` with the mock provider instead of the demo. Skipped without its address:
@@ -796,7 +875,7 @@ final class FinishedStoryTests: XCTestCase {
     @MainActor func testUnreadableCampHasAWayOut() {
         continueAfterFailure = false
         let app = XCUIApplication.speaking()
-        app.launchEnvironment = ["CHEWY_TEST_SESSION": UUID().uuidString, "CHEWY_TEST_BROKEN_SAVE": "1"]
+        app.launchEnvironment = ["CHEWY_TEST_SESSION": UUID().uuidString, "CHEWY_TEST_SAVE": "{"]
         app.launch()
         let page = app.staticTexts[say("The camp won’t open")]
         XCTAssertTrue(page.waitForExistence(timeout: 6))
@@ -813,7 +892,7 @@ final class FinishedStoryTests: XCTestCase {
         app.alerts.buttons[say("Start a new camp")].tap()
         XCTAssertTrue(app.buttons[say("Add a meal")].waitForExistence(timeout: 8))
         app.terminate()
-        app.launchEnvironment["CHEWY_TEST_BROKEN_SAVE"] = nil
+        app.launchEnvironment["CHEWY_TEST_SAVE"] = nil
         app.launch()
         XCTAssertTrue(app.buttons[say("Add a meal")].waitForExistence(timeout: 8))
         XCTAssertFalse(page.exists)

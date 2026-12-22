@@ -33,6 +33,12 @@ nonisolated enum GameConfig {
     static let happyTime: TimeInterval = 60
     static let returnTime: TimeInterval = 6 * 60 * 60
 
+    // Reminder.
+    /// Its time until the person picks another, in minutes after midnight. Storybook has the same in `demo-session.js`.
+    static let reminderTime = 18 * 60
+    /// How many days ahead reminders are planned. Every visit plans them anew.
+    static let reminderDays = 7
+
     /// Activity that opens one route nearby, in steps or their equivalent.
     static let discoveryProgress = 2000
 }

@@ -622,6 +622,9 @@ struct StoryCampView: View {
                                 .foregroundStyle(Color.campDockInk).campSticker(.campDock, radius: 18)
                             }.buttonStyle(CampPress())
                         }
+                        if attention == nil, nav.moment == nil, located == nil, let note = session.note {
+                            CampNoteCard(note: note)
+                        }
                         if attention == nil, let moment = nav.moment {
                             // What the meal changed, as the piece before and after.
                             HStack(spacing: 6) {
@@ -662,6 +665,41 @@ struct StoryCampView: View {
         return CampShopItem.items.first { $0.id == chosen }?.name ?? session.stop.place
     }
     private var phaseName: String { CampPhase(hour: session.campHour).name }
+}
+
+/// A note of the first days over the camp: the invitation to the first meal, or why the pieces start over
+/// on a new day. The words are Storybook's (`ScreenStudy.jsx`).
+private struct CampNoteCard: View {
+    @Environment(CampSession.self) private var session
+    @Environment(CampNavigation.self) private var nav
+    let note: CampSession.CampNote
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(note == .invitation ? "This is your camp" : "A new day at camp").campHeading(18)
+                    .accessibilityAddTraits(.isHeader)
+                Text(
+                    note == .invitation
+                        ? "Take a look around, or add your first meal to the journal."
+                        : "The tent is waiting to be put up again today. Your things are still with you, and past days are there to revisit on your journey."
+                )
+                .font(.subheadline).fixedSize(horizontal: false, vertical: true)
+            }
+            if note == .invitation {
+                HStack(spacing: 10) {
+                    CampButton(title: "Later") { session.closeNote(note) }
+                    CampButton(title: "Add a meal", primary: true) {
+                        session.closeNote(note)
+                        nav.open(.capture)
+                    }
+                }
+            } else {
+                CampButton(title: "Got it", primary: true) { session.closeNote(note) }
+            }
+        }
+        .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+        .foregroundStyle(Color.campDockInk).campSticker(.campPaper, radius: 20)
+    }
 }
 
 /// The camp menu: four pages around the camera, as the story «Лагерь · Камера в центре» lays it out.

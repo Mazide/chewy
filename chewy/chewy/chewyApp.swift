@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 
 enum CampPage: Hashable {
     case journal(String?)
@@ -75,6 +76,13 @@ struct chewyApp: App {
     @State private var session = CampSession.launch()
     @State private var navigation = CampNavigation()
     @Environment(\.scenePhase) private var phase
+    init() { UNUserNotificationCenter.current().delegate = ReminderCenter.shared }
+
+    /// The reminders are planned anew at every visit and whenever the camp changes what they depend on.
+    private struct ReminderUpdate: Equatable {
+        let plan: ReminderPlan
+        let visiting: Bool
+    }
     var body: some Scene {
         WindowGroup {
             Group {
@@ -107,6 +115,11 @@ struct chewyApp: App {
                     session.refresh()
                     try? await Task.sleep(for: .seconds(1))
                 }
+            }
+            .task(id: ReminderUpdate(plan: session.reminderPlan, visiting: phase == .active)) {
+                // A camp that does not open says nothing about the reminders.
+                guard phase == .active, session.trouble == nil else { return }
+                await ReminderCenter.shared.follow(session.reminderPlan)
             }
             // Apart from the clock: a slow upload must not stop it.
             .task(id: phase) {

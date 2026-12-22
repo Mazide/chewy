@@ -160,6 +160,25 @@ final class ScreenTourTests: XCTestCase {
         tap(say("Chickpeas"))
         capture("intro-chickpeas")
         tap(say("Go to my camp"))
+        // This camp already has meals of today, so there is no invitation; the page of today has what is left.
+        tap(say("Open today’s food journal"))
+        XCTAssertTrue(app.staticTexts[say("Want a photo reminder?")].waitForExistence(timeout: 8))
+        capture("today-first-days")
+        tap(say("How food changes the camp"))
+        capture("today-how-food-changes")
+        app.swipeUp()
+        capture("today-how-food-changes-lower")
+        if !app.buttons[say("Set it up")].isHittable { app.swipeUp() }
+        tap(say("Set it up"))
+        capture("reminder-time")
+
+        // A new camp invites to the first meal, and explains the first new day.
+        app.terminate()
+        app.launchEnvironment = ["CHEWY_TEST_SESSION": UUID().uuidString, "CHEWY_STORY_INTRO": "1"]
+        app.launch()
+        tap(say("Go straight to camp"))
+        XCTAssertTrue(app.staticTexts[say("This is your camp")].waitForExistence(timeout: 8))
+        capture("camp-invitation")
 
         // A meal nobody sent waits on the next day: the same wall-clock time on adjacent dates.
         let hourUTC = Calendar(identifier: .gregorian).dateComponents(in: .gmt, from: .now).hour!
@@ -167,14 +186,19 @@ final class ScreenTourTests: XCTestCase {
             (9...10).contains(hourUTC)
             ? ("Etc/GMT+12", "Etc/GMT-12") : ("Pacific/Honolulu", "Pacific/Kiritimati")
         app.terminate()
-        app.launchEnvironment = ["CHEWY_TEST_SESSION": UUID().uuidString, "TZ": zones.0]
+        app.launchEnvironment = ["CHEWY_TEST_SESSION": UUID().uuidString, "CHEWY_STORY_INTRO": "1", "TZ": zones.0]
         app.launch()
+        tap(say("Go straight to camp"))
         tap(say("Add a meal"))
         tap(say("Take a photo"))
         XCTAssertTrue(app.buttons[say("Save and analyze")].waitForExistence(timeout: 8))
         app.terminate()
         app.launchEnvironment["TZ"] = zones.1
+        app.launchEnvironment["CHEWY_STORY_INTRO"] = nil
         app.launch()
+        XCTAssertTrue(app.staticTexts[say("A new day at camp")].waitForExistence(timeout: 8))
+        capture("camp-new-day")
+        tap(say("Got it"))
         tap(say("Add a meal"))
         capture("leftover")
         tap(say("Remove the photos"))
@@ -184,7 +208,7 @@ final class ScreenTourTests: XCTestCase {
 
         // A saved camp nobody can read.
         app.terminate()
-        app.launchEnvironment = ["CHEWY_TEST_SESSION": UUID().uuidString, "CHEWY_TEST_BROKEN_SAVE": "1"]
+        app.launchEnvironment = ["CHEWY_TEST_SESSION": UUID().uuidString, "CHEWY_TEST_SAVE": "{"]
         app.launch()
         XCTAssertTrue(app.staticTexts[say("The camp won’t open")].waitForExistence(timeout: 8))
         capture("trouble")

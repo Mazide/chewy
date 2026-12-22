@@ -26,6 +26,8 @@ struct CampStoreTests {
         camp.markFailed(camp.request(of: ids[3]), .timeout)
         camp.accept(evidence(.nonFood, []), for: camp.request(of: ids[4]))
         _ = camp.startDraft(photos("breakfast"), at: moment(6))
+        camp.firstDays = FirstDays(invited: true)
+        camp.reminder = Reminder(choice: .on, minute: 1170)
         try store.write(camp)
         #expect(try store.load() == camp)
     }
