@@ -587,6 +587,9 @@ import Observation
             let activity = env["CHEWY_STORY_ACTIVITY_TOTAL"].flatMap(Int.init)
             // A UI test can start with a file of its own, one that cannot be read included.
             if env["CHEWY_TEST_SESSION"] != nil, let save = env["CHEWY_TEST_SAVE"] {
+                // An app that has just been installed has no folder yet.
+                try? FileManager.default.createDirectory(
+                    at: store.url.deletingLastPathComponent(), withIntermediateDirectories: true)
                 try? Data(save.utf8).write(to: store.url)
             }
         #else
