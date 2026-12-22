@@ -56,8 +56,8 @@ _NO_DETAILS = "состав блюда"
 _DENIAL = re.compile(r"\b(?:без|не|нет|ни|кроме|вместо|убра\w*|without|no|not|except|instead)\b|n't\b", re.IGNORECASE)
 # The model also takes "без сыра" for cheese in the meal, so the plainest denials are read without it.
 _WORDS = re.compile(r"[^\W\d_]+|[,.;:!?()\n]")
-_BEHIND = {"без", "нет", "кроме", "вместо", "не", "убрал", "убрала", "without", "no", "not", "except"}
-_JOINED = {"и", "или", "ни", "and", "or"}
+_BEHIND = {"без", "нет", "ни", "кроме", "вместо", "не", "убрал", "убрала", "without", "no", "not", "except"}
+_JOINED = {"и", "или", "and", "or"}
 _ADJECTIVE = re.compile(r"\w+(?:ого|его|ой|ей|ых|их)")
 # Everyday words that share no beginning with the name in the table.
 _EVERYDAY = {"яиц": "яйца", "картошка": "картофель", "картошки": "картофеля", "картошку": "картофель"}
