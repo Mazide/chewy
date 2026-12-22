@@ -60,7 +60,7 @@ struct MealRecordView: View {
             MealAlbum(title: title, photos: meal.photos).presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $about) {
-            words(r, meal: meal, waiting: waiting).presentationDetents([.medium]).presentationDragIndicator(.visible)
+            FittedSheet { words(r, meal: meal, waiting: waiting) }
         }
         .fullScreenCover(isPresented: $editing) {
             StoryCamera(original: r) {
@@ -366,11 +366,9 @@ struct MealRecordView: View {
                 Text("Количество соли и свободных сахаров по снимку не установлено.")
                 Text("Вклад складывается из продуктов, которые удалось узнать в этом блюде.")
             }
-            Spacer(minLength: 0)
         }
-        .font(.subheadline).foregroundStyle(Color.campInk)
+        .font(.subheadline).foregroundStyle(Color.campInk).fixedSize(horizontal: false, vertical: true)
         .padding(20).padding(.top, 8).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.campPaper.ignoresSafeArea())
         .alert(r.accepted == nil ? "Отменить разбор?" : "Отменить уточнение?", isPresented: $cancelling) {
             Button("Продолжить разбор", role: .cancel) {}
             Button("Отменить", role: .destructive) {

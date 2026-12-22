@@ -344,7 +344,7 @@ struct StoryBackpack: View {
                 Group {
                     if name == "Все" {
                         Art(StyleV1.icon("backpack"))
-                    } else if let item = listed.first(where: { $0.category == name }) {
+                    } else if let item = items.first(where: { $0.category == name && $0.id != "light-none" }) {
                         item.artwork(in: session.save)
                     }
                 }.frame(width: 36, height: 28)

@@ -35,6 +35,21 @@ struct JournalSheet<Content: View>: View {
     }
 }
 
+/// A small sheet that rises over a page only as far as its words need, scrolling when they need more
+/// than the screen.
+struct FittedSheet<Content: View>: View {
+    @ViewBuilder let content: Content
+    @State private var height: CGFloat = 320
+
+    var body: some View {
+        ScrollView {
+            content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize).background(Color.campPaper.ignoresSafeArea())
+        .presentationDetents([.height(height)]).presentationDragIndicator(.visible)
+    }
+}
+
 /// A page of the journal, open at the stop: round chips over the camp, one sheet of paper, Chewy in the
 /// room the sheet leaves, and the actions under it.
 struct JournalPage<Chips: View, Sheet: View, Actions: View>: View {
