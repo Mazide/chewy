@@ -1,7 +1,7 @@
 import { outdoorArt } from './style-series';
 import {transitionDuration} from './stage-transition';
 import {stylePlate} from './chewy-style';
-import { pets,petPath,controls,marks,scenes } from './style-catalog';
+import { pets,petPath,controls,marks,maps,scenes } from './style-catalog';
 import { StyleMotion, motionSource } from './StyleMotion';
 import { CampBackdrop } from './CampBackdrop';
 import { useEffect, useRef, useState } from 'react';
@@ -380,6 +380,10 @@ function IconSheet() {
         <figcaption>{name}<span>{id}</span></figcaption>
       </figure>)}
     </div>
+    {Object.entries(maps).map(([id,name]) => <div key={id} className="icon-map">
+      <header><h2>{name}</h2><span>340 × 240 px</span></header>
+      <img src={artUrl('maps/'+id)} alt={name} title={id} width="340" height="240" />
+    </div>)}
   </main>;
 }
 

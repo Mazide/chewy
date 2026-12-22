@@ -27,6 +27,16 @@ const ink = (d, reverse = false) => icon(`
   </g>`);
 const arrow = 'M5 16Q12 15 24 15.6L17 9Q15 7 17 5.5Q18.5 4.5 20.5 6L32 16Q34 18 31.5 20L20 30Q18 31.5 16.5 30Q15 28 17 26L24 20Q13 21 5 20.5C1.5 20 2 16.4 5 16Z';
 const waves = 'M8 3Q-2 13 8 23M28 3Q38 13 28 23M12 7Q6 13 12 19M24 7Q30 13 24 19';
+const antenna = `
+    <path d="${waves}" fill="none" stroke="#efeacf" stroke-width="4.5"/>
+    <path d="${waves}" fill="none" stroke-width="2.4"/>
+    <path d="M10 33L17 14H19L26 33H22L21 30H15L14 33Z" fill="#d7a56e"/>
+    <path d="M16 26L18 20 20 26Z" fill="#55574b" stroke-width=".75"/>
+    <circle cx="18" cy="13" r="3.5" fill="#ffcf5c"/>`;
+const sole = `
+    <path d="M1 12C-2 6 0 0 5 0C11 0 12 7 9 12Z" fill="#55574b"/>
+    <path d="M1 15H9V18C9 22 1 22 1 18Z" fill="#55574b"/>
+    <path d="M2.5 5L5 6.5 8 5" fill="none" stroke="#efeacf" stroke-width="1.5"/>`;
 
 export const icons = {
   map: icon(`
@@ -85,12 +95,8 @@ export const icons = {
   'bowl-large':bowl(`
     <path d="M4.5 15Q5 10 9 9Q10 5 14 5Q17 1 22 5Q27 5 28 10Q31 10 31.5 15C31 22 5 22 4.5 15Z" fill="#ffcf5c"/>
     <path d="M10 14L12 13M16 9L18 8M23 12L25 13M18 15L19 16" stroke-width=".9"/>`),
-  offline:icon(`
-    <path d="${waves}" fill="none" stroke="#efeacf" stroke-width="4.5"/>
-    <path d="${waves}" fill="none" stroke-width="2.4"/>
-    <path d="M10 33L17 14H19L26 33H22L21 30H15L14 33Z" fill="#d7a56e"/>
-    <path d="M16 26L18 20 20 26Z" fill="#55574b" stroke-width=".75"/>
-    <circle cx="18" cy="13" r="3.5" fill="#ffcf5c"/>
+  antenna:icon(antenna),
+  offline:icon(`${antenna}
     <path d="M4 29L30 3Q31.5 1.5 33 3Q34.5 4.5 33 6L7 32Q5.5 33.5 4 32Q2.5 30.5 4 29Z" fill="#df8c42"/>`),
   retry:icon(`
     <path d="M26 10C18 1 3 11 9 23C13 31 25 30 28 21Q29 19 31.5 20Q34 21 32 25C26 38 6 36 3 22C-1 5 19 -4 30 7L33 3Q34 2 34 5L33 16Q33 17 31 16.5L21 14Q19 13 21 12Z" fill="#ddb84f"/>
@@ -129,5 +135,71 @@ export const icons = {
     <path d="M7 12Q9 7 15 5M26 26L28 24" fill="none" stroke="#fff7df" stroke-width="1.7"/>`),
   plus:ink('M15.5 15Q15 10 15.5 6C16 2 20.5 2.5 21 6L20.7 15 30 15.5C34 16 33 20.5 30 21L20.5 20.5 20 30C19.5 34 15 33 15 30L15.3 20.5 6 21C2 21 2 16 6 15.5Z'),
   back:ink(arrow, true),
+  compass:icon(`
+    <circle cx="18" cy="4.5" r="3.5" fill="#ddb84f"/>
+    <circle cx="18" cy="4.5" r="1.6" fill="#fff7df" stroke-width=".7"/>
+    <circle cx="18" cy="20" r="14.5" fill="#ddb84f"/>
+    <circle cx="18" cy="20" r="11.5" fill="#fff7df"/>
+    <path d="M18 9V11M7 20H9M27 20H29M18 29V31" fill="none" stroke-width="1.4"/>
+    <path d="M11 28L15 17 25 12 21 23Z" fill="#50665c"/>
+    <path d="M15 17L25 12 21 23Z" fill="#cc6042"/>
+    <circle cx="18" cy="20" r="1.7" fill="#ffcf5c" stroke-width=".8"/>`),
+  footprints:icon(`
+    <g transform="translate(3 14) rotate(-15 5 10)">${sole}</g>
+    <g transform="translate(21 2) rotate(13 5 10)">${sole}</g>`),
+  signpost:icon(`
+    <path d="M15 33L16 2Q18 1 21 2L20 33Z" fill="#976b49"/>
+    <path d="M6 6L28 5 34 10 28 15 6 16 7 12 5 11Z" fill="#d7a56e"/>
+    <path d="M2 21L8 16 29 18 28 23 30 27 8 26Z" fill="#f0c58a"/>
+    <path d="M10 9L14 8.5M22 12H27M9 23H14M22 21L26 21.5" fill="none" stroke="#976b49"/>
+    <path d="M18 10V10.2M18 21.5V21.7" stroke-width="2.4"/>`),
+  'campfire-out':icon(`
+    <path d="M4 22Q3 16 9 14Q17 9 28 14Q34 17 32 24Q26 31 11 28Z" fill="#55574b"/>
+    <path d="M4 20Q2 14 7 12L12 12 16 18ZM12 15Q11 8 18 9Q23 9 23 15ZM23 16Q23 10 29 12Q33 13 32 19Z" fill="#a5a18c"/>
+    <path d="M6 22Q8 16 14 17Q18 13 23 16Q29 16 30 23Q18 28 6 22Z" fill="#dad6c5" stroke="none"/>
+    <path d="M9 21L19 11 18 4 21 3 22.5 8 28 3 31 7 14 24Z" fill="#332f28"/>
+    <path d="M14 20L20 14M26 9L28 7" stroke="#918f80" stroke-width="1.3"/>
+    <path d="M3 18Q9 16 10 23L7 27Q-1 26 3 18ZM27 22Q27 16 33 18Q37 25 30 26Z" fill="#b9b6a0"/>
+    <path d="M6 26Q7 21 13 22Q17 23 16 29Q8 31 6 26ZM23 28Q21 21 28 21Q33 24 30 28Z" fill="#918f80"/>
+    <path d="M14 29Q14 23 19 24Q25 23 25 29Q22 33 14 29Z" fill="#c3bfad"/>`),
   close:ink('M7 7Q9 5 11 7L18 14Q22 9 25 6.5C28 4 31 7.5 29 10L22 18 29 25Q31 27.5 29 29Q27 31 25 29L18 22 10.5 29.5C8 32 4 28 7 25L14.5 18 7 11Q5 9 7 7Z'),
+  'look-body':icon(`
+    <path d="M16 24H20V31L26 32V34H10V32L16 31Z" fill="#976b49"/>
+    <path d="M14 7V2Q18 1 22 2V7Z" fill="#d7a56e"/>
+    <path d="M14 6H22Q28 7 30 11C23 16 28 21 29 25Q18 29 7 25C8 21 13 16 6 11Q8 7 14 6Z" fill="#f3cba5"/>
+    <path d="M10 18Q18 20 26 18" fill="none" stroke="#976b49"/>
+    <path d="M18 7V26" stroke="#976b49" stroke-dasharray="2 2"/>`),
+  'look-face':icon(`
+    <path d="M4 17C4 8 10 4 18 4Q32 4 32 17C36 16 36 23 31 23Q28 32 18 32Q8 32 5 23C0 23 0 16 4 17Z" fill="#f3cba5"/>
+    <path d="M11 16V17M25 16V17" stroke-width="3"/>
+    <path d="M13 22Q18 25.5 23 22" fill="none" stroke-width="1.8"/>`),
+  'look-hair':icon(`
+    <path d="M15 7Q9 3 13 3Q16 3 20 6Q18 0 22 3L23 7Q30 2 26 8Q29 9 34 16Q35 19 31 17Q35 29 30 26Q30 31 25 32Q27 27 26 20Q23 19 20 14Q17 19 13 19L14 16Q11 20 9 20Q8 27 11 32Q6 31 6 26Q1 30 4 18Q-1 19 3 15Q9 7 15 7Z" fill="#ddb84f"/>
+    <path d="M6 18L8 15M29 20L30 23" stroke="#976b49" fill="none"/>`),
+  'look-eyewear':icon(`
+    <path d="M2 17L1 13M34 17L35 13M15 18Q18 14 21 18" fill="none" stroke-width="2.4"/>
+    <g fill="#bdd6cd" stroke-width="2">
+      <circle cx="9" cy="19" r="7"/><circle cx="27" cy="19" r="7"/>
+    </g>
+    <path d="M6 19L9 16M24 19L27 16" stroke="#fff7df" stroke-width="2"/>`),
+  'look-hats':icon(`
+    <path d="M2 22Q4 18 17 17Q32 16 34 22C38 31 -1 32 2 22Z" fill="#d7a56e"/>
+    <path d="M8 20L10 10Q11 6 17 8Q19 9 23 7Q26 7 27 11L29 20Q19 25 8 20Z" fill="#f0d59e"/>
+    <path d="M8 20L9 16Q19 19 28 16L29 20Q19 25 8 20Z" fill="#647655"/>`),
+  'look-top':icon(`
+    <path d="M12 4Q18 6 24 4L29 7 35 14 29 20 26 17 27 31Q19 33 9 31L10 17 7 20 1 14 7 7Z" fill="#a7b899"/>
+    <path d="M12 4Q18 6 24 4L18 11Z" fill="#50665c"/>
+    <path d="M12 4L18 11 12 13 9 6ZM24 4L18 11 24 13 27 6Z" fill="#efeacf"/>
+    <path d="M18 11V31M10 17L10 14M26 17V14" fill="none" stroke-width=".8"/>`),
+  'look-bottom':icon(`
+    <path d="M8 3Q18 4 28 3L31 32 21 33 18 15 15 33 5 32Z" fill="#477b98"/>
+    <path d="M8 3Q18 4 28 3L28.5 7Q18 8 7.5 7Z" fill="#826651"/>
+    <path d="M15 3H21V8H15Z" fill="#ddb84f"/>
+    <path d="M8 13Q12 13 13 8M23 8Q24 13 28 13M6 28L15 29M21 29L30 28" fill="none"/>`),
+  'look-shoes':icon(`
+    <path d="M5 9L20 8Q20 19 28 20Q33 21 33 28Q19 31 4 28Z" fill="#976b49"/>
+    <path d="M4 6Q11 7 20 5Q22 7 21 11Q14 13 4 12Q2 9 4 6Z" fill="#d7a56e"/>
+    <path d="M4 26Q16 28 33 26L34 30Q28 32 17 31L13 29 12 31H4Q2 31 4 26Z" fill="#55574b"/>
+    <path d="M15 16L20 14M17 20L21.5 17M21 23L24.5 19.5" stroke="#f0d59e" stroke-width="1.8"/>
+    <path d="M5 20Q10 19 12 26" fill="none"/>`),
 };

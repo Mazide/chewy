@@ -6,6 +6,7 @@ import './build-style-four.mjs';
 import { series as drawingsById,rabbit } from './camp-series.mjs';
 import { companions } from './companions.mjs';
 import { icons } from './camp-icons.mjs';
+import { vicinity } from './vicinity-map.mjs';
 import { fromLayers } from './camp-paint.mjs';
 // Run with node content-pipeline/build-chewy-style.mjs. Paths are in game pixels.
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -46,7 +47,7 @@ for (const {id, poses} of collection) {
 }
 writeFileSync(new URL('pet.svg',root),readFileSync(new URL('../in-progress/style-detail/pet.svg',root)));
 
-for (const [category,drawings] of Object.entries({companions:{...companions,rabbit},icons})) {
+for (const [category,drawings] of Object.entries({companions:{...companions,rabbit},icons,maps:{vicinity}})) {
   mkdirSync(new URL(category+'/',root),{recursive:true});
   for(const [id,drawing] of Object.entries(drawings)) writeFileSync(new URL(category+'/'+id+'.svg',root),drawing);
 }
