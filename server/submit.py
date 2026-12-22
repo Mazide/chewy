@@ -41,6 +41,8 @@ def api_request(base_url, path, *, payload=None, idempotency_key=None, timeout=3
     if token:
         # A server open to the phone asks every caller for its token.
         headers["Authorization"] = "Bearer " + token
+    # Whoever runs this command chose the server and who analyses for it.
+    headers["X-Chewy-Consent"] = "gemini"
     data = None
     if payload is not None:
         data = json.dumps(payload).encode("utf-8")

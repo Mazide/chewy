@@ -2,7 +2,7 @@
 
 The server goes on listening on this computer only. Tailscale Serve carries calls to it
 from the devices of the same tailnet over HTTPS, and every call has to bring the token.
-The printed line is what the app asks for in «Сервер разбора».
+The printed line is what a Debug build of the app asks for in "Analysis server" («Сервер разбора»).
 """
 
 import argparse
@@ -21,7 +21,7 @@ from pathlib import Path
 from urllib.error import URLError
 from urllib.request import ProxyHandler, Request, build_opener
 
-from .app import TIMEOUT, positive_seconds
+from .app import TIMEOUT, add_guards, positive_seconds
 
 
 class Problem(Exception):
@@ -144,6 +144,7 @@ def main(argv=None):
     parser.add_argument("--copy", action="store_true",
                         help="put the line on the clipboard: an iPhone nearby with the same Apple Account can paste it")
     parser.add_argument("--sudo", action="store_true", help="run `tailscale serve` with sudo, if it asks for that")
+    add_guards(parser)
     args = parser.parse_args(argv)
     server = serve = None
 
@@ -161,7 +162,9 @@ def main(argv=None):
         token_file = args.data_dir / "phone-token"
         token = kept_token(token_file)
         command = [sys.executable, "-m", "server.app", "--provider", args.provider, "--port", str(args.port),
-                   "--data-dir", str(args.data_dir), "--allow-host", name, "--token-file", str(token_file)]
+                   "--data-dir", str(args.data_dir), "--allow-host", name, "--token-file", str(token_file),
+                   "--daily-limit", str(args.daily_limit), "--daily-total", str(args.daily_total),
+                   "--keep-days", str(args.keep_days)]
         for option in ("model", "timeout"):
             if getattr(args, option) is not None:
                 command += ["--" + option, str(getattr(args, option))]
@@ -186,7 +189,7 @@ def main(argv=None):
         line = f"{address}/#token={token}"
         if args.copy and shutil.which("pbcopy"):
             subprocess.run(["pbcopy"], input=line, text=True, check=False)
-        print("\nLine for the app (camp title > Сервер разбора). It is a key: do not share it.\n"
+        print("\nLine for the app (camp title > Analysis server). It is a key: do not share it.\n"
               f"\n  {line}\n\n"
               "The phone needs Tailscale turned on. Keep this terminal open; Ctrl+C closes the way in.", flush=True)
         while server.poll() is None and serve.poll() is None:

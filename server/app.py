@@ -13,6 +13,7 @@ import os
 import re
 import signal
 import threading
+import time
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -21,7 +22,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from . import local_model
 from .analyzer import AnalysisError, analyze
-from .store import Store, StoreError
+from .store import Limits, Store, StoreError
 
 # Leave room for the prompt/schema within Gemini's 20 MB inline-request limit.
 MAX_BODY = 18 * 1024 * 1024
@@ -31,6 +32,12 @@ IDENTIFIER = re.compile(r"[A-Za-z0-9_-]{1,80}\Z")
 LOOPBACK = frozenset({"localhost", "127.0.0.1"})
 # What the answer may name foods in. A request that does not say is one of the older, Russian app.
 LANGUAGES = ("en", "ru")
+# The app tells the person who gets the photos and for how long, before the first one leaves the phone:
+# chewy/chewy/Logic/Consent.swift. A provider outside this computer needs the person's word for it.
+OUTSIDERS = frozenset({"gemini"})
+KEEP_DAYS = 30
+# New analyses in a day: of one installation, and of all of them together.
+DAILY_EACH, DAILY_TOTAL = 20, 500
 # The app takes the same alphabet: chewy/chewy/Logic/ServerLink.swift.
 TOKEN = re.compile(r"[A-Za-z0-9._~-]{16,256}\Z")
 HOST_NAME = re.compile(r"(?=.{1,253}\Z)[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*\Z")
@@ -88,16 +95,22 @@ def validate_request(data):
 
 
 class Worker(threading.Thread):
-    def __init__(self, store, *, provider="mock", api_key=None, analyzer=analyze, timeout=30):
+    """Analyses what waits, one after another, and every hour removes what was kept for `keep` seconds."""
+
+    def __init__(self, store, *, provider="mock", api_key=None, analyzer=analyze, timeout=30, keep=None):
         super().__init__(name="chewy-analysis", daemon=True)
         self.store, self.api_key, self.analyzer, self.timeout = store, api_key, analyzer, timeout
-        self.provider = provider
+        self.provider, self.keep = provider, keep
+        self.purge_at = 0
         self.stopped = threading.Event()
         self.wake = threading.Event()
 
     def run(self):
         while not self.stopped.is_set():
             try:
+                if self.keep and time.time() >= self.purge_at:
+                    self.store.purge(time.time() - self.keep)
+                    self.purge_at = time.time() + 3600
                 claim = self.store.claim(MAX_ATTEMPTS, self.provider)
             except Exception:
                 print("Queue storage error; retrying.", flush=True)
@@ -133,7 +146,7 @@ class Worker(threading.Thread):
 
 
 def make_server(store, *, port=8787, provider="mock", model="gemini-3.8-flash", worker=None,
-                hosts=(), token=None):
+                hosts=(), token=None, limits=Limits()):
     """`hosts` are the names a private proxy on this computer may forward, besides loopback.
     With a `token` every call has to bring it."""
     if provider == "mock":
@@ -150,7 +163,7 @@ def make_server(store, *, port=8787, provider="mock", model="gemini-3.8-flash", 
         def log_message(self, *_args):
             pass
 
-        def reply(self, status, body, content_type="application/json; charset=utf-8"):
+        def reply(self, status, body, content_type="application/json; charset=utf-8", headers=()):
             raw = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode()
             self.send_response(status)
             self.send_header("Content-Type", content_type)
@@ -158,12 +171,15 @@ def make_server(store, *, port=8787, provider="mock", model="gemini-3.8-flash", 
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Connection", "close")
+            for name, value in headers:
+                self.send_header(name, value)
             origin = self.headers.get("Origin")
             if origin and self.allowed_origin(origin):
                 self.send_header("Access-Control-Allow-Origin", origin)
                 self.send_header("Vary", "Origin")
                 self.send_header("Access-Control-Allow-Methods", "GET,POST,DELETE,OPTIONS")
-                self.send_header("Access-Control-Allow-Headers", "Authorization,Content-Type,Idempotency-Key")
+                self.send_header("Access-Control-Allow-Headers", "Authorization,Content-Type,Idempotency-Key,"
+                                                                 "X-Chewy-Consent,X-Chewy-Installation")
             self.end_headers()
             self.close_connection = True
             self.wfile.write(raw)
@@ -180,6 +196,13 @@ def make_server(store, *, port=8787, provider="mock", model="gemini-3.8-flash", 
             scheme, _, word = self.headers.get("Authorization", "").partition(" ")
             return scheme.lower() == "bearer" and hmac.compare_digest(
                 word.strip().encode("utf-8", "replace"), token.encode())
+
+        def installation(self):
+            """Which phone calls. Those that do not say share one name, and with it one daily limit."""
+            name = self.headers.get("X-Chewy-Installation", "")
+            if name and not IDENTIFIER.fullmatch(name):
+                raise StoreError("invalid_installation", 400)
+            return name
 
         def drain(self):
             """Reads what a refused caller is still sending: closed earlier, the connection
@@ -212,6 +235,11 @@ def make_server(store, *, port=8787, provider="mock", model="gemini-3.8-flash", 
                 meal_match = re.fullmatch(r"/v1/meals/([A-Za-z0-9_-]{1,80})(/analyses)?", path)
                 job_match = re.fullmatch(r"/v1/jobs/([A-Za-z0-9_-]{1,80})(/cancel)?", path)
                 photo_match = re.fullmatch(r"/v1/jobs/([A-Za-z0-9_-]{1,80})/photos/([A-Za-z0-9_-]{1,80})", path)
+                if self.command == "DELETE" and path == "/v1/installation":
+                    if not (name := self.installation()):
+                        raise StoreError("invalid_installation", 400)
+                    store.forget(name)
+                    return self.reply(200, {"deleted": True})
                 if self.command == "GET" and photo_match:
                     photo = store.photo(*photo_match.groups())
                     return self.reply(200, base64.b64decode(photo["dataBase64"]), photo["mimeType"])
@@ -223,11 +251,15 @@ def make_server(store, *, port=8787, provider="mock", model="gemini-3.8-flash", 
                         store.delete(meal_id)
                         return self.reply(200, {"deleted": True, "mealId": meal_id})
                     if self.command == "POST" and suffix:
+                        if provider in OUTSIDERS and self.headers.get("X-Chewy-Consent") != provider:
+                            self.drain()
+                            raise StoreError("consent_required", 403)
                         key = self.headers.get("Idempotency-Key", "")
                         if not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", key):
                             raise StoreError("invalid_idempotency_key", 400)
+                        name = self.installation()
                         data = validate_request(self.read_json())
-                        job = store.submit(meal_id, key, data, provider, model)
+                        job = store.submit(meal_id, key, data, provider, model, name, limits)
                         if worker:
                             worker.wake.set()
                         return self.reply(202, job)
@@ -239,7 +271,8 @@ def make_server(store, *, port=8787, provider="mock", model="gemini-3.8-flash", 
                         return self.reply(200, store.cancel(job_id))
                 raise StoreError("route_not_found", 404)
             except StoreError as error:
-                self.reply(error.status, {"error": {"code": error.code, "message": error.code}})
+                later = [("Retry-After", str(error.retry_after))] if error.retry_after else []
+                self.reply(error.status, {"error": {"code": error.code, "message": error.code}}, headers=later)
             except (BrokenPipeError, ConnectionResetError, TimeoutError):
                 pass
             except Exception:
@@ -294,6 +327,27 @@ def positive_seconds(text):
     return seconds
 
 
+def whole_number(least):
+    def read(text):
+        if not text.isascii() or not text.isdigit() or not least <= int(text) <= 1_000_000:
+            raise argparse.ArgumentTypeError(f"must be a whole number from {least}")
+        return int(text)
+    return read
+
+
+def add_guards(parser):
+    """The limits of a day and the time photos are kept, for this program and for the one that opens it to a phone."""
+    parser.add_argument("--daily-limit", type=whole_number(0), default=DAILY_EACH, metavar="N",
+                        help="new analyses one installation may start in its day; 0 is no limit "
+                             "(default: %(default)s)")
+    parser.add_argument("--daily-total", type=whole_number(0), default=DAILY_TOTAL, metavar="N",
+                        help="new analyses all installations together may start in a UTC day; 0 is no limit "
+                             "(default: %(default)s)")
+    parser.add_argument("--keep-days", type=whole_number(1), default=KEEP_DAYS, metavar="N",
+                        help="after how many days photos, notes and answers are deleted (default: %(default)s, "
+                             "which is what the app promises)")
+
+
 def model_problem(model):
     """Why the local model cannot answer, in words for the terminal; None when it can."""
     try:
@@ -320,6 +374,7 @@ def main(argv=None):
                         help="also answer calls a private proxy forwards under this name; needs a token")
     parser.add_argument("--token-file", type=Path, metavar="PATH",
                         help="file with the token every call has to bring (or CHEWY_SERVER_TOKEN)")
+    add_guards(parser)
     args = parser.parse_args(argv)
     model = args.model or default_model(args.provider)
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -348,12 +403,13 @@ def main(argv=None):
     # Bind before recovering jobs so a port conflict cannot change persisted state.
     try:
         server = make_server(store, port=args.port, provider=args.provider, model=model,
-                             hosts=args.allow_host, token=token or None)
+                             hosts=args.allow_host, token=token or None,
+                             limits=Limits(args.daily_limit, args.daily_total))
     except OSError:
         parser.error("Cannot listen on the requested local port")
     store.recover()
     worker = Worker(store, provider=args.provider, api_key=api_key,
-                    timeout=args.timeout or TIMEOUT[args.provider])
+                    timeout=args.timeout or TIMEOUT[args.provider], keep=args.keep_days * 24 * 3600)
     worker.start()
     def stop(_signum, _frame):
         raise KeyboardInterrupt

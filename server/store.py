@@ -1,4 +1,4 @@
-"""Single-machine durable analysis queue. Photos are stored with each revision."""
+"""Single-machine durable analysis queue. Photos are stored with each revision until `purge` removes them."""
 
 import hashlib
 import json
@@ -6,14 +6,27 @@ import sqlite3
 import time
 import uuid
 from contextlib import contextmanager
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import NamedTuple
+from zoneinfo import ZoneInfo
 
 
 class StoreError(Exception):
-    def __init__(self, code, status=409):
+    def __init__(self, code, status=409, retry_after=None):
         super().__init__(code)
         self.code = code
         self.status = status
+        self.retry_after = retry_after
+
+
+class Limits(NamedTuple):
+    """How many new analyses may start in a day; 0 is no limit."""
+    each: int = 0  # of one installation, by the clock of its person
+    total: int = 0  # of all of them together, by UTC
+
+
+EVERYBODY = "*"
 
 
 class Store:
@@ -43,7 +56,15 @@ class Store:
                     key TEXT PRIMARY KEY, digest TEXT NOT NULL,
                     job_id TEXT NOT NULL REFERENCES jobs(id)
                 );
+                -- Apart from the meals: a deleted meal does not give its analyses back.
+                CREATE TABLE IF NOT EXISTS usage (
+                    installation TEXT NOT NULL, day TEXT NOT NULL, analyses INTEGER NOT NULL,
+                    PRIMARY KEY(installation, day)
+                );
             """)
+            # A database from before installations had names.
+            if "installation" not in [row["name"] for row in db.execute("PRAGMA table_info(meals)")]:
+                db.execute("ALTER TABLE meals ADD COLUMN installation TEXT NOT NULL DEFAULT ''")
 
     @contextmanager
     def connection(self, write=False):
@@ -62,7 +83,7 @@ class Store:
         finally:
             db.close()
 
-    def submit(self, meal_id, key, request, provider, model):
+    def submit(self, meal_id, key, request, provider, model, installation="", limits=Limits()):
         encoded = json.dumps(request, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
         digest = hashlib.sha256((meal_id + "\n" + encoded).encode()).hexdigest()
         with self.connection(write=True) as db:
@@ -74,13 +95,14 @@ class Store:
                 if previous["digest"] != digest:
                     raise StoreError("idempotency_conflict")
                 return self._job(db, previous["job_id"])
+            self._count(db, installation, request["timeZone"], limits)
             dates = (request["firstPhotoAddedAt"], request["localDate"], request["timeZone"])
             if meal:
                 if dates != (meal["first_photo_at"], meal["local_date"], meal["time_zone"]):
                     raise StoreError("meal_date_is_immutable")
             else:
-                db.execute("INSERT INTO meals(id,first_photo_at,local_date,time_zone) VALUES(?,?,?,?)",
-                           (meal_id, *dates))
+                db.execute("INSERT INTO meals(id,first_photo_at,local_date,time_zone,installation) "
+                           "VALUES(?,?,?,?,?)", (meal_id, *dates, installation))
             # New input supersedes any outstanding attempt, retaining the accepted result.
             db.execute("UPDATE jobs SET status='cancelled',attempt_token=NULL "
                        "WHERE meal_id=? AND status IN ('queued','running')", (meal_id,))
@@ -92,6 +114,22 @@ class Store:
             db.execute("INSERT INTO requests VALUES(?,?,?)", (key, digest, job_id))
             db.execute("UPDATE meals SET revision=?,pending_job_id=? WHERE id=?", (revision, job_id, meal_id))
             return self._job(db, job_id)
+
+    @staticmethod
+    def _count(db, installation, zone, limits):
+        """Takes one analysis from the day, or says when there will be more."""
+        now = datetime.fromtimestamp(time.time(), timezone.utc)
+        for name, clock, limit in ((installation, now.astimezone(ZoneInfo(zone)), limits.each),
+                                   (EVERYBODY, now, limits.total)):
+            day = clock.date()
+            row = db.execute("SELECT analyses FROM usage WHERE installation=? AND day=?",
+                             (name, day.isoformat())).fetchone()
+            if limit and row and row["analyses"] >= limit:
+                # Midnight on the wall of that place, whatever its clocks do this night.
+                midnight = datetime.combine(day + timedelta(days=1), datetime.min.time(), clock.tzinfo)
+                raise StoreError("daily_limit_reached", 429, max(1, round((midnight - now).total_seconds())))
+            db.execute("INSERT INTO usage VALUES(?,?,1) ON CONFLICT DO UPDATE SET analyses=analyses+1",
+                       (name, day.isoformat()))
 
     def _job(self, db, job_id):
         row = db.execute("SELECT j.*,m.deleted FROM jobs j JOIN meals m ON m.id=j.meal_id "
@@ -158,6 +196,36 @@ class Store:
             db.execute("UPDATE meals SET deleted=1,accepted_job_id=NULL,pending_job_id=NULL WHERE id=?", (meal_id,))
             db.execute("UPDATE jobs SET status='cancelled',request=NULL,result=NULL,error=NULL,attempt_token=NULL "
                        "WHERE meal_id=?", (meal_id,))
+        self._settle()
+
+    def forget(self, installation):
+        """Removes everything an installation ever sent. Unlike a deleted meal, nothing of it is remembered,
+        so its person may send the same meals again after changing their mind."""
+        with self.connection(write=True) as db:
+            db.execute("DELETE FROM requests WHERE job_id IN (SELECT j.id FROM jobs j JOIN meals m "
+                       "ON m.id=j.meal_id WHERE m.installation=?)", (installation,))
+            db.execute("DELETE FROM jobs WHERE meal_id IN (SELECT id FROM meals WHERE installation=?)",
+                       (installation,))
+            db.execute("DELETE FROM meals WHERE installation=?", (installation,))
+        self._settle()
+
+    def purge(self, before):
+        """Removes what was sent before this moment: photos, words and answers. True if there was any."""
+        with self.connection(write=True) as db:
+            db.execute("DELETE FROM requests WHERE job_id IN (SELECT id FROM jobs WHERE created_at<?)", (before,))
+            old = db.execute("DELETE FROM jobs WHERE created_at<?", (before,)).rowcount
+            for column in ("accepted_job_id", "pending_job_id"):
+                db.execute(f"UPDATE meals SET {column}=NULL WHERE {column} NOT IN (SELECT id FROM jobs)")
+            db.execute("DELETE FROM meals WHERE id NOT IN (SELECT meal_id FROM jobs)")
+            # The day of a person can be a day behind or ahead of this one.
+            yesterday = datetime.fromtimestamp(time.time(), timezone.utc).date() - timedelta(days=1)
+            db.execute("DELETE FROM usage WHERE day<?", (yesterday.isoformat(),))
+        if old:
+            self._settle()
+        return bool(old)
+
+    def _settle(self):
+        """What was deleted leaves the write-ahead log too."""
         with self.connection() as db:
             db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
 

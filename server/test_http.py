@@ -21,7 +21,7 @@ from urllib.request import Request, urlopen
 from server import app
 from server.analyzer import AnalysisError, analyze
 from server.app import Worker, make_server
-from server.store import Store
+from server.store import Limits, Store
 
 
 IMAGE = b"\x89PNG\r\n\x1a\nsynthetic-test-image"
@@ -214,6 +214,70 @@ class HTTPTests(unittest.TestCase):
             with self.subTest(host=host):
                 self.assertEqual(self.request("/health", headers={**opened, "Host": host})[0], expected)
 
+    def test_a_phone_over_its_limit_hears_when_to_come_back(self):
+        self.open_with(limits=Limits(each=1, total=2))
+        phone = {"X-Chewy-Installation": "2A4F9C1E-0000-4000-8000-000000000001"}
+
+        def send(number, headers):
+            return self.request(f"/v1/meals/meal-{number}/analyses", method="POST", body=self.body,
+                                headers={"Idempotency-Key": f"request-{number}", **headers})
+        self.assertEqual(send(1, phone)[0], 202)
+        status, headers, error = send(2, phone)
+        self.assertEqual((status, error["error"]["code"]), (429, "daily_limit_reached"))
+        self.assertTrue(0 < int(headers["Retry-After"]) <= 25 * 3600)
+        # Calls without a name share one day, so leaving the name out opens nothing.
+        self.assertEqual(send(3, {})[0], 202)
+        self.assertEqual(send(4, {})[0], 429)
+        self.assertEqual(send(5, {"X-Chewy-Installation": "phone-5"})[2]["error"]["code"], "daily_limit_reached")
+        self.assertEqual(send(6, {"X-Chewy-Installation": "no spaces, please"})[2]["error"]["code"],
+                         "invalid_installation")
+
+    def test_a_phone_can_take_everything_back(self):
+        phone = {"X-Chewy-Installation": "phone-1"}
+        _, _, job = self.request("/v1/meals/meal-1/analyses", method="POST", body=self.body,
+                                 headers={"Idempotency-Key": "request-1", **phone})
+        self.assertEqual(self.request("/v1/installation", method="DELETE")[2]["error"]["code"], "invalid_installation")
+        self.assertEqual(self.request("/v1/installation", method="DELETE", headers={"X-Chewy-Installation": "phone-2"})[0],
+                         200)
+        self.assertEqual(self.request(f"/v1/jobs/{job['id']}")[0], 200)
+        status, _, answer = self.request("/v1/installation", method="DELETE", headers=phone)
+        self.assertEqual((status, answer), (200, {"deleted": True}))
+        self.assertEqual(self.request(f"/v1/jobs/{job['id']}")[0], 404)
+        self.assertEqual(self.request(job["photos"][0]["url"])[0], 404)
+        self.assertEqual(self.request("/v1/meals/meal-1")[0], 404)
+
+    def test_photos_go_to_an_outside_provider_only_with_consent_to_it(self):
+        self.open_with(provider="gemini")
+        send = lambda **headers: self.request("/v1/meals/meal-1/analyses", method="POST", body=self.body,
+                                              headers={"Idempotency-Key": "request-1", **headers})
+        for headers in ({}, {"X-Chewy-Consent": ""}, {"X-Chewy-Consent": "other"}):
+            with self.subTest(headers=headers):
+                status, _, error = send(**headers)
+                self.assertEqual((status, error["error"]["code"]), (403, "consent_required"))
+        self.assertEqual(self.request("/v1/meals/meal-1")[0], 404, "nothing of the refused call is kept")
+        self.assertEqual(send(**{"X-Chewy-Consent": "gemini"})[0], 202)
+
+    def test_the_worker_removes_what_was_kept_long_enough(self):
+        self.submit()
+        self.store.finish(self.store.claim(3), result={"outcome": "food"})
+        with self.store.connection(write=True) as db:
+            db.execute("UPDATE jobs SET created_at=created_at-3600")
+        for keep, expected in ((7200, 200), (1800, 404)):
+            worker = Worker(self.store, keep=keep)
+            worker.start()
+            deadline = time.monotonic() + 5
+            while not worker.purge_at and time.monotonic() < deadline:
+                time.sleep(0.01)
+            self.stop_worker(worker)
+            self.assertEqual(self.request("/v1/meals/meal-1")[0], expected)
+
+    def test_the_app_promises_what_the_server_keeps(self):
+        """The consent page names the time and the provider; both live in the app too."""
+        words = (Path(__file__).resolve().parent.parent / "chewy/chewy/Logic/Consent.swift").read_text()
+        self.assertIn(f"static let keepDays = {app.KEEP_DAYS}\n", words)
+        for provider in app.OUTSIDERS:
+            self.assertRegex(words, rf"\bcase {provider}\b")
+
     def test_the_command_line_refuses_an_open_door_and_a_bad_token(self):
         folder = Path(self.directory.name)
         (folder / "short").write_text("short")
@@ -225,6 +289,9 @@ class HTTPTests(unittest.TestCase):
             (["--token-file", str(folder / "missing")], {}, "Cannot read the token file"),
             ([], {"CHEWY_SERVER_TOKEN": "has a space in the middle"}, "16 to 256 characters"),
             (["--timeout", "0"], {}, "number of seconds"),
+            (["--keep-days", "0"], {}, "whole number from 1"),
+            (["--daily-limit", "-1"], {}, "whole number from 0"),
+            (["--daily-total", "many"], {}, "whole number from 0"),
             (["--provider", "gemini"], {}, "GEMINI_API_KEY is required"),
         ]
         for arguments, extra, message in cases:
