@@ -39,6 +39,9 @@ _TABLE = """
 мясной фарш | P | ground meat, minced meat, ground beef, minced beef, mince, ground pork, ground turkey, meat sauce, bolognese sauce
 котлета | P | cutlet, patty, meat patty, beef patty, burger patty, chicken cutlet, meat cutlet, veggie patty
 рыбная котлета | P | fish cake, fish cutlet, crab cake
+котлета из нута | PC | chickpea cutlet, chickpea patty
+котлета из чечевицы | PC | lentil cutlet, lentil patty
+котлета из фасоли | PC | bean cutlet, bean patty, black bean patty
 фрикадельки | P | meatball
 шашлык | P | shashlik, kebab, skewer, meat skewer, shish kebab, chicken skewer
 шницель | P | schnitzel
@@ -50,7 +53,7 @@ _TABLE = """
 печень | P | liver, chicken liver, beef liver
 паштет | P | pate, liver pate
 
-# Fish and seafood
+# Fish
 лосось | PF | salmon, smoked salmon, salmon fillet, salmon steak
 форель | PF | trout
 скумбрия | PF | mackerel
@@ -65,6 +68,8 @@ _TABLE = """
 рыбные палочки | P | fish stick, fish finger
 рыба с картофелем фри | P | fish and chips
 икра | P | caviar, roe, salmon roe
+
+# Seafood
 креветки | P | shrimp, prawn
 кальмар | P | squid, calamari
 осьминог | P | octopus
@@ -95,17 +100,19 @@ _TABLE = """
 творожная запеканка | P | cottage cheese casserole
 йогурт | P | yogurt, yoghurt, greek yogurt, plain yogurt
 кефир | P | kefir
-сыр | P | cheese, hard cheese, cheddar, gouda, blue cheese, brie, camembert, goat cheese, halloumi, grated cheese, melted cheese
-фета | P | feta, feta cheese
-моцарелла | P | mozzarella, mozzarella cheese
-пармезан | P | parmesan, parmesan cheese
-сливочный сыр | - | cream cheese
 молоко | - | milk
 растительное молоко | - | almond milk, oat milk, soy milk, coconut milk
 сметана | - | sour cream
 сливки | - | cream, whipped cream
 сливочное масло | - | butter
 сгущёнка | - | condensed milk
+
+# Cheese
+сыр | P | cheese, hard cheese, cheddar, gouda, blue cheese, brie, camembert, goat cheese, halloumi, grated cheese, melted cheese
+фета | P | feta, feta cheese
+моцарелла | P | mozzarella, mozzarella cheese
+пармезан | P | parmesan, parmesan cheese
+сливочный сыр | - | cream cheese
 
 # Beans
 нут | PC | chickpea, garbanzo, garbanzo bean
@@ -115,6 +122,7 @@ _TABLE = """
 зелёный горошек | CV | pea, green pea
 эдамаме | PC | edamame, soybean, soy bean
 тофу | P | tofu
+соевое мясо | P | soy meat, soy mince, soy protein, soya chunk, plant based meat, vegan meat, vegetarian meat, meat substitute, seitan
 темпе | P | tempeh
 хумус | PC | hummus
 фалафель | PC | falafel
@@ -504,6 +512,10 @@ class Food(NamedTuple):
 
 NOTHING = Food("")
 
+# One word for many foods of the table: its name, the English word, the part of the table.
+FAMILIES = {"мясо": ("meat", "Meat and poultry"), "рыба": ("fish", "Fish"), "морепродукты": ("seafood", "Seafood"),
+            "яйцо": ("egg", "Eggs"), "сыр": ("cheese", "Cheese")}
+
 
 def _words(text: str) -> list[str]:
     """The words of a name, each in the one form in which singular and plural meet."""
@@ -528,12 +540,15 @@ def _key(text: str) -> str:
     return " ".join(_words(text))
 
 
-def _read_table() -> dict[str, Food]:
-    known = {_key(name): NOTHING for name in _NO_FOOD.split(",")}
+def _read_table() -> tuple[dict[str, Food], dict[str, set[str]]]:
+    known, parts, part = {_key(name): NOTHING for name in _NO_FOOD.split(",")}, {}, set()
     for line in _TABLE.splitlines():
+        if line.startswith("#"):
+            part = parts[line.strip("# ")] = set()
         if not line.strip() or line.startswith("#"):
             continue
-        name, gives, english, *question = (part.strip() for part in line.split("|"))
+        name, gives, english, *question = (field.strip() for field in line.split("|"))
+        part.add(name)
         letters = gives.strip("-?")
         directions = tuple(_LETTERS[letter] for letter in letters.upper())
         if gives.endswith("?"):
@@ -544,10 +559,15 @@ def _read_table() -> dict[str, Food]:
             key = _key(word)
             if known.setdefault(key, food) != food:
                 raise ValueError(f"{word.strip()} is in the table twice")
-    return known
+    return known, parts
 
 
-_KNOWN = _read_table()
+_KNOWN, _PARTS_OF_TABLE = _read_table()
+
+
+def kin(names: set[str]) -> set[str]:
+    """The foods and all they stand for: where there is no "мясо" there is no beef."""
+    return names.union(*(_PARTS_OF_TABLE[FAMILIES[name][1]] for name in names if name in FAMILIES))
 
 
 def find(text: str) -> Food | None:

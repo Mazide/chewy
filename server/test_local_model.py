@@ -87,6 +87,25 @@ class LocalModelTests(unittest.TestCase):
             "vegetablesFruit": "present"})
         self.assertEqual((result["dishName"], result["unknowns"]), ("Салат", ["вид хлеба"]))
 
+    def test_the_name_of_the_dish_fills_in_what_the_list_lacks(self):
+        dish = "Greek salad with feta and tzatziki"
+        result = self.ask(form("bread", photo2=[], dish=dish), request=meal(2))
+        self.assertEqual(self.labels(result), [
+            ("хлеб", "image", "clear"), ("греческий салат", "image", "clear"), ("фета", "image", "clear")])
+        self.assertEqual(result["components"][1]["photoIds"], ["photo-1", "photo-2"])
+        self.assertEqual(result["assessment"]["directions"], {
+            "protein": "present", "fiberRichCarbs": "unknown", "unsaturatedFats": "not_observed",
+            "vegetablesFruit": "present"})
+        self.assertEqual(result["dishName"], "Греческий салат, фета и йогуртовый соус")
+        # What the list tells better is not told again, and the words of the person come first.
+        for seen, notes, labels in ((("tomato", "feta", "olive"), "", ["помидоры", "фета", "оливки"]),
+                                    (("bread",), "без феты", ["хлеб", "греческий салат"])):
+            with self.subTest(seen=seen, notes=notes):
+                result = self.ask(form(*seen, dish=dish), *([words()] if notes else []), request=meal(notes=notes))
+                self.assertEqual([item["label"] for item in result["components"]], labels)
+        self.assertEqual(self.ask(form(kind="not_food", dish="salad"))["outcome"], "non_food")
+        self.assertEqual(self.ask(form(kind="unclear", dish="salad"))["components"], [])
+
     def test_every_photo_keeps_what_it_shows(self):
         result = self.ask(form("tomato", "egg", photo2=["rice", "tomatoes"], photo3=[], maybe=["feta"]), request=meal(3))
         self.assertEqual([(item["label"], item["photoIds"]) for item in result["components"]], [
@@ -146,6 +165,41 @@ class LocalModelTests(unittest.TestCase):
         # Named and denied at once: the word that adds a food wins, and nothing known is lost.
         odd = self.ask(form("chicken"), words("chicken", denied=["chicken"]), request=meal(notes="не то курица"))
         self.assertEqual(self.labels(odd), [("курица", "image", "clear")])
+
+    def test_a_plain_denial_is_read_without_the_model(self):
+        # The model took "без сыра" for cheese in the meal.
+        result = self.ask(form("burger", "fries", maybe=["cheddar"]), words("chickpea cutlet", "cheese"),
+                          request=meal(notes="Котлета из нута, без сыра"))
+        self.assertEqual(self.labels(result), [
+            ("картофель фри" if label == "fries" else label, source, "clear") for label, source in (
+                ("бургер", "image"), ("картофель фри", "image"), ("котлета из нута", "user"))])
+        kept = {
+            # The note, what the model heard, and what is left of cheese, beef, chicken and egg on the photo.
+            "Без сыра и яиц": ("", {"говядина", "курица"}), "сыра нет": ("", {"говядина", "курица", "яйцо"}),
+            "Яиц не было, вкусно": ("", {"говядина", "курица", "сыр"}), "без мяса": ("", {"сыр", "яйцо"}),
+            "Без козьего сыра": ("", {"говядина", "курица", "яйцо"}), "no egg or cheese": ("", {"говядина", "курица"}),
+            "вместо сыра нут": ("chickpea", {"говядина", "курица", "яйцо", "нут"}),
+            "beans instead of beef": ("bean", {"сыр", "курица", "яйцо", "фасоль"}),
+            "не говядина, а курица": ("chicken", {"сыр", "курица", "яйцо"}),
+            # Named elsewhere as well, or something else is denied.
+            "без сыра внутри, сыр сверху": ("cheese", {"говядина", "курица", "сыр", "яйцо"}),
+            "курица без кожи": ("chicken", {"говядина", "курица", "сыр", "яйцо"}),
+            "не жареная курица": ("chicken", {"говядина", "курица", "сыр", "яйцо"}),
+            "без сырой рыбы": ("", {"говядина", "курица", "сыр", "яйцо"}),
+            "сыр не солёный": ("cheese", {"говядина", "курица", "сыр", "яйцо"}),
+            "нет, это сыр": ("cheese", {"говядина", "курица", "сыр", "яйцо"}),
+        }
+        for note, (told, left) in kept.items():
+            with self.subTest(note=note):
+                result = self.ask(form("beef", "chicken", "cheese", "egg"), words(*filter(None, [told])),
+                                  request=meal(notes=note))
+                self.assertEqual({item["label"] for item in result["components"]}, left)
+        # Meat of beans is no meat.
+        soy = self.ask(form("spaghetti", "ground beef"), words("soy meat", denied=["meat"]),
+                       request=meal(notes="без мяса, фарш соевый"))
+        self.assertEqual(self.labels(soy), [("спагетти", "image", "clear"), ("соевое мясо", "user", "clear")])
+        breaded = self.ask(form("fried chicken"), words(), request=meal(notes="без панировки"))
+        self.assertEqual(self.labels(breaded), [("курица в панировке", "image", "clear")])
 
     def test_a_food_the_table_does_not_know_is_asked_about_without_the_photo(self):
         result = self.ask(form("tomato", "quail", "zorbfruit", dish="quail"), {

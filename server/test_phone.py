@@ -152,8 +152,17 @@ class PhoneTests(unittest.TestCase):
         time.sleep(0.2)
         phone.close(script)
         self.assertIsNotNone(script.poll())
-        with self.assertRaises(ProcessLookupError):
-            os.killpg(script.pid, 0)
+        # For a moment the system still holds the dead program and says that it may not be signalled.
+        for _ in range(100):
+            try:
+                os.killpg(script.pid, 0)
+            except ProcessLookupError:
+                break
+            except PermissionError:
+                pass
+            time.sleep(0.02)
+        else:
+            self.fail("the program behind the script still runs")
         phone.close(script)
 
     def test_a_signal_to_the_launcher_closes_the_server_and_the_route(self):

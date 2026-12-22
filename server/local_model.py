@@ -54,6 +54,13 @@ _KINDS = ("food", "not_food", "unclear")
 _NO_DETAILS = "состав блюда"
 # Nothing is taken back from a person who denied nothing: a small model repeats examples of its prompt.
 _DENIAL = re.compile(r"\b(?:без|не|нет|ни|кроме|вместо|убра\w*|without|no|not|except|instead)\b|n't\b", re.IGNORECASE)
+# The model also takes "без сыра" for cheese in the meal, so the plainest denials are read without it.
+_WORDS = re.compile(r"[^\W\d_]+|[,.;:!?()\n]")
+_BEHIND = {"без", "нет", "кроме", "вместо", "не", "убрал", "убрала", "without", "no", "not", "except"}
+_JOINED = {"и", "или", "ни", "and", "or"}
+_ADJECTIVE = re.compile(r"\w+(?:ого|его|ой|ей|ых|их)")
+# Everyday words that share no beginning with the name in the table.
+_EVERYDAY = {"яиц": "яйца", "картошка": "картофель", "картошки": "картофеля", "картошку": "картофель"}
 
 _LOOK = """You look at photos of one meal and list the foods on them. Fill in the JSON form and nothing else.
 
@@ -222,6 +229,45 @@ def _listen(claim: dict, model: str, timeout: float) -> dict:
     return words if _DENIAL.search(" ".join(claim.values())) else {**words, "denied": []}
 
 
+def _akin(word: str, other: str) -> bool:
+    """Whether two words are forms of one: "сыра" and "сыр", "огурцов" and "огурец"."""
+    stem = len(os.path.commonprefix((word, other)))
+    return stem > 2 and stem >= max(len(word), len(other)) - (2 if stem == 3 else 3)
+
+
+def _refused(claim: dict, foods_named: list[tuple[str, str]]) -> set[str]:
+    """The foods, by English and Russian names, that the words name only behind a denial.
+
+    "Без сыра и лука", "вместо мяса нут", "сыра нет", "no rice": the denial takes the next word, over an
+    adjective, and those joined to it. A food named anywhere else as well stays."""
+    text = " . ".join(claim.values()).lower().replace("ё", "е")
+    text = re.sub(r"\binstead of\b", "without", re.sub(r"\bне был\w*", "нет", text))
+    words = [_EVERYDAY.get(word, word) for word in _WORDS.findall(text)]
+    ahead = lambda index: words[index] if index < len(words) and words[index].isalpha() else ""
+    denied = set()
+    for index, word in enumerate(words):
+        if word not in _BEHIND:
+            continue
+        place = index + 1
+        if word == "нет" and not ahead(place):
+            denied.add(index - 1)
+        while ahead(place):
+            if word not in ("не", "not") and _ADJECTIVE.fullmatch(words[place]) and ahead(place + 1) not in ("", *_JOINED):
+                place += 1
+            denied.add(place)
+            if ahead(place + 1) not in _JOINED:
+                break
+            place += 2
+    gone = set()
+    for english, russian in foods_named:
+        # Of "курица в панировке" the food is the chicken, of "goat cheese" the cheese.
+        main = re.split(r"\s(?:в|с|со|из|на)\s", russian.lower().replace("ё", "е"))[0].split() + english.lower().split()[-1:]
+        places = {index for index, word in enumerate(words) if any(_akin(word, name) for name in main)}
+        if places and places <= denied:
+            gone.add(russian)
+    return gone
+
+
 def _photo_fields(request: dict) -> dict[str, str]:
     """The fields with the foods of each photo, and the IDs behind them, which a model copies badly."""
     return {f"photo{number}": photo["id"] for number, photo in enumerate(request["photos"], 1)}
@@ -263,17 +309,28 @@ def _evidence(form: dict, words: dict, request: dict, learned: dict[str, foods.F
         return [(name, food) for name, food in pairs if food and food is not foods.NOTHING]
 
     told, denied = found(words.get("told")), found(words.get("denied"))
+    maybe, dish = found(form.get("maybe")), found([form.get("dish")]) if form["kind"] == "food" else []
+    photos = {photo: found(form[field]) for field, photo in _photo_fields(request).items()}
+    refused = _refused(_claim(request), [
+        *((name, food.name) for name, food in (*told, *maybe, *dish, *(pair for pairs in photos.values() for pair in pairs))),
+        *((english, name) for name, (english, _) in foods.FAMILIES.items())])
+    told = [(name, food) for name, food in told if food.name not in refused]
     shown: dict[str, list[str]] = {}
     seen = []
-    for field, photo in _photo_fields(request).items():
-        for name, food in found(form[field]):
+    for photo, pairs in photos.items():
+        for name, food in pairs:
             # A person who says "whole grain bread" answers what the photo left open about the bread.
             if not any(said != name and said.endswith(" " + name) for said, _ in told):
                 seen.append((name, food))
                 shown.setdefault(food.name, []).append(photo)
-    wrong = {food.name for _, food in denied} - {food.name for _, food in told}
+    wrong = foods.kin({food.name for _, food in denied} | refused) - {food.name for _, food in told}
     seen = [(name, food) for name, food in seen if food.name not in wrong]
-    maybe = [(name, food) for name, food in found(form.get("maybe")) if food.name not in wrong]
+    maybe = [(name, food) for name, food in maybe if food.name not in wrong]
+    # A list may stop at the bread under the name "Greek salad with feta": the name fills in what it lacks.
+    for name, food in dish:
+        given = {direction for _, one in (*seen, *told) for direction in one.directions}
+        if food.name not in wrong and not given.issuperset(food.directions):
+            seen.append((name, food))
     if told or (form["kind"] == "food" and seen):
         outcome = "food"
     elif form["kind"] == "not_food" and not seen and not maybe:
