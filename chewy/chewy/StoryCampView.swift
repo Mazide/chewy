@@ -618,7 +618,7 @@ struct StoryCampView: View {
                                 HStack(spacing: 10) {
                                     PhotoStack(photos: meal.input.photos, size: 36)
                                     VStack(alignment: .leading, spacing: 1) {
-                                        Text(meal.title).campHeading(15).lineLimit(1)
+                                        Text(meal.title).campHeading(15).lineLimit(2).multilineTextAlignment(.leading)
                                         Text(meal.status).font(.caption.weight(.semibold)).opacity(0.75)
                                     }
                                     Spacer(minLength: 0)
