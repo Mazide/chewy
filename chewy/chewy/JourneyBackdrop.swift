@@ -22,14 +22,10 @@ struct JourneyBackdrop: View {
             backdrop: design.backdrop, scene: "journey", phase: phase, weather: weather.rawValue,
             skyline: journey.skyline(of: biome))
         ZStack {
-            BackdropLayer(since: since, moving: moving && weather != .clear) { context, size, time in
+            BackdropLayer(since: since, moving: moving && weather != .clear, pace: .calm) { context, size, time in
                 painter.drawSky(in: context, size: size, at: time)
             }
-            if air.birds && weather == .clear {
-                BackdropLayer(since: since, moving: moving) { context, size, time in
-                    air.drawBirds(in: context, size: size, at: time)
-                }
-            }
+            if air.birds && weather == .clear { JourneyBirds(since: since, moving: moving) }
             if let art = VectorArt.named(JourneyAir.drawing(ofStop: stop)) {
                 VectorCanvas(art: art, since: moving ? since : nil).environment(\.campTint, journey.tint(at: phase))
             }
@@ -45,6 +41,32 @@ struct JourneyBackdrop: View {
             }
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// The birds of a stop. The flock keeps its shape on its way, so it is drawn once and then only carried: a layer
+/// as large as the scene, drawn anew for every frame, costs more than everything else in the sky.
+private struct JourneyBirds: View {
+    let since: Date
+    let moving: Bool
+
+    var body: some View {
+        GeometryReader { geometry in
+            let across = geometry.size.width / JourneyAir.sky.width
+            let down = geometry.size.height / JourneyAir.sky.height
+            let room = JourneyAir.flockRoom
+            let flock = Canvas { context, _ in
+                var context = context
+                context.scaleBy(x: across, y: down)
+                context.translateBy(x: -room.minX, y: -room.minY)
+                JourneyAir.drawBirds(in: context)
+            }
+            .frame(width: room.width * across, height: room.height * down)
+            TimelineView(CampFrames(paused: !moving)) { timeline in
+                let way = moving ? JourneyAir.flight(at: max(timeline.date.timeIntervalSince(since), 0)) : .zero
+                flock.offset(x: (room.minX + way.width) * across, y: (room.minY + way.height) * down)
+            }
+        }
     }
 }
 
@@ -64,23 +86,25 @@ nonisolated struct JourneyAir: Sendable {
     var birds: Bool { phase != .night && !flakes }
     var carries: Bool { flakes || leaves || flies }
 
-    private static let sky = CGSize(width: 600, height: 1297)
+    fileprivate static let sky = CGSize(width: 600, height: 1297)
     private static let air = CGSize(width: 390, height: 844)
     private static let flock = VectorArt.path(
         "M59 137Q68 134 75 143Q78 133 90 131M105 118Q113 117 117 123Q121 115 129 116M109 156Q115 154 119 161Q124 152 130 152"
     )
     private static let leaf = VectorArt.path("M0 0Q-9 -2 -8 -11Q3 -9 0 0L3 4Z")
 
+    /// The place of the flock in the sky when nothing moves, with room for its lines.
+    static let flockRoom = (flock?.boundingRect ?? .zero).insetBy(dx: -2, dy: -2)
+
     /// `.journey-birds`: `journey-cross 29s linear infinite`, from `translate(-155px,16px)` to `translate(580px,-55px)`.
-    func drawBirds(in context: GraphicsContext, size: CGSize, at time: Double?) {
-        guard let flock = Self.flock else { return }
-        var c = context
-        c.scaleBy(x: size.width / Self.sky.width, y: size.height / Self.sky.height)
-        if let time {
-            let p = (time / 29).truncatingRemainder(dividingBy: 1)
-            c.translateBy(x: -155 + 735 * p, y: 16 - 71 * p)
-        }
-        c.stroke(
+    static func flight(at time: Double) -> CGSize {
+        let p = (time / 29).truncatingRemainder(dividingBy: 1)
+        return CGSize(width: -155 + 735 * p, height: 16 - 71 * p)
+    }
+
+    static func drawBirds(in context: GraphicsContext) {
+        guard let flock else { return }
+        context.stroke(
             flock, with: .color(Color(css: "#34483c")), style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
     }
 

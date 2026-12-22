@@ -220,17 +220,10 @@ struct StoryHero: View {
                     MirrorVector(keys: lower)
                     ZStack {
                         MirrorVector(keys: upper)
-                        MirrorVector(keys: eyes)
-                            .keyframeAnimator(initialValue: CGFloat(1)) { content, scale in
-                                content.scaleEffect(x: 1, y: scale, anchor: Self.eyeCenter)
-                            } keyframes: { _ in
-                                KeyframeTrack {
-                                    LinearKeyframe(1, duration: 5.3 * 0.86)
-                                    LinearKeyframe(0.09, duration: 5.3 * 0.025)
-                                    LinearKeyframe(1, duration: 5.3 * 0.025)
-                                    LinearKeyframe(1, duration: 5.3 * 0.09)
-                                }
-                            }
+                        HeroMotion { time in
+                            MirrorVector(keys: eyes).equatable()
+                                .scaleEffect(x: 1, y: HeroLoop.blink(at: time), anchor: Self.eyeCenter)
+                        }
                         MirrorVector(keys: features)
                     }.modifier(Breathing(active: true))
                 }.aspectRatio(Self.aspect, contentMode: .fit)
@@ -258,7 +251,7 @@ private struct Hop: ViewModifier {
     @State private var start: Date?
 
     func body(content: Content) -> some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: start == nil)) { timeline in
+        TimelineView(CampFrames(paused: start == nil)) { timeline in
             let time = start.map { timeline.date.timeIntervalSince($0) } ?? hop.seconds
             let shift = time < hop.seconds ? HeroLoop.value(of: hop, at: time).first ?? 0 : 0
             content.visualEffect { effect, proxy in effect.offset(y: shift * proxy.size.height) }
@@ -277,16 +270,24 @@ private struct Breathing: ViewModifier {
     let active: Bool
     func body(content: Content) -> some View {
         if active {
-            content.keyframeAnimator(initialValue: CGFloat(0)) { content, breath in
+            // So slow that a calm frame moves him by a fraction of a pixel.
+            HeroMotion(pace: .calm) { time in
+                let breath = HeroLoop.breath(at: time)
                 content.scaleEffect(x: 1 + 0.008 * breath, y: 1 + 0.01 * breath, anchor: StoryHero.breathOrigin)
-            } keyframes: { _ in
-                KeyframeTrack {
-                    LinearKeyframe(1, duration: 2, timingCurve: .easeInOut)
-                    LinearKeyframe(0, duration: 2, timingCurve: .easeInOut)
-                }
             }
         } else {
             content
         }
+    }
+}
+
+/// Something of the hero that moves from the moment it appears.
+private struct HeroMotion<Content: View>: View {
+    var pace = CampFrames.Pace.quick
+    @ViewBuilder let content: (Double) -> Content
+    @State private var since = Date()
+
+    var body: some View {
+        TimelineView(CampFrames(pace)) { timeline in content(timeline.date.timeIntervalSince(since)) }
     }
 }

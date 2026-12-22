@@ -68,6 +68,17 @@ struct JourneyBackdropTests {
         for biome in ["coast", "canyon", "alpine"] { #expect(!air(biome, .night).carries, "\(biome)") }
     }
 
+    @Test func theBirdsCrossTheSkyAsTheKeyframesSay() {
+        #expect(JourneyAir.flight(at: 0) == CGSize(width: -155, height: 16))
+        let middle = JourneyAir.flight(at: 14.5)
+        #expect(abs(middle.width - 212.5) < 1e-9 && abs(middle.height + 19.5) < 1e-9)
+        // The next flock comes from the same side.
+        #expect(JourneyAir.flight(at: 29) == JourneyAir.flight(at: 0))
+        // The page they are drawn on holds them with their lines: three birds between 59 and 130.
+        let room = JourneyAir.flockRoom
+        #expect(room.contains(CGRect(x: 58, y: 115, width: 73, height: 47)) && room.width < 90 && room.height < 60)
+    }
+
     @Test func leavesFallAndFirefliesHoverAsTheKeyframesSay() {
         func near(_ a: Double, _ b: Double) -> Bool { abs(a - b) < 1e-9 }
         let start = JourneyAir.fall(0)

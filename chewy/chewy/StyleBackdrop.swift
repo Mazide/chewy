@@ -156,7 +156,7 @@ struct StyleBackdrop: View {
         let backdrop = StoryDesign.current.backdrop
         let painter = BackdropPainter(backdrop: backdrop, scene: scene, phase: phase, weather: weather.rawValue)
         ZStack {
-            BackdropLayer(since: since, moving: moving && weather != .clear) { context, size, time in
+            BackdropLayer(since: since, moving: moving && weather != .clear, pace: .calm) { context, size, time in
                 painter.drawSky(in: context, size: size, at: time)
             }
             Canvas { context, size in
@@ -187,11 +187,12 @@ struct StyleBackdrop: View {
 struct BackdropLayer: View {
     let since: Date
     let moving: Bool
+    var pace = CampFrames.Pace.quick
     let draw: (GraphicsContext, CGSize, Double?) -> Void
 
     var body: some View {
         if moving {
-            TimelineView(.animation(minimumInterval: 1.0 / 30)) { timeline in
+            TimelineView(CampFrames(pace)) { timeline in
                 let time = max(timeline.date.timeIntervalSince(since), 0)
                 Canvas { context, size in draw(context, size, time) }
             }

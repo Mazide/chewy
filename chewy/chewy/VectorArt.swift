@@ -13,6 +13,9 @@ nonisolated final class VectorArt: @unchecked Sendable {
     let stretches: Bool
     /// Something in the drawing moves.
     let moves: Bool
+    /// Flames, their smoke and an arrival turn in less than three seconds. What only sways in the wind takes
+    /// longer and moves by less than a point in a calm frame.
+    let pace: CampFrames.Pace
     /// What the file asks for and the renderer leaves out. Empty for every drawing of the style.
     let unsupported: [String]
     /// The top elements in runs that keep still or move, in drawing order. A moving backdrop draws
@@ -65,6 +68,7 @@ nonisolated final class VectorArt: @unchecked Sendable {
         clips = builder.clips
         gradients = builder.gradients
         moves = builder.moves
+        pace = root.shortestTurn < 3 ? .quick : .calm
         unsupported = builder.unsupported
     }
 
@@ -247,7 +251,7 @@ struct VectorCanvas: View {
     }
 
     private func moving(_ since: Date, only elements: Range<Int>?) -> some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: scenePhase != .active)) { timeline in
+        TimelineView(CampFrames(art.pace, paused: scenePhase != .active)) { timeline in
             let time = max(timeline.date.timeIntervalSince(since), 0)
             Canvas { context, size in
                 var context = context
@@ -345,6 +349,8 @@ nonisolated private struct VectorNode {
     var animations: [VectorAnimation] = []
     /// Something in the element moves.
     var moves: Bool { !animations.isEmpty || children.contains { $0.moves } }
+    /// The seconds of the shortest animation in the element.
+    var shortestTurn: Double { (animations.map(\.duration) + children.map(\.shortestTurn)).min() ?? .infinity }
     /// The outline when nothing changes it.
     var outline: Path?
 
