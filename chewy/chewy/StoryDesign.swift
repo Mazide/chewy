@@ -4,20 +4,24 @@ import Foundation
 /// Art, names and example dishes of the finished Storybook story.
 nonisolated struct StoryDesign: Decodable, Sendable {
     nonisolated struct Product: Decodable, Sendable {
-        let label: String
+        @StoryWord var label: String
         let directions: [Direction]
         let certainty: Evidence.Certainty
     }
     /// An example photo and what the demo analysis names on it.
     nonisolated struct Dish: Decodable, Sendable {
-        let key, name, label: String
+        let key: String
+        @StoryWord var name: String
+        @StoryWord var label: String
         let components: [Product]
     }
     nonisolated struct Component: Decodable, Identifiable, Sendable {
-        let id, zone, board, name, mapping: String
+        let id, zone, board: String
+        @StoryWord var name: String
+        @StoryWord var mapping: String
         let metric: CampMetric
         let ratio: CGFloat
-        let states: [String]
+        @StoryWords var states: [String]
         let file: String?
         /// Another look may bring its own width and centre, in parts of the screen width,
         /// and its own ground line, in parts of the screen height.
@@ -30,19 +34,24 @@ nonisolated struct StoryDesign: Decodable, Sendable {
     /// A light that only decorates the camp, as `.camp-decor` does in the story: it stands in the
     /// middle of the clearing behind the pieces, always lit, and food does not change it.
     nonisolated struct Light: Decodable, Identifiable, Sendable {
-        let id, name: String
+        let id: String
+        @StoryWord var name: String
         /// The name of its lit drawing.
-        let pose: String
+        @StoryWord var pose: String
         /// Width over height of the drawing; its width, centre and ground line in parts of the screen.
         let ratio, size, x, ground: CGFloat
         static let stage = 2
     }
     nonisolated struct Stop: Decodable, Sendable {
-        let name, biome, place: String
+        @StoryWord var name: String
+        @StoryWord var place: String
+        let biome: String
         let x, y: Double
     }
     nonisolated struct Garden: Decodable, Identifiable, Sendable {
-        let id, name, description: String
+        let id: String
+        @StoryWord var name: String
+        @StoryWord var description: String
         let cost: Int
     }
     /// Where a zone of the camp is, as the Storybook scene «B · У костра» places it.
@@ -220,6 +229,7 @@ nonisolated struct StoryDesign: Decodable, Sendable {
             let inside: Inside
 
             func expression(of action: String) -> String { expressions[action] ?? "idle" }
+            func label(of action: String) -> String { labels[action].map(String.story) ?? action }
         }
         let face: Face
         let pivots: [String: [Double]]
@@ -271,7 +281,7 @@ nonisolated struct StoryDesign: Decodable, Sendable {
         return CGRect(x: centre - width / 2, y: ground - height, width: width, height: height)
     }
     /// The stop whose drawing a camp background shows, by its place on the journey from 0: the current
-    /// stop by default («По маршруту»), the first stop of a biome for its trail from the backpack.
+    /// stop by default (“Along the route”), the first stop of a biome for its trail from the backpack.
     /// Nil for a scenery or a picture.
     func journeyStop(for background: String?, current: Int) -> Int? {
         guard let background, background != "world-auto" else { return current }

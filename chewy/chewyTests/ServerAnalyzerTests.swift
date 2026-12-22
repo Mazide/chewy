@@ -84,7 +84,7 @@ struct ServerAnalyzerTests {
 
     // MARK: Sending
 
-    @Test func sendsPhotosDetailsAndTheDayOfTheFirstPhoto() async throws {
+    @Test(.russian) func sendsPhotosDetailsAndTheDayOfTheFirstPhoto() async throws {
         var input = stored(2)
         input.name = "Суп"
         input.notes = "Со сметаной"
@@ -100,7 +100,8 @@ struct ServerAnalyzerTests {
         #expect(call.value(forHTTPHeaderField: "Idempotency-Key") == request.id.uuidString)
         #expect(call.value(forHTTPHeaderField: "Content-Type") == "application/json")
         let body = try body(of: call)
-        #expect(Set(body.keys) == ["firstPhotoAddedAt", "localDate", "timeZone", "photos", "userInput"])
+        #expect(Set(body.keys) == ["firstPhotoAddedAt", "localDate", "timeZone", "photos", "userInput", "language"])
+        #expect(body["language"] as? String == "ru")
         #expect(body["localDate"] as? String == "2026-12-05")
         #expect(body["localDate"] as? String == meal.day)
         #expect(body["timeZone"] as? String == TimeZone.current.identifier)
@@ -126,7 +127,35 @@ struct ServerAnalyzerTests {
         let moment = try #require(ISO8601DateFormatter().date(from: body["firstPhotoAddedAt"] as? String ?? ""))
         #expect(CampCalendar.key(moment) == "2026-12-05")
     }
-    @Test func longTextsAndLargeEntriesFitTheRequest() async throws {
+    @Test(.english) func theAnswerIsAskedForInTheLanguageOfTheEntry() async throws {
+        var input = stored(1)
+        input.portion = .large
+        let (meal, request) = meal(input)
+        #expect(request.language == "en")
+        let wire = Wire(.success((202, job("queued"))), .success((202, job("queued"))))
+        _ = try await analyzer(wire).send(request, for: meal)
+        // The phone speaks another language by now, and the same request is repeated to the letter.
+        try await Language.$locale.withValue(Locale(identifier: "ru_RU")) {
+            _ = try await analyzer(wire).send(request, for: meal)
+        }
+        let bodies = try wire.calls.map { try body(of: $0) as NSDictionary }
+        #expect(bodies.count == 2 && bodies[0] == bodies[1])
+        #expect(bodies[0]["language"] as? String == "en")
+        #expect((bodies[0]["userInput"] as? [String: String])?["portion"] == "large")
+    }
+    @Test func requestsOfOlderCampsAreRepeatedAsTheyWere() async throws {
+        let (meal, request) = meal(stored(1))
+        var fields = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(request)) as? [String: Any])
+        fields["language"] = nil
+        let older = try JSONDecoder().decode(Submission.self, from: JSONSerialization.data(withJSONObject: fields))
+        #expect(older.language == nil)
+        let wire = Wire(.success((202, job("queued"))))
+        _ = try await analyzer(wire).send(older, for: meal)
+        let body = try body(of: wire.calls.first)
+        #expect(body["language"] == nil)
+        #expect((body["userInput"] as? [String: String])?["portion"] == "обычная")
+    }
+    @Test(.russian) func longTextsAndLargeEntriesFitTheRequest() async throws {
         var input = stored(GameConfig.mealPhotos + 2)
         input.name = String(repeating: "ё", count: 500)
         input.notes = String(repeating: "я", count: 5000)

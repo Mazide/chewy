@@ -3,6 +3,21 @@ import Testing
 
 @testable import chewy
 
+/// The language the app speaks inside a test. The words shared with Storybook are Russian.
+struct Speaking: TestTrait, SuiteTrait, TestScoping {
+    let locale: Locale
+    var isRecursive: Bool { true }
+    func provideScope(
+        for test: Test, testCase: Test.Case?, performing function: @Sendable () async throws -> Void
+    ) async throws {
+        try await Language.$locale.withValue(locale, operation: function)
+    }
+}
+extension Trait where Self == Speaking {
+    static var english: Self { Speaking(locale: Locale(identifier: "en_US")) }
+    static var russian: Self { Speaking(locale: Locale(identifier: "ru_RU")) }
+}
+
 private final class BundleToken {}
 
 func fixture(_ name: String) throws -> Data {

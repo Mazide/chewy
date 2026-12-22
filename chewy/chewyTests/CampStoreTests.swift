@@ -75,6 +75,76 @@ struct CampStoreTests {
             .write(to: store.url)
         #expect(try store.load() == camp)
     }
+    /// Up to version 4 the walks, the time of day and the first looks were named by Russian words.
+    @Test func campOfVersionFourIsNamedByIDs() throws {
+        var camp = CampSave()
+        _ = camp.add(photos("meal"), at: moment(5))
+        camp.lighting = "Вечер"
+        camp.route = "Сосновая тропа"
+        camp.mirror = [
+            "Пол": "Девочка", "Оттенок кожи": "Тёмный", "Причёска": "Каре", "Рубашка": "Вереск", "Брюки": "Мох",
+            "hair": "curls", "name": "Бублик",
+        ]
+        var walks = CampExploration()
+        walks.progress = ["Тихий берег": 2000, "Сосновая тропа": 400]
+        walks.origins = ["Тихий берег": 1, "Сосновая тропа": 3]
+        walks.found = ["Тихий берег"]
+        walks.seen = ["Тихий берег"]
+        walks.equipped = "Тихий берег"
+        camp.exploration = walks
+        try store.write(camp)
+        let current = try String(decoding: Data(contentsOf: store.url), as: UTF8.self)
+        try Data(current.replacingOccurrences(of: "\"version\":\(CampSave.currentVersion)", with: "\"version\":4").utf8)
+            .write(to: store.url)
+
+        let loaded = try store.load()
+        #expect(loaded.version == CampSave.currentVersion)
+        #expect(loaded.lighting == "evening")
+        #expect(loaded.route == "pine-trail")
+        #expect(
+            loaded.mirror == [
+                "base": "girl", "skin": "deep", "hair": "curls", "shirt": "rose", "trousers": "moss", "name": "Бублик",
+            ], "the look chosen later wins, and the name is the person's own")
+        #expect(loaded.exploration?.progress == ["quiet-shore": 2000, "pine-trail": 400])
+        #expect(loaded.exploration?.origins == ["quiet-shore": 1, "pine-trail": 3])
+        #expect(loaded.exploration?.found == ["quiet-shore"])
+        #expect(loaded.exploration?.seen == ["quiet-shore"])
+        #expect(loaded.exploration?.equipped == "quiet-shore")
+        #expect(loaded.meals == camp.meals, "the journal keeps the words it was written in")
+        try store.write(loaded)
+        #expect(try store.load() == loaded)
+    }
+    /// Every name the older files could hold leads to something the app still has.
+    @Test func everyOlderNameHasAnOption() {
+        let catalog = MirrorCatalog.shared
+        let older = [
+            "Пол": ["Мальчик", "Девочка"],
+            "Оттенок кожи": ["Светлый", "Персиковый", "Бронзовый", "Коричневый", "Тёмный"],
+            "Причёска": ["Короткие", "Каре", "Кудри"],
+            "Рубашка": ["Молочный", "Шалфей", "Глина", "Туман", "Вереск"],
+            "Брюки": ["Синий", "Каштан", "Мох", "Графит", "Песок"],
+        ]
+        for (field, words) in older {
+            var seen = Set<String>()
+            for word in words {
+                var camp = CampSave()
+                camp.mirror = [field: word]
+                camp.nameByID()
+                #expect(camp.mirror.count == 1)
+                for (key, option) in camp.mirror {
+                    #expect(catalog.options[key]?.contains { $0[0] == option } == true, "\(field): \(word)")
+                    seen.insert(option)
+                }
+            }
+            #expect(seen.count == words.count, "\(field)")
+        }
+        for (word, phase) in ["Утро": CampPhase.morning, "День": .day, "Вечер": .evening, "Ночь": .night] {
+            var camp = CampSave()
+            camp.lighting = word
+            camp.nameByID()
+            #expect(camp.lighting.flatMap(CampPhase.init(rawValue:)) == phase)
+        }
+    }
     @Test func whatWasTakenBackSurvivesARelaunch() throws {
         var camp = CampSave()
         let accepted = camp.add(photos("meal"), at: moment(5)), deleted = camp.add(photos("chicken"), at: moment(5))
@@ -139,11 +209,13 @@ struct CampStoreTests {
         #expect(camp.owned == ["garden-base", "flowers", "scenery-01-lake"])
         #expect(camp.garden == "flowers")
         #expect(camp.equipment == ["background": "scenery-01-lake", "starterHat": "hat-beanie"])
-        #expect(camp.lighting == "День")
-        #expect(camp.mirror["Причёска"] == "Короткие")
-        #expect(camp.route == "Тихий берег")
-        #expect(camp.exploration?.found == ["Тихий берег"])
-        #expect(camp.exploration?.progress == ["Тихий берег": 2000])
+        #expect(camp.lighting == "day")
+        #expect(camp.mirror == ["base": "boy", "skin": "peach", "hair": "short", "shirt": "cream", "trousers": "blue"])
+        #expect(camp.route == "quiet-shore")
+        #expect(camp.exploration?.found == ["quiet-shore"])
+        #expect(camp.exploration?.progress == ["quiet-shore": 2000])
+        #expect(camp.exploration?.origins == ["quiet-shore": 1])
+        #expect(camp.exploration?.equipped == "quiet-shore")
     }
     @Test func oldDaysLookTheSame() throws {
         try fixture("LegacyCamp").write(to: legacy)
@@ -164,7 +236,7 @@ struct CampStoreTests {
         #expect(large.contribution.shares[.unsaturatedFats] == .init(amount: 37.5, sources: ["оливковое масло"]))
         #expect(large.evidence.components.last?.source == .user)
     }
-    @Test @MainActor func oldAnswersAreDescribedByTheRules() throws {
+    @Test(.russian) @MainActor func oldAnswersAreDescribedByTheRules() throws {
         try fixture("LegacyCamp").write(to: legacy)
         let meals = try store.load().meals
         #expect(

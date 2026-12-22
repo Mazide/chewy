@@ -164,7 +164,7 @@ struct CampIcon: View {
 /// A round control with a drawing and no words on it.
 struct CampChip: View {
     let icon: String
-    let label: String
+    let label: LocalizedStringResource
     var size: CGFloat = 44
     let action: () -> Void
     var body: some View {

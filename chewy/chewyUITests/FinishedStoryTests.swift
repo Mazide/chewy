@@ -4,33 +4,36 @@ final class FinishedStoryTests: XCTestCase {
     // Compare rendered pixels at a fixed resolution. PNG encoding and edge
     // antialiasing may differ slightly after the navigation zoom.
     @MainActor private func portraitPixels(_ element: XCUIElement) -> [UInt8] {
-        let width = 80, height = 160
+        let width = 80
+        let height = 160
         var bytes = [UInt8](repeating: 0, count: width * height * 4)
         let image = element.screenshot().image.cgImage!
         bytes.withUnsafeMutableBytes { buffer in
-            let context = CGContext(data: buffer.baseAddress, width: width, height: height,
-                                    bitsPerComponent: 8, bytesPerRow: width * 4,
-                                    space: CGColorSpaceCreateDeviceRGB(),
-                                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+            let context = CGContext(
+                data: buffer.baseAddress, width: width, height: height,
+                bitsPerComponent: 8, bytesPerRow: width * 4,
+                space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
             context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
         }
         return bytes
     }
 
     /// What a piece of the camp says about the meal on its result:
-    /// «Листья → Бутоны. клубника, голубика · овощи и фрукты».
+    /// “Leaves → Buds. strawberries, blueberries · fruits and veggies”.
     @MainActor private func piece(_ app: XCUIApplication, _ name: String) -> String {
         app.buttons[name].firstMatch.value as? String ?? ""
     }
 
-    private func assertSamePortrait(_ lhs: [UInt8], _ rhs: [UInt8], file: StaticString = #filePath, line: UInt = #line) {
+    private func assertSamePortrait(_ lhs: [UInt8], _ rhs: [UInt8], file: StaticString = #filePath, line: UInt = #line)
+    {
         let delta = zip(lhs, rhs).reduce(0) { $0 + abs(Int($1.0) - Int($1.1)) }
         XCTAssertLessThan(Double(delta) / Double(lhs.count), 0.5, file: file, line: line)
     }
 
     @MainActor func testMirrorLayersPreviewCancelAndPersist() {
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let app = XCUIApplication.speaking()
         app.launchEnvironment["CHEWY_TEST_SESSION"] = UUID().uuidString
         app.launch()
 
@@ -51,8 +54,8 @@ final class FinishedStoryTests: XCTestCase {
             add(shot)
         }
 
-        tap("Зеркало")
-        capture("Тело")
+        tap(say("Mirror"))
+        capture("Body")
         func select(_ category: String, _ item: String) {
             tap(category)
             let before = reflection()
@@ -62,48 +65,48 @@ final class FinishedStoryTests: XCTestCase {
             XCTAssertTrue(button.isSelected, item)
             XCTAssertFalse(before == reflection(), item)
         }
-        select("Тело", "Женское")
-        select("Тело", "Оттенок кожи: Бронзовый")
-        select("Лицо", "Веснушки")
-        select("Лицо", "Усы")
-        select("Волосы", "Кудри")
-        select("Шляпы", "Вязаная шапка")
-        XCTAssertFalse(app.buttons["Панама у берега"].exists)
-        tap("Волосы")
+        select(word("Body"), word("Feminine"))
+        select(word("Body"), say("Skin tone") + ": " + word("Bronze"))
+        select(word("Face"), word("Freckles"))
+        select(word("Face"), word("Mustache"))
+        select(word("Hair"), word("Curls"))
+        select(word("Hats"), word("Knit hat"))
+        XCTAssertFalse(app.buttons[word("Shore bucket hat")].exists)
+        tap(word("Hair"))
         let hatted = reflection()
-        app.switches["Показать шляпу"].tap()
+        app.switches[say("Show the hat")].tap()
         XCTAssertFalse(hatted == reflection())
-        select("Очки", "Монокль")
-        capture("Очки")
-        select("Верх", "Лавовая куртка")
-        select("Штаны", "Карго")
-        select("Штаны", "Цвет низа: Мох")
-        select("Обувь", "Сапоги-лягушки")
+        select(word("Glasses"), word("Monocle"))
+        capture("Glasses")
+        select(word("Top"), word("Lava jacket"))
+        select(word("Pants"), word("Cargo pants"))
+        select(word("Pants"), say("Pants color") + ": " + word("Moss"))
+        select(word("Shoes"), word("Frog boots"))
         let dressed = reflection()
-        capture("Обувь")
-        tap("Готово")
-        capture("Образ в лагере")
+        capture("Shoes")
+        tap(say("Done"))
+        capture("The look at camp")
         app.terminate()
         app.launch()
-        tap("Зеркало")
-        XCTAssertTrue(app.buttons["Женское"].isSelected)
+        tap(say("Mirror"))
+        XCTAssertTrue(app.buttons[word("Feminine")].isSelected)
         assertSamePortrait(reflection(), dressed)
-        select("Верх", "Плащ-лягушка")
-        tap("Отмена")
-        tap("Зеркало")
+        select(word("Top"), word("Frog raincoat"))
+        tap(say("Cancel"))
+        tap(say("Mirror"))
         assertSamePortrait(reflection(), dressed)
-        tap("Волосы")
-        XCTAssertTrue(app.buttons["Кудри"].isSelected)
-        tap("Тело")
-        tap("Мужское")
-        tap("В лагерь")
-        tap("Зеркало")
-        XCTAssertTrue(app.buttons["Женское"].isSelected)
+        tap(word("Hair"))
+        XCTAssertTrue(app.buttons[word("Curls")].isSelected)
+        tap(word("Body"))
+        tap(word("Masculine"))
+        tap(say("Back to camp"))
+        tap(say("Mirror"))
+        XCTAssertTrue(app.buttons[word("Feminine")].isSelected)
     }
 
     @MainActor func testMirrorCombinesOwnedOutfitAndProp() {
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let app = XCUIApplication.speaking()
         app.launchEnvironment["CHEWY_TEST_SESSION"] = UUID().uuidString
         app.launch()
         func tap(_ label: String) {
@@ -111,38 +114,38 @@ final class FinishedStoryTests: XCTestCase {
             XCTAssertTrue(button.waitForExistence(timeout: 5), label)
             button.tap()
         }
-        tap("Добавить еду")
-        tap("Снять блюдо")
-        tap("Сохранить и разобрать")
-        tap("Рюкзак")
-        for (category, item) in [("Наряды", "Походный наряд"), ("Реквизит", "Палочка с зефиром")] {
-            tap("Магазин")
+        tap(say("Add a meal"))
+        tap(say("Take a photo"))
+        tap(say("Save and analyze"))
+        tap(say("Backpack"))
+        for (category, item) in [(say("Outfits"), say("Trail outfit")), (say("Props"), say("Marshmallow stick"))] {
+            tap(say("Shop"))
             tap(category)
             app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", item)).firstMatch.tap()
-            tap("Купить · 5 монет")
-            tap("Купить за 5 монет")
+            tap(say("Buy · %@", say("%lld coins", 5)))
+            tap(say("Buy for %@", say("%lld coins", 5)))
         }
-        tap("В лагерь")
-        tap("Зеркало")
-        tap("Верх")
+        tap(say("Back to camp"))
+        tap(say("Mirror"))
+        tap(word("Top"))
         let hero = app.images["mirror-reflection"]
         let plain = portraitPixels(hero)
-        tap("Походная куртка")
+        tap(say("Trail jacket"))
         let trail = portraitPixels(hero)
         XCTAssertFalse(trail == plain)
-        let prop = app.switches["Палочка с зефиром"]
+        let prop = app.switches[say("Marshmallow stick")]
         if !prop.isHittable { app.scrollViews.firstMatch.swipeUp() }
         prop.tap()
         let equipped = portraitPixels(hero)
         XCTAssertFalse(equipped == trail)
-        tap("Готово")
-        tap("Зеркало")
+        tap(say("Done"))
+        tap(say("Mirror"))
         assertSamePortrait(portraitPixels(hero), equipped)
     }
 
     @MainActor func testMealSurvivesRelaunchAndChangesCamp() throws {
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let app = XCUIApplication.speaking()
         app.launchEnvironment["CHEWY_TEST_SESSION"] = UUID().uuidString
         // Keep the pending revision available while navigating back to cancel it.
         app.launchEnvironment["CHEWY_TEST_SLOW_ANALYSIS"] = "1"
@@ -159,89 +162,92 @@ final class FinishedStoryTests: XCTestCase {
             add(attachment)
         }
         capture("Camp")
-        tap("Открыть дневник еды за сегодня")
-        tap("Добавить еду")
+        tap(say("Open today’s food journal"))
+        tap(say("Add a meal"))
         capture("Camera")
-        tap("Галерея")
+        tap(say("Photo library"))
         capture("Gallery")
-        tap("Выбрать фото: Завтрак")
-        tap("Добавить фото · 1")
-        XCTAssertTrue(app.staticTexts["+11 монет за запись"].waitForExistence(timeout: 5))
-        tap("Ещё фото этого блюда")
-        tap("Снять кадр")
+        tap(say("Choose a photo: %@", word("Breakfast")))
+        tap(say("Add photos · %lld", 1))
+        XCTAssertTrue(app.staticTexts[say("+%@ for this meal", say("%lld coins", 11))].waitForExistence(timeout: 5))
+        tap(say("Another photo of this meal"))
+        tap(say("Take another photo"))
         capture("Two photos")
-        tap("Сохранить и разобрать")
+        tap(say("Save and analyze"))
         let meal = app.buttons.containing(
-            NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Овсянка с ягодами", "2 фото")
+            NSPredicate(
+                format: "label CONTAINS %@ AND label CONTAINS %@", word("Oatmeal with berries"), say("%lld photos", 2))
         ).firstMatch
         XCTAssertTrue(meal.waitForExistence(timeout: 6))
         app.terminate()
         app.launch()
-        tap("Открыть дневник еды за сегодня")
+        tap(say("Open today’s food journal"))
         XCTAssertTrue(meal.waitForExistence(timeout: 6))
         meal.tap()
         // The result has come when the words behind its drawings can be opened.
-        let result = app.buttons["Подробнее о разборе"]
+        let result = app.buttons[say("About this result")]
         XCTAssertTrue(result.waitForExistence(timeout: 28))
-        XCTAssertTrue(piece(app, "Костёр").contains("овсянка"))
-        XCTAssertTrue(piece(app, "Ромашки").contains("клубника, голубика"))
-        XCTAssertFalse(app.buttons["Палатка"].exists, "a piece the meal did not feed stays off the page")
+        XCTAssertTrue(piece(app, word("Campfire")).contains(word("oatmeal")))
+        XCTAssertTrue(piece(app, word("Daisies")).contains(word("strawberries") + ", " + word("blueberries")))
+        XCTAssertFalse(app.buttons[word("Tent")].exists, "a piece the meal did not feed stays off the page")
         capture("Result")
-        tap("Открыть снимок блюда")
+        tap(say("Open the photo"))
         // The small prints of the album say which photo is open and how many there are.
-        XCTAssertTrue(app.buttons["Фото 1"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Фото 1"].isSelected)
-        XCTAssertFalse(app.buttons["Фото 3"].exists)
-        tap("Фото 2")
-        XCTAssertTrue(app.buttons["Фото 2"].isSelected)
-        tap("К записи")
+        XCTAssertTrue(app.buttons[say("Photo %lld", 1)].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons[say("Photo %lld", 1)].isSelected)
+        XCTAssertFalse(app.buttons[say("Photo %lld", 3)].exists)
+        tap(say("Photo %lld", 2))
+        XCTAssertTrue(app.buttons[say("Photo %lld", 2)].isSelected)
+        tap(say("Back to the meal"))
         // A tap on a piece spells its link to the meal out and offers to show the piece in the camp.
-        tap("Костёр")
-        XCTAssertTrue(app.staticTexts["Костёр · углеводы"].waitForExistence(timeout: 4))
-        capture("Result with the words of a piece")
-        tap("Показать в лагере · Костёр")
-        tap("К разбору")
-        tap("Уточнить")
-        tap("Отправить уточнение")
-        tap("Открыть прежний разбор")
-        XCTAssertTrue(app.staticTexts["Прежний разбор · готовится уточнение"].waitForExistence(timeout: 4))
-        XCTAssertTrue(piece(app, "Костёр").contains("овсянка"))
-        tap("К уточнению")
-        app.buttons["Детали записи"].tap()
-        tap("Отменить уточнение")
-        tap("Отменить")
-        XCTAssertTrue(result.waitForExistence(timeout: 6))
-        tap("В лагерь")
-        tap("Рюкзак")
-        tap("Магазин")
-        XCTAssertTrue(app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Цветы")).firstMatch.exists)
-        tap("Купить · 5 монет")
-        tap("Купить за 5 монет")
-        // The camp behind the backpack already wears the flowers: the look is applied from the sheet.
-        tap("Применить")
-        XCTAssertTrue(app.staticTexts["Сейчас в твоём лагере."].exists)
-        tap("В лагерь")
-        tap("Зеркало")
-        tap("Волосы")
-        tap("Кудри")
-        tap("Готово")
-        tap("Зеркало")
-        tap("Волосы")
+        tap(word("Campfire"))
         XCTAssertTrue(
-            app.buttons["Кудри"].isSelected)
-        tap("Отмена")
-        tap("Путь")
-        tap("Исследовать рядом")
-        let route = app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", "Тихий берег")).firstMatch
+            app.staticTexts[word("Campfire") + " · " + word("Carbs").lowercased()].waitForExistence(timeout: 4))
+        capture("Result with the words of a piece")
+        tap(say("Show at camp · %@", word("Campfire")))
+        tap(say("Back to the result"))
+        tap(say("Edit"))
+        tap(say("Send the update"))
+        tap(say("Open the previous result"))
+        XCTAssertTrue(app.staticTexts[say("Previous result · an update is on its way")].waitForExistence(timeout: 4))
+        XCTAssertTrue(piece(app, word("Campfire")).contains(word("oatmeal")))
+        tap(say("Back to the update"))
+        app.buttons[say("Meal details")].tap()
+        tap(say("Cancel the update"))
+        tap(say("Yes, cancel"))
+        XCTAssertTrue(result.waitForExistence(timeout: 6))
+        tap(say("Back to camp"))
+        tap(say("Backpack"))
+        tap(say("Shop"))
+        XCTAssertTrue(
+            app.buttons.containing(NSPredicate(format: "label CONTAINS %@", word("Flowers"))).firstMatch.exists)
+        tap(say("Buy · %@", say("%lld coins", 5)))
+        tap(say("Buy for %@", say("%lld coins", 5)))
+        // The camp behind the backpack already wears the flowers: the look is applied from the sheet.
+        tap(say("Use it"))
+        XCTAssertTrue(app.staticTexts[say("In your camp now.")].exists)
+        tap(say("Back to camp"))
+        tap(say("Mirror"))
+        tap(word("Hair"))
+        tap(word("Curls"))
+        tap(say("Done"))
+        tap(say("Mirror"))
+        tap(word("Hair"))
+        XCTAssertTrue(
+            app.buttons[word("Curls")].isSelected)
+        tap(say("Cancel"))
+        tap(say("Journey"))
+        tap(say("Explore nearby"))
+        let route = app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", say("Quiet Shore"))).firstMatch
         route.tap()
-        XCTAssertTrue(app.staticTexts["Начало маленького приключения"].exists)
-        tap("К карте")
-        tap("В лагерь")
+        XCTAssertTrue(app.staticTexts[say("The start of a little adventure")].exists)
+        tap(say("Back to the map"))
+        tap(say("Back to camp"))
     }
 
     @MainActor func testShopSceneryAndLocalTime() {
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let app = XCUIApplication.speaking()
         app.launchEnvironment["CHEWY_TEST_SESSION"] = UUID().uuidString
         app.launch()
         func tap(_ name: String) {
@@ -255,59 +261,65 @@ final class FinishedStoryTests: XCTestCase {
             attachment.lifetime = .keepAlways
             add(attachment)
         }
-        tap("Время суток")
-        tap("Ночь")
-        XCTAssertEqual(app.buttons["Время суток"].value as? String, "Ночь")
-        tap("Добавить еду")
-        tap("Снять блюдо")
-        tap("Сохранить и разобрать")
-        tap("Рюкзак")
-        tap("Магазин")
+        tap(say("Time of day"))
+        tap(say("Night"))
+        XCTAssertEqual(app.buttons[say("Time of day")].value as? String, say("Night"))
+        tap(say("Add a meal"))
+        tap(say("Take a photo"))
+        tap(say("Save and analyze"))
+        tap(say("Backpack"))
+        tap(say("Shop"))
         // The supplies fill one of five looks; a light only decorates the camp, and it starts without one.
-        tap("Припасы")
-        let shelf = app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", "Полка из веток")).firstMatch
+        tap(say("Supplies"))
+        let shelf = app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", word("Branch shelf"))).firstMatch
         XCTAssertTrue(shelf.waitForExistence(timeout: 6))
-        saveShot("Припасы")
-        tap("Свет")
-        let lantern = app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", "Масляный фонарь")).firstMatch
+        saveShot("Supplies")
+        tap(say("Lights"))
+        let lantern = app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", word("Oil lantern"))).firstMatch
         XCTAssertTrue(lantern.waitForExistence(timeout: 6))
-        XCTAssertTrue(app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", "Без фонаря")).firstMatch.exists)
-        saveShot("Свет")
-        tap("Фоны")
-        let lake = app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@ AND NOT (label CONTAINS %@)", "Тихое озеро", "тропа")).firstMatch
+        XCTAssertTrue(
+            app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", say("No light"))).firstMatch.exists)
+        saveShot("Lights")
+        tap(say("Scenery"))
+        let lake = app.buttons.containing(
+            NSPredicate(
+                format: "label BEGINSWITH %@ AND NOT (label CONTAINS %@)", say("Quiet Lake"), say("%@ · trail", ""))
+        ).firstMatch
         XCTAssertTrue(lake.waitForExistence(timeout: 6))
         lake.tap()
-        saveShot("Каталог фонов")
-        tap("Посмотреть в лагере")
-        saveShot("Озеро ночью — примерка")
-        tap("Купить · 5 монет")
-        tap("Купить за 5 монет")
-        tap("Применить")
-        XCTAssertTrue(app.staticTexts["Сейчас в твоём лагере."].exists)
-        tap("В лагерь")
+        saveShot("Backdrops")
+        tap(say("See it at camp"))
+        saveShot("A look at the lake by night")
+        tap(say("Buy · %@", say("%lld coins", 5)))
+        tap(say("Buy for %@", say("%lld coins", 5)))
+        tap(say("Use it"))
+        XCTAssertTrue(app.staticTexts[say("In your camp now.")].exists)
+        tap(say("Back to camp"))
         app.terminate()
         app.launch()
-        XCTAssertEqual(app.buttons["Время суток"].value as? String, "Ночь")
-        saveShot("Купленное озеро после запуска")
-        tap("Время суток")
-        tap("Авто")
-        tap("Зеркало")
-        tap("Готово")
-        tap("Рюкзак")
-        tap("Фоны")
-        XCTAssertTrue(app.staticTexts["Сейчас в твоём лагере."].waitForExistence(timeout: 4))
-        XCTAssertTrue(app.staticTexts["Тихое озеро"].firstMatch.exists)
+        XCTAssertEqual(app.buttons[say("Time of day")].value as? String, say("Night"))
+        saveShot("The bought lake after a relaunch")
+        tap(say("Time of day"))
+        tap(say("Auto"))
+        tap(say("Mirror"))
+        tap(say("Done"))
+        tap(say("Backpack"))
+        tap(say("Scenery"))
+        XCTAssertTrue(app.staticTexts[say("In your camp now.")].waitForExistence(timeout: 4))
+        XCTAssertTrue(app.staticTexts[say("Quiet Lake")].firstMatch.exists)
         // A trail shows the first stop of its place, as the camp draws it.
-        tap("Магазин")
-        let trail = app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", "Грибной лес · тропа")).firstMatch
+        tap(say("Shop"))
+        let trail = app.buttons.containing(
+            NSPredicate(format: "label BEGINSWITH %@", say("%@ · trail", word("Mushroom Forest")))
+        ).firstMatch
         for _ in 0..<4 where !trail.isHittable { app.swipeUp() }
         XCTAssertTrue(trail.isHittable)
-        saveShot("Тропы")
+        saveShot("Trails")
     }
 
     @MainActor func testGalleryOnlyOfflineRetryAndDelete() throws {
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let app = XCUIApplication.speaking()
         app.launchEnvironment = [
             "CHEWY_TEST_SESSION": UUID().uuidString,
             "CHEWY_STORY_CAMERA": "denied",
@@ -319,39 +331,42 @@ final class FinishedStoryTests: XCTestCase {
             XCTAssertTrue(button.waitForExistence(timeout: 6), label)
             button.tap()
         }
-        tap("Добавить еду")
-        XCTAssertTrue(app.staticTexts["Камера недоступна"].exists)
-        tap("Выбрать из галереи")
-        tap("Выбрать фото: Ужин")
-        tap("Добавить фото · 1")
-        tap("Сохранить и разобрать")
-        let notice = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Курица с картофелем")).firstMatch
+        tap(say("Add a meal"))
+        XCTAssertTrue(app.staticTexts[say("The camera isn’t available")].exists)
+        tap(say("Choose from your photos"))
+        tap(say("Choose a photo: %@", word("Dinner")))
+        tap(say("Add photos · %lld", 1))
+        tap(say("Save and analyze"))
+        let notice = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", word("Chicken with potatoes")))
+            .firstMatch
         XCTAssertTrue(notice.waitForExistence(timeout: 6))
         notice.tap()
-        let retry = app.buttons["Повторить разбор"]
+        let retry = app.buttons[say("Try again")]
         XCTAssertTrue(retry.waitForExistence(timeout: 6))
-        XCTAssertTrue(app.staticTexts["Нет связи"].exists)
+        XCTAssertTrue(app.staticTexts[say("No connection")].exists)
         retry.tap()
-        XCTAssertTrue(app.buttons["Подробнее о разборе"].waitForExistence(timeout: 6))
-        XCTAssertTrue(piece(app, "Палатка").contains("Поднят вход"))
-        tap("Удалить запись")
-        tap("Удалить")
-        tap("Открыть дневник еды за сегодня")
-        XCTAssertTrue(app.staticTexts["Пока нет записей"].exists)
+        XCTAssertTrue(app.buttons[say("About this result")].waitForExistence(timeout: 6))
+        XCTAssertTrue(piece(app, word("Tent")).contains(word("Doorway up")))
+        tap(say("Delete the meal"))
+        tap(say("Delete"))
+        tap(say("Open today’s food journal"))
+        XCTAssertTrue(app.staticTexts[say("No meals yet")].exists)
     }
 
     @MainActor func testMealWaitingForNetworkLeavesByItself() {
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let app = XCUIApplication.speaking()
         app.launchEnvironment = ["CHEWY_TEST_SESSION": UUID().uuidString, "CHEWY_STORY_OUTCOME": "offline"]
         app.launch()
-        app.buttons["Добавить еду"].tap()
-        app.buttons["Снять блюдо"].tap()
-        app.buttons["Сохранить и разобрать"].tap()
-        let waiting = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Ждёт связи")).firstMatch
+        app.buttons[say("Add a meal")].tap()
+        app.buttons[say("Take a photo")].tap()
+        app.buttons[say("Save and analyze")].tap()
+        let waiting = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", say("Waiting for a connection")))
+            .firstMatch
         XCTAssertTrue(waiting.waitForExistence(timeout: 6))
         waiting.tap()
-        XCTAssertTrue(app.staticTexts["Снимки сохранены. Отправим их сами, когда появится связь."].exists)
+        XCTAssertTrue(
+            app.staticTexts[say("Your photos are saved. They’ll go out by themselves once you’re back online.")].exists)
         let screen = XCTAttachment(screenshot: app.screenshot())
         screen.name = "Waiting for the network"
         screen.lifetime = .keepAlways
@@ -359,14 +374,14 @@ final class FinishedStoryTests: XCTestCase {
         app.terminate()
         app.launchEnvironment["CHEWY_STORY_OUTCOME"] = nil
         app.launch()
-        let ready = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Разбор готов")).firstMatch
+        let ready = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", say("Result is ready"))).firstMatch
         XCTAssertTrue(ready.waitForExistence(timeout: 8))
-        XCTAssertTrue(app.buttons["11 монет"].exists)
+        XCTAssertTrue(app.buttons[say("%lld coins", 11)].exists)
     }
 
     @MainActor func testPartialResultNamesWhatIsUnclear() {
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let app = XCUIApplication.speaking()
         app.launchEnvironment = ["CHEWY_TEST_SESSION": UUID().uuidString, "CHEWY_STORY_OUTCOME": "uncertain"]
         app.launch()
         func tap(_ label: String) {
@@ -380,49 +395,56 @@ final class FinishedStoryTests: XCTestCase {
             attachment.lifetime = .keepAlways
             add(attachment)
         }
-        tap("Добавить еду")
-        tap("Снять блюдо")
-        tap("Сохранить и разобрать")
-        let ready = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Готов частичный разбор"))
+        tap(say("Add a meal"))
+        tap(say("Take a photo"))
+        tap(say("Save and analyze"))
+        let ready = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", say("Partial result is ready")))
             .firstMatch
         XCTAssertTrue(ready.waitForExistence(timeout: 8))
         ready.tap()
         XCTAssertTrue(
-            app.staticTexts["Состав понятен частично. Остальные ингредиенты можно уточнить."]
+            app.staticTexts[say("Some ingredients are unclear") + ". " + say("You can fill in the other ingredients.")]
                 .waitForExistence(timeout: 6))
-        XCTAssertTrue(piece(app, "Ромашки").contains("брокколи, морковь, кабачок"))
-        XCTAssertTrue(piece(app, "Палатка").contains("нут"))
-        XCTAssertTrue(app.staticTexts["Неясно: крупа, заправка"].exists)
-        XCTAssertFalse(app.buttons["Корзинка"].exists, "an unclear product adds nothing to the camp")
+        XCTAssertTrue(
+            piece(app, word("Daisies")).contains(
+                [word("broccoli"), word("carrots"), word("zucchini")].joined(separator: ", ")))
+        XCTAssertTrue(piece(app, word("Tent")).contains(word("chickpeas")))
+        XCTAssertTrue(app.staticTexts[say("Not clear yet: %@", word("grains") + ", " + say("dressing"))].exists)
+        XCTAssertFalse(app.buttons[word("Basket")].exists, "an unclear product adds nothing to the camp")
         capture("Partial result")
 
-        tap("Уточнить состав")
-        let notes = app.textFields["Например, соус с йогуртом"]
+        tap(say("Add ingredients"))
+        let notes = app.textFields[say("For example, yogurt sauce")]
         XCTAssertTrue(notes.waitForExistence(timeout: 6))
         notes.tap()
-        notes.typeText("С оливковым маслом")
-        tap("Отправить уточнение")
-        XCTAssertTrue(app.buttons["Корзинка"].waitForExistence(timeout: 8))
-        XCTAssertTrue(piece(app, "Корзинка").contains("оливковое масло (с твоих слов)"))
-        XCTAssertTrue(app.staticTexts["Неясно: крупа, заправка"].exists)
-        XCTAssertFalse(app.staticTexts["Состав понятен частично. Остальные ингредиенты можно уточнить."].exists)
-        XCTAssertTrue(app.buttons["Уточнить"].exists)
+        notes.typeText(say("With olive oil"))
+        tap(say("Send the update"))
+        XCTAssertTrue(app.buttons[word("Basket")].waitForExistence(timeout: 8))
+        XCTAssertTrue(piece(app, word("Basket")).contains(say("%@ (added by you)", say("olive oil"))))
+        XCTAssertTrue(app.staticTexts[say("Not clear yet: %@", word("grains") + ", " + say("dressing"))].exists)
+        XCTAssertFalse(
+            app.staticTexts[say("Some ingredients are unclear") + ". " + say("You can fill in the other ingredients.")]
+                .exists)
+        XCTAssertTrue(app.buttons[say("Edit")].exists)
         capture("Result with a named product")
-        tap("Подробнее о разборе")
-        XCTAssertTrue(app.staticTexts["Твои детали: С оливковым маслом"].waitForExistence(timeout: 4))
-        XCTAssertTrue(app.staticTexts["Порция: обычная."].exists)
+        tap(say("About this result"))
+        XCTAssertTrue(app.staticTexts[say("Your notes: %@", say("With olive oil"))].waitForExistence(timeout: 4))
+        XCTAssertTrue(app.staticTexts[say("Portion: %@.", say("Regular").lowercased())].exists)
         capture("Result details")
-        tap("Закрыть")
+        tap(say("Close"))
 
-        tap("В лагерь")
-        tap("Открыть дневник еды за сегодня")
+        tap(say("Back to camp"))
+        tap(say("Open today’s food journal"))
         // The line about the day keeps its sentence for whoever asks.
-        let verdict = app.buttons["Разные группы на месте"]
+        let verdict = app.buttons[say("A mix of food groups")]
         XCTAssertTrue(verdict.waitForExistence(timeout: 6))
         XCTAssertEqual(
             verdict.value as? String,
-            "В записях есть белок, углеводы с клетчаткой, ненасыщенные жиры, овощи и фрукты.")
-        XCTAssertTrue((app.buttons["Жиры"].value as? String ?? "").contains("оливковое масло"))
+            say(
+                "Your meals have %@.",
+                [say("protein"), say("fiber-rich carbs"), say("unsaturated fats"), say("fruits and vegetables")]
+                    .joined(separator: ", ")))
+        XCTAssertTrue((app.buttons[word("Fats")].value as? String ?? "").contains(say("olive oil")))
         capture("Day")
     }
 
@@ -430,7 +452,7 @@ final class FinishedStoryTests: XCTestCase {
     /// `CHEWY_STORY_PICK` stands in for the system gallery, which a test cannot drive.
     @MainActor func testOwnPhotosAreStoredShownAndLimited() {
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let app = XCUIApplication.speaking()
         app.launchEnvironment = [
             "CHEWY_TEST_SESSION": UUID().uuidString, "CHEWY_STORY_PHOTOS": "own", "CHEWY_STORY_PICK": "chicken",
         ]
@@ -447,75 +469,81 @@ final class FinishedStoryTests: XCTestCase {
             add(attachment)
         }
         // By day, whenever the test runs: at night the hero sleeps.
-        tap("Время суток")
-        tap("День")
-        tap("Добавить еду")
-        XCTAssertTrue(app.staticTexts["Камера недоступна"].waitForExistence(timeout: 6))
-        tap("Выбрать из галереи")
-        let receipt = app.staticTexts["+11 монет за запись"]
+        tap(say("Time of day"))
+        tap(say("Day"))
+        tap(say("Add a meal"))
+        XCTAssertTrue(app.staticTexts[say("The camera isn’t available")].waitForExistence(timeout: 6))
+        tap(say("Choose from your photos"))
+        let receipt = app.staticTexts[say("+%@ for this meal", say("%lld coins", 11))]
         XCTAssertTrue(receipt.waitForExistence(timeout: 8))
-        XCTAssertTrue(app.staticTexts["Чуви радуется. Ура, ты здесь!"].exists)
-        capture("Первое фото: награда и радость Чуви")
+        XCTAssertTrue(app.staticTexts[say("Chewy is happy") + ". " + say("Yay, you’re here!")].exists)
+        capture("The first photo: the reward and the joy of Chewy")
         // A replaced photo takes the place of the old one: the entry stays at one photo.
-        tap("Действия со снимком")
-        tap("Заменить из галереи")
+        tap(say("Photo options"))
+        tap(say("Replace from the library"))
         XCTAssertTrue(receipt.waitForNonExistence(timeout: 8))
-        XCTAssertTrue(app.buttons["Сохранить и разобрать"].exists, "back on the page of the entry")
-        XCTAssertFalse(app.buttons["Фото 2 из 2"].exists)
+        XCTAssertTrue(app.buttons[say("Save and analyze")].exists, "back on the page of the entry")
+        XCTAssertFalse(app.buttons[say("Photo %lld of %lld", 2, 2)].exists)
         for count in 2...6 {
-            tap("Ещё из галереи")
-            XCTAssertTrue(app.buttons["Фото \(count) из \(count)"].waitForExistence(timeout: 8))
+            tap(say("Another from the library"))
+            XCTAssertTrue(app.buttons[say("Photo %lld of %lld", count, count)].waitForExistence(timeout: 8))
         }
-        XCTAssertTrue(app.staticTexts["В одной записи до 6 снимков."].exists)
-        XCTAssertFalse(app.buttons["Ещё из галереи"].exists)
-        XCTAssertFalse(app.buttons["Галерея"].exists)
+        XCTAssertTrue(app.staticTexts[say("Up to %lld photos per meal.", 6)].exists)
+        XCTAssertFalse(app.buttons[say("Another from the library")].exists)
+        XCTAssertFalse(app.buttons[say("Photo library")].exists)
         capture("Six own photos")
-        tap("Действия со снимком")
-        tap("Убрать фото")
-        XCTAssertTrue(app.buttons["Ещё из галереи"].waitForExistence(timeout: 4))
-        XCTAssertFalse(app.staticTexts["В одной записи до 6 снимков."].exists)
-        tap("Сохранить и разобрать")
+        tap(say("Photo options"))
+        tap(say("Remove the photo"))
+        XCTAssertTrue(app.buttons[say("Another from the library")].waitForExistence(timeout: 4))
+        XCTAssertFalse(app.staticTexts[say("Up to %lld photos per meal.", 6)].exists)
+        tap(say("Save and analyze"))
 
         // The demo analysis knows the example dishes only.
-        let ready = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Готово · нужны детали"))
+        let ready = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", say("Ready · needs details")))
             .firstMatch
         XCTAssertTrue(ready.waitForExistence(timeout: 10))
-        XCTAssertTrue(ready.label.contains("Блюдо"))
+        XCTAssertTrue(ready.label.contains(say("Meal")))
         app.terminate()
         app.launch()
-        tap("Открыть дневник еды за сегодня")
+        tap(say("Open today’s food journal"))
         let meal = app.buttons
-            .containing(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Блюдо", "5 фото")).firstMatch
+            .containing(
+                NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", say("Meal"), say("%lld photos", 5))
+            ).firstMatch
         XCTAssertTrue(meal.waitForExistence(timeout: 6))
         capture("Own photos in the journal")
         meal.tap()
-        XCTAssertTrue(app.staticTexts["Нужны детали. Укажи ингредиенты, чтобы разобрать блюдо."].waitForExistence(timeout: 6))
-        XCTAssertTrue(app.staticTexts["Неясно: состав блюда"].exists)
+        XCTAssertTrue(
+            app.staticTexts[say("Needs a few details") + ". " + say("Add the ingredients to get a result.")]
+                .waitForExistence(timeout: 6))
+        XCTAssertTrue(app.staticTexts[say("Not clear yet: %@", say("what’s in the dish"))].exists)
         capture("Own photo result")
-        tap("Открыть снимок блюда")
-        XCTAssertTrue(app.buttons["Фото 5"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Фото 1"].isSelected)
-        XCTAssertFalse(app.buttons["Фото 6"].exists)
+        tap(say("Open the photo"))
+        XCTAssertTrue(app.buttons[say("Photo %lld", 5)].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons[say("Photo %lld", 1)].isSelected)
+        XCTAssertFalse(app.buttons[say("Photo %lld", 6)].exists)
         capture("Own photo album")
-        tap("К записи")
+        tap(say("Back to the meal"))
 
         // A dish nobody has named can be corrected without a name.
-        tap("Уточнить состав")
-        let send = app.buttons["Отправить уточнение"]
+        tap(say("Add ingredients"))
+        let send = app.buttons[say("Send the update")]
         XCTAssertTrue(send.waitForExistence(timeout: 6))
         XCTAssertTrue(send.isEnabled)
         capture("Correction of an own photo")
         send.tap()
-        XCTAssertTrue(app.staticTexts["Нужны детали. Укажи ингредиенты, чтобы разобрать блюдо."].waitForExistence(timeout: 10))
-        tap("Удалить запись")
-        tap("Удалить")
+        XCTAssertTrue(
+            app.staticTexts[say("Needs a few details") + ". " + say("Add the ingredients to get a result.")]
+                .waitForExistence(timeout: 10))
+        tap(say("Delete the meal"))
+        tap(say("Delete"))
         // Deleting returns to the journal of the day.
-        XCTAssertTrue(app.staticTexts["Пока нет записей"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.staticTexts[say("No meals yet")].waitForExistence(timeout: 6))
     }
 
     @MainActor func testIntroductionShowsAnExampleAndOpensTheCamp() {
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let app = XCUIApplication.speaking()
         app.launchEnvironment = ["CHEWY_TEST_SESSION": UUID().uuidString, "CHEWY_STORY_INTRO": "1"]
         app.launch()
         func tap(_ label: String) {
@@ -529,52 +557,52 @@ final class FinishedStoryTests: XCTestCase {
             attachment.lifetime = .keepAlways
             add(attachment)
         }
-        XCTAssertTrue(app.staticTexts["Привет, я Чуви!"].waitForExistence(timeout: 8))
-        XCTAssertFalse(app.buttons["Добавить еду"].exists)
+        XCTAssertTrue(app.staticTexts[say("Hi, I’m Chewy!")].waitForExistence(timeout: 8))
+        XCTAssertFalse(app.buttons[say("Add a meal")].exists)
         capture("Intro welcome")
         // Straight to the camp, and the introduction again at the next launch that asks for it.
-        tap("Сразу в лагерь")
-        XCTAssertTrue(app.buttons["Добавить еду"].waitForExistence(timeout: 6))
+        tap(say("Go straight to camp"))
+        XCTAssertTrue(app.buttons[say("Add a meal")].waitForExistence(timeout: 6))
         app.terminate()
         app.launch()
-        XCTAssertTrue(app.staticTexts["Привет, я Чуви!"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts[say("Hi, I’m Chewy!")].waitForExistence(timeout: 8))
 
-        tap("Попробовать на примере")
-        XCTAssertTrue(app.staticTexts["Коснись нута"].waitForExistence(timeout: 6))
-        XCTAssertTrue(app.staticTexts["Выбери продукт и посмотри, что изменится в лагере."].exists)
+        tap(say("Try an example"))
+        XCTAssertTrue(app.staticTexts[say("Tap the chickpeas")].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.staticTexts[say("Pick a food and see what changes at camp.")].exists)
         capture("Intro example")
-        tap("Нут")
-        XCTAssertTrue(app.staticTexts["Нут и палатка"].waitForExistence(timeout: 6))
-        XCTAssertTrue(app.buttons["Нут"].isSelected)
-        XCTAssertFalse(app.buttons["Гарнир"].isSelected)
-        XCTAssertTrue(app.staticTexts["В нуте есть белок. Он помогает мне ставить палатку."].exists)
+        tap(say("Chickpeas"))
+        XCTAssertTrue(app.staticTexts[say("Chickpeas and the tent")].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.buttons[say("Chickpeas")].isSelected)
+        XCTAssertFalse(app.buttons[say("Grains")].isSelected)
+        XCTAssertTrue(app.staticTexts[say("Chickpeas have protein. It helps me put up the tent.")].exists)
         capture("Intro chickpeas")
-        tap("Гарнир")
-        XCTAssertTrue(app.staticTexts["Гарнир и костёр"].waitForExistence(timeout: 6))
+        tap(say("Grains"))
+        XCTAssertTrue(app.staticTexts[say("Grains and the campfire")].waitForExistence(timeout: 6))
         capture("Intro grains")
-        tap("Овощи")
-        XCTAssertTrue(app.staticTexts["Овощи и ромашки"].waitForExistence(timeout: 6))
+        tap(say("Veggies"))
+        XCTAssertTrue(app.staticTexts[say("Veggies and the daisies")].waitForExistence(timeout: 6))
         capture("Intro vegetables")
 
         // Closed in the middle: the example goes on from the same product.
         app.terminate()
         app.launchEnvironment["CHEWY_STORY_INTRO"] = nil
         app.launch()
-        XCTAssertTrue(app.staticTexts["Овощи и ромашки"].waitForExistence(timeout: 8))
-        XCTAssertTrue(app.buttons["Овощи"].isSelected)
-        tap("Назад")
-        XCTAssertTrue(app.staticTexts["Привет, я Чуви!"].waitForExistence(timeout: 6))
-        tap("Попробовать на примере")
-        tap("В свой лагерь")
+        XCTAssertTrue(app.staticTexts[say("Veggies and the daisies")].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons[say("Veggies")].isSelected)
+        tap(say("Back"))
+        XCTAssertTrue(app.staticTexts[say("Hi, I’m Chewy!")].waitForExistence(timeout: 6))
+        tap(say("Try an example"))
+        tap(say("Go to my camp"))
 
         // The example left nothing in the person's own camp.
-        XCTAssertTrue(app.buttons["Добавить еду"].waitForExistence(timeout: 6))
-        tap("Открыть дневник еды за сегодня")
-        XCTAssertTrue(app.staticTexts["Пока нет записей"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.buttons[say("Add a meal")].waitForExistence(timeout: 6))
+        tap(say("Open today’s food journal"))
+        XCTAssertTrue(app.staticTexts[say("No meals yet")].waitForExistence(timeout: 6))
         app.terminate()
         app.launch()
-        XCTAssertTrue(app.buttons["Добавить еду"].waitForExistence(timeout: 8))
-        XCTAssertFalse(app.staticTexts["Привет, я Чуви!"].exists)
+        XCTAssertTrue(app.buttons[say("Add a meal")].waitForExistence(timeout: 8))
+        XCTAssertFalse(app.staticTexts[say("Hi, I’m Chewy!")].exists)
     }
 
     /// The app asks a running `server/` with the mock provider instead of the demo. Skipped without its address:
@@ -584,7 +612,7 @@ final class FinishedStoryTests: XCTestCase {
             throw XCTSkip("The address of the analysis server is not given.")
         }
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let app = XCUIApplication.speaking()
         app.launchEnvironment = [
             "CHEWY_TEST_SESSION": UUID().uuidString, "CHEWY_STORY_PHOTOS": "own", "CHEWY_STORY_PICK": "chicken",
             "CHEWY_ANALYSIS_SERVER": server,
@@ -595,59 +623,62 @@ final class FinishedStoryTests: XCTestCase {
             XCTAssertTrue(button.waitForExistence(timeout: 6), label)
             button.tap()
         }
-        tap("Добавить еду")
-        tap("Выбрать из галереи")
-        XCTAssertTrue(app.staticTexts["+11 монет за запись"].waitForExistence(timeout: 8))
-        tap("Сохранить и разобрать")
+        tap(say("Add a meal"))
+        tap(say("Choose from your photos"))
+        XCTAssertTrue(app.staticTexts[say("+%@ for this meal", say("%lld coins", 11))].waitForExistence(timeout: 8))
+        tap(say("Save and analyze"))
         // The server keeps the job, so the answer finds the meal after the app was closed.
         app.terminate()
         app.launch()
-        let ready = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Готово · нужны детали"))
+        let ready = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", say("Ready · needs details")))
             .firstMatch
         XCTAssertTrue(ready.waitForExistence(timeout: 15))
         ready.tap()
-        XCTAssertTrue(app.staticTexts["Нужны детали. Укажи ингредиенты, чтобы разобрать блюдо."].waitForExistence(timeout: 6))
+        XCTAssertTrue(
+            app.staticTexts[say("Needs a few details") + ". " + say("Add the ingredients to get a result.")]
+                .waitForExistence(timeout: 6))
         // The words of the server's mock, not of the demo.
-        let unknown = app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", "mock не распознаёт"))
+        let unknown = app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", "mock"))
         XCTAssertTrue(unknown.firstMatch.exists)
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = "Answer of the local server"
         attachment.lifetime = .keepAlways
         add(attachment)
-        tap("Удалить запись")
-        tap("Удалить")
-        tap("Открыть дневник еды за сегодня")
-        XCTAssertTrue(app.staticTexts["Пока нет записей"].waitForExistence(timeout: 6))
+        tap(say("Delete the meal"))
+        tap(say("Delete"))
+        tap(say("Open today’s food journal"))
+        XCTAssertTrue(app.staticTexts[say("No meals yet")].waitForExistence(timeout: 6))
     }
 
     /// At a stop, a tap on a built piece sends Chewy to its activity and a tap on him brings him back, as
     /// the story «Путешествие · Живой лагерь»; a piece not built for its activity takes no tap.
     @MainActor func testTappingAPieceSendsChewyToIt() {
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let app = XCUIApplication.speaking()
         app.launchEnvironment = ["CHEWY_TEST_SESSION": UUID().uuidString, "CHEWY_STORY_STAGE": "0"]
         app.launch()
-        XCTAssertTrue(app.buttons["Поливает грядку"].waitForExistence(timeout: 8), "the garden can always be watered")
-        XCTAssertFalse(app.buttons["Греет руки"].exists, "an unlit fire takes no tap")
-        XCTAssertFalse(app.buttons["Проверяет припасы"].exists, "empty supplies take no tap")
+        XCTAssertTrue(
+            app.buttons[word("Watering the garden")].waitForExistence(timeout: 8), "the garden can always be watered")
+        XCTAssertFalse(app.buttons[word("Warming up by the fire")].exists, "an unlit fire takes no tap")
+        XCTAssertFalse(app.buttons[word("Checking the supplies")].exists, "empty supplies take no tap")
         app.terminate()
 
         app.launchEnvironment["CHEWY_STORY_STAGE"] = "2"
         app.launch()
         // In the morning the routine never goes to the fire by itself, yet a tap may send him there.
-        let phase = app.buttons["Время суток"]
+        let phase = app.buttons[say("Time of day")]
         XCTAssertTrue(phase.waitForExistence(timeout: 8))
         phase.tap()
-        let morning = app.buttons["Утро"]
+        let morning = app.buttons[say("Morning")]
         XCTAssertTrue(morning.waitForExistence(timeout: 4))
         morning.tap()
-        let fire = app.buttons["Греет руки"]
+        let fire = app.buttons[word("Warming up by the fire")]
         XCTAssertTrue(fire.waitForExistence(timeout: 8))
         XCTAssertFalse(fire.isSelected)
         fire.tap()
         let selected = NSPredicate(format: "isSelected == true")
         wait(for: [expectation(for: selected, evaluatedWith: fire)], timeout: 3)
-        let chewy = app.buttons["На поляне"]
+        let chewy = app.buttons[word("In the clearing")]
         XCTAssertTrue(chewy.waitForExistence(timeout: 5), "at the fire, Chewy himself takes a tap")
         let screen = XCTAttachment(screenshot: app.screenshot())
         screen.name = "Chewy at the fire"
@@ -660,7 +691,7 @@ final class FinishedStoryTests: XCTestCase {
 
     @MainActor func testPhotosSurviveClosingBeforeSending() {
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let app = XCUIApplication.speaking()
         app.launchEnvironment["CHEWY_TEST_SESSION"] = UUID().uuidString
         app.launch()
         func tap(_ label: String) {
@@ -668,65 +699,70 @@ final class FinishedStoryTests: XCTestCase {
             XCTAssertTrue(button.waitForExistence(timeout: 6), label)
             button.tap()
         }
-        tap("Добавить еду")
-        tap("Галерея")
-        tap("Выбрать фото: Завтрак")
-        tap("Выбрать фото: Обед")
-        XCTAssertTrue(app.buttons["Выбрать фото: Обед"].isSelected, "a tall photo below must not take the tap")
-        XCTAssertFalse(app.buttons["Выбрать фото: Ужин"].isSelected)
-        tap("Добавить фото · 2")
+        tap(say("Add a meal"))
+        tap(say("Photo library"))
+        tap(say("Choose a photo: %@", word("Breakfast")))
+        tap(say("Choose a photo: %@", word("Lunch")))
+        XCTAssertTrue(
+            app.buttons[say("Choose a photo: %@", word("Lunch"))].isSelected, "a tall photo below must not take the tap"
+        )
+        XCTAssertFalse(app.buttons[say("Choose a photo: %@", word("Dinner"))].isSelected)
+        tap(say("Add photos · %lld", 2))
         // The portion is one of three bowls on the page of the entry.
-        tap("Порция: большая")
+        tap(say("Portion: %@", say("Large").lowercased()))
         app.terminate()
         app.launch()
-        XCTAssertTrue(app.buttons["11 монет"].waitForExistence(timeout: 6))
-        tap("Добавить еду")
-        XCTAssertTrue(app.buttons["Фото 2 из 2"].waitForExistence(timeout: 6))
-        XCTAssertTrue(app.buttons["Порция: большая"].isSelected, "the entry comes back as it was left")
+        XCTAssertTrue(app.buttons[say("%lld coins", 11)].waitForExistence(timeout: 6))
+        tap(say("Add a meal"))
+        XCTAssertTrue(app.buttons[say("Photo %lld of %lld", 2, 2)].waitForExistence(timeout: 6))
+        XCTAssertTrue(
+            app.buttons[say("Portion: %@", say("Large").lowercased())].isSelected, "the entry comes back as it was left"
+        )
         let screen = XCTAttachment(screenshot: app.screenshot())
         screen.name = "Continued entry"
         screen.lifetime = .keepAlways
         add(screen)
-        tap("Сохранить и разобрать")
-        let meal = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Овсянка с ягодами")).firstMatch
+        tap(say("Save and analyze"))
+        let meal = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", word("Oatmeal with berries")))
+            .firstMatch
         XCTAssertTrue(meal.waitForExistence(timeout: 6))
-        XCTAssertTrue(app.buttons["11 монет"].exists, "one reward for one meal")
+        XCTAssertTrue(app.buttons[say("%lld coins", 11)].exists, "one reward for one meal")
         meal.tap()
-        XCTAssertTrue(app.buttons["Подробнее о разборе"].waitForExistence(timeout: 8))
-        tap("В лагерь")
+        XCTAssertTrue(app.buttons[say("About this result")].waitForExistence(timeout: 8))
+        tap(say("Back to camp"))
 
         // Leaving on purpose drops the photos.
-        tap("Добавить еду")
-        tap("Снять блюдо")
-        tap("Назад")
-        tap("Выйти")
-        tap("Добавить еду")
-        XCTAssertTrue(app.buttons["Снять блюдо"].waitForExistence(timeout: 6))
+        tap(say("Add a meal"))
+        tap(say("Take a photo"))
+        tap(say("Back"))
+        tap(say("Leave"))
+        tap(say("Add a meal"))
+        XCTAssertTrue(app.buttons[say("Take a photo")].waitForExistence(timeout: 6))
     }
 
     @MainActor func testFindingIsSavedAndCanBeWorn() throws {
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let app = XCUIApplication.speaking()
         app.launchEnvironment["CHEWY_TEST_SESSION"] = UUID().uuidString
         app.launch()
-        app.buttons["Путь"].tap()
-        app.buttons["Исследовать рядом"].tap()
-        app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", "Тихий берег")).firstMatch.tap()
+        app.buttons[say("Journey")].tap()
+        app.buttons[say("Explore nearby")].tap()
+        app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", say("Quiet Shore"))).firstMatch.tap()
         app.terminate()
         app.launchEnvironment["CHEWY_STORY_ACTIVITY_TOTAL"] = "2000"
         app.launch()
-        let discovery = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Посмотреть находки"))
+        let discovery = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", say("See the finds")))
             .firstMatch
         XCTAssertTrue(discovery.waitForExistence(timeout: 5))
         discovery.tap()
-        XCTAssertTrue(app.staticTexts["Панама у берега"].firstMatch.exists)
-        app.buttons["Примерить"].tap()
-        app.buttons["Надеть"].tap()
-        XCTAssertTrue(app.buttons["Снять головной убор"].exists)
+        XCTAssertTrue(app.staticTexts[word("Shore bucket hat")].firstMatch.exists)
+        app.buttons[say("Try it on")].tap()
+        app.buttons[say("Wear it")].tap()
+        XCTAssertTrue(app.buttons[say("Take the hat off")].exists)
         app.terminate()
         app.launch()
-        app.buttons["Рюкзак"].tap()
-        app.buttons["Находки"].tap()
-        XCTAssertTrue(app.buttons["Снять головной убор"].waitForExistence(timeout: 5))
+        app.buttons[say("Backpack")].tap()
+        app.buttons[say("Finds")].tap()
+        XCTAssertTrue(app.buttons[say("Take the hat off")].waitForExistence(timeout: 5))
     }
 }

@@ -10,7 +10,7 @@ struct StoryFindings: View {
         let e = session.exploration
         let route = selection ?? e.found.last
         JournalPage {
-            BackChip(label: "Назад") { if preview { preview = false } else { nav.back() } }
+            BackChip(label: "Back") { if preview { preview = false } else { nav.back() } }
             Spacer()
         } sheet: {
             VStack(spacing: 10) {
@@ -24,8 +24,8 @@ struct StoryFindings: View {
                     if !preview {
                         Text(
                             route == CampExploration.routes[0]
-                                ? "Панама с тихого берега. Маленькое напоминание о воде и приключении."
-                                : "Шляпа с тропы среди сосен. В ней можно отправляться к новым местам."
+                                ? "A bucket hat from the quiet shore. A little reminder of the water and the adventure."
+                                : "A hat from the trail among the pines. Just right for heading to new places."
                         )
                         .font(.subheadline).multilineTextAlignment(.center).foregroundStyle(Color.campInk.opacity(0.8))
                         if e.found.count > 1 {
@@ -42,8 +42,8 @@ struct StoryFindings: View {
                         .background(Color.campCard)
                         .overlay { Rectangle().strokeBorder(Color.campRim.opacity(0.35), lineWidth: 1) }
                         .rotationEffect(.degrees(-3)).padding(.vertical, 8).accessibilityHidden(true)
-                    Text("Здесь будут находки").campHeading(20)
-                    Text("В окрестностях встречаются вещи, которые можно взять с собой.")
+                    Text("Finds will show up here").campHeading(20)
+                    Text("There are things nearby worth taking along.")
                         .font(.subheadline).multilineTextAlignment(.center).foregroundStyle(Color.campInk.opacity(0.8))
                 }
             }.frame(maxWidth: .infinity)
@@ -52,18 +52,18 @@ struct StoryFindings: View {
                 if let route {
                     if preview {
                         HStack(spacing: 10) {
-                            CampButton(title: "Отменить примерку") { preview = false }
-                            CampButton(title: "Надеть", primary: true) { if session.equip(route) { preview = false } }
+                            CampButton(title: "Not this time") { preview = false }
+                            CampButton(title: "Wear it", primary: true) { if session.equip(route) { preview = false } }
                         }
                     } else if e.equipped == route {
-                        CampButton(title: "Снять головной убор") { _ = session.equip(nil) }
+                        CampButton(title: "Take the hat off") { _ = session.equip(nil) }
                     } else {
-                        CampButton(title: "Примерить", primary: true) { preview = true }
+                        CampButton(title: "Try it on", primary: true) { preview = true }
                     }
                 }
                 if !preview {
                     CampButton(
-                        title: route == nil ? "Исследовать окрестности" : "К окрестностям", primary: route == nil,
+                        title: route == nil ? "Explore the area" : "Back to the area", primary: route == nil,
                         icon: StyleV1.icon("map")
                     ) {
                         if nav.path.dropLast().last == .vicinity { nav.back() } else { nav.open(.vicinity) }
@@ -85,7 +85,7 @@ struct StoryFindings: View {
             VStack(spacing: 3) {
                 Art("hat-" + hat.asset).frame(height: 44)
                 Text(hat.name).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.8)
-                Text(found).font(.caption2).foregroundStyle(Color.campInk.opacity(0.7))
+                Text(CampExploration.name(of: found)).font(.caption2).foregroundStyle(Color.campInk.opacity(0.7))
             }
             .padding(8).frame(maxWidth: .infinity)
             .background(chosen ? Color.campSage : Color.campCard, in: RoundedRectangle(cornerRadius: 14))
@@ -95,7 +95,9 @@ struct StoryFindings: View {
             }
             .overlay(alignment: .topTrailing) { if worn { CheckBadge().offset(x: 4, y: -4) } }
         }
-        .accessibilityLabel(hat.name).accessibilityValue(worn ? "На Чуви" : found)
+        .accessibilityLabel(hat.name).accessibilityValue(
+            worn ? .localized("On Chewy") : CampExploration.name(of: found)
+        )
         .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 }

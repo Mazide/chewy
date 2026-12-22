@@ -7,9 +7,14 @@ nonisolated struct CampExploration: Codable, Equatable, Sendable {
     var found: [String] = []
     var seen: [String] = []
     var equipped: String?
-    static let routes = ["Тихий берег", "Сосновая тропа"]
+    /// The two walks around a stop.
+    static let routes = ["quiet-shore", "pine-trail"]
+    static func name(of route: String) -> String {
+        route == routes[0] ? .localized("Quiet Shore") : .localized("Pine Trail")
+    }
+    /// The hat that waits at the end of a walk.
     static func item(_ route: String) -> (name: String, asset: String) {
-        route == routes[0] ? ("Панама у берега", "brook") : ("Походная шляпа", "pines")
+        route == routes[0] ? (.localized("Shore bucket hat"), "brook") : (.localized("Trail hat"), "pines")
     }
 }
 
@@ -26,7 +31,8 @@ nonisolated struct Introduction: Codable, Equatable, Sendable {
 nonisolated struct CampSave: Codable, Equatable, Sendable {
     /// 3: a meal may have the person's own photos.
     /// 4: what the person took back waits until the analysis has been told.
-    static let currentVersion = 4
+    /// 5: the walks, the time of day and the look are named by IDs instead of Russian words.
+    static let currentVersion = 5
 
     private(set) var version = currentVersion
     var meals: [Meal] = []
@@ -39,10 +45,11 @@ nonisolated struct CampSave: Codable, Equatable, Sendable {
     var owned = ["garden-base"]
     var garden = "garden-base"
     var equipment: [String: String]?
+    /// The time of day the person has chosen for the camp, a raw value of `CampPhase`. `nil` follows the clock.
     var lighting: String?
-    var mirror = [
-        "Пол": "Мальчик", "Оттенок кожи": "Персиковый", "Причёска": "Короткие", "Рубашка": "Молочный", "Брюки": "Синий",
-    ]
+    /// The look of the hero: options of `MirrorCatalog` by their fields, and `name`. What is absent is the default.
+    var mirror: [String: String] = [:]
+    /// One of `CampExploration.routes`.
     var route: String?
     var exploration: CampExploration?
     /// When the person last had the app open. A long break makes the hero greet them.
@@ -56,6 +63,7 @@ nonisolated struct CampSave: Codable, Equatable, Sendable {
     /// A camp read from an older file is written in the current format from now on.
     var inCurrentFormat: CampSave {
         var save = self
+        if save.version < 5 { save.nameByID() }
         save.version = Self.currentVersion
         // Until 20 December 2026 a light stood in the place of the supplies. It is decor of its own now.
         if let look = save.equipment?["provisions"], Self.lights.contains(look) {

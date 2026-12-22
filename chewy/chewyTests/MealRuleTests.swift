@@ -89,7 +89,7 @@ struct MealRuleTests {
     }
 
     /// Storybook has the same words in `meal-words.js`.
-    @Test func wordsMatchSharedCases() {
+    @Test(.russian) func wordsMatchSharedCases() {
         let words = Self.cases.words
         let headlines: [MealRules.Headline] = [.varied, .contributes, .noted, .partial, .needsDetails]
         #expect(Dictionary(uniqueKeysWithValues: headlines.map { ($0.rawValue, $0.title) }) == words.headline)
@@ -110,7 +110,7 @@ struct MealRuleTests {
     }
 
     /// Storybook keeps its own copy of the example dishes. Both copies must match the shared cases.
-    @Test func exampleDishesMatchSharedCases() {
+    @Test(.russian) func exampleDishesMatchSharedCases() {
         let shared = Self.cases.meals.filter { $0.dish != nil }
         #expect(shared.count == StoryDesign.current.dishes.count)
         for item in shared {

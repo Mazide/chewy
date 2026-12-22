@@ -6,8 +6,8 @@ private enum PhotoScreen { case lens, tray, gallery, correction }
 /// Why a photo did not join the entry.
 private enum PhotoProblem {
     case shot, file
-    var title: String { self == .shot ? "Не получилось сделать снимок" : "Не удалось добавить снимок" }
-    var hint: String { self == .shot ? "Попробуй ещё раз." : "Попробуй другой снимок." }
+    var title: LocalizedStringResource { self == .shot ? "Couldn’t take the photo" : "Couldn’t add the photo" }
+    var hint: LocalizedStringResource { self == .shot ? "Please try again." : "Try another photo." }
 }
 
 struct StoryCamera: View {
@@ -96,20 +96,21 @@ struct StoryCamera: View {
         }
         .foregroundStyle(Color.campInk)
         .buttonStyle(.plain)
-        .alert(original == nil ? "Выйти из записи?" : "Отменить изменения?", isPresented: $exiting) {
-            if original == nil && !draft.photos.isEmpty { Button("Сохранить и разобрать", action: submit) }
-            Button("Продолжить", role: .cancel) {}
-            Button("Выйти", role: .destructive, action: exit)
+        .alert(original == nil ? "Leave this meal?" : "Discard the changes?", isPresented: $exiting) {
+            if original == nil && !draft.photos.isEmpty { Button("Save and analyze", action: submit) }
+            Button("Keep editing", role: .cancel) {}
+            Button("Leave", role: .destructive, action: exit)
         } message: {
             Text(
                 original == nil
-                    ? "Снимки этой записи ещё не отправлены на разбор." : "Прежний разбор останется в дневнике.")
+                    ? "The photos of this meal haven’t been sent yet." : "The previous result stays in the journal.")
         }
         .alert(
-            problem?.title ?? "", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } }),
+            Text(problem?.title ?? PhotoProblem.file.title),
+            isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } }),
             presenting: problem
         ) { _ in
-            Button("Понятно") {}
+            Button("Got it") {}
         } message: {
             Text($0.hint)
         }
@@ -157,9 +158,9 @@ struct StoryCamera: View {
     private var lens: some View {
         VStack(spacing: 9) {
             HStack(spacing: 12) {
-                BackChip(label: original != nil ? "К уточнению" : "Назад", action: leave)
+                BackChip(label: original != nil ? "Back to editing" : "Back", action: leave)
                 Spacer()
-                if busy { ProgressView().tint(Color.campGold).accessibilityLabel("Добавляем снимок") }
+                if busy { ProgressView().tint(Color.campGold).accessibilityLabel("Adding the photo") }
             }
             Group {
                 Spacer()
@@ -167,10 +168,10 @@ struct StoryCamera: View {
                     JournalSheet {
                         VStack(spacing: 12) {
                             CampIcon("gallery").frame(width: 56, height: 56)
-                            Text("Камера недоступна").campHeading(21)
-                            Text("Выбери один или несколько снимков этого блюда.").font(.subheadline)
+                            Text("The camera isn’t available").campHeading(21)
+                            Text("Pick one or more photos of this meal.").font(.subheadline)
                                 .multilineTextAlignment(.center)
-                            CampButton(title: "Выбрать из галереи", primary: true) { openGallery() }
+                            CampButton(title: "Choose from your photos", primary: true) { openGallery() }
                         }.frame(maxWidth: .infinity)
                     }
                     if removed != nil { undo }
@@ -182,7 +183,7 @@ struct StoryCamera: View {
                     if removed != nil { undo }
                     // The camp's own camera button takes the shot; the prints of this dish wait beside it.
                     HStack {
-                        CampChip(icon: "gallery", label: "Галерея", size: 52) { openGallery(replace: replacing) }
+                        CampChip(icon: "gallery", label: "Photo library", size: 52) { openGallery(replace: replacing) }
                         Spacer()
                         Button(action: shoot) {
                             Circle().fill(Color.campAmber)
@@ -193,7 +194,7 @@ struct StoryCamera: View {
                                 .background { Circle().fill(Color.campDock).padding(-5) }
                         }
                         .buttonStyle(CampPress())
-                        .accessibilityLabel(draft.photos.isEmpty ? "Снять блюдо" : "Снять кадр")
+                        .accessibilityLabel(draft.photos.isEmpty ? "Take a photo" : "Take another photo")
                         .disabled(!(session.examples || feed != nil))
                         Spacer()
                         if draft.photos.isEmpty {
@@ -205,12 +206,12 @@ struct StoryCamera: View {
                             } label: {
                                 PhotoStack(photos: draft.photos, size: 38).frame(width: 52, height: 52)
                                     .overlay(alignment: .bottomTrailing) {
-                                        Text("\(draft.photos.count)").font(.caption2.bold())
+                                        Text(draft.photos.count, format: .number).font(.caption2.bold())
                                             .foregroundStyle(Color.campDockInk).frame(minWidth: 18, minHeight: 18)
                                             .background(Color.campAmber, in: Circle())
                                             .overlay { Circle().strokeBorder(Color.campRim, lineWidth: 1) }
                                     }
-                            }.accessibilityLabel("К записи")
+                            }.accessibilityLabel("Back to the meal")
                         }
                     }.padding(.vertical, 9)
                 }
@@ -224,21 +225,21 @@ struct StoryCamera: View {
 
     private var entry: some View {
         JournalPage {
-            BackChip(label: original != nil ? "К разбору" : "Назад", action: leave)
+            BackChip(label: original != nil ? "Back to the result" : "Back", action: leave)
             Spacer()
             if original == nil, !draft.photos.isEmpty { HeroMood(state: session.hero) }
             if busy {
-                ProgressView().tint(Color.campGold).accessibilityLabel("Добавляем снимок")
+                ProgressView().tint(Color.campGold).accessibilityLabel("Adding the photo")
             } else if let receipt {
                 // Coins for the first photo, as a coin.
                 HStack(spacing: 4) {
                     CampIcon("coin").frame(width: 20, height: 20)
-                    Text("+\(receipt)").font(.subheadline.bold())
+                    Text(verbatim: "+\(receipt)").font(.subheadline.bold())
                 }
                 .padding(.horizontal, 11).frame(minHeight: 36)
                 .foregroundStyle(Color.campDockInk).campSticker(.campDock, radius: 18, edge: 2)
                 .accessibilityElement(children: .ignore).accessibilityAddTraits(.isStaticText)
-                .accessibilityLabel("+\(CampCalendar.coins(receipt)) за запись")
+                .accessibilityLabel("+\(CampCalendar.coins(receipt)) for this meal")
             }
         } sheet: {
             VStack(spacing: 14) {
@@ -246,24 +247,24 @@ struct StoryCamera: View {
                 if removed != nil { undo }
                 strip
                 if draft.room == 0 {
-                    Text("В одной записи до \(GameConfig.mealPhotos) снимков.").font(.caption)
+                    Text("Up to \(GameConfig.mealPhotos) photos per meal.").font(.caption)
                 }
                 if original != nil {
-                    TextField("Название блюда", text: $draft.name).campHeading(20)
+                    TextField("Name of the dish", text: $draft.name).campHeading(20)
                         .multilineTextAlignment(.center).submitLabel(.done).ruled()
                 }
                 PortionBowls(value: $draft.portion)
                 HStack(alignment: .top, spacing: 8) {
                     CampIcon("pencil").frame(width: 24, height: 24)
                     TextField(
-                        original == nil ? "Состав, соус или размер порции" : "Например, соус с йогуртом",
+                        original == nil ? "Ingredients, sauce or portion size" : "For example, yogurt sauce",
                         text: $notes, axis: .vertical
                     ).lineLimit(1...4).focused($writing)
                 }.ruled()
             }.frame(maxWidth: .infinity).disabled(busy)
         } actions: {
             CampButton(
-                title: original == nil ? "Сохранить и разобрать" : "Отправить уточнение", primary: true,
+                title: original == nil ? "Save and analyze" : "Send the update", primary: true,
                 icon: StyleV1.icon("lens"), action: submit
             )
             .disabled(
@@ -272,7 +273,9 @@ struct StoryCamera: View {
                         && draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             )
             // While a correction is analysed, the journal keeps the previous result.
-            .accessibilityHint(original == nil ? "" : "Пока идёт уточнение, в дневнике виден прежний разбор.")
+            .accessibilityHint(
+                original == nil
+                    ? Text(verbatim: "") : Text("The journal shows the previous result until the update is ready."))
         }
         .onAppear { if original != nil, draft.name.isEmpty { draft.name = knownName } }
     }
@@ -290,19 +293,19 @@ struct StoryCamera: View {
                 .overlay(alignment: .topTrailing) {
                     Menu {
                         if !galleryOnly {
-                            Button("Переснять", systemImage: "camera") {
+                            Button("Retake", systemImage: "camera") {
                                 replacing = true
                                 screen = .lens
                             }
                         }
-                        Button("Заменить из галереи", systemImage: "photo.on.rectangle") {
+                        Button("Replace from the library", systemImage: "photo.on.rectangle") {
                             openGallery(replace: true)
                         }
-                        Button("Убрать фото", systemImage: "trash", role: .destructive, action: removePhoto)
+                        Button("Remove the photo", systemImage: "trash", role: .destructive, action: removePhoto)
                     } label: {
                         ChipFace(icon: "pencil", size: 40).padding(2).frame(width: 44, height: 44)
                     }
-                    .accessibilityLabel("Действия со снимком").offset(x: 10, y: -6)
+                    .accessibilityLabel("Photo options").offset(x: 10, y: -6)
                 }
                 .rotationEffect(.degrees(-1.5))
         }
@@ -325,7 +328,7 @@ struct StoryCamera: View {
                                             selected == index ? Color.campAmber : .clear, lineWidth: 2.5)
                                     }
                             }
-                            .accessibilityLabel("Фото \(index+1) из \(draft.photos.count)")
+                            .accessibilityLabel("Photo \(index + 1) of \(draft.photos.count)")
                             .accessibilityAddTraits(selected == index ? .isSelected : [])
                         }
                     }.padding(.vertical, 3).padding(.horizontal, 2)
@@ -335,19 +338,19 @@ struct StoryCamera: View {
             }
             if draft.room > 0 {
                 if !galleryOnly {
-                    add("camera", label: "Ещё фото этого блюда") {
+                    add("camera", label: "Another photo of this meal") {
                         replacing = false
                         screen = .lens
                     }
                 }
-                add("gallery", label: galleryOnly ? "Ещё из галереи" : "Галерея") { openGallery() }
+                add("gallery", label: galleryOnly ? "Another from the library" : "Photo library") { openGallery() }
             }
             if draft.photos.count <= 1 { Spacer(minLength: 0) }
         }
     }
 
     /// An empty place for one more print.
-    private func add(_ icon: String, label: String, action: @escaping () -> Void) -> some View {
+    private func add(_ icon: String, label: LocalizedStringResource, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             CampIcon(icon).frame(width: 26, height: 26).frame(width: 48, height: 48)
                 .overlay {
@@ -371,25 +374,25 @@ struct StoryCamera: View {
         } label: {
             HStack(spacing: 6) {
                 CampIcon("retry").frame(width: 20, height: 20)
-                Text("Вернуть снимок").font(.footnote.bold())
+                Text("Bring the photo back").font(.footnote.bold())
             }
             .padding(.horizontal, 12).frame(minHeight: 44).foregroundStyle(Color.campDockInk)
             .campSticker(.campDock, radius: 14, edge: 2)
-        }.accessibilityLabel("Вернуть снимок")
+        }.accessibilityLabel("Bring the photo back")
     }
 
     // MARK: The example gallery
 
     private var gallery: some View {
         JournalPage {
-            BackChip(label: "Назад к записи") { screen = galleryBack }
+            BackChip(label: "Back to this meal") { screen = galleryBack }
             Spacer()
         } sheet: {
             VStack(spacing: 14) {
                 Text(
                     replacing
-                        ? "Выбери один кадр"
-                        : draft.photos.isEmpty ? "Выбери фото одного блюда" : "Ещё фото этого блюда"
+                        ? "Pick one photo"
+                        : draft.photos.isEmpty ? "Pick photos of one meal" : "Another photo of this meal"
                 ).campHeading(17)
                 LazyVGrid(columns: [.init(.flexible(), spacing: 14), .init(.flexible())], spacing: 16) {
                     ForEach(Array(StoryDesign.current.dishes.enumerated()), id: \.element.key) { place, dish in
@@ -427,7 +430,7 @@ struct StoryCamera: View {
                             }
                             .rotationEffect(.degrees(place.isMultiple(of: 2) ? -1.2 : 1.2))
                         }
-                        .accessibilityLabel("Выбрать фото: \(dish.label)")
+                        .accessibilityLabel("Choose a photo: \(dish.label)")
                         .accessibilityAddTraits(index == nil ? [] : .isSelected)
                         .disabled(blocked).opacity(blocked ? 0.45 : 1)
                     }
@@ -436,7 +439,7 @@ struct StoryCamera: View {
         } actions: {
             CampButton(
                 title: replacing
-                    ? "Заменить снимок" : choices.isEmpty ? "Добавить фото" : "Добавить фото · \(choices.count)",
+                    ? "Replace the photo" : choices.isEmpty ? "Add photos" : "Add photos · \(choices.count)",
                 primary: true
             ) { attach(choices.map { MealPhoto(id: UUID(), demoKey: $0) }, over: target) }
             .disabled(choices.isEmpty)
@@ -592,7 +595,7 @@ private struct PortionBowls: View {
                     }
                     .contentShape(Rectangle())
                 }
-                .accessibilityLabel("Порция: " + portion.name.lowercased())
+                .accessibilityLabel("Portion: \(portion.name.lowercased())")
                 .accessibilityAddTraits(chosen ? .isSelected : [])
             }
         }

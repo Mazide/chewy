@@ -65,8 +65,9 @@ nonisolated struct DemoAnalyzer: MealAnalyzer {
         guard let key = input.photos.first?.demoKey else { return unrecognized(.insufficient) }
         let dish = StoryDesign.current.dish(key)
         let note = input.notes.trimmingCharacters(in: .whitespacesAndNewlines)
-        let oil = dish.key == "meal" && note == "С оливковым маслом"
-        guard input.name.isEmpty || input.name == dish.name, note.isEmpty || note == "Соус отдельно" || oil
+        let oil = dish.key == "meal" && same(note, as: { .localized("With olive oil") })
+        guard input.name.isEmpty || same(input.name, as: { dish.name }),
+            note.isEmpty || same(note, as: { .localized("Sauce on the side") }) || oil
         else { return unrecognized(.insufficient) }
 
         let photos = input.photos.filter { $0.demoKey == dish.key }.map(\.id.uuidString)
@@ -77,13 +78,13 @@ nonisolated struct DemoAnalyzer: MealAnalyzer {
         if oil {
             components.append(
                 .init(
-                    label: "оливковое масло", directions: [.unsaturatedFats], photoIds: [], source: .user,
+                    label: .localized("olive oil"), directions: [.unsaturatedFats], photoIds: [], source: .user,
                     certainty: .clear))
         }
         if partial {
             components.append(
                 .init(
-                    label: "заправка", directions: [.unsaturatedFats], photoIds: photos, source: .image,
+                    label: .localized("dressing"), directions: [.unsaturatedFats], photoIds: photos, source: .image,
                     certainty: .uncertain))
         }
         let presence = Direction.allCases.map { direction in
@@ -97,9 +98,14 @@ nonisolated struct DemoAnalyzer: MealAnalyzer {
             assessment: .init(directions: .init(uniqueKeysWithValues: presence)), provenance: provenance)
     }
 
+    /// A camp outlives a change of the language, so the demo knows its words in both.
+    private static func same(_ text: String, as words: () -> String) -> Bool {
+        ["en", "ru"].contains { Language.$locale.withValue(Locale(identifier: $0), operation: words) == text }
+    }
     private static func unrecognized(_ outcome: Evidence.Outcome) -> Evidence {
         Evidence(
-            schemaVersion: 1, outcome: outcome, dishName: "", components: [], unknowns: ["состав блюда"],
+            schemaVersion: 1, outcome: outcome, dishName: "", components: [],
+            unknowns: [.localized("what’s in the dish")],
             assessment: .init(directions: .init(uniqueKeysWithValues: Direction.allCases.map { ($0, .unknown) })),
             provenance: provenance)
     }

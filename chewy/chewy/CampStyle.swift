@@ -52,7 +52,7 @@ struct CampPress: ButtonStyle {
 }
 
 struct CampButton: View {
-    let title: String
+    let title: LocalizedStringResource
     var primary = false
     var icon: String? = nil
     var height: CGFloat = 47
@@ -73,28 +73,10 @@ struct CampButton: View {
     }
 }
 struct BackChip: View {
-    var label = "Назад"
+    var label: LocalizedStringResource = "Back"
     var close = false
     let action: () -> Void
     var body: some View { CampChip(icon: close ? "close" : "back", label: label, action: action) }
-}
-struct PageHeader: View {
-    let title: String
-    var subtitle: String? = nil
-    var backLabel = "В лагерь"
-    var wallet = false
-    var action: () -> Void
-    var body: some View {
-        HStack(spacing: 12) {
-            BackChip(label: backLabel, action: action)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).campHeading(22)
-                if let subtitle { Text(subtitle).font(.caption) }
-            }
-            Spacer()
-            if wallet { WalletChip() }
-        }.padding(.horizontal, 16).padding(.vertical, 7)
-    }
 }
 struct WalletChip: View {
     @Environment(CampSession.self) private var session
@@ -126,11 +108,11 @@ struct WalletChip: View {
                     .foregroundStyle(Color.campInk).campPanel(Color.campCard.opacity(0.94))
             }
         }.buttonStyle(.plain)
-            .alert("Монеты за регулярность", isPresented: $explain) {
-                Button("Понятно") {}
+            .alert("Coins for showing up", isPresented: $explain) {
+                Button("Got it") {}
             } message: {
                 Text(
-                    "Сейчас ×\(session.multiplierText). Первое фото каждой новой записи сразу приносит монеты. Множитель растёт, когда ты добавляешь еду в разные дни. После долгого перерыва он постепенно снижается. Монеты, вещи и пройденный путь остаются с тобой."
+                    "Right now it’s ×\(session.multiplierText). The first photo of every new meal brings coins right away. The multiplier grows when you add meals on different days. After a long break it slowly goes down. Your coins, your things and the road you’ve traveled stay with you."
                 )
             }
     }

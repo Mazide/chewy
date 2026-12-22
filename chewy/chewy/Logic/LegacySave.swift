@@ -99,6 +99,7 @@ nonisolated struct LegacySave: Decodable {
         save.mirror = mirror
         save.route = route
         save.exploration = exploration
+        save.nameByID()
         return save
     }
 }

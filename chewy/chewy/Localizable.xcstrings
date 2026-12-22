@@ -1,0 +1,3472 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ (added by you)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (с твоих слов)"
+          }
+        }
+      }
+    },
+    "%@ and %lld more" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ and %2$lld more"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ и ещё %2$lld"
+          }
+        }
+      }
+    },
+    "%@ · Your camp" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Твой лагерь"
+          }
+        }
+      }
+    },
+    "%@ · no longer fed by this meal" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Прежний вклад снят"
+          }
+        }
+      }
+    },
+    "%@ · trail" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · тропа"
+          }
+        }
+      }
+    },
+    "%@ · your camp" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · твой лагерь"
+          }
+        }
+      }
+    },
+    "%@. Before: %@. After: %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. Before: %2$@. After: %3$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. Было: %2$@. Стало: %3$@."
+          }
+        }
+      }
+    },
+    "%@. It’s in the backpack already — try it on." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Она уже в рюкзаке — можно примерить."
+          }
+        }
+      }
+    },
+    "%lld coins" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld coin"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld coins"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld монета"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld монеты"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld монет"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld монеты"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld photos" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photos"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld фото"
+          }
+        }
+      }
+    },
+    "+%@ for this meal" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%@ за запись"
+          }
+        }
+      }
+    },
+    "A bucket hat from the quiet shore. A little reminder of the water and the adventure." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Панама с тихого берега. Маленькое напоминание о воде и приключении."
+          }
+        }
+      }
+    },
+    "A day at camp" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "День на стоянке"
+          }
+        }
+      }
+    },
+    "A hat from the trail among the pines. Just right for heading to new places." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шляпа с тропы среди сосен. В ней можно отправляться к новым местам."
+          }
+        }
+      }
+    },
+    "A mix of food groups" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разные группы на месте"
+          }
+        }
+      }
+    },
+    "A photo can’t tell how much salt or added sugar is in a meal." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Количество соли и свободных сахаров по снимку не установлено."
+          }
+        }
+      }
+    },
+    "A plate of chickpeas, grains and roasted vegetables" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тарелка с нутом, зерновым гарниром и запечёнными овощами"
+          }
+        }
+      }
+    },
+    "A salad or a veggie side would go well with your next meal." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "К следующему обеду можно добавить салат или овощной гарнир."
+          }
+        }
+      }
+    },
+    "About this result" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подробнее о разборе"
+          }
+        }
+      }
+    },
+    "Add a meal" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить еду"
+          }
+        }
+      }
+    },
+    "Add ingredients" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уточнить состав"
+          }
+        }
+      }
+    },
+    "Add photos" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить фото"
+          }
+        }
+      }
+    },
+    "Add photos · %lld" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Add photo · %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Add photos · %lld"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить фото · %lld"
+          }
+        }
+      }
+    },
+    "Add the ingredients to get a result." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укажи ингредиенты, чтобы разобрать блюдо."
+          }
+        }
+      }
+    },
+    "Added at %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запись в %@"
+          }
+        }
+      }
+    },
+    "Added by this meal" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вклад блюда"
+          }
+        }
+      }
+    },
+    "Added by you" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С твоих слов"
+          }
+        }
+      }
+    },
+    "Adding the photo" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавляем снимок"
+          }
+        }
+      }
+    },
+    "After" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стало"
+          }
+        }
+      }
+    },
+    "All" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все"
+          }
+        }
+      }
+    },
+    "Along the route" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По маршруту"
+          }
+        }
+      }
+    },
+    "Also in this meal: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё в блюде: %@"
+          }
+        }
+      }
+    },
+    "Analysis server" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер разбора"
+          }
+        }
+      }
+    },
+    "Analysis server: connected" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер разбора: подключён"
+          }
+        }
+      }
+    },
+    "Analysis server: demo" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер разбора: демо"
+          }
+        }
+      }
+    },
+    "Another from the library" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё из галереи"
+          }
+        }
+      }
+    },
+    "Another photo of this meal" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё фото этого блюда"
+          }
+        }
+      }
+    },
+    "Answers: %@. New meals go to the server." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разбирает: %@. Новые записи уходят на сервер."
+          }
+        }
+      }
+    },
+    "Asking the server who answers." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спрашиваем сервер, кто отвечает."
+          }
+        }
+      }
+    },
+    "At camp" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В лагере"
+          }
+        }
+      }
+    },
+    "Auto" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Авто"
+          }
+        }
+      }
+    },
+    "Back" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назад"
+          }
+        }
+      }
+    },
+    "Back to camp" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В лагерь"
+          }
+        }
+      }
+    },
+    "Back to editing" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "К уточнению"
+          }
+        }
+      }
+    },
+    "Back to my camp" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "К моему лагерю"
+          }
+        }
+      }
+    },
+    "Back to the area" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "К окрестностям"
+          }
+        }
+      }
+    },
+    "Back to the backpack" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "К рюкзаку"
+          }
+        }
+      }
+    },
+    "Back to the day" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "К дню"
+          }
+        }
+      }
+    },
+    "Back to the map" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "К карте"
+          }
+        }
+      }
+    },
+    "Back to the meal" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "К записи"
+          }
+        }
+      }
+    },
+    "Back to the result" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "К разбору"
+          }
+        }
+      }
+    },
+    "Back to the update" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "К уточнению"
+          }
+        }
+      }
+    },
+    "Back to this meal" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назад к записи"
+          }
+        }
+      }
+    },
+    "Backpack" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рюкзак"
+          }
+        }
+      }
+    },
+    "Before" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Было"
+          }
+        }
+      }
+    },
+    "Blooming Meadow" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цветущий луг"
+          }
+        }
+      }
+    },
+    "Body type" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Туловище"
+          }
+        }
+      }
+    },
+    "Bring the photo back" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вернуть снимок"
+          }
+        }
+      }
+    },
+    "Bunny" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кролик"
+          }
+        }
+      }
+    },
+    "Buy for %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Купить за %@"
+          }
+        }
+      }
+    },
+    "Buy · %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Купить · %@"
+          }
+        }
+      }
+    },
+    "Buy “%@”?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Купить «%@»?"
+          }
+        }
+      }
+    },
+    "Buying adds it to “Mine”." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покупка добавит оформление в «Моё»."
+          }
+        }
+      }
+    },
+    "Camp" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лагерь"
+          }
+        }
+      }
+    },
+    "Campfire" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очаг"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отмена"
+          }
+        }
+      }
+    },
+    "Cancel the analysis" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить разбор"
+          }
+        }
+      }
+    },
+    "Cancel the analysis?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить разбор?"
+          }
+        }
+      }
+    },
+    "Cancel the update" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить уточнение"
+          }
+        }
+      }
+    },
+    "Cancel the update?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить уточнение?"
+          }
+        }
+      }
+    },
+    "Capybara" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Капибара"
+          }
+        }
+      }
+    },
+    "Check that the server is running and this device can reach it: at home or through Tailscale." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверь, что сервер запущен, а устройство видит его: дома или через Tailscale."
+          }
+        }
+      }
+    },
+    "Check the token in the line, and the address." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверь токен в строке подключения и адрес."
+          }
+        }
+      }
+    },
+    "Checking the connection" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверяем связь"
+          }
+        }
+      }
+    },
+    "Chewy" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чуви"
+          }
+        }
+      }
+    },
+    "Chewy found a new hat" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чуви нашёл новую шляпу"
+          }
+        }
+      }
+    },
+    "Chewy greets you in the clearing by the tent" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чуви встречает тебя на поляне возле палатки"
+          }
+        }
+      }
+    },
+    "Chewy is asleep" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чуви спит"
+          }
+        }
+      }
+    },
+    "Chewy is happy" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чуви радуется"
+          }
+        }
+      }
+    },
+    "Chewy is resting" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чуви отдыхает"
+          }
+        }
+      }
+    },
+    "Chewy says hi" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чуви приветствует тебя"
+          }
+        }
+      }
+    },
+    "Chickpeas" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нут"
+          }
+        }
+      }
+    },
+    "Chickpeas and the tent" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нут и палатка"
+          }
+        }
+      }
+    },
+    "Chickpeas have protein. It helps me put up the tent." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В нуте есть белок. Он помогает мне ставить палатку."
+          }
+        }
+      }
+    },
+    "Choose a photo: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать фото: %@"
+          }
+        }
+      }
+    },
+    "Choose from your photos" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать из галереи"
+          }
+        }
+      }
+    },
+    "Close" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрыть"
+          }
+        }
+      }
+    },
+    "Close the journal" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свернуть дневник"
+          }
+        }
+      }
+    },
+    "Coins for showing up" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Монеты за регулярность"
+          }
+        }
+      }
+    },
+    "Come on in! I’m just putting up my tent. Even chickpeas come in handy here." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заходи! Я как раз ставлю палатку. Тут даже нут пригодится."
+          }
+        }
+      }
+    },
+    "Connect" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключить"
+          }
+        }
+      }
+    },
+    "Connected: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключён: %@"
+          }
+        }
+      }
+    },
+    "Connection line" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Строка подключения"
+          }
+        }
+      }
+    },
+    "Couldn’t add the photo" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось добавить снимок"
+          }
+        }
+      }
+    },
+    "Couldn’t open your saved camp." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось открыть сохранённый лагерь."
+          }
+        }
+      }
+    },
+    "Couldn’t save it" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить"
+          }
+        }
+      }
+    },
+    "Couldn’t save the changes. Please try again." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить изменения. Попробуй ещё раз."
+          }
+        }
+      }
+    },
+    "Couldn’t spot the food" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось узнать еду"
+          }
+        }
+      }
+    },
+    "Couldn’t take the photo" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не получилось сделать снимок"
+          }
+        }
+      }
+    },
+    "Cozy by the fire." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хорошо у костра."
+          }
+        }
+      }
+    },
+    "Day" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "День"
+          }
+        }
+      }
+    },
+    "Day · %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "День · %@"
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить"
+          }
+        }
+      }
+    },
+    "Delete the meal" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить запись"
+          }
+        }
+      }
+    },
+    "Delete this meal?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить запись?"
+          }
+        }
+      }
+    },
+    "Desert" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пустыня"
+          }
+        }
+      }
+    },
+    "Discard the changes?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить изменения?"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готово"
+          }
+        }
+      }
+    },
+    "Duckling" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утёнок"
+          }
+        }
+      }
+    },
+    "Edit" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уточнить"
+          }
+        }
+      }
+    },
+    "Edit the meal" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уточнить запись"
+          }
+        }
+      }
+    },
+    "Empty hands" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свободные руки"
+          }
+        }
+      }
+    },
+    "Evening" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вечер"
+          }
+        }
+      }
+    },
+    "Everyday outfit" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обычный наряд"
+          }
+        }
+      }
+    },
+    "Example" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пример"
+          }
+        }
+      }
+    },
+    "Explore nearby" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исследовать рядом"
+          }
+        }
+      }
+    },
+    "Explore the area" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исследовать окрестности"
+          }
+        }
+      }
+    },
+    "Explored" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исследовано"
+          }
+        }
+      }
+    },
+    "Face details" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Детали лица"
+          }
+        }
+      }
+    },
+    "Farther down the road. Your camp is still at the current stop." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дальше по дороге. Твой лагерь пока на текущей стоянке."
+          }
+        }
+      }
+    },
+    "Finds" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Находки"
+          }
+        }
+      }
+    },
+    "Finds will show up here" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Здесь будут находки"
+          }
+        }
+      }
+    },
+    "For example, yogurt sauce" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Например, соус с йогуртом"
+          }
+        }
+      }
+    },
+    "Friend’s name" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Имя друга"
+          }
+        }
+      }
+    },
+    "Frog" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лягушка"
+          }
+        }
+      }
+    },
+    "From earlier days" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За прошлые дни"
+          }
+        }
+      }
+    },
+    "Fruits and veggies make the daisies at camp grow. There are buds today!" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "От овощей и фруктов в лагере растут ромашки. Сегодня появились бутоны."
+          }
+        }
+      }
+    },
+    "Garden" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сад"
+          }
+        }
+      }
+    },
+    "Glasses and monocles" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очки и монокли"
+          }
+        }
+      }
+    },
+    "Go back to the demo" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вернуться к демо"
+          }
+        }
+      }
+    },
+    "Go straight to camp" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сразу в лагерь"
+          }
+        }
+      }
+    },
+    "Go to my camp" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В свой лагерь"
+          }
+        }
+      }
+    },
+    "Golden Grove" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Золотая роща"
+          }
+        }
+      }
+    },
+    "Got it" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Понятно"
+          }
+        }
+      }
+    },
+    "Grains" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гарнир"
+          }
+        }
+      }
+    },
+    "Grains and the campfire" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гарнир и костёр"
+          }
+        }
+      }
+    },
+    "Hairstyle" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Причёска"
+          }
+        }
+      }
+    },
+    "Hats" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шляпы"
+          }
+        }
+      }
+    },
+    "Heading here" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Идём сюда"
+          }
+        }
+      }
+    },
+    "Headwear" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Головной убор"
+          }
+        }
+      }
+    },
+    "Hedgehog" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ёжик"
+          }
+        }
+      }
+    },
+    "Hi! Good to see you." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Привет! Рад тебя видеть."
+          }
+        }
+      }
+    },
+    "Hi, I’m Chewy!" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Привет, я Чуви!"
+          }
+        }
+      }
+    },
+    "How exploring works" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как исследовать окрестности"
+          }
+        }
+      }
+    },
+    "In the photo" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На фото"
+          }
+        }
+      }
+    },
+    "In your camp now." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас в твоём лагере."
+          }
+        }
+      }
+    },
+    "Ingredients, sauce or portion size" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Состав, соус или размер порции"
+          }
+        }
+      }
+    },
+    "It all started at “%@”." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начали у стоянки «%@»."
+          }
+        }
+      }
+    },
+    "It takes an https://… address with #token=… after it. Without TLS, only 127.0.0.1." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужен адрес https://… и слово #token=… после него. Без TLS — только 127.0.0.1."
+          }
+        }
+      }
+    },
+    "It’s just around the bend" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уже виднеется за поворотом"
+          }
+        }
+      }
+    },
+    "Journey" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Путь"
+          }
+        }
+      }
+    },
+    "Keep editing" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продолжить"
+          }
+        }
+      }
+    },
+    "Keep going" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продолжить разбор"
+          }
+        }
+      }
+    },
+    "Keep it" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оставить"
+          }
+        }
+      }
+    },
+    "Large" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Большая"
+          }
+        }
+      }
+    },
+    "Leave" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выйти"
+          }
+        }
+      }
+    },
+    "Leave this meal?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выйти из записи?"
+          }
+        }
+      }
+    },
+    "Let’s pick a place to explore" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберем, куда заглянуть"
+          }
+        }
+      }
+    },
+    "Lights" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свет"
+          }
+        }
+      }
+    },
+    "Living Lake" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Озеро в движении"
+          }
+        }
+      }
+    },
+    "Look what turned up!" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смотри, что нашлось!"
+          }
+        }
+      }
+    },
+    "Looking at your meal" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разбираем еду"
+          }
+        }
+      }
+    },
+    "Marshmallow stick" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Палочка с зефиром"
+          }
+        }
+      }
+    },
+    "Meal" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Блюдо"
+          }
+        }
+      }
+    },
+    "Meal details" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Детали записи"
+          }
+        }
+      }
+    },
+    "Meal saved" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Еда записана"
+          }
+        }
+      }
+    },
+    "Mine" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Моё"
+          }
+        }
+      }
+    },
+    "Mirror" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зеркало"
+          }
+        }
+      }
+    },
+    "Morning" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утро"
+          }
+        }
+      }
+    },
+    "Mountain Valley" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Горная долина"
+          }
+        }
+      }
+    },
+    "My finds" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мои находки"
+          }
+        }
+      }
+    },
+    "Name of the dish" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Название блюда"
+          }
+        }
+      }
+    },
+    "Nearby" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Окрестности"
+          }
+        }
+      }
+    },
+    "Needs a few details" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужны детали"
+          }
+        }
+      }
+    },
+    "Needs another try" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разбор ждёт повтора"
+          }
+        }
+      }
+    },
+    "New meals go to the server." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новые записи уходят на сервер."
+          }
+        }
+      }
+    },
+    "Night" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ночь"
+          }
+        }
+      }
+    },
+    "No answer yet" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ответ пока не пришёл"
+          }
+        }
+      }
+    },
+    "No connection" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет связи"
+          }
+        }
+      }
+    },
+    "No hat" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без шляпы"
+          }
+        }
+      }
+    },
+    "No light" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без фонаря"
+          }
+        }
+      }
+    },
+    "No meals yet" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока нет записей"
+          }
+        }
+      }
+    },
+    "No meals yet today" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня пока без записей"
+          }
+        }
+      }
+    },
+    "Not clear yet" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неясно"
+          }
+        }
+      }
+    },
+    "Not clear yet: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неясно: %@"
+          }
+        }
+      }
+    },
+    "Not enough coins yet. Come back anytime." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока не хватает монет. Можно вернуться позже."
+          }
+        }
+      }
+    },
+    "Not explored yet" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока незнакомое место"
+          }
+        }
+      }
+    },
+    "Not this time" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить примерку"
+          }
+        }
+      }
+    },
+    "Nothing confirmed here yet." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока без подтверждённого вклада."
+          }
+        }
+      }
+    },
+    "Nothing yet" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока без вклада"
+          }
+        }
+      }
+    },
+    "On Chewy" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На Чуви"
+          }
+        }
+      }
+    },
+    "Open the day" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть день"
+          }
+        }
+      }
+    },
+    "Open the photo" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть снимок блюда"
+          }
+        }
+      }
+    },
+    "Open the previous result" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть прежний разбор"
+          }
+        }
+      }
+    },
+    "Open today’s food journal" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть дневник еды за сегодня"
+          }
+        }
+      }
+    },
+    "Outfits" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наряды"
+          }
+        }
+      }
+    },
+    "Pair of shoes" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пара обуви"
+          }
+        }
+      }
+    },
+    "Pants color" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цвет низа"
+          }
+        }
+      }
+    },
+    "Pants style" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фасон"
+          }
+        }
+      }
+    },
+    "Partial result is ready" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готов частичный разбор"
+          }
+        }
+      }
+    },
+    "Partial result viewed" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Частичный разбор просмотрен"
+          }
+        }
+      }
+    },
+    "Past meals" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "История еды"
+          }
+        }
+      }
+    },
+    "Pets" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Питомцы"
+          }
+        }
+      }
+    },
+    "Photo %lld" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фото %lld"
+          }
+        }
+      }
+    },
+    "Photo %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo %1$lld of %2$lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фото %1$lld из %2$lld"
+          }
+        }
+      }
+    },
+    "Photo library" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Галерея"
+          }
+        }
+      }
+    },
+    "Photo options" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Действия со снимком"
+          }
+        }
+      }
+    },
+    "Photo saved" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фото сохранено"
+          }
+        }
+      }
+    },
+    "Photos · %lld" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снимки · %lld"
+          }
+        }
+      }
+    },
+    "Pick a food and see what changes at camp." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбери продукт и посмотри, что изменится в лагере."
+          }
+        }
+      }
+    },
+    "Pick a food in the sample photo" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбери продукт на учебном фото"
+          }
+        }
+      }
+    },
+    "Pick one or more photos of this meal." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбери один или несколько снимков этого блюда."
+          }
+        }
+      }
+    },
+    "Pick one photo" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбери один кадр"
+          }
+        }
+      }
+    },
+    "Pick photos of one meal" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбери фото одного блюда"
+          }
+        }
+      }
+    },
+    "Piglet" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поросёнок"
+          }
+        }
+      }
+    },
+    "Pine Forest" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хвойный лес"
+          }
+        }
+      }
+    },
+    "Pine Trail" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сосновая тропа"
+          }
+        }
+      }
+    },
+    "Please try again." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попробуй ещё раз."
+          }
+        }
+      }
+    },
+    "Portion: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Порция: %@"
+          }
+        }
+      }
+    },
+    "Portion: %@." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Порция: %@."
+          }
+        }
+      }
+    },
+    "Previous result · an update is on its way" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прежний разбор · готовится уточнение"
+          }
+        }
+      }
+    },
+    "Props" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Реквизит"
+          }
+        }
+      }
+    },
+    "Quiet Lake" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тихое озеро"
+          }
+        }
+      }
+    },
+    "Quiet Shore" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тихий берег"
+          }
+        }
+      }
+    },
+    "Ready · needs details" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готово · нужны детали"
+          }
+        }
+      }
+    },
+    "Regular" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обычная"
+          }
+        }
+      }
+    },
+    "Remove the photo" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убрать фото"
+          }
+        }
+      }
+    },
+    "Replace from the library" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заменить из галереи"
+          }
+        }
+      }
+    },
+    "Replace the photo" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заменить снимок"
+          }
+        }
+      }
+    },
+    "Result is ready" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разбор готов"
+          }
+        }
+      }
+    },
+    "Result viewed" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разбор просмотрен"
+          }
+        }
+      }
+    },
+    "Retake" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переснять"
+          }
+        }
+      }
+    },
+    "Right now it’s ×%@. The first photo of every new meal brings coins right away. The multiplier grows when you add meals on different days. After a long break it slowly goes down. Your coins, your things and the road you’ve traveled stay with you." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас ×%@. Первое фото каждой новой записи сразу приносит монеты. Множитель растёт, когда ты добавляешь еду в разные дни. После долгого перерыва он постепенно снижается. Монеты, вещи и пройденный путь остаются с тобой."
+          }
+        }
+      }
+    },
+    "Room for some veggies" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Можно добавить овощи"
+          }
+        }
+      }
+    },
+    "Same stage · %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Та же стадия · %@"
+          }
+        }
+      }
+    },
+    "Sandy Beach" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Песчаный пляж"
+          }
+        }
+      }
+    },
+    "Sauce on the side" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Соус отдельно"
+          }
+        }
+      }
+    },
+    "Save and analyze" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить и разобрать"
+          }
+        }
+      }
+    },
+    "Save without checking" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить без проверки"
+          }
+        }
+      }
+    },
+    "Scenery" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фоны"
+          }
+        }
+      }
+    },
+    "Seashore" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Морское побережье"
+          }
+        }
+      }
+    },
+    "See at camp" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В лагере"
+          }
+        }
+      }
+    },
+    "See it at camp" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Посмотреть в лагере"
+          }
+        }
+      }
+    },
+    "See the finds" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Посмотреть находки"
+          }
+        }
+      }
+    },
+    "Send the update" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправить уточнение"
+          }
+        }
+      }
+    },
+    "Several food groups together" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разные группы вместе"
+          }
+        }
+      }
+    },
+    "Shelter" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укрытие"
+          }
+        }
+      }
+    },
+    "Shop" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Магазин"
+          }
+        }
+      }
+    },
+    "Shore bucket hat" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Панама у берега"
+          }
+        }
+      }
+    },
+    "Show at camp · %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать в лагере · %@"
+          }
+        }
+      }
+    },
+    "Show my camp" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать мою стоянку"
+          }
+        }
+      }
+    },
+    "Show the hat" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать шляпу"
+          }
+        }
+      }
+    },
+    "Skin tone" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оттенок кожи"
+          }
+        }
+      }
+    },
+    "Small" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Небольшая"
+          }
+        }
+      }
+    },
+    "Some details are missing" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Есть что уточнить"
+          }
+        }
+      }
+    },
+    "Some ingredients are still unknown. Adding them fills in the picture of the day." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Часть состава ещё неизвестна. Уточнения помогут собрать картину дня."
+          }
+        }
+      }
+    },
+    "Some ingredients are unclear" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Состав понятен частично"
+          }
+        }
+      }
+    },
+    "Something went wrong along the way. You can try again with the same photos." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Во время разбора произошёл сбой. Можно повторить с теми же снимками."
+          }
+        }
+      }
+    },
+    "Supplies" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Припасы"
+          }
+        }
+      }
+    },
+    "Take a closer look" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рассмотреть находку"
+          }
+        }
+      }
+    },
+    "Take a photo" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снять блюдо"
+          }
+        }
+      }
+    },
+    "Take another photo" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снять кадр"
+          }
+        }
+      }
+    },
+    "Take the hat off" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снять головной убор"
+          }
+        }
+      }
+    },
+    "Tap the chickpeas" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коснись нута"
+          }
+        }
+      }
+    },
+    "That didn’t work" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не получилось разобрать"
+          }
+        }
+      }
+    },
+    "The answer took too long. You can try again." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разбор не ответил вовремя. Можно попробовать ещё раз."
+          }
+        }
+      }
+    },
+    "The camera isn’t available" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Камера недоступна"
+          }
+        }
+      }
+    },
+    "The computer prints this line: `python3.11 -m server.phone`." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Строку печатает `python3.11 -m server.phone` на компьютере."
+          }
+        }
+      }
+    },
+    "The day is taking shape" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "День складывается"
+          }
+        }
+      }
+    },
+    "The demo answers" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отвечает демо"
+          }
+        }
+      }
+    },
+    "The demo knows only the example dishes: your own photos will need details." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Демо знает только примеры блюд: свои снимки получат «Нужны детали»."
+          }
+        }
+      }
+    },
+    "The first foods are in the journal. More meals will show how the groups come together." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Первые продукты уже в дневнике. Остальные записи помогут увидеть сочетание групп."
+          }
+        }
+      }
+    },
+    "The grains kept my campfire going. See the first flames?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зёрна в гарнире поддержали мой костёр. Видишь первое пламя?"
+          }
+        }
+      }
+    },
+    "The journal shows the previous result until the update is ready." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока идёт уточнение, в дневнике виден прежний разбор."
+          }
+        }
+      }
+    },
+    "The keychain didn’t take the line. The server stays connected until the app closes." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Связка ключей не приняла строку. Сервер подключён до закрытия приложения."
+          }
+        }
+      }
+    },
+    "The meal and what it added to the camp will leave the journal. You keep the coins." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Еда и её вклад будут убраны из дневника. Монеты останутся."
+          }
+        }
+      }
+    },
+    "The photos of this meal haven’t been sent yet." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снимки этой записи ещё не отправлены на разбор."
+          }
+        }
+      }
+    },
+    "The previous result stays in the journal." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прежний разбор останется в дневнике."
+          }
+        }
+      }
+    },
+    "The server doesn’t answer" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер не отвечает"
+          }
+        }
+      }
+    },
+    "The server said no" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер не пустил"
+          }
+        }
+      }
+    },
+    "The start of a little adventure" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начало маленького приключения"
+          }
+        }
+      }
+    },
+    "The trail is getting familiar" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тропинка становится знакомой"
+          }
+        }
+      }
+    },
+    "The update needs another try" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уточнение ждёт повтора"
+          }
+        }
+      }
+    },
+    "There are things nearby worth taking along." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В окрестностях встречаются вещи, которые можно взять с собой."
+          }
+        }
+      }
+    },
+    "There’s no rush. We’ll go on whenever you feel like it." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спешить некуда. Продолжим, когда захочется."
+          }
+        }
+      }
+    },
+    "This helps the camp" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Есть вклад"
+          }
+        }
+      }
+    },
+    "This line doesn’t fit" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Строка не подходит"
+          }
+        }
+      }
+    },
+    "Till morning…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "До утра…"
+          }
+        }
+      }
+    },
+    "Time of day" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время суток"
+          }
+        }
+      }
+    },
+    "Today" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня"
+          }
+        }
+      }
+    },
+    "Top color" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цвет верха"
+          }
+        }
+      }
+    },
+    "Tops" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Верхняя одежда"
+          }
+        }
+      }
+    },
+    "Trail boots" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Походные ботинки"
+          }
+        }
+      }
+    },
+    "Trail hat" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Походная шляпа"
+          }
+        }
+      }
+    },
+    "Trail jacket" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Походная куртка"
+          }
+        }
+      }
+    },
+    "Trail outfit" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Походный наряд"
+          }
+        }
+      }
+    },
+    "Trail pants" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Походные брюки"
+          }
+        }
+      }
+    },
+    "Try again" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторить разбор"
+          }
+        }
+      }
+    },
+    "Try an example" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попробовать на примере"
+          }
+        }
+      }
+    },
+    "Try another photo." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попробуй другой снимок."
+          }
+        }
+      }
+    },
+    "Try it on" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Примерить"
+          }
+        }
+      }
+    },
+    "Try the update again" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторить уточнение"
+          }
+        }
+      }
+    },
+    "Up to %lld photos per meal." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В одной записи до %lld снимков."
+          }
+        }
+      }
+    },
+    "Updating the meal" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уточняем запись"
+          }
+        }
+      }
+    },
+    "Use it" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Применить"
+          }
+        }
+      }
+    },
+    "Veggies" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Овощи"
+          }
+        }
+      }
+    },
+    "Veggies and the daisies" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Овощи и ромашки"
+          }
+        }
+      }
+    },
+    "Viewed · needs details" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Просмотрен · нужны детали"
+          }
+        }
+      }
+    },
+    "Waiting for a connection" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ждёт связи"
+          }
+        }
+      }
+    },
+    "Walks, bike rides, swims and other activities help Chewy explore the area." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прогулки, велосипед, плавание и другие занятия помогают Чуви исследовать окрестности."
+          }
+        }
+      }
+    },
+    "We couldn’t recognize any food in these photos yet. Add details or replace a photo." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этих снимках пока не получилось распознать еду. Добавь детали или замени фото."
+          }
+        }
+      }
+    },
+    "Wear it" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надеть"
+          }
+        }
+      }
+    },
+    "What a meal adds comes from the foods recognized in it." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вклад складывается из продуктов, которые удалось узнать в этом блюде."
+          }
+        }
+      }
+    },
+    "When it’s ready, the result will show up at camp and in Today." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готовый разбор появится в лагере и в дневнике «Сегодня»."
+          }
+        }
+      }
+    },
+    "With olive oil" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С оливковым маслом"
+          }
+        }
+      }
+    },
+    "Yay, you’re here!" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ура, ты здесь!"
+          }
+        }
+      }
+    },
+    "Yes, cancel" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить"
+          }
+        }
+      }
+    },
+    "You are here" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ты здесь"
+          }
+        }
+      }
+    },
+    "You can fill in the other ingredients." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остальные ингредиенты можно уточнить."
+          }
+        }
+      }
+    },
+    "You can take a look before using it." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Можно примерить перед применением."
+          }
+        }
+      }
+    },
+    "You two have already been here." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Здесь вы уже были вместе."
+          }
+        }
+      }
+    },
+    "Your camp" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твой лагерь"
+          }
+        }
+      }
+    },
+    "Your first meal will show up here, photo and all." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Здесь появятся фото и разбор твоего первого блюда."
+          }
+        }
+      }
+    },
+    "Your first photo starts the story." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Первый снимок начнёт вашу историю."
+          }
+        }
+      }
+    },
+    "Your journey" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твой путь"
+          }
+        }
+      }
+    },
+    "Your meals have %@." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В записях есть %@."
+          }
+        }
+      }
+    },
+    "Your notes: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твои детали: %@"
+          }
+        }
+      }
+    },
+    "Your photos are saved. They’ll go out by themselves once you’re back online." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снимки сохранены. Отправим их сами, когда появится связь."
+          }
+        }
+      }
+    },
+    "Yours" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Куплено"
+          }
+        }
+      }
+    },
+    "You’ll have %@ left. Look for it under “Mine”." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После покупки останется %@. Оформление появится в «Моё»."
+          }
+        }
+      }
+    },
+    "dressing" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "заправка"
+          }
+        }
+      }
+    },
+    "fiber-rich carbs" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "углеводы с клетчаткой"
+          }
+        }
+      }
+    },
+    "fruits and vegetables" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "овощи и фрукты"
+          }
+        }
+      }
+    },
+    "olive oil" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "оливковое масло"
+          }
+        }
+      }
+    },
+    "protein" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "белок"
+          }
+        }
+      }
+    },
+    "unsaturated fats" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ненасыщенные жиры"
+          }
+        }
+      }
+    },
+    "what’s in the dish" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "состав блюда"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

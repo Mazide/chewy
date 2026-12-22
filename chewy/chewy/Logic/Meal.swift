@@ -39,6 +39,9 @@ nonisolated struct Submission: Codable, Equatable, Identifiable, Sendable {
     /// 1 for a new request, one more for every try after a problem.
     var attempt = 1
     var state = State.waitingToSend(offline: false)
+    /// The language to name the products in. It stays with the request: the same request sent again after
+    /// the person has changed the language of the phone must be the same to the letter.
+    var language: String? = Language.code
 
     var hasProblem: Bool {
         switch state {

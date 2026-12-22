@@ -67,12 +67,12 @@ struct StoryPath: View {
                                             .frame(width: 38, height: 38)
                                     }
                                     VStack(spacing: 0) {
-                                        Text(current ? "Твой лагерь" : stop.name).font(.caption.bold())
+                                        Text(current ? .localized("Your camp") : stop.name).font(.caption.bold())
                                         if current { Text(stop.name).font(.caption2) }
                                     }.padding(4).foregroundStyle(current ? Color.campPaper : Color.campInk).campPanel(
                                         current ? Color.campPine : Color.campCard, radius: CampRadius.small)
                                 }.frame(minHeight: 44)
-                            }.accessibilityLabel(stop.name + (current ? " · твой лагерь" : ""))
+                            }.accessibilityLabel(current ? .localized("\(stop.name) · your camp") : stop.name)
                                 .position(x: w * stop.x / 100, y: h * stop.y / 100)
                         }
                     }.frame(width: w, height: h).frame(width: g.size.width).clipped()
@@ -88,11 +88,11 @@ struct StoryPath: View {
                 .ignoresSafeArea().allowsHitTesting(false)
                 VStack {
                     HStack(alignment: .top) {
-                        BackChip(label: "В лагерь", action: nav.back)
-                        Text("Твой путь").campHeading(18).padding(.horizontal, 12).frame(minHeight: 44)
+                        BackChip(label: "Back to camp", action: nav.back)
+                        Text("Your journey").campHeading(18).padding(.horizontal, 12).frame(minHeight: 44)
                             .foregroundStyle(Color.campDockInk).campSticker(.campDock, radius: 14, edge: 2)
                         Spacer()
-                        CampChip(icon: "compass", label: "Показать мою стоянку") {
+                        CampChip(icon: "compass", label: "Show my camp") {
                             selection = session.progress
                             selectedDay = nil
                             center(session.progress, w, g.size.height)
@@ -100,26 +100,27 @@ struct StoryPath: View {
                     }
                     Spacer()
                     VStack(alignment: .leading, spacing: 7) {
-                        Text(chosen == session.progress ? "Ты здесь" : stops[chosen].name).campHeading(18)
+                        Text(chosen == session.progress ? .localized("You are here") : stops[chosen].name).campHeading(
+                            18)
                         Text(
                             chosen > session.progress
-                                ? "Дальше по дороге. Твой лагерь пока на текущей стоянке."
+                                ? "Farther down the road. Your camp is still at the current stop."
                                 : chosen < session.progress
-                                    ? "Здесь вы уже были вместе."
+                                    ? "You two have already been here."
                                     : session.save.days.isEmpty
-                                        ? "Первый снимок начнёт вашу историю." : session.stop.place + " · Твой лагерь"
+                                        ? "Your first photo starts the story." : "\(session.stop.place) · Your camp"
                         ).font(.footnote)
                         if let day = selectedDay ?? days.first {
                             dayTag(day, of: days)
-                            CampButton(title: "Открыть день", primary: true) { nav.open(.journal(day)) }
+                            CampButton(title: "Open the day", primary: true) { nav.open(.journal(day)) }
                         } else {
                             let first = chosen == session.progress && session.save.days.isEmpty
-                            CampButton(title: first ? "Добавить еду" : "К моему лагерю", primary: true) {
+                            CampButton(title: first ? "Add a meal" : "Back to my camp", primary: true) {
                                 if first { nav.open(.capture) } else { nav.camp() }
                             }
                         }
                         if chosen == session.progress {
-                            CampButton(title: "Исследовать рядом", icon: StyleV1.icon("map")) { nav.open(.vicinity) }
+                            CampButton(title: "Explore nearby", icon: StyleV1.icon("map")) { nav.open(.vicinity) }
                         }
                     }.padding(14).campSticker(.campPaper, radius: 22, edge: 4)
                 }.padding(.horizontal, 14).padding(.vertical, 7)
@@ -140,13 +141,13 @@ struct StoryPath: View {
         .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(Color.campRim.opacity(0.35), lineWidth: 1.2) }
         if days.count > 1 {
             Menu {
-                Picker("День на стоянке", selection: Binding(get: { day }, set: { selectedDay = $0 })) {
+                Picker("A day at camp", selection: Binding(get: { day }, set: { selectedDay = $0 })) {
                     ForEach(days, id: \.self) { Text(CampCalendar.label($0)).tag($0) }
                 }
             } label: {
                 leaf
             }
-            .accessibilityLabel("День на стоянке").accessibilityValue(CampCalendar.label(day))
+            .accessibilityLabel("A day at camp").accessibilityValue(CampCalendar.label(day))
         } else {
             leaf.accessibilityElement(children: .combine)
         }
@@ -172,52 +173,54 @@ struct StoryVicinity: View {
         let route = session.save.route ?? ""
         let found = e.found.contains(route)
         let progress = e.progress[route] ?? 0
-        let headline =
+        let headline: LocalizedStringResource =
             found
-            ? "Смотри, что нашлось!"
+            ? "Look what turned up!"
             : route.isEmpty
-                ? "Выберем, куда заглянуть"
+                ? "Let’s pick a place to explore"
                 : progress >= 1000
-                    ? "Уже виднеется за поворотом"
-                    : progress > 0 ? "Тропинка становится знакомой" : "Начало маленького приключения"
+                    ? "It’s just around the bend"
+                    : progress > 0 ? "The trail is getting familiar" : "The start of a little adventure"
         JournalPage {
-            BackChip(label: "К карте", action: nav.back)
+            BackChip(label: "Back to the map", action: nav.back)
             Spacer()
-            CampChip(icon: "info", label: "Как исследовать окрестности") { about = true }
-            CampChip(icon: "star", label: "Мои находки") { nav.open(.findings) }
+            CampChip(icon: "info", label: "How exploring works") { about = true }
+            CampChip(icon: "star", label: "My finds") { nav.open(.findings) }
         } sheet: {
             VStack(alignment: .leading, spacing: 12) {
                 map(route: route, progress: progress, found: e.found)
                 HStack(spacing: 8) {
-                    ForEach(CampExploration.routes, id: \.self) { name in
-                        signpost(name, chosen: route == name, found: e.found.contains(name))
+                    ForEach(CampExploration.routes, id: \.self) { walk in
+                        signpost(walk, chosen: route == walk, found: e.found.contains(walk))
                     }
                 }
                 Text(headline).campHeading(20)
                 if found {
-                    Text(CampExploration.item(route).name + ". Она уже в рюкзаке — можно примерить.").font(.subheadline)
+                    Text("\(CampExploration.item(route).name). It’s in the backpack already — try it on.").font(
+                        .subheadline)
                 }
             }
         } actions: {
             if found {
-                CampButton(title: "Рассмотреть находку", primary: true, icon: StyleV1.icon("star")) {
+                CampButton(title: "Take a closer look", primary: true, icon: StyleV1.icon("star")) {
                     nav.open(.findings)
                 }
             }
         }
         .clearing(false)
         .foregroundStyle(Color.campInk).buttonStyle(.plain)
-        .alert("Окрестности", isPresented: $about) {
-            Button("Понятно") {}
+        .alert("Nearby", isPresented: $about) {
+            Button("Got it") {}
         } message: {
             Text(
                 [
-                    "Прогулки, велосипед, плавание и другие занятия помогают Чуви исследовать окрестности.",
+                    .localized("Walks, bike rides, swims and other activities help Chewy explore the area."),
                     e.origins[route].flatMap { $0 == session.progress ? nil : $0 }.map {
-                        "Начали у стоянки «" + StoryDesign.current.stops[$0].name + "»."
+                        .localized("It all started at “\(StoryDesign.current.stops[$0].name)”.")
                     },
-                    session.save.route != nil && !found ? "Спешить некуда. Продолжим, когда захочется." : nil,
-                ].compactMap { $0 }.joined(separator: " "))
+                    session.save.route != nil && !found
+                        ? .localized("There’s no rush. We’ll go on whenever you feel like it.") : nil,
+                ].compactMap { $0 as String? }.joined(separator: " "))
         }
     }
 
@@ -255,14 +258,15 @@ struct StoryVicinity: View {
 
     /// A walk by its name. A signpost stands where nobody has been, footprints where they are going,
     /// and what was found takes their place.
-    private func signpost(_ name: String, chosen: Bool, found: Bool) -> some View {
-        Button {
-            session.chooseRoute(name)
+    private func signpost(_ route: String, chosen: Bool, found: Bool) -> some View {
+        let name = CampExploration.name(of: route)
+        return Button {
+            session.chooseRoute(route)
         } label: {
             HStack(spacing: 6) {
                 Group {
                     if found {
-                        Art("hat-" + CampExploration.item(name).asset)
+                        Art("hat-" + CampExploration.item(route).asset)
                     } else {
                         CampIcon(chosen ? "footprints" : "signpost")
                     }
@@ -277,7 +281,7 @@ struct StoryVicinity: View {
             }
         }
         .accessibilityLabel(name)
-        .accessibilityValue(found ? "Исследовано" : chosen ? "Идём сюда" : "Пока незнакомое место")
+        .accessibilityValue(found ? "Explored" : chosen ? "Heading here" : "Not explored yet")
         .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 }

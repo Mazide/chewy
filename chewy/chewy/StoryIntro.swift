@@ -3,43 +3,44 @@ import SwiftUI
 // The first meeting with the hero, before the person's own camp: the Storybook story
 // «Онбординг / Первый запуск» (`prototype/src/core/OnboardingDraft.jsx`).
 
-/// The words of the introduction. Storybook says the same (`prototype/src/core/onboarding-words.js`);
+/// The words of the introduction. Storybook says the same in Russian (`prototype/src/core/onboarding-words.js`);
 /// `chewyTests/IntroCases.json` holds both to it. A draft until the owner approves it.
 nonisolated enum IntroText {
     /// A product of the example photo and the camp object it helps.
     nonisolated struct Product: Identifiable, Sendable {
         let metric: CampMetric
-        let food, title, words: String
+        let food, title, words: LocalizedStringResource
         /// Where the product lies on the photo.
         let place: UnitPoint
         var id: CampMetric { metric }
     }
 
-    static let scene = "Чуви встречает тебя на поляне возле палатки"
-    static let welcomeTitle = "Привет, я Чуви!"
-    static let welcomeText = "Заходи! Я как раз ставлю палатку. Тут даже нут пригодится."
-    static let tryExample = "Попробовать на примере"
-    static let skip = "Сразу в лагерь"
+    static let scene: LocalizedStringResource = "Chewy greets you in the clearing by the tent"
+    static let welcomeTitle: LocalizedStringResource = "Hi, I’m Chewy!"
+    static let welcomeText: LocalizedStringResource =
+        "Come on in! I’m just putting up my tent. Even chickpeas come in handy here."
+    static let tryExample: LocalizedStringResource = "Try an example"
+    static let skip: LocalizedStringResource = "Go straight to camp"
 
-    static let exampleTitle = "Коснись нута"
-    static let exampleText = "Выбери продукт и посмотри, что изменится в лагере."
-    static let photo = "Тарелка с нутом, зерновым гарниром и запечёнными овощами"
-    static let mark = "Пример"
-    static let choice = "Выбери продукт на учебном фото"
-    static let before = "Было"
-    static let after = "Стало"
-    static let finish = "В свой лагерь"
+    static let exampleTitle: LocalizedStringResource = "Tap the chickpeas"
+    static let exampleText: LocalizedStringResource = "Pick a food and see what changes at camp."
+    static let photo: LocalizedStringResource = "A plate of chickpeas, grains and roasted vegetables"
+    static let mark: LocalizedStringResource = "Example"
+    static let choice: LocalizedStringResource = "Pick a food in the sample photo"
+    static let before: LocalizedStringResource = "Before"
+    static let after: LocalizedStringResource = "After"
+    static let finish: LocalizedStringResource = "Go to my camp"
 
     static let products = [
         Product(
-            metric: .protein, food: "Нут", title: "Нут и палатка",
-            words: "В нуте есть белок. Он помогает мне ставить палатку.", place: UnitPoint(x: 0.66, y: 0.77)),
+            metric: .protein, food: "Chickpeas", title: "Chickpeas and the tent",
+            words: "Chickpeas have protein. It helps me put up the tent.", place: UnitPoint(x: 0.66, y: 0.77)),
         Product(
-            metric: .carbs, food: "Гарнир", title: "Гарнир и костёр",
-            words: "Зёрна в гарнире поддержали мой костёр. Видишь первое пламя?", place: UnitPoint(x: 0.81, y: 0.30)),
+            metric: .carbs, food: "Grains", title: "Grains and the campfire",
+            words: "The grains kept my campfire going. See the first flames?", place: UnitPoint(x: 0.81, y: 0.30)),
         Product(
-            metric: .plants, food: "Овощи", title: "Овощи и ромашки",
-            words: "От овощей и фруктов в лагере растут ромашки. Сегодня появились бутоны.",
+            metric: .plants, food: "Veggies", title: "Veggies and the daisies",
+            words: "Fruits and veggies make the daisies at camp grow. There are buds today!",
             place: UnitPoint(x: 0.24, y: 0.43)),
     ]
 }
@@ -183,14 +184,13 @@ struct StoryIntro: View {
                 }
             }
             .accessibilityElement(children: .ignore).accessibilityAddTraits(.isStaticText)
-            .accessibilityLabel(
-                "\(object.name). \(IntroText.before): \(object.states[0]). "
-                    + "\(IntroText.after): \(object.states[1]).")
+            .accessibilityLabel("\(object.name). Before: \(object.states[0]). After: \(object.states[1]).")
         }
     }
 
     private func stage(
-        _ object: StoryDesign.Component, _ index: Int, _ caption: String, @ViewBuilder drawing: () -> some View
+        _ object: StoryDesign.Component, _ index: Int, _ caption: LocalizedStringResource,
+        @ViewBuilder drawing: () -> some View
     ) -> some View {
         VStack(spacing: 6) {
             drawing().frame(height: index == 0 ? 62 : 82, alignment: .bottom).frame(height: 82, alignment: .bottom)

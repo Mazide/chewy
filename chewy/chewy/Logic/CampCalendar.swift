@@ -2,7 +2,6 @@ import Foundation
 
 /// Local dates as `yyyy-MM-dd`. They are always Gregorian, like the server's `localDate`.
 nonisolated enum CampCalendar {
-    static let russian = Locale(identifier: "ru_RU")
     private static var calendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .current
@@ -24,16 +23,11 @@ nonisolated enum CampCalendar {
         return calendar.dateComponents([.day], from: first, to: last).day ?? 0
     }
     static func label(_ key: String) -> String {
-        date(key)?.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(russian)) ?? key
+        date(key)?.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Language.locale)) ?? key
     }
-    /// «20 дек.» for a small chip.
+    /// “Dec 20” for a small chip.
     static func short(_ key: String) -> String {
-        date(key)?.formatted(.dateTime.day().month(.abbreviated).locale(russian)) ?? key
+        date(key)?.formatted(.dateTime.day().month(.abbreviated).locale(Language.locale)) ?? key
     }
-    static func coins(_ n: Int) -> String {
-        let suffix =
-            (11...14).contains(n % 100)
-            ? "монет" : n % 10 == 1 ? "монета" : (2...4).contains(n % 10) ? "монеты" : "монет"
-        return "\(n) \(suffix)"
-    }
+    static func coins(_ n: Int) -> String { .localized("\(n) coins") }
 }

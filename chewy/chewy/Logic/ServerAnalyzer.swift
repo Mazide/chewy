@@ -78,7 +78,8 @@ nonisolated struct ServerAnalyzer: MealAnalyzer {
             timeZone: zone.identifier, photos: photos,
             userInput: .init(
                 dishName: cut(request.input.name, to: 160), notes: cut(request.input.notes, to: 2000),
-                portion: words(for: request.input.portion)))
+                portion: words(for: request.input.portion, in: request.language)),
+            language: request.language)
         return try JSONEncoder().encode(upload)
     }
 
@@ -151,6 +152,8 @@ nonisolated struct ServerAnalyzer: MealAnalyzer {
         let firstPhotoAddedAt, localDate, timeZone: String
         let photos: [Photo]
         let userInput: UserInput
+        /// The language of the names in the answer. A request saved before there was a choice has none.
+        let language: String?
     }
     private struct Job: Decodable {
         let id, status: String
@@ -217,12 +220,9 @@ nonisolated struct ServerAnalyzer: MealAnalyzer {
         return (1...80).contains(text.count) && text.allSatisfy(allowed.contains)
     }
     /// The portion in words for the analysis: a description, never an amount.
-    private static func words(for portion: Portion) -> String {
-        switch portion {
-        case .small: "небольшая"
-        case .regular: "обычная"
-        case .large: "большая"
-        }
+    private static func words(for portion: Portion, in language: String?) -> String {
+        let words = language == "en" ? ["small", "regular", "large"] : ["небольшая", "обычная", "большая"]
+        return words[Portion.allCases.firstIndex(of: portion)!]
     }
     /// The server counts Unicode scalars.
     private static func cut(_ text: String, to length: Int) -> String {

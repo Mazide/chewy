@@ -51,10 +51,11 @@ struct CampMoment {
         else { return }
         let before = result.before[c.direction] ?? 0
         let after = result.after[c.direction] ?? 0
-        let message =
+        let message: String =
             after != stages[c.direction]
-            ? "Вклад блюда"
-            : before == after ? "Та же стадия · " + c.states[after] : c.states[before] + " → " + c.states[after]
+            ? .localized("Added by this meal")
+            : before == after
+                ? .localized("Same stage · \(c.states[after])") : c.states[before] + " → " + c.states[after]
         moment = CampMoment(
             direction: c.direction, title: c.name + " · " + result.title, image: c.drawing(stages[c.direction] ?? 0),
             was: after == stages[c.direction] && before != after ? c.drawing(before) : nil, message: message)
@@ -81,14 +82,13 @@ struct chewyApp: App {
                 if session.save.introduction != nil { StoryIntro() } else { camp }
             }
             .environment(session).environment(navigation)
-            .environment(\.locale, CampCalendar.russian)
             // The letters of the camp: rounded everywhere.
             .fontDesign(.rounded)
             .tint(Color.campPine).foregroundStyle(Color.campInk).preferredColorScheme(.light)
             .alert(
-                "Лагерь", isPresented: Binding(get: { session.error != nil }, set: { if !$0 { session.error = nil } })
+                "Camp", isPresented: Binding(get: { session.error != nil }, set: { if !$0 { session.error = nil } })
             ) {
-                Button("Закрыть") {}
+                Button("Close") {}
             } message: {
                 Text(session.error ?? "")
             }

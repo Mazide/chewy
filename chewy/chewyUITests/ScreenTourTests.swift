@@ -1,11 +1,11 @@
 import XCTest
 
 /// One walk through every screen of the app that keeps a picture of each, for reviews of the design.
-/// It checks only that each screen can be reached; what a screen must say is checked elsewhere.
+/// It checks that each screen can be reached and speaks one language; what it must say is checked elsewhere.
 final class ScreenTourTests: XCTestCase {
     @MainActor func testTourOfTheScreens() {
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let app = XCUIApplication.speaking()
         app.launchEnvironment["CHEWY_TEST_SESSION"] = UUID().uuidString
         app.launch()
         var number = 0
@@ -13,6 +13,7 @@ final class ScreenTourTests: XCTestCase {
             number += 1
             // A page takes a moment to arrive: the picture is of where it stops.
             Thread.sleep(forTimeInterval: 0.8)
+            app.assertOneLanguage(name)
             let attachment = XCTAttachment(screenshot: app.screenshot())
             attachment.name = String(format: "%02d %@", number, name)
             attachment.lifetime = .keepAlways
@@ -27,111 +28,115 @@ final class ScreenTourTests: XCTestCase {
             app.buttons.containing(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
         }
 
-        XCTAssertTrue(app.buttons["Добавить еду"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons[say("Add a meal")].waitForExistence(timeout: 8))
         capture("camp")
-        tap("Открыть дневник еды за сегодня")
+        tap(say("Open today’s food journal"))
         capture("today-empty")
-        tap("Свернуть дневник")
+        tap(say("Close the journal"))
 
-        tap("Добавить еду")
+        tap(say("Add a meal"))
         capture("camera")
-        tap("Снять блюдо")
+        tap(say("Take a photo"))
         capture("entry-one-photo")
-        tap("Порция: большая")
+        tap(say("Portion: %@", say("Large").lowercased()))
         capture("entry-portion")
-        tap("Порция: обычная")
-        tap("Ещё фото этого блюда")
+        tap(say("Portion: %@", say("Regular").lowercased()))
+        tap(say("Another photo of this meal"))
         capture("camera-next-photo")
-        tap("Снять кадр")
+        tap(say("Take another photo"))
         capture("entry-two-photos")
-        tap("Сохранить и разобрать")
+        tap(say("Save and analyze"))
         capture("camp-waiting")
 
-        tap("Открыть дневник еды за сегодня")
-        XCTAssertTrue(meal("Овощи с гарниром").waitForExistence(timeout: 8))
+        tap(say("Open today’s food journal"))
+        XCTAssertTrue(meal(word("Veggies with grains")).waitForExistence(timeout: 8))
         capture("today-waiting")
-        meal("Овощи с гарниром").tap()
-        XCTAssertTrue(app.buttons["Уточнить"].waitForExistence(timeout: 12))
+        meal(word("Veggies with grains")).tap()
+        XCTAssertTrue(app.buttons[say("Edit")].waitForExistence(timeout: 12))
         capture("result")
-        tap("Подробнее о разборе")
+        tap(say("About this result"))
         capture("result-details")
-        if app.buttons["Закрыть"].exists { tap("Закрыть") }
-        tap("Костёр")
+        if app.buttons[say("Close")].exists { tap(say("Close")) }
+        tap(word("Campfire"))
         capture("result-words")
-        tap("Показать в лагере · Костёр")
+        tap(say("Show at camp · %@", word("Campfire")))
         capture("camp-piece")
-        tap("К разбору")
-        tap("Открыть снимок блюда")
+        tap(say("Back to the result"))
+        tap(say("Open the photo"))
         capture("album")
-        tap("К записи")
-        tap("Уточнить")
+        tap(say("Back to the meal"))
+        tap(say("Edit"))
         capture("correction")
-        let notes = app.textFields["Например, соус с йогуртом"]
+        let notes = app.textFields[say("For example, yogurt sauce")]
         notes.tap()
-        notes.typeText("с йогуртом")
+        notes.typeText(say("dressing"))
         capture("correction-writing")
-        tap("К разбору")
-        tap("Выйти")
-        tap("В лагерь")
+        tap(say("Back to the result"))
+        tap(say("Leave"))
+        tap(say("Back to camp"))
         capture("camp-after-meal")
 
         // A second dish, from the gallery, so that the day has two entries.
-        tap("Добавить еду")
-        tap("Галерея")
+        tap(say("Add a meal"))
+        tap(say("Photo library"))
         capture("gallery")
-        tap("Выбрать фото: Завтрак")
-        tap("Добавить фото · 1")
-        tap("Сохранить и разобрать")
-        tap("Открыть дневник еды за сегодня")
-        XCTAssertTrue(meal("Овсянка с ягодами").waitForExistence(timeout: 8))
+        tap(say("Choose a photo: %@", word("Breakfast")))
+        tap(say("Add photos · %lld", 1))
+        tap(say("Save and analyze"))
+        tap(say("Open today’s food journal"))
+        XCTAssertTrue(meal(word("Oatmeal with berries")).waitForExistence(timeout: 8))
         // The demo analysis answers in two seconds.
         XCTAssertTrue(
-            app.buttons.containing(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Овсянка", "готов"))
-                .firstMatch.waitForExistence(timeout: 12))
+            app.buttons.containing(
+                NSPredicate(
+                    format: "label CONTAINS %@ AND label CONTAINS %@", word("Oatmeal with berries"),
+                    say("Result is ready"))
+            )
+            .firstMatch.waitForExistence(timeout: 12))
         capture("today-two-meals")
-        tap("Свернуть дневник")
+        tap(say("Close the journal"))
 
-        tap("Рюкзак")
+        tap(say("Backpack"))
         capture("backpack")
-        tap("Магазин")
+        tap(say("Shop"))
         capture("shop")
-        tap("Фоны")
-        tap("Тихое озеро")
+        tap(say("Scenery"))
+        tap(say("Quiet Lake"))
         capture("shop-backdrops")
-        tap("Посмотреть в лагере")
+        tap(say("See it at camp"))
         capture("shop-look")
-        tap("К рюкзаку")
-        tap("Находки")
+        tap(say("Back to the backpack"))
+        tap(say("Finds"))
         capture("findings")
-        tap("Назад")
-        tap("В лагерь")
-        tap("Путь")
+        tap(say("Back"))
+        tap(say("Back to camp"))
+        tap(say("Journey"))
         capture("path")
-        tap("Исследовать рядом")
+        tap(say("Explore nearby"))
         capture("vicinity")
-        app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", "Тихий берег")).firstMatch.tap()
+        app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", say("Quiet Shore"))).firstMatch.tap()
         capture("vicinity-chosen")
-        tap("К карте")
-        tap("В лагерь")
-        tap("Зеркало")
+        tap(say("Back to the map"))
+        tap(say("Back to camp"))
+        tap(say("Mirror"))
         capture("mirror")
-        tap("Отмена")
+        tap(say("Cancel"))
 
         // A walk that reached its end needs a launch with the activity of the day.
         app.terminate()
         app.launchEnvironment["CHEWY_STORY_ACTIVITY_TOTAL"] = "2000"
         app.launch()
-        let discovery = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Посмотреть находки"))
+        let discovery = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", say("See the finds")))
             .firstMatch
         XCTAssertTrue(discovery.waitForExistence(timeout: 8))
         capture("camp-finding")
         discovery.tap()
         capture("finding")
-        tap("Примерить")
+        tap(say("Try it on"))
         capture("finding-tried")
-        tap("Надеть")
+        tap(say("Wear it"))
         capture("finding-worn")
-        tap("К окрестностям")
+        tap(say("Back to the area"))
         capture("vicinity-found")
 
         // The introduction shows again at a launch that asks for it.
@@ -139,12 +144,12 @@ final class ScreenTourTests: XCTestCase {
         app.launchEnvironment["CHEWY_STORY_ACTIVITY_TOTAL"] = nil
         app.launchEnvironment["CHEWY_STORY_INTRO"] = "1"
         app.launch()
-        XCTAssertTrue(app.staticTexts["Привет, я Чуви!"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts[say("Hi, I’m Chewy!")].waitForExistence(timeout: 8))
         capture("intro-welcome")
-        tap("Попробовать на примере")
-        XCTAssertTrue(app.staticTexts["Коснись нута"].waitForExistence(timeout: 8))
+        tap(say("Try an example"))
+        XCTAssertTrue(app.staticTexts[say("Tap the chickpeas")].waitForExistence(timeout: 8))
         capture("intro-example")
-        tap("Нут")
+        tap(say("Chickpeas"))
         capture("intro-chickpeas")
     }
 
@@ -156,7 +161,7 @@ final class ScreenTourTests: XCTestCase {
             throw XCTSkip("needs CHEWY_TOUR_SERVER")
         }
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let app = XCUIApplication.speaking()
         app.launchEnvironment = ["CHEWY_TEST_SESSION": UUID().uuidString, "CHEWY_ANALYSIS_SERVER": server]
         app.launch()
         var number = 0
@@ -173,20 +178,20 @@ final class ScreenTourTests: XCTestCase {
             XCTAssertTrue(button.waitForExistence(timeout: 8), name, file: file, line: line)
             button.tap()
         }
-        tap("Добавить еду")
-        tap("Снять блюдо")
-        tap("Сохранить и разобрать")
-        tap("Открыть дневник еды за сегодня")
-        let ready = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "готов")).firstMatch
+        tap(say("Add a meal"))
+        tap(say("Take a photo"))
+        tap(say("Save and analyze"))
+        tap(say("Open today’s food journal"))
+        let ready = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", say("Result is ready"))).firstMatch
         // A model on this computer answers in seconds, but its first answer waits until it is loaded.
         XCTAssertTrue(ready.waitForExistence(timeout: 60))
         capture("long-today")
         ready.tap()
-        XCTAssertTrue(app.buttons["Подробнее о разборе"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons[say("About this result")].waitForExistence(timeout: 8))
         capture("long-result")
         app.swipeUp()
         capture("long-result-lower")
-        tap("Подробнее о разборе")
+        tap(say("About this result"))
         capture("long-result-words")
     }
 }

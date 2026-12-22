@@ -29,53 +29,56 @@ struct CampShopItem: Identifiable {
                     id: id, name: name, description: description, zone: zone, cost: cost, image: image,
                     finding: finding))
         }
-        add("light-none", "Без фонаря", "light", StyleV1.piece("lantern", 0), cost: 0)
+        add("light-none", .localized("No light"), "light", StyleV1.piece("lantern", 0), cost: 0)
         for light in design.lights {
             add(light.id, light.name, "light", StyleV1.piece(light.id, StoryDesign.Light.stage), description: light.pose)
         }
-        add("pet-base", "Ёжик", "pet", "camp-pet", cost: 0)
-        for (slug, name) in [
-            ("rabbit", "Кролик"), ("duckling", "Утёнок"), ("frog", "Лягушка"), ("capybara", "Капибара"),
-            ("piglet", "Поросёнок"),
-        ] {
-            add("variant-" + slug, name, "pet", "variant-" + slug)
+        add("pet-base", .localized("Hedgehog"), "pet", "camp-pet", cost: 0)
+        let pets: [(String, LocalizedStringResource)] = [
+            ("rabbit", "Bunny"), ("duckling", "Duckling"), ("frog", "Frog"), ("capybara", "Capybara"),
+            ("piglet", "Piglet"),
+        ]
+        for (slug, name) in pets {
+            add("variant-" + slug, .localized(name), "pet", "variant-" + slug)
         }
-        add("world-auto", "По маршруту", "background", "world-forest", cost: 0)
-        for (slug, name) in [
-            ("01-lake", "Тихое озеро"), ("02-grove", "Золотая роща"), ("03-meadow", "Цветущий луг"),
-            ("04-coast", "Морское побережье"), ("05-alpine", "Горная долина"), ("06-desert", "Пустыня"),
-            ("07-beach", "Песчаный пляж"), ("08-conifers", "Хвойный лес"),
-        ] {
-            add("scenery-" + slug, name, "background", "scenery-" + slug)
+        add("world-auto", .localized("Along the route"), "background", "world-forest", cost: 0)
+        let sceneries: [(String, LocalizedStringResource)] = [
+            ("01-lake", "Quiet Lake"), ("02-grove", "Golden Grove"), ("03-meadow", "Blooming Meadow"),
+            ("04-coast", "Seashore"), ("05-alpine", "Mountain Valley"), ("06-desert", "Desert"),
+            ("07-beach", "Sandy Beach"), ("08-conifers", "Pine Forest"),
+        ]
+        for (slug, name) in sceneries {
+            add("scenery-" + slug, .localized(name), "background", "scenery-" + slug)
         }
-        add("variant-quiet-lake", "Озеро в движении", "background", "variant-quiet-lake")
+        add("variant-quiet-lake", .localized("Living Lake"), "background", "variant-quiet-lake")
         var biomes = Set<String>()
         for stop in design.stops where biomes.insert(stop.biome).inserted {
-            add("world-" + stop.biome, stop.place + " · тропа", "background", "world-" + stop.biome)
+            add("world-" + stop.biome, .localized("\(stop.place) · trail"), "background", "world-" + stop.biome)
         }
-        add("hat-none", "Без шляпы", "hat", "camp-hero", cost: 0)
+        add("hat-none", .localized("No hat"), "hat", "camp-hero", cost: 0)
         for route in CampExploration.routes {
             let hat = CampExploration.item(route)
             add("hat-" + hat.asset, hat.name, "hat", "hat-" + hat.asset, finding: route)
         }
-        add("outfit-base", "Обычный наряд", "outfit", "camp-hero", cost: 0)
-        add("outfit-trail", "Походный наряд", "outfit", "gear-trail-none")
-        add("prop-none", "Свободные руки", "prop", "camp-hero", cost: 0)
-        add("prop-stick", "Палочка с зефиром", "prop", "gear-camp-stick")
+        add("outfit-base", .localized("Everyday outfit"), "outfit", "camp-hero", cost: 0)
+        add("outfit-trail", .localized("Trail outfit"), "outfit", "gear-trail-none")
+        add("prop-none", .localized("Empty hands"), "prop", "camp-hero", cost: 0)
+        add("prop-stick", .localized("Marshmallow stick"), "prop", "gear-camp-stick")
         return gardens + gear + extras
     }()
-    var category: String {
+    /// The shelf of the backpack where the things of a zone lie.
+    nonisolated static func shelf(_ zone: String) -> String {
         switch zone {
-        case "workshop": "Укрытие"
-        case "provisions": "Припасы"
-        case "light": "Свет"
-        case "fuel": "Очаг"
-        case "pet": "Питомцы"
-        case "background": "Фоны"
-        case "hat": "Шляпы"
-        case "outfit": "Наряды"
-        case "prop": "Реквизит"
-        default: "Сад"
+        case "workshop": .localized("Shelter")
+        case "provisions": .localized("Supplies")
+        case "light": .localized("Lights")
+        case "fuel": .localized("Campfire")
+        case "pet": .localized("Pets")
+        case "background": .localized("Scenery")
+        case "hat": .localized("Hats")
+        case "outfit": .localized("Outfits")
+        case "prop": .localized("Props")
+        default: .localized("Garden")
         }
     }
     func active(_ save: CampSave) -> Bool {
@@ -155,7 +158,8 @@ struct StoryBackpack: View {
     @Environment(CampSession.self) private var session
     @Environment(CampNavigation.self) private var nav
     @Environment(\.accessibilityReduceMotion) private var reduced
-    @State private var category = "Все"
+    /// The zone whose things are on the shelf; all of them without it.
+    @State private var zone: String?
     @State private var shop = false
     @State private var selectedID = "garden-base"
     /// The sheet is put away to look at the camp.
@@ -170,12 +174,12 @@ struct StoryBackpack: View {
         items.filter { (shop || $0.owned(session.save)) && $0.image != "camp-hero" }
     }
     private var visibleItems: [CampShopItem] {
-        listed.filter { category == "Все" || $0.category == category }
+        listed.filter { zone == nil || $0.zone == zone }
     }
-    private var categories: [String] {
+    private var zones: [String] {
         var seen = [String]()
-        for item in listed where !seen.contains(item.category) { seen.append(item.category) }
-        return ["Все"] + seen
+        for item in listed where !seen.contains(item.zone) { seen.append(item.zone) }
+        return seen
     }
     private var selected: CampShopItem { items.first { $0.id == selectedID } ?? items[0] }
     private var previewAppearance: CampSave {
@@ -189,7 +193,7 @@ struct StoryBackpack: View {
             Color.black.opacity(preview ? 0 : 0.34).ignoresSafeArea()
             VStack(spacing: 12) {
                 HStack(spacing: 8) {
-                    BackChip(label: preview ? "К рюкзаку" : "В лагерь") {
+                    BackChip(label: preview ? "Back to the backpack" : "Back to camp") {
                         if preview { preview = false } else { nav.back() }
                     }
                     if preview {
@@ -210,17 +214,19 @@ struct StoryBackpack: View {
                 if !equipped {
                     HStack(spacing: 10) {
                         if preview {
-                            CampButton(title: "К рюкзаку", icon: StyleV1.icon("backpack")) { preview = false }
+                            CampButton(title: "Back to the backpack", icon: StyleV1.icon("backpack")) {
+                                preview = false
+                            }
                         } else {
-                            CampButton(title: "Посмотреть в лагере") { preview = true }
+                            CampButton(title: "See it at camp") { preview = true }
                         }
                         if owned {
-                            CampButton(title: "Применить", primary: true) {
+                            CampButton(title: "Use it", primary: true) {
                                 if session.change({ selected.apply(to: &$0) }) { preview = false }
                             }
                         } else {
                             CampButton(
-                                title: "Купить · " + CampCalendar.coins(selected.cost), primary: true,
+                                title: "Buy · \(CampCalendar.coins(selected.cost))", primary: true,
                                 icon: StyleV1.icon("coin")
                             ) { confirm = true }
                             .disabled(session.save.coins < selected.cost)
@@ -232,9 +238,9 @@ struct StoryBackpack: View {
         .foregroundStyle(Color.campInk).buttonStyle(.plain)
         .animation(reduced ? nil : .easeInOut(duration: 0.26), value: preview)
         .onAppear { selectedID = session.save.garden }
-        .alert("Купить «\(selected.name)»?", isPresented: $confirm) {
-            Button("Отмена", role: .cancel) {}
-            Button("Купить за \(CampCalendar.coins(selected.cost))") {
+        .alert("Buy “\(selected.name)”?", isPresented: $confirm) {
+            Button("Cancel", role: .cancel) {}
+            Button("Buy for \(CampCalendar.coins(selected.cost))") {
                 guard !selected.owned(session.save), session.save.coins >= selected.cost else { return }
                 if session.change({
                     $0.coins -= selected.cost
@@ -245,7 +251,7 @@ struct StoryBackpack: View {
             }
         } message: {
             Text(
-                "После покупки останется \(CampCalendar.coins(session.save.coins - selected.cost)). Оформление появится в «Моё»."
+                "You’ll have \(CampCalendar.coins(session.save.coins - selected.cost)) left. Look for it under “Mine”."
             )
         }
     }
@@ -253,24 +259,25 @@ struct StoryBackpack: View {
     private func sheet(owned: Bool, equipped: Bool) -> some View {
         VStack(alignment: .leading, spacing: 11) {
             HStack(spacing: 4) {
-                tab("Моё", StyleV1.icon("backpack"), on: !shop) { open(shop: false) }
-                tab("Магазин", StyleV1.icon("coin"), on: shop) { open(shop: true) }
-                tab("Находки", StyleV1.icon("star"), on: false) { nav.open(.findings) }
+                tab("Mine", StyleV1.icon("backpack"), on: !shop) { open(shop: false) }
+                tab("Shop", StyleV1.icon("coin"), on: shop) { open(shop: true) }
+                tab("Finds", StyleV1.icon("star"), on: false) { nav.open(.findings) }
             }
             .padding(3).background(Color.campCard, in: RoundedRectangle(cornerRadius: 15))
             .overlay { RoundedRectangle(cornerRadius: 15).strokeBorder(Color.campRim.opacity(0.35), lineWidth: 1) }
             ScrollView(.horizontal) {
                 HStack(spacing: 6) {
-                    ForEach(categories, id: \.self) { name in
-                        shelf(name)
+                    shelf(nil)
+                    ForEach(zones, id: \.self) { zone in
+                        shelf(zone)
                     }
                 }.padding(1)
             }.scrollIndicators(.hidden)
-            .onChange(of: category) {
-                if let item = (shop ? nil : visibleItems.first(where: { $0.active(session.save) })) ?? visibleItems.first {
-                    selectedID = item.id
+                .onChange(of: zone) {
+                    if let item = (shop ? nil : visibleItems.first(where: { $0.active(session.save) })) ?? visibleItems.first {
+                        selectedID = item.id
+                    }
                 }
-            }
             ScrollView {
                 LazyVGrid(columns: [.init(.adaptive(minimum: 92), spacing: 8)], spacing: 8) {
                     ForEach(visibleItems) { item in
@@ -292,7 +299,7 @@ struct StoryBackpack: View {
                     if equipped {
                         HStack(spacing: 4) {
                             CampIcon("check").frame(width: 18, height: 18)
-                            Text("В лагере").font(.caption.bold())
+                            Text("At camp").font(.caption.bold())
                         }
                     } else if !owned {
                         price(selected.cost).opacity(session.save.coins < selected.cost ? 0.5 : 1)
@@ -301,12 +308,12 @@ struct StoryBackpack: View {
                 .accessibilityElement(children: .ignore).accessibilityAddTraits(.isStaticText)
                 .accessibilityLabel(
                     equipped
-                        ? "Сейчас в твоём лагере."
+                        ? "In your camp now."
                         : owned
-                            ? "Можно примерить перед применением."
+                            ? "You can take a look before using it."
                             : session.save.coins < selected.cost
-                                ? "Пока не хватает монет. Можно вернуться позже."
-                                : "Покупка добавит оформление в «Моё».")
+                                ? "Not enough coins yet. Come back anytime."
+                                : "Buying adds it to “Mine”.")
             }
             .padding(.top, 2)
         }
@@ -315,12 +322,14 @@ struct StoryBackpack: View {
     }
 
     private func open(shop next: Bool) {
-        category = "Все"
+        zone = nil
         shop = next
         selectedID = next ? (items.first { !$0.owned(session.save) }?.id ?? "flowers") : session.save.garden
     }
 
-    private func tab(_ label: String, _ icon: String, on: Bool, action: @escaping () -> Void) -> some View {
+    private func tab(_ label: LocalizedStringResource, _ icon: String, on: Bool, action: @escaping () -> Void)
+        -> some View
+    {
         Button(action: action) {
             HStack(spacing: 5) {
                 Art(icon).frame(width: 22, height: 22)
@@ -335,16 +344,17 @@ struct StoryBackpack: View {
     }
 
     /// A kind of things, shown by one of them.
-    private func shelf(_ name: String) -> some View {
-        let on = category == name
+    private func shelf(_ zone: String?) -> some View {
+        let on = self.zone == zone
+        let name: String = zone.map(CampShopItem.shelf) ?? .localized("All")
         return Button {
-            category = name
+            self.zone = zone
         } label: {
             VStack(spacing: 2) {
                 Group {
-                    if name == "Все" {
+                    if zone == nil {
                         Art(StyleV1.icon("backpack"))
-                    } else if let item = items.first(where: { $0.category == name && $0.id != "light-none" }) {
+                    } else if let item = items.first(where: { $0.zone == zone && $0.id != "light-none" }) {
                         item.artwork(in: session.save)
                     }
                 }.frame(width: 36, height: 28)
@@ -360,7 +370,7 @@ struct StoryBackpack: View {
     private func price(_ cost: Int) -> some View {
         HStack(spacing: 3) {
             CampIcon("coin").frame(width: 15, height: 15)
-            Text("\(cost)").font(.caption.bold())
+            Text(cost, format: .number).font(.caption.bold())
         }
     }
 
@@ -396,7 +406,9 @@ struct StoryBackpack: View {
             }
         }
         .accessibilityLabel(item.name)
-        .accessibilityValue(active ? "В лагере" : owned ? "Куплено" : CampCalendar.coins(item.cost))
+        .accessibilityValue(
+            active ? .localized("At camp") : owned ? .localized("Yours") : CampCalendar.coins(item.cost)
+        )
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 }

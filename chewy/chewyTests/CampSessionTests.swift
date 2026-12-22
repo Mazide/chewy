@@ -411,9 +411,9 @@ private final class FakeAnalyzer: MealAnalyzer {
         session.reactToPhoto(at: moment(5, 23))
         #expect(session.hero == .sleeping, "a night photo does not wake the hero")
         // The light chosen by hand is the hero's time of day too.
-        session.change { $0.lighting = "День" }
+        session.change { $0.lighting = "day" }
         #expect(session.hero == .happy)
-        session.change { $0.lighting = "Ночь" }
+        session.change { $0.lighting = "night" }
         session.refresh(at: moment(6, 12))
         #expect(session.hero == .sleeping)
     }
@@ -520,7 +520,7 @@ struct DemoAnalyzerTests {
         let meal = Meal(id: UUID(), firstPhotoAt: .now, day: "", timeZone: "", pending: request)
         return try await analyzer.reply(to: request, job: analyzer.send(request, for: meal))
     }
-    @Test func demoSeesNothingOnOwnPhotos() {
+    @Test(.russian) func demoSeesNothingOnOwnPhotos() {
         let input = ownPhotos()
         #expect(DemoAnalyzer.evidence(for: input).outcome == .insufficient)
         #expect(input.title == "Блюдо")
@@ -546,13 +546,16 @@ struct DemoAnalyzerTests {
             #expect(second == .finished(DemoAnalyzer.evidence(for: input)))
         }
     }
-    @Test func onlyAnUnchangedDishKeepsItsProducts() {
+    @Test(.russian) func onlyAnUnchangedDishKeepsItsProducts() {
         var input = photos("meal")
         #expect(DemoAnalyzer.evidence(for: input).components.count == 5)
         input.notes = " Соус отдельно "
         #expect(DemoAnalyzer.evidence(for: input).components.count == 5)
         input.notes = "С оливковым маслом"
         #expect(DemoAnalyzer.evidence(for: input).assessment.directions[.unsaturatedFats] == .present)
+        input.notes = "With olive oil"
+        #expect(
+            DemoAnalyzer.evidence(for: input).components.last?.label == "оливковое масло", "either language is known")
         input.notes = "Внутри мясо вместо нута"
         #expect(DemoAnalyzer.evidence(for: input).outcome == .insufficient)
         input.notes = ""

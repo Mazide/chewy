@@ -48,7 +48,7 @@ import Observation
         let new = store.isNew
         do { save = try store.load() } catch {
             canWrite = false
-            self.error = "Не удалось открыть сохранённый лагерь."
+            self.error = .localized("Couldn’t open your saved camp.")
         }
         if introduces && new { save.introduction = Introduction() }
         // The app was closed after the last photo had been removed, so there is nothing to continue.
@@ -58,7 +58,7 @@ import Observation
 
     @discardableResult func change(_ update: (inout CampSave) -> Void) -> Bool {
         guard canWrite else {
-            error = "Не удалось открыть сохранённый лагерь."
+            error = .localized("Couldn’t open your saved camp.")
             return false
         }
         var next = save
@@ -69,7 +69,7 @@ import Observation
             save = next
             return true
         } catch {
-            self.error = "Не удалось сохранить изменения. Попробуй ещё раз."
+            self.error = .localized("Couldn’t save the changes. Please try again.")
             return false
         }
     }
@@ -89,20 +89,15 @@ import Observation
     }
     var today: String { CampCalendar.key(now) }
     var campHour: Int {
-        switch save.lighting {
-        case "Утро": 8
-        case "День": 12
-        case "Вечер": 19
-        case "Ночь": 23
-        default: Calendar.autoupdatingCurrent.component(.hour, from: now)
-        }
+        save.lighting.flatMap(CampPhase.init(rawValue:))?.hour
+            ?? Calendar.autoupdatingCurrent.component(.hour, from: now)
     }
     var campComponents: [StoryDesign.Component] { save.campComponents }
     var progress: Int { min(save.days.count, StoryDesign.current.stops.count - 1) }
     var stop: StoryDesign.Stop { StoryDesign.current.stops[progress] }
     var multiplierText: String {
         let tenths = RewardRules.multiplier(save.multiplierTenths, lastDay: save.days.max(), on: today)
-        return (Double(tenths) / 10).formatted(.number.locale(CampCalendar.russian))
+        return (Double(tenths) / 10).formatted(.number.locale(Language.locale))
     }
 
     // MARK: Introduction
@@ -274,11 +269,11 @@ import Observation
     // MARK: Findings
 
     var exploration: CampExploration { save.exploration ?? CampExploration() }
-    func chooseRoute(_ name: String) {
+    func chooseRoute(_ route: String) {
         var e = exploration
-        if e.origins[name] == nil { e.origins[name] = progress }
+        if e.origins[route] == nil { e.origins[route] = progress }
         change {
-            $0.route = name
+            $0.route = route
             $0.exploration = e
         }
     }
@@ -326,7 +321,7 @@ import Observation
 
     /// A Debug build can ask the analysis server from `server/` instead of the demo. A scheme names it
     /// with `CHEWY_ANALYSIS_SERVER=http://127.0.0.1:8787`; without that, the link kept on this device
-    /// through «Сервер разбора» in the camp is used, so a phone keeps its server when opened from
+    /// through «Analysis server» in the camp is used, so a phone keeps its server when opened from
     /// the home screen. UI tests always get the demo.
     private static var serverLink: ServerLink? {
         #if DEBUG

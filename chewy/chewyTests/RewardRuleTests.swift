@@ -77,7 +77,7 @@ struct HeroRuleTests {
             #expect(HeroRules.isReturning(lastSeenAt: last, now: now) == item.returning, "away \(item.away ?? .nan) s")
         }
     }
-    @Test func wordsAreTheSameAsInStorybook() {
+    @Test(.russian) func wordsAreTheSameAsInStorybook() {
         let words = Dictionary(
             uniqueKeysWithValues: HeroState.allCases.map {
                 ($0.rawValue, Cases.Words(label: $0.label, text: $0.text))

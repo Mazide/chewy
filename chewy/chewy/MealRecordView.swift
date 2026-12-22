@@ -27,11 +27,11 @@ struct MealRecordView: View {
             if let r = record { page(r) }
         }
         .buttonStyle(.plain)
-        .alert("Удалить запись?", isPresented: $deleting) {
-            Button("Оставить", role: .cancel) {}
-            Button("Удалить", role: .destructive) { if session.delete(id) { nav.back() } }
+        .alert("Delete this meal?", isPresented: $deleting) {
+            Button("Keep it", role: .cancel) {}
+            Button("Delete", role: .destructive) { if session.delete(id) { nav.back() } }
         } message: {
-            Text("Еда и её вклад будут убраны из дневника. Монеты останутся.")
+            Text("The meal and what it added to the camp will leave the journal. You keep the coins.")
         }
     }
 
@@ -40,10 +40,10 @@ struct MealRecordView: View {
         let meal = waiting ? r.input : r.accepted?.input ?? r.input
         let title = waiting ? r.title : r.accepted?.title ?? r.title
         JournalPage {
-            BackChip(label: "Назад") { if previous { previous = false } else { nav.back() } }
+            BackChip(label: "Back") { if previous { previous = false } else { nav.back() } }
             Spacer()
-            CampChip(icon: "info", label: waiting ? "Детали записи" : "Подробнее о разборе") { about = true }
-            if r.isReady { CampChip(icon: "trash", label: "Удалить запись") { deleting = true } }
+            CampChip(icon: "info", label: waiting ? "Meal details" : "About this result") { about = true }
+            if r.isReady { CampChip(icon: "trash", label: "Delete the meal") { deleting = true } }
         } sheet: {
             VStack(alignment: .leading, spacing: 14) {
                 header(r, meal: meal, title: title, waiting: waiting)
@@ -111,21 +111,21 @@ struct MealRecordView: View {
                         }
                     }
             }
-            .accessibilityLabel("Открыть снимок блюда")
-            .accessibilityValue(waiting ? "Фото сохранено" : "")
+            .accessibilityLabel("Open the photo")
+            .accessibilityValue(waiting ? Text("Photo saved") : Text(verbatim: ""))
             VStack(alignment: .leading, spacing: 7) {
                 Text(title).campHeading(22).fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 12) {
-                    Text(r.time).font(.subheadline.weight(.semibold)).accessibilityLabel("Запись в " + r.time)
+                    Text(r.time).font(.subheadline.weight(.semibold)).accessibilityLabel("Added at \(r.time)")
                     if meal.photos.count > 1 {
                         Button {
                             album = true
                         } label: {
                             HStack(spacing: 4) {
                                 CampIcon("photos").frame(width: 22, height: 22)
-                                Text("\(meal.photos.count)").font(.subheadline.weight(.bold))
+                                Text(meal.photos.count, format: .number).font(.subheadline.weight(.bold))
                             }.frame(minHeight: 44)
-                        }.accessibilityLabel("Снимки · \(meal.photos.count)")
+                        }.accessibilityLabel("Photos · \(meal.photos.count)")
                     }
                 }.foregroundStyle(Color.campDockInk.opacity(0.75))
             }
@@ -147,7 +147,7 @@ struct MealRecordView: View {
                 Text(r.status).campHeading(19)
             }
         }
-        if r.accepted != nil { CampButton(title: "Открыть прежний разбор") { previous = true } }
+        if r.accepted != nil { CampButton(title: "Open the previous result") { previous = true } }
     }
 
     // MARK: The result
@@ -191,7 +191,7 @@ struct MealRecordView: View {
         let loose = (summary.seen + summary.named).filter { !placed.contains($0) }
 
         if previous && !r.isReady {
-            Text("Прежний разбор · готовится уточнение").font(.caption.bold())
+            Text("Previous result · an update is on its way").font(.caption.bold())
         }
         // Two pieces in a row; a piece left alone stands in the middle.
         ForEach(Array(stride(from: 0, to: fed.count, by: 2)), id: \.self) { start in
@@ -213,7 +213,7 @@ struct MealRecordView: View {
                 ForEach(loose, id: \.self) { ProductTag(text: $0, kind: named.contains($0) ? .named : .seen) }
             }
             .accessibilityElement(children: .ignore).accessibilityAddTraits(.isStaticText)
-            .accessibilityLabel("Ещё в блюде: " + loose.joined(separator: ", "))
+            .accessibilityLabel("Also in this meal: \(loose.joined(separator: ", "))")
         }
         if !summary.unclear.isEmpty {
             HStack(alignment: .top, spacing: 8) {
@@ -223,7 +223,7 @@ struct MealRecordView: View {
                 }.padding(.top, 2)
             }
             .accessibilityElement(children: .ignore).accessibilityAddTraits(.isStaticText)
-            .accessibilityLabel("Неясно: " + summary.unclear.joined(separator: ", "))
+            .accessibilityLabel("Not clear yet: \(summary.unclear.joined(separator: ", "))")
         }
         if let hint = summary.headline.hint {
             Text(hint).font(.subheadline).fixedSize(horizontal: false, vertical: true)
@@ -278,7 +278,7 @@ struct MealRecordView: View {
     }
     private func spoken(_ item: Fed, named: Set<String>) -> String {
         let products = item.share.sources.map { source in
-            named.contains(normalized(source)) ? normalized(source) + " (с твоих слов)" : normalized(source)
+            named.contains(normalized(source)) ? .localized("\(normalized(source)) (added by you)") : normalized(source)
         }
         return stages(item) + ". " + products.joined(separator: ", ") + " · " + item.component.mapping.lowercased()
     }
@@ -295,9 +295,9 @@ struct MealRecordView: View {
                 Button {
                     nav.locate(c.direction)
                 } label: {
-                    Text("В лагере").font(.footnote.bold()).padding(.horizontal, 12).frame(minHeight: 44)
+                    Text("See at camp").font(.footnote.bold()).padding(.horizontal, 12).frame(minHeight: 44)
                         .campSticker(.campDock, radius: 14, edge: 2)
-                }.accessibilityLabel("Показать в лагере · \(c.name)")
+                }.accessibilityLabel("Show at camp · \(c.name)")
             }
         }
         .padding(.horizontal, 12).padding(.vertical, 8)
@@ -315,13 +315,14 @@ struct MealRecordView: View {
         return HStack(spacing: 10) {
             if r.isReady {
                 CampButton(
-                    title: r.accepted?.summary.headline.needsCorrection == true ? "Уточнить состав" : "Уточнить",
+                    title: r.accepted?.summary.headline.needsCorrection == true ? "Add ingredients" : "Edit",
                     icon: StyleV1.icon("pencil")
                 ) { editing = true }
             }
-            if previous && !r.isReady { CampButton(title: "К уточнению") { previous = false } }
+            if previous && !r.isReady { CampButton(title: "Back to the update") { previous = false } }
             CampButton(
-                title: fromHistory ? "К дню" : "В лагерь", primary: r.issue == nil, icon: fromHistory ? nil : shelter
+                title: fromHistory ? "Back to the day" : "Back to camp", primary: r.issue == nil,
+                icon: fromHistory ? nil : shelter
             ) {
                 if fromHistory {
                     nav.back()
@@ -331,10 +332,10 @@ struct MealRecordView: View {
             }
             if waiting && r.issue != nil {
                 if !r.canRetry {
-                    CampButton(title: "Уточнить запись", primary: true, icon: StyleV1.icon("pencil")) { editing = true }
+                    CampButton(title: "Edit the meal", primary: true, icon: StyleV1.icon("pencil")) { editing = true }
                 } else {
                     CampButton(
-                        title: r.accepted == nil ? "Повторить разбор" : "Повторить уточнение", primary: true,
+                        title: r.accepted == nil ? "Try again" : "Try the update again", primary: true,
                         icon: StyleV1.icon("retry")
                     ) { session.retry(id) }
                 }
@@ -347,31 +348,31 @@ struct MealRecordView: View {
     private func words(_ r: Meal, meal: MealInput, waiting: Bool) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text(waiting ? "Детали записи" : "Подробнее о разборе").campHeading(20)
+                Text(waiting ? "Meal details" : "About this result").campHeading(20)
                 Spacer()
-                BackChip(label: "Закрыть", close: true) { about = false }
+                BackChip(label: "Close", close: true) { about = false }
             }
             HStack(spacing: 8) {
                 CampIcon(meal.portion.bowl).frame(width: 30, height: 30)
-                Text("Порция: \(meal.portion.name.lowercased()).")
+                Text("Portion: \(meal.portion.name.lowercased()).")
             }
-            if !meal.notes.isEmpty { Text("Твои детали: " + meal.notes) }
+            if !meal.notes.isEmpty { Text("Your notes: \(meal.notes)") }
             if waiting {
-                if r.issue == nil { Text("Готовый разбор появится в лагере и в дневнике «Сегодня».") }
-                CampButton(title: r.accepted == nil ? "Отменить разбор" : "Отменить уточнение") { cancelling = true }
+                if r.issue == nil { Text("When it’s ready, the result will show up at camp and in Today.") }
+                CampButton(title: r.accepted == nil ? "Cancel the analysis" : "Cancel the update") { cancelling = true }
             } else {
                 if let result = r.accepted {
-                    ForEach(released(by: result)) { Text($0.name + " · Прежний вклад снят") }
+                    ForEach(released(by: result)) { Text("\($0.name) · no longer fed by this meal") }
                 }
-                Text("Количество соли и свободных сахаров по снимку не установлено.")
-                Text("Вклад складывается из продуктов, которые удалось узнать в этом блюде.")
+                Text("A photo can’t tell how much salt or added sugar is in a meal.")
+                Text("What a meal adds comes from the foods recognized in it.")
             }
         }
         .font(.subheadline).foregroundStyle(Color.campInk).fixedSize(horizontal: false, vertical: true)
         .padding(20).padding(.top, 8).frame(maxWidth: .infinity, alignment: .leading)
-        .alert(r.accepted == nil ? "Отменить разбор?" : "Отменить уточнение?", isPresented: $cancelling) {
-            Button("Продолжить разбор", role: .cancel) {}
-            Button("Отменить", role: .destructive) {
+        .alert(r.accepted == nil ? "Cancel the analysis?" : "Cancel the update?", isPresented: $cancelling) {
+            Button("Keep going", role: .cancel) {}
+            Button("Yes, cancel", role: .destructive) {
                 about = false
                 session.cancelPending(id)
                 if record == nil { nav.back() }

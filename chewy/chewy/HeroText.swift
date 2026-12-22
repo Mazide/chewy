@@ -1,24 +1,24 @@
 import SwiftUI
 
-// Words of the hero's mood. Storybook has the same in `prototype/src/core/hero-words.js`;
+// Words of the hero's mood. Storybook has the Russian ones in `prototype/src/core/hero-words.js`;
 // `chewyTests/HeroCases.json` checks both. A picture of the moods does not exist yet.
 
 extension HeroState {
     /// What a screen reader says in place of the picture.
     var label: String {
         switch self {
-        case .idle: "Чуви отдыхает"
-        case .happy: "Чуви радуется"
-        case .sleeping: "Чуви спит"
-        case .returning: "Чуви приветствует тебя"
+        case .idle: .localized("Chewy is resting")
+        case .happy: .localized("Chewy is happy")
+        case .sleeping: .localized("Chewy is asleep")
+        case .returning: .localized("Chewy says hi")
         }
     }
     var text: String {
         switch self {
-        case .idle: "Хорошо у костра."
-        case .happy: "Ура, ты здесь!"
-        case .sleeping: "До утра…"
-        case .returning: "Привет! Рад тебя видеть."
+        case .idle: .localized("Cozy by the fire.")
+        case .happy: .localized("Yay, you’re here!")
+        case .sleeping: .localized("Till morning…")
+        case .returning: .localized("Hi! Good to see you.")
         }
     }
     fileprivate var symbol: String {

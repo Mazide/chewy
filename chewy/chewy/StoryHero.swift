@@ -16,15 +16,10 @@ struct MirrorCatalog: Decodable {
 }
 
 @MainActor extension CampSave {
-    // Older native sessions stored translated labels. Resolve them once when reading the profile.
+    /// The whole look: the person's choices over the defaults.
     var mirrorChoices: [String: String] {
         let catalog = MirrorCatalog.shared
         var result = catalog.defaults
-        let legacy = ["skin": "Оттенок кожи", "hair": "Причёска", "shirt": "Рубашка", "trousers": "Брюки"]
-        if mirror["Пол"] == "Девочка" { result["base"] = "girl" }
-        for (field, old) in legacy {
-            if let choice = catalog.options[field]?.first(where: { $0[1] == mirror[old] }) { result[field] = choice[0] }
-        }
         if equipment?["outfit"] == "outfit-trail" {
             for field in ["topStyle", "bottomStyle", "shoes"] { result[field] = "trail" }
         }
@@ -245,7 +240,7 @@ struct StoryHero: View {
                     viewport: portrait ? CGRect(x: -12, y: -29, width: 528, height: 398) : nil)
             }
         }
-        .accessibilityElement(children: .ignore).accessibilityLabel("Чуви").accessibilityAddTraits(.isImage)
+        .accessibilityElement(children: .ignore).accessibilityLabel("Chewy").accessibilityAddTraits(.isImage)
     }
 }
 

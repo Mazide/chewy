@@ -21,20 +21,20 @@ struct CampJournal: View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(history ? "День на стоянке" : "Сегодня").campHeading(29)
+                        Text(history ? "A day at camp" : "Today").campHeading(29)
                         Text(CampCalendar.label(day)).font(.footnote.weight(.medium)).opacity(0.75)
                     }
                     Spacer()
-                    BackChip(label: "Свернуть дневник", close: true, action: nav.back)
+                    BackChip(label: "Close the journal", close: true, action: nav.back)
                 }
                 if entries.isEmpty {
                     VStack(spacing: 10) {
                         Art(StyleV1.icon("camera")).frame(width: 54, height: 54).padding(14)
                             .background(Color.campCard).overlay(Rectangle().strokeBorder(Color.campRim.opacity(0.4)))
                             .rotationEffect(.degrees(-4))
-                        Text(past.isEmpty ? "Пока нет записей" : "Сегодня пока без записей").campHeading(20)
+                        Text(past.isEmpty ? "No meals yet" : "No meals yet today").campHeading(20)
                         if past.isEmpty {
-                            Text("Здесь появятся фото и разбор твоего первого блюда.").font(.subheadline)
+                            Text("Your first meal will show up here, photo and all.").font(.subheadline)
                                 .multilineTextAlignment(.center)
                         }
                     }.padding(.vertical, 22).frame(maxWidth: .infinity)
@@ -48,10 +48,10 @@ struct CampJournal: View {
                         $0.day < day && (!$0.isReady || $0.isNew)
                     }
                     if !earlier.isEmpty {
-                        Text("За прошлые дни").campHeading(15)
+                        Text("From earlier days").campHeading(15)
                         rows(earlier, about: nil)
                     }
-                    Text("История еды").campHeading(15)
+                    Text("Past meals").campHeading(15)
                     ScrollView(.horizontal) {
                         HStack(spacing: 8) {
                             ForEach(past, id: \.self) { key in
@@ -61,7 +61,7 @@ struct CampJournal: View {
                                     Text(CampCalendar.short(key)).font(.footnote.bold())
                                         .padding(.horizontal, 12).frame(minHeight: 44)
                                         .campSticker(.campDock, radius: 14, edge: 2)
-                                }.accessibilityLabel("День · " + CampCalendar.label(key))
+                                }.accessibilityLabel("Day · \(CampCalendar.label(key))")
                             }
                         }.padding(.bottom, 3)
                     }.scrollIndicators(.hidden)
@@ -69,7 +69,7 @@ struct CampJournal: View {
             }.frame(maxWidth: .infinity, alignment: .leading)
         } actions: {
             if !history {
-                CampButton(title: "Добавить еду", primary: true, icon: StyleV1.icon("camera")) {
+                CampButton(title: "Add a meal", primary: true, icon: StyleV1.icon("camera")) {
                     nav.open(.capture)
                 }
             }
@@ -98,7 +98,7 @@ struct CampJournal: View {
                 Text(c.name + " · " + c.mapping.lowercased()).font(.subheadline.bold())
                 Text(c.states[stages[c.direction] ?? 0]).font(.footnote)
                 if names.isEmpty {
-                    Text("Пока без подтверждённого вклада.").font(.footnote)
+                    Text("Nothing confirmed here yet.").font(.footnote)
                 } else {
                     FlowLayout(centred: false) { ForEach(names, id: \.self) { ProductTag(text: $0) } }
                 }
@@ -110,7 +110,7 @@ struct CampJournal: View {
 
     private func shelfPiece(_ c: StoryDesign.Component, stage: Int, entries: [Meal]) -> some View {
         let sources = entries.flatMap { $0.accepted?.contribution.shares[c.direction]?.sources ?? [] }
-        let fed: String = sources.isEmpty ? "Пока без вклада" : Set(sources).sorted().shortList
+        let fed: String = sources.isEmpty ? .localized("Nothing yet") : Set(sources).sorted().shortList
         let spoken: String = c.name + " · " + c.states[stage] + ". " + fed
         let chosen = expanded == c.direction
         return Button {
@@ -186,7 +186,7 @@ struct CampJournal: View {
             .opacity(about == nil || fed.contains(where: { $0.direction == about }) ? 1 : 0.35)
             if meal.canRetry {
                 CampButton(
-                    title: meal.accepted == nil ? "Повторить разбор" : "Повторить уточнение",
+                    title: meal.accepted == nil ? "Try again" : "Try the update again",
                     icon: StyleV1.icon("retry")
                 ) {
                     session.retry(meal.id)
@@ -221,7 +221,7 @@ struct MealAlbum: View {
             HStack(alignment: .center, spacing: 10) {
                 Text(title).campHeading(20).lineLimit(2)
                 Spacer(minLength: 0)
-                BackChip(label: "К записи", close: true) { dismiss() }
+                BackChip(label: "Back to the meal", close: true) { dismiss() }
             }
             TabView(selection: $index) {
                 ForEach(photos.indices, id: \.self) { i in
@@ -242,7 +242,7 @@ struct MealAlbum: View {
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
             .accessibilityElement(children: .ignore).accessibilityAddTraits(.isImage)
-            .accessibilityLabel("Фото \(index + 1) из \(photos.count)")
+            .accessibilityLabel("Photo \(index + 1) of \(photos.count)")
             if photos.count > 1 {
                 HStack(spacing: 6) {
                     ForEach(photos.indices, id: \.self) { i in
@@ -255,7 +255,7 @@ struct MealAlbum: View {
                                         .strokeBorder(Color.campAmber, lineWidth: i == index ? 2.5 : 0)
                                 }
                         }
-                        .accessibilityLabel("Фото \(i + 1)").accessibilityAddTraits(i == index ? .isSelected : [])
+                        .accessibilityLabel("Photo \(i + 1)").accessibilityAddTraits(i == index ? .isSelected : [])
                     }
                 }
             }

@@ -14,18 +14,23 @@ struct IntroTextTests {
         let products: [Product]
     }
 
-    @Test func wordsAreTheSameAsInStorybook() throws {
+    @Test(.russian) func wordsAreTheSameAsInStorybook() throws {
         let cases = try JSONDecoder().decode(Cases.self, from: fixture("IntroCases"))
         let welcome = Cases.Welcome(
-            scene: IntroText.scene, title: IntroText.welcomeTitle, text: IntroText.welcomeText,
-            example: IntroText.tryExample, skip: IntroText.skip)
+            scene: .localized(IntroText.scene), title: .localized(IntroText.welcomeTitle),
+            text: .localized(IntroText.welcomeText), example: .localized(IntroText.tryExample),
+            skip: .localized(IntroText.skip))
         #expect(cases.welcome == welcome)
         let example = Cases.Example(
-            title: IntroText.exampleTitle, text: IntroText.exampleText, photo: IntroText.photo, mark: IntroText.mark,
-            choice: IntroText.choice, before: IntroText.before, after: IntroText.after, finish: IntroText.finish)
+            title: .localized(IntroText.exampleTitle), text: .localized(IntroText.exampleText),
+            photo: .localized(IntroText.photo), mark: .localized(IntroText.mark),
+            choice: .localized(IntroText.choice), before: .localized(IntroText.before),
+            after: .localized(IntroText.after), finish: .localized(IntroText.finish))
         #expect(cases.example == example)
         let products = IntroText.products.map {
-            Cases.Product(metric: $0.metric.rawValue, food: $0.food, title: $0.title, words: $0.words)
+            Cases.Product(
+                metric: $0.metric.rawValue, food: .localized($0.food), title: .localized($0.title),
+                words: .localized($0.words))
         }
         #expect(cases.products == products)
     }
@@ -34,7 +39,7 @@ struct IntroTextTests {
     @Test func everyProductHasACampObjectWithTwoStages() {
         for product in IntroText.products {
             let object = StoryDesign.current.components.first { $0.metric == product.metric }
-            #expect((object?.states.count ?? 0) >= 2, "\(product.food)")
+            #expect((object?.states.count ?? 0) >= 2, "\(product.metric)")
         }
         #expect(Set(IntroText.products.map(\.metric)).count == IntroText.products.count)
     }

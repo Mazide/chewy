@@ -393,20 +393,20 @@ struct CampLandscape: View {
     private func tapItems(
         _ roomOf: (String) -> CGRect?, phase: String, stages: CampRoutine.Stages, shelter: String, target: String
     ) -> [CampTaps.Item] {
-        let labels = StoryDesign.current.hero.actions.labels
+        let actions = StoryDesign.current.hero.actions
         return Self.taps.compactMap { tap in
             guard let activity = CampRoutine.chosen(tap.piece, phase: phase, stages: stages, shelter: shelter),
                 let room = roomOf(tap.zone)
             else { return nil }
             return CampTaps.Item(
-                id: tap.zone, frame: CampTaps.part(tap.area, of: room), label: labels[activity] ?? activity,
+                id: tap.zone, frame: CampTaps.part(tap.area, of: room), label: actions.label(of: activity),
                 activity: activity, on: target == activity)
         }
     }
     private func heroTapItem(_ room: CGRect) -> CampTaps.Item {
         CampTaps.Item(
             id: "hero", frame: CampTaps.part(Self.heroArea, of: room),
-            label: StoryDesign.current.hero.actions.labels["idle"] ?? "idle", activity: "idle", on: false)
+            label: StoryDesign.current.hero.actions.label(of: "idle"), activity: "idle", on: false)
     }
 
     /// A tap on a piece: Chewy goes to its activity, or back to the clearing if he is at it already. The
@@ -535,7 +535,7 @@ struct StoryCampView: View {
                                     } label: {
                                         HStack(spacing: 6) {
                                             CampIcon("back").frame(width: 17, height: 17)
-                                            Text("К разбору").font(.subheadline.bold())
+                                            Text("Back to the result").font(.subheadline.bold())
                                         }
                                         .padding(.horizontal, 12).frame(minHeight: 44)
                                         .foregroundStyle(Color.campDockInk).campSticker(.campDock, radius: 14, edge: 2)
@@ -544,15 +544,16 @@ struct StoryCampView: View {
                             } else {
                                 Menu {
                                     Picker(
-                                        "Время суток",
+                                        "Time of day",
                                         selection: Binding(
-                                            get: { session.save.lighting ?? "Авто" },
-                                            set: { value in
-                                                _ = session.change { $0.lighting = value == "Авто" ? nil : value }
-                                            }
+                                            get: { session.save.lighting },
+                                            set: { value in _ = session.change { $0.lighting = value } }
                                         )
                                     ) {
-                                        ForEach(["Авто", "Утро", "День", "Вечер", "Ночь"], id: \.self) { Text($0).tag($0) }
+                                        Text("Auto").tag(String?.none)
+                                        ForEach(CampPhase.allCases, id: \.self) {
+                                            Text($0.name).tag(String?($0.rawValue))
+                                        }
                                     }
                                     #if DEBUG
                                         Divider()
@@ -560,16 +561,18 @@ struct StoryCampView: View {
                                             serverSheet = true
                                         } label: {
                                             Label(
-                                                session.link == nil ? "Сервер разбора: демо" : "Сервер разбора: подключён",
+                                                session.link == nil
+                                                    ? "Analysis server: demo" : "Analysis server: connected",
                                                 systemImage: "antenna.radiowaves.left.and.right")
                                         }
                                     #endif
                                 } label: {
                                     // Written on the sky itself, so the shade keeps it readable over any backdrop.
                                     VStack(alignment: .leading, spacing: 0) {
-                                        Text("chewy").font(.system(size: 29, weight: .heavy))
+                                        Text(verbatim: "chewy").font(.system(size: 29, weight: .heavy))
                                         HStack(spacing: 4) {
-                                            Text("\(backgroundName) · \(phaseName)").lineLimit(1).minimumScaleFactor(0.7)
+                                            Text(verbatim: "\(backgroundName) · \(phaseName)").lineLimit(1)
+                                                .minimumScaleFactor(0.7)
                                             Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold))
                                         }.font(.caption.weight(.semibold))
                                     }
@@ -577,7 +580,7 @@ struct StoryCampView: View {
                                     .shadow(color: Color.campSkyShade, radius: 1.5, y: 2)
                                     .shadow(color: Color.campSkyShade, radius: 3.5)
                                     .frame(minHeight: 44)
-                                }.accessibilityLabel("Время суток").accessibilityValue(phaseName)
+                                }.accessibilityLabel("Time of day").accessibilityValue(phaseName)
                                 #if DEBUG
                                     .sheet(isPresented: $serverSheet) { ServerSheet() }
                                 #endif
@@ -592,8 +595,8 @@ struct StoryCampView: View {
                                 HStack(spacing: 8) {
                                     CampIcon("star").frame(width: 26, height: 26)
                                     VStack(alignment: .leading) {
-                                        Text("Чуви нашёл новую шляпу").font(.subheadline.bold())
-                                        Text("Посмотреть находки").font(.caption.weight(.semibold))
+                                        Text("Chewy found a new hat").font(.subheadline.bold())
+                                        Text("See the finds").font(.caption.weight(.semibold))
                                     }
                                 }
                                 .padding(.horizontal, 12).padding(.vertical, 8)
@@ -658,10 +661,7 @@ struct StoryCampView: View {
         guard let chosen = session.save.equipment?["background"] else { return session.stop.place }
         return CampShopItem.items.first { $0.id == chosen }?.name ?? session.stop.place
     }
-    private var phaseName: String {
-        let hour = session.campHour
-        return HeroRules.isNight(hour: hour) ? "Ночь" : hour < 10 ? "Утро" : hour < 17 ? "День" : "Вечер"
-    }
+    private var phaseName: String { CampPhase(hour: session.campHour).name }
 }
 
 /// The camp menu: four pages around the camera, as the story «Лагерь · Камера в центре» lays it out.
@@ -684,21 +684,21 @@ private struct CampDock: View {
                 .shadow(color: Color(red: 0.125, green: 0.204, blue: 0.11).opacity(0.2), radius: 6, y: 6)
                 .frame(height: Self.bar).padding(.horizontal, width * 0.025)
             HStack(spacing: 0) {
-                page("Путь", StyleV1.icon("map"), .path)
+                page("Journey", StyleV1.icon("map"), .path)
                 Button {
                     nav.open(.journal(nil))
                 } label: {
-                    item("Сегодня", StyleV1.icon("notes")).overlay(alignment: .topTrailing) {
+                    item("Today", StyleV1.icon("notes")).overlay(alignment: .topTrailing) {
                         if active {
                             Circle().fill(Color(red: 0.78, green: 0.341, blue: 0.149))
                                 .overlay { Circle().strokeBorder(Color.campDock, lineWidth: 2) }
                                 .frame(width: 9, height: 9).padding(.top, 6).padding(.trailing, width * 0.18 * 0.14)
                         }
                     }
-                }.accessibilityLabel("Открыть дневник еды за сегодня")
+                }.accessibilityLabel("Open today’s food journal")
                 Color.clear.frame(width: width * 0.22, height: 1)
-                page("Рюкзак", StyleV1.icon("backpack"), .backpack)
-                page("Зеркало", StyleV1.icon("mirror"), .mirror)
+                page("Backpack", StyleV1.icon("backpack"), .backpack)
+                page("Mirror", StyleV1.icon("mirror"), .mirror)
             }.padding(.bottom, 5)
             Button {
                 nav.open(.capture)
@@ -709,20 +709,20 @@ private struct CampDock: View {
                     .frame(width: lens, height: lens)
                     .background { Circle().fill(Color.campRim).offset(y: 3) }
                     .background { Circle().fill(Color.campDock).padding(-5) }
-            }.accessibilityLabel("Добавить еду").padding(.bottom, 13)
+            }.accessibilityLabel("Add a meal").padding(.bottom, 13)
         }
         .frame(height: Self.height, alignment: .bottom)
         // The places are fixed parts of the screen, so the words grow only as far as they fit.
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
-    private func page(_ title: String, _ icon: String, _ page: CampPage) -> some View {
+    private func page(_ title: LocalizedStringResource, _ icon: String, _ page: CampPage) -> some View {
         Button {
             nav.open(page)
         } label: {
             item(title, icon)
         }
     }
-    private func item(_ title: String, _ icon: String) -> some View {
+    private func item(_ title: LocalizedStringResource, _ icon: String) -> some View {
         VStack(spacing: 3) {
             Art(icon).frame(height: 30)
             Text(title).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.8)

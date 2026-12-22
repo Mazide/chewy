@@ -17,9 +17,9 @@
         var body: some View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
-                    Text("Сервер разбора").campHeading(22)
+                    Text("Analysis server").campHeading(22)
                     Spacer()
-                    BackChip(label: "Закрыть", close: true) { dismiss() }
+                    BackChip(label: "Close", close: true) { dismiss() }
                 }
                 HStack(alignment: .top, spacing: 10) {
                     CampIcon(mark).frame(width: 30, height: 30).accessibilityHidden(true)
@@ -31,27 +31,27 @@
                 }
                 .accessibilityElement(children: .combine)
                 // The line holds the token, so the one in use is never shown again.
-                TextField("https://…/#token=…", text: $line, axis: .vertical)
+                TextField("Connection line", text: $line, prompt: Text(verbatim: "https://…/#token=…"), axis: .vertical)
                     .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
                     .font(.footnote.monospaced()).lineLimit(1...3)
                     .padding(10).background(Color.campCard, in: RoundedRectangle(cornerRadius: 12))
                     .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(Color.campRim.opacity(0.4), lineWidth: 1.2) }
-                    .accessibilityLabel("Строка подключения")
+                    .accessibilityLabel("Connection line")
                 HStack(spacing: 10) {
                     PasteButton(payloadType: String.self) { found in
                         line = found.first?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
                     }
-                    Text("Строку печатает `python3.11 -m server.phone` на компьютере.")
+                    Text("The computer prints this line: `python3.11 -m server.phone`.")
                         .font(.caption).foregroundStyle(Color.campInk.opacity(0.72))
                 }
                 Spacer(minLength: 0)
                 if check == .silent, ServerLink(line: line) != nil {
-                    CampButton(title: "Сохранить без проверки") { save(asking: false) }
+                    CampButton(title: "Save without checking") { save(asking: false) }
                 }
-                CampButton(title: "Подключить", primary: true) { save(asking: true) }
+                CampButton(title: "Connect", primary: true) { save(asking: true) }
                     .disabled(line.isEmpty || check == .asking)
                 if session.link != nil {
-                    CampButton(title: "Вернуться к демо") {
+                    CampButton(title: "Go back to the demo") {
                         ServerLink.keep(nil)
                         session.connect(nil)
                         check = .idle
@@ -77,28 +77,28 @@
             case .idle: "antenna"
             }
         }
-        private var title: String {
+        private var title: LocalizedStringResource {
             switch check {
-            case .asking: "Проверяем связь"
-            case .refused: "Сервер не пустил"
-            case .silent: "Сервер не отвечает"
-            case .unreadable: "Строка не подходит"
-            case .unsaved: "Не удалось сохранить"
-            case .answers, .idle: session.link.map { "Подключён: " + $0.name } ?? "Отвечает демо"
+            case .asking: "Checking the connection"
+            case .refused: "The server said no"
+            case .silent: "The server doesn’t answer"
+            case .unreadable: "This line doesn’t fit"
+            case .unsaved: "Couldn’t save it"
+            case .answers, .idle: session.link.map { "Connected: \($0.name)" } ?? "The demo answers"
             }
         }
-        private var detail: String {
+        private var detail: LocalizedStringResource {
             switch check {
-            case .asking: "Спрашиваем сервер, кто отвечает."
-            case .refused: "Проверь токен в строке подключения и адрес."
-            case .silent: "Проверь, что сервер запущен, а устройство видит его: дома или через Tailscale."
-            case .unreadable: "Нужен адрес https://… и слово #token=… после него. Без TLS — только 127.0.0.1."
-            case .unsaved: "Связка ключей не приняла строку. Сервер подключён до закрытия приложения."
-            case .answers(let provider): "Разбирает: \(provider). Новые записи уходят на сервер."
+            case .asking: "Asking the server who answers."
+            case .refused: "Check the token in the line, and the address."
+            case .silent: "Check that the server is running and this device can reach it: at home or through Tailscale."
+            case .unreadable: "It takes an https://… address with #token=… after it. Without TLS, only 127.0.0.1."
+            case .unsaved: "The keychain didn’t take the line. The server stays connected until the app closes."
+            case .answers(let provider): "Answers: \(provider). New meals go to the server."
             case .idle:
                 session.link == nil
-                    ? "Демо знает только примеры блюд: свои снимки получат «Нужны детали»."
-                    : "Новые записи уходят на сервер."
+                    ? "The demo knows only the example dishes: your own photos will need details."
+                    : "New meals go to the server."
             }
         }
 

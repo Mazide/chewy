@@ -77,16 +77,16 @@ struct StoryMirror: View {
                 Color.black.opacity(0.34).ignoresSafeArea()
                 VStack(spacing: 10) {
                     HStack(spacing: 8) {
-                        BackChip(label: "В лагерь", action: nav.back)
-                        Text("Зеркало").campHeading(18).padding(.horizontal, 12).frame(minHeight: 44)
+                        BackChip(label: "Back to camp", action: nav.back)
+                        Text("Mirror").campHeading(18).padding(.horizontal, 12).frame(minHeight: 44)
                             .foregroundStyle(Color.campDockInk).campSticker(.campDock, radius: 14, edge: 2)
                         Spacer(minLength: 0)
                     }
                     reflection.frame(height: max(94, room * (compact ? 0.44 : 0.5)))
                     sheet(compact: compact)
                     HStack(spacing: 10) {
-                        CampButton(title: "Отмена", action: nav.back)
-                        CampButton(title: "Готово", primary: true, action: apply)
+                        CampButton(title: "Cancel", action: nav.back)
+                        CampButton(title: "Done", primary: true, action: apply)
                     }
                 }.padding(.horizontal, 12).padding(.top, 6).padding(.bottom, 8)
             }
@@ -101,12 +101,12 @@ struct StoryMirror: View {
                 VStack(alignment: .leading, spacing: compact ? 9 : 12) {
                     switch tab {
                     case "body":
-                        choices("base", "Туловище", compact)
-                        palette("skin", "Оттенок кожи")
+                        choices("base", "Body type", compact)
+                        palette("skin", "Skin tone")
                         HStack(spacing: 10) {
-                            Text("Имя друга").font(.footnote.bold())
-                            TextField("Чуви", text: $name).focused($editingName)
-                                .accessibilityLabel("Имя друга").textInputAutocapitalization(.words)
+                            Text("Friend’s name").font(.footnote.bold())
+                            TextField("Chewy", text: $name).focused($editingName)
+                                .accessibilityLabel("Friend’s name").textInputAutocapitalization(.words)
                                 .onChange(of: name) { if name.count > 24 { name = String(name.prefix(24)) } }
                                 .submitLabel(.done).onSubmit { editingName = false }
                                 .padding(.horizontal, 12).frame(minHeight: 44)
@@ -116,22 +116,22 @@ struct StoryMirror: View {
                                         .strokeBorder(Color.campRim.opacity(0.4), lineWidth: 1.2)
                                 }
                         }
-                    case "face": choices("face", "Детали лица", compact)
+                    case "face": choices("face", "Face details", compact)
                     case "hair":
-                        if hat != "none" { Toggle("Показать шляпу", isOn: $showHat).font(.subheadline.bold()) }
-                        choices("hair", "Причёска", compact)
-                    case "eyewear": choices("eyewear", "Очки и монокли", compact)
-                    case "hats": choices("headwear", "Головной убор", compact)
+                        if hat != "none" { Toggle("Show the hat", isOn: $showHat).font(.subheadline.bold()) }
+                        choices("hair", "Hairstyle", compact)
+                    case "eyewear": choices("eyewear", "Glasses and monocles", compact)
+                    case "hats": choices("headwear", "Headwear", compact)
                     case "top":
-                        choices("topStyle", "Верхняя одежда", compact)
-                        palette("shirt", "Цвет верха")
+                        choices("topStyle", "Tops", compact)
+                        palette("shirt", "Top color")
                         if session.save.owned.contains("prop-stick") {
-                            Toggle("Палочка с зефиром", isOn: $stick).font(.subheadline.bold())
+                            Toggle("Marshmallow stick", isOn: $stick).font(.subheadline.bold())
                         }
                     case "bottom":
-                        choices("bottomStyle", "Фасон", compact)
-                        palette("trousers", "Цвет низа")
-                    default: choices("shoes", "Пара обуви", compact)
+                        choices("bottomStyle", "Pants style", compact)
+                        palette("trousers", "Pants color")
+                    default: choices("shoes", "Pair of shoes", compact)
                     }
                 }.padding(.horizontal, 12).padding(.top, 4).padding(.bottom, 12)
             }
@@ -192,7 +192,8 @@ struct StoryMirror: View {
                     let layout = compact ? AnyLayout(HStackLayout(spacing: 4)) : AnyLayout(VStackLayout(spacing: 2))
                     layout {
                         CampIcon("look-" + row[0]).frame(width: compact ? 22 : 28, height: compact ? 22 : 28)
-                        Text(row[1]).font(.system(size: 10.5, weight: .bold)).lineLimit(1).minimumScaleFactor(0.75)
+                        Text(verbatim: .story(row[1])).font(.system(size: 10.5, weight: .bold)).lineLimit(1)
+                            .minimumScaleFactor(0.75)
                     }
                     .frame(maxWidth: .infinity, minHeight: compact ? 44 : 52)
                     .background(on ? Color.campSage : .clear, in: RoundedRectangle(cornerRadius: 11))
@@ -200,7 +201,7 @@ struct StoryMirror: View {
                         RoundedRectangle(cornerRadius: 11).strokeBorder(Color.campRim.opacity(on ? 0.55 : 0), lineWidth: 1.2)
                     }
                     .contentShape(Rectangle())
-                }.accessibilityLabel(row[1]).accessibilityAddTraits(on ? .isSelected : [])
+                }.accessibilityLabel(String.story(row[1])).accessibilityAddTraits(on ? .isSelected : [])
             }
         }
         .padding(3).background(Color.campCard, in: RoundedRectangle(cornerRadius: 14))
@@ -208,16 +209,16 @@ struct StoryMirror: View {
         .padding(8)
     }
 
-    private func items(_ field: String) -> [[String]] {
-        let options = catalog.options[field] ?? []
+    private func items(_ field: String) -> [(key: String, name: String)] {
+        let options = (catalog.options[field] ?? []).map { (key: $0[0], name: String.story($0[1])) }
         if field == "headwear" {
-            return options.filter { !["hat-trail", "hat-bucket"].contains($0[0]) || ownedHats.contains($0[0]) }
+            return options.filter { !["hat-trail", "hat-bucket"].contains($0.key) || ownedHats.contains($0.key) }
         }
-        if session.save.owned.contains("outfit-trail"),
-            let name = ["topStyle": "Походная куртка", "bottomStyle": "Походные брюки", "shoes": "Походные ботинки"][
-                field]
-        {
-            return options + [["trail", name]]
+        let trail: [String: LocalizedStringResource] = [
+            "topStyle": "Trail jacket", "bottomStyle": "Trail pants", "shoes": "Trail boots",
+        ]
+        if session.save.owned.contains("outfit-trail"), let name = trail[field] {
+            return options + [(key: "trail", name: .localized(name))]
         }
         return options
     }
@@ -238,10 +239,9 @@ struct StoryMirror: View {
     }
 
     /// The things of a shelf. Its tab has named it already: the title is for VoiceOver.
-    private func choices(_ field: String, _ title: String, _ compact: Bool) -> some View {
+    private func choices(_ field: String, _ title: LocalizedStringResource, _ compact: Bool) -> some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
-            ForEach(items(field), id: \.first) { row in
-                let key = row[0]
+            ForEach(items(field), id: \.key) { key, name in
                 let selected =
                     field == "face" ? look[key] == "true" : (field == "headwear" ? hat : look[field]) == key
                 Button {
@@ -255,7 +255,7 @@ struct StoryMirror: View {
                 } label: {
                     VStack(spacing: 4) {
                         MirrorVector(keys: [tile(field, key)]).frame(maxWidth: 84).frame(height: compact ? 41 : 60)
-                        Text(row[1]).font(.footnote.bold()).multilineTextAlignment(.center)
+                        Text(name).font(.footnote.bold()).multilineTextAlignment(.center)
                             .lineLimit(2).minimumScaleFactor(0.8)
                     }
                     .padding(.horizontal, 4).padding(.vertical, 7).frame(maxWidth: .infinity)
@@ -266,14 +266,14 @@ struct StoryMirror: View {
                             Color.campRim.opacity(selected ? 0.7 : 0.25), lineWidth: selected ? 1.5 : 1)
                     }
                     .overlay(alignment: .topTrailing) { if selected { CheckBadge().padding(3) } }
-                }.accessibilityLabel(row[1]).accessibilityAddTraits(selected ? .isSelected : [])
+                }.accessibilityLabel(name).accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
         .accessibilityElement(children: .contain).accessibilityLabel(title)
     }
 
     /// Paints by their colour alone; their names are for VoiceOver.
-    private func palette(_ field: String, _ title: String) -> some View {
+    private func palette(_ field: String, _ title: LocalizedStringResource) -> some View {
         HStack(spacing: 4) {
             ForEach(catalog.options[field]!, id: \.first) { row in
                 let active = row[0] == look[field]
@@ -286,7 +286,8 @@ struct StoryMirror: View {
                         .frame(maxWidth: 50, minHeight: 46).contentShape(Rectangle())
                         .overlay { if active { Circle().strokeBorder(Color.campRim, lineWidth: 2).frame(width: 43, height: 43) } }
                         .overlay(alignment: .bottomTrailing) { if active { CheckBadge().scaleEffect(0.85) } }
-                }.accessibilityLabel("\(title): \(row[1])").accessibilityAddTraits(active ? .isSelected : [])
+                }.accessibilityLabel(String.localized(title) + ": " + .story(row[1])).accessibilityAddTraits(
+                    active ? .isSelected : [])
             }
         }
     }
