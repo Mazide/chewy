@@ -136,6 +136,17 @@ class FoodTests(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual([(food.name, food.directions) for food in map(foods.find, foods.split(text))], [(name, directions)])
 
+    def test_european_dishes_are_known_by_their_own_names(self):
+        cases = {
+            "black pudding": ("кровяная колбаса", (P,)), "Yorkshire pudding": ("йоркширский пудинг", ()), "digestive biscuits": ("печенье", ()),
+            "prawn cocktail": ("креветки", (P,)), "salade niçoise": ("салат «Нисуаз»", (P, V)), "crêpes": ("блины", ()), "skyr": ("йогурт", (P,)),
+            "pigs in a blanket": ("сосиски в тесте", (P,)), "bigos": ("бигос", (P, V)), "tortilla española": ("испанская тортилья", (P,)),
+            "moules frites": ("мидии с картофелем фри", (P,)), "cassoulet": ("кассуле", (P, C)), "carbonara": ("карбонара", (P,)),
+        }
+        for text, (name, directions) in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual([(food.name, food.directions) for food in map(foods.find, foods.split(text))], [(name, directions)])
+
     def test_a_dish_gets_a_name_only_from_known_words(self):
         cases = {
             "Greek salad": "Греческий салат", "burger and fries": "Бургер и картофель фри",
