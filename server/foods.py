@@ -147,8 +147,8 @@ _TABLE = """
 # Cheese
 сыр | P | cheese, hard cheese, cheddar, gouda, blue cheese, brie, camembert, goat cheese, halloumi, grated cheese, melted cheese, provolone, swiss, monterey jack, pepper jack, colby jack, colby, queso fresco, cotija, gruyere, havarti, manchego, asiago, cheese curd, string cheese
 фета | P | feta, feta cheese
-моцарелла | P | mozzarella, mozzarella cheese
-пармезан | P | parmesan, parmesan cheese
+моцарелла | P | mozzarella, mozzarella cheese, mozz
+пармезан | P | parmesan, parmesan cheese, parm
 буррата | P | burrata
 панир | P | paneer
 палак панир | PV | palak paneer, saag paneer
@@ -445,9 +445,9 @@ _TABLE = """
 шампиньоны | V | button mushrooms, champignon
 ростки | V | sprouts, bean sprout, soybean sprout
 морская капуста | V | seaweed, wakame
-овощи | V | vegetables, mixed vegetable, vegetable mix, veggie, steamed vegetable, stir fried vegetable, succotash, vegetable medley, crudite, vegetable skewer, veggie skewer, vegetable kabob
-авокадо | FV | avocado
-гуакамоле | FV | guacamole
+овощи | V | vegetables, mixed vegetable, vegetable mix, veggie, steamed vegetable, stir fried vegetable, succotash, vegetable medley, crudite, vegetable skewer, veggie skewer, vegetable kabob, veg
+авокадо | FV | avocado, avo
+гуакамоле | FV | guacamole, guac
 оливки | F | olives, black olive, green olive, kalamata olive
 сальса | V | salsa, pico de gallo, salsa verde
 томатный соус | V | tomato sauce, marinara, marinara sauce, tomato puree, tomato paste, pasta sauce, spaghetti sauce, pizza sauce, red sauce, vodka sauce, arrabbiata sauce
@@ -513,7 +513,7 @@ _TABLE = """
 арахис | PF | peanuts
 пекан | PF | pecans
 кедровые орехи | PF | pine nuts
-арахисовая паста | PF | peanut butter
+арахисовая паста | PF | peanut butter, pb
 ореховая паста | PF | nut butter, almond butter, cashew butter, sunflower butter
 семечки | PF | seeds, sunflower seed, mixed seed
 тыквенные семечки | PF | pumpkin seeds, pepita
@@ -523,7 +523,7 @@ _TABLE = """
 кунжут | F | sesame seeds, sesame
 мак | - | poppy seeds
 тахини | F | tahini
-оливковое масло | f | olive oil
+оливковое масло | f | olive oil, evoo
 подсолнечное масло | f | sunflower oil
 растительное масло | f | vegetable oil, canola oil, rapeseed oil, plant oil, sesame oil, peanut oil, avocado oil, corn oil
 масло | f? | oil, cooking oil | вид масла
@@ -629,7 +629,7 @@ _TABLE = """
 чай | - | tea, green tea, black tea, herbal tea, chai, iced tea
 матча | - | matcha, matcha latte
 какао | - | cocoa, hot chocolate
-сок | - | juice, orange juice, apple juice, fruit juice
+сок | - | juice, orange juice, apple juice, fruit juice, oj
 томатный сок | - | tomato juice, vegetable juice
 смузи | v? | smoothie, green smoothie, smoothie bowl | состав смузи
 компот | - | compote, kompot
@@ -669,7 +669,7 @@ _PARTS = {
 # Dishes named after what is in them: "turkey sandwich", "black bean soup". A "carrot cake" is no carrot.
 _FILLED = {
     "salad", "soup", "chowder", "bisque", "ramen", "pho", "stew", "curry", "chili", "casserole", "gratin", "fry", "hash", "bowl",
-    "sandwich", "panini", "sub", "hoagie", "melt", "wrap", "roll", "burger", "patty", "toast", "pizza", "flatbread", "calzone",
+    "sandwich", "panini", "sub", "hoagie", "melt", "wrap", "roll", "burger", "patty", "cutlet", "meatball", "toast", "pizza", "flatbread", "calzone",
     "burrito", "taco", "quesadilla", "enchilada", "taquito", "tostada", "tamale", "nacho", "bao", "dumpling", "wonton", "gyoza",
     "potsticker", "pierogi", "samosa", "tempura", "pasta", "spaghetti", "penne", "linguine", "fettuccine", "alfredo", "lasagna",
     "ravioli", "tortellini", "noodle", "mein", "rice", "risotto", "pilaf", "biryani", "omelette", "omelet", "frittata", "quiche",
@@ -739,6 +739,11 @@ def _words(text: str) -> list[str]:
 
 def _key(text: str) -> str:
     return " ".join(_words(text))
+
+
+def closer(name: str, other: str) -> bool:
+    """Whether the first name says more of the same food: "sweet potatoes" and "potato"."""
+    return _key(name).endswith(" " + _key(other))
 
 
 def _read_table() -> tuple[dict[str, Food], dict[str, set[str]]]:
