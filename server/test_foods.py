@@ -128,7 +128,7 @@ class FoodTests(unittest.TestCase):
             "collard greens": ("листовая капуста", (V,)), "sunflower butter": ("ореховая паста", (P, F)),
             "chicken parmesan": ("курица пармиджана", (P,)), "frozen yogurt": ("мороженое", ()), "fruit cup": ("фрукты", (V,)),
             "black-eyed peas": ("фасоль", (P, C)), "English muffin": ("английский маффин", ()), "apple crisp": ("коблер", ()),
-            "energy drink": ("энергетик", ()), "grits": ("полента", ()), "Cheerios": ("овсяные колечки", (C,)),
+            "energy drink": ("энергетик", ()), "grits": ("кукурузная каша", ()), "Cheerios": ("овсяные колечки", (C,)),
         }
         for text, (name, directions) in cases.items():
             with self.subTest(text=text):
