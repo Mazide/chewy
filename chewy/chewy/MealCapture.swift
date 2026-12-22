@@ -49,7 +49,7 @@ private struct LeftoverMeal: View {
                     }
                     Spacer(minLength: 0)
                 }
-                Text("Send it, and it will go to the page of that day. New photos will be a meal of today.")
+                Text("Send it, and it will go on that day’s page. New photos will start a meal for today.")
                     .font(.subheadline).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
             }.frame(maxWidth: .infinity, alignment: .leading)
         } actions: {

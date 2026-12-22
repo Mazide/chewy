@@ -19,7 +19,7 @@ struct ConsentPage: View {
                 Text(
                     !session.sendsMeals
                         ? "Privacy"
-                        : given == nil ? "May Chewy send your meals for analysis?" : "Your photos and privacy"
+                        : given == nil ? "May Chewy send your meal photos for analysis?" : "Your photos and privacy"
                 )
                 .campHeading(22).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
                 if session.sendsMeals { facts }
@@ -59,7 +59,7 @@ struct ConsentPage: View {
     @ViewBuilder private var facts: some View {
         fact(
             "photos", "What’s sent",
-            "Your meal photos, the name, notes and portion you add, and the time and time zone. The place where a photo was taken is removed first."
+            "Your meal photos, the name, notes and portion you add, and the time and time zone. Location data is removed from the photos first."
         )
         fact("lens", "Who sees them", audience)
         fact(
@@ -76,7 +76,7 @@ struct ConsentPage: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Help make Chewy better").font(.subheadline.bold())
                 Text(
-                    "Chewy counts visits, meals sent and purchases, along with the app version, language and region. Photos, food and names are never part of it."
+                    "Chewy counts visits, meals sent (how many photos and what portion) and purchases, along with the app version, language and region. The photos themselves, foods and names are never part of it."
                 )
                 .font(.subheadline).fixedSize(horizontal: false, vertical: true)
             }

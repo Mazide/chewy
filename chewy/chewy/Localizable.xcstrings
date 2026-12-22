@@ -891,22 +891,12 @@
         }
       }
     },
-    "Chewy counts visits and purchases to get better, never photos, food or names. To turn it off, tap the name of the place at camp, then Privacy." : {
+    "Chewy counts visits, meals sent (how many photos and what portion) and purchases, along with the app version, language and region. The photos themselves, foods and names are never part of it." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Чтобы становиться лучше, Чуви считает посещения и покупки, но не снимки, еду и имена. Отключить можно в лагере: нажми на название места, затем «Приватность»."
-          }
-        }
-      }
-    },
-    "Chewy counts visits, meals sent and purchases, along with the app version, language and region. Photos, food and names are never part of it." : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Чуви считает посещения, отправленные записи и покупки, а ещё версию приложения, язык и регион. Снимков, еды и имён там нет."
+            "value" : "Чуви считает посещения, отправленные записи (сколько снимков и какая порция) и покупки, а ещё версию приложения, язык и регион. Самих снимков, продуктов и имён там нет."
           }
         }
       }
@@ -1531,16 +1521,6 @@
         }
       }
     },
-    "Goes out tomorrow" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Отправится завтра"
-          }
-        }
-      }
-    },
     "Golden Grove" : {
       "localizations" : {
         "ru" : {
@@ -1931,7 +1911,7 @@
         }
       }
     },
-    "May Chewy send your meals for analysis?" : {
+    "May Chewy send your meal photos for analysis?" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -2657,16 +2637,6 @@
         }
       }
     },
-    "Protein, like the one in chickpeas, helps Chewy put up the tent." : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Белок из нута помогает Чуви ставить палатку."
-          }
-        }
-      }
-    },
     "Quiet Lake" : {
       "localizations" : {
         "ru" : {
@@ -2947,7 +2917,7 @@
         }
       }
     },
-    "Send it, and it will go to the page of that day. New photos will be a meal of today." : {
+    "Send it, and it will go on that day’s page. New photos will start a meal for today." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -3267,7 +3237,7 @@
         }
       }
     },
-    "That’s all the analyses for today" : {
+    "That’s it for today" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -3417,7 +3387,7 @@
         }
       }
     },
-    "The photos are still on this iPhone. Once you allow it, they’ll go out for analysis." : {
+    "The photos are still on this iPhone. Once you allow it, they’ll be sent for analysis." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -3443,6 +3413,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Прежний разбор останется в дневнике."
+          }
+        }
+      }
+    },
+    "The protein in chickpeas helps Chewy put up the tent." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Белок из нута помогает Чуви ставить палатку."
           }
         }
       }
@@ -3665,6 +3645,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пора обновить Чуви"
+          }
+        }
+      }
+    },
+    "To get better, Chewy counts visits, meals sent and purchases. Photos, foods and names aren’t part of it. To turn it off, tap the name of the place at camp, then Privacy." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы становиться лучше, Чуви считает посещения, отправленные записи и покупки. Снимков, продуктов и имён там нет. Отключить можно в лагере: нажми на название места, затем «Приватность»."
           }
         }
       }
@@ -3999,6 +3989,16 @@
         }
       }
     },
+    "Will be sent tomorrow" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправится завтра"
+          }
+        }
+      }
+    },
     "With olive oil" : {
       "localizations" : {
         "ru" : {
@@ -4119,7 +4119,7 @@
         }
       }
     },
-    "Your meal photos, the name, notes and portion you add, and the time and time zone. The place where a photo was taken is removed first." : {
+    "Your meal photos, the name, notes and portion you add, and the time and time zone. Location data is removed from the photos first." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -4159,7 +4159,7 @@
         }
       }
     },
-    "Your photos are saved. They’ll go out by themselves once you’re back online." : {
+    "Your photos are saved. Chewy will send them once you’re back online." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -4169,7 +4169,7 @@
         }
       }
     },
-    "Your photos are saved. Tomorrow this meal will go out by itself." : {
+    "Your photos are saved. Chewy will send this meal tomorrow." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {

@@ -175,7 +175,7 @@ struct CampJournal: View {
     }
     /// Storybook says the same in Russian (`FirstDayJournal.jsx`).
     private static let lessons: [Direction: LocalizedStringResource] = [
-        .protein: "Protein, like the one in chickpeas, helps Chewy put up the tent.",
+        .protein: "The protein in chickpeas helps Chewy put up the tent.",
         .fiberRichCarbs: "Fiber-rich carbs, like the ones in oatmeal, keep the fire going.",
         .unsaturatedFats: "Nuts and olive oil help Chewy stock up for the trail.",
         .vegetablesFruit: "Veggies, fruit and berries help the daisies grow.",

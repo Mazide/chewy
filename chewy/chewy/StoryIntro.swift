@@ -24,7 +24,7 @@ nonisolated enum IntroText {
 
     /// Only in a build that counts anything.
     static let counts: LocalizedStringResource =
-        "Chewy counts visits and purchases to get better, never photos, food or names. To turn it off, tap the name of the place at camp, then Privacy."
+        "To get better, Chewy counts visits, meals sent and purchases. Photos, foods and names aren’t part of it. To turn it off, tap the name of the place at camp, then Privacy."
 
     static let exampleTitle: LocalizedStringResource = "Tap the chickpeas"
     static let exampleText: LocalizedStringResource = "Pick a food and see what changes at camp."

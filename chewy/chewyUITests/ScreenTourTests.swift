@@ -259,10 +259,10 @@ final class ScreenTourTests: XCTestCase {
             """,
         ]
         app.launch()
-        XCTAssertTrue(meal(say("Goes out tomorrow")).waitForExistence(timeout: 8))
+        XCTAssertTrue(meal(say("Will be sent tomorrow")).waitForExistence(timeout: 8))
         capture("camp-tomorrow")
-        meal(say("Goes out tomorrow")).tap()
-        XCTAssertTrue(app.staticTexts[say("That’s all the analyses for today")].waitForExistence(timeout: 8))
+        meal(say("Will be sent tomorrow")).tap()
+        XCTAssertTrue(app.staticTexts[say("That’s it for today")].waitForExistence(timeout: 8))
         capture("record-tomorrow")
         tap(say("Back to camp"))
         tap(say("Time of day and privacy"))

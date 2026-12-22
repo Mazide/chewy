@@ -370,7 +370,7 @@ final class FinishedStoryTests: XCTestCase {
         XCTAssertTrue(waiting.waitForExistence(timeout: 6))
         waiting.tap()
         XCTAssertTrue(
-            app.staticTexts[say("Your photos are saved. They’ll go out by themselves once you’re back online.")].exists)
+            app.staticTexts[say("Your photos are saved. Chewy will send them once you’re back online.")].exists)
         let screen = XCTAttachment(screenshot: app.screenshot())
         screen.name = "Waiting for the network"
         screen.lifetime = .keepAlways
@@ -714,7 +714,7 @@ final class FinishedStoryTests: XCTestCase {
         func meal(_ status: String) -> XCUIElement {
             app.buttons.containing(NSPredicate(format: "label CONTAINS %@", status)).firstMatch
         }
-        let question = app.staticTexts[say("May Chewy send your meals for analysis?")]
+        let question = app.staticTexts[say("May Chewy send your meal photos for analysis?")]
         tap(say("Add a meal"))
         XCTAssertFalse(question.exists)
         tap(say("Take a photo"))
@@ -789,7 +789,7 @@ final class FinishedStoryTests: XCTestCase {
         ready.tap()
         tap(say("Edit"))
         tap(say("Send the update"))
-        let question = app.staticTexts[say("May Chewy send your meals for analysis?")]
+        let question = app.staticTexts[say("May Chewy send your meal photos for analysis?")]
         XCTAssertTrue(question.waitForExistence(timeout: 6))
         tap(say("Not now"))
         XCTAssertTrue(app.staticTexts[say("Chewy needs your OK")].waitForExistence(timeout: 6))
@@ -817,7 +817,7 @@ final class FinishedStoryTests: XCTestCase {
             add(attachment)
         }
         let words = say(
-            "Chewy counts visits and purchases to get better, never photos, food or names. To turn it off, tap the name of the place at camp, then Privacy."
+            "To get better, Chewy counts visits, meals sent and purchases. Photos, foods and names aren’t part of it. To turn it off, tap the name of the place at camp, then Privacy."
         )
         let notice = app.staticTexts.matching(NSPredicate(format: "label == %@", words)).firstMatch
         XCTAssertTrue(notice.waitForExistence(timeout: 8))

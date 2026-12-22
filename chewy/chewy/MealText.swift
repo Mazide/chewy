@@ -107,17 +107,17 @@ extension Submission {
         case .needsConsent:
             (
                 .localized("Chewy needs your OK"),
-                .localized("The photos are still on this iPhone. Once you allow it, they’ll go out for analysis.")
+                .localized("The photos are still on this iPhone. Once you allow it, they’ll be sent for analysis.")
             )
         case .postponed:
             (
-                .localized("That’s all the analyses for today"),
-                .localized("Your photos are saved. Tomorrow this meal will go out by itself.")
+                .localized("That’s it for today"),
+                .localized("Your photos are saved. Chewy will send this meal tomorrow.")
             )
         case .waitingToSend(offline: true):
             (
                 .localized("No connection"),
-                .localized("Your photos are saved. They’ll go out by themselves once you’re back online.")
+                .localized("Your photos are saved. Chewy will send them once you’re back online.")
             )
         case .waitingToSend(offline: false), .analyzing: nil
         case .failed(.error):
@@ -153,7 +153,7 @@ extension Meal {
     var status: String {
         switch pending?.state {
         case .needsConsent: .localized("Waiting for your OK")
-        case .postponed: .localized("Goes out tomorrow")
+        case .postponed: .localized("Will be sent tomorrow")
         case .waitingToSend(offline: true): .localized("Waiting for a connection")
         // Nobody looks at the photos until they have arrived.
         case .waitingToSend(offline: false):
