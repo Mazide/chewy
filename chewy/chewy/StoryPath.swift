@@ -227,8 +227,8 @@ struct StoryVicinity: View {
         let part = min(1, Double(progress) / Double(GameConfig.discoveryProgress))
         let at = index.map { i -> UnitPoint in
             let end = Self.ends[i]
-            // Where something was found, he stands a few steps before it: the star is not on his face.
-            let way = found.contains(route) ? 0.58 : part * 0.8
+            // He stops a few steps before what he finds: the star is not on his face.
+            let way = 0.58 * (found.contains(route) ? 1 : part)
             return UnitPoint(
                 x: Self.fork.x + (end.x - Self.fork.x) * way, y: Self.fork.y + (end.y - Self.fork.y) * way)
         } ?? Self.fork
