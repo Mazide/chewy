@@ -23,6 +23,11 @@ const ready = async target => {
 const state = () => page.evaluate(() => window.chewyHero.state());
 const set = values => page.evaluate(values => window.chewyHero.set(values), values);
 const imageHash = async target => createHash('sha256').update(await target.locator('canvas').first().screenshot()).digest('hex');
+// A busy computer draws late: wait for another picture instead of asking for it at one moment.
+const redraws = async (target, frame, message) => {
+  for (const end = Date.now() + 10_000; Date.now() < end; await target.waitForTimeout(60)) if (await imageHash(target) !== frame) return;
+  assert.fail(message);
+};
 const expectState = async expected => {
   const actual = await state();
   for (const [key, value] of Object.entries(expected)) assert.equal(actual[key], value, key);
@@ -34,9 +39,7 @@ try {
   await set({ action: 'walk', x: 45 });
   await page.evaluate(() => window.chewyHero.resume());
   await page.waitForTimeout(320);
-  const walkFrame = await imageHash(page);
-  await page.waitForTimeout(180);
-  assert.notEqual(await imageHash(page), walkFrame, 'walk changes actual rendered frames');
+  await redraws(page, await imageHash(page), 'walk changes actual rendered frames');
   await set({ outfit: 'trail', prop: 'stick' });
   await page.waitForTimeout(300);
   await expectState({ action: 'walk', outfit: 'trail', prop: 'stick', x: 45 });
@@ -46,8 +49,7 @@ try {
   await page.waitForTimeout(200);
   assert.equal(await imageHash(page), frozenFrame, 'pause freezes the actual rendered rig');
   await set({ outfit: 'camp' });
-  await page.waitForTimeout(120);
-  assert.notEqual(await imageHash(page), frozenFrame, 'a new outfit is visible while paused');
+  await redraws(page, frozenFrame, 'a new outfit is visible while paused');
   await expectState({ action: 'walk', outfit: 'camp', prop: 'stick', x: 45 });
   await page.evaluate(() => window.chewyHero.resume());
   for (const action of ['sit', 'reach', 'idle', 'walk', 'sit']) {
@@ -85,9 +87,7 @@ try {
   assert.equal(await imageHash(still), before, 'reduced motion starts with a stable pose');
   await still.evaluate(() => { window.chewyHero.set({ action: 'walk' }); window.chewyHero.resume(); });
   await still.waitForTimeout(320);
-  const playing = await imageHash(still);
-  await still.waitForTimeout(180);
-  assert.notEqual(await imageHash(still), playing, 'explicit playback works with reduced motion');
+  await redraws(still, await imageHash(still), 'explicit playback works with reduced motion');
   await reduced.close();
 
   const unavailable = await context.newPage();

@@ -9,6 +9,7 @@
     "dev": "storybook dev -p 6006 --no-open",
     "review": "node scripts/motion-review.mjs",
     "mobile": "npm run build && node scripts/serve-mobile.mjs",
+    "check": "node scripts/check-all.mjs",
     "check-mobile": "node scripts/check-mobile.mjs",
     "build": "storybook build",
     "storybook": "storybook dev -p 6006 --no-open",
