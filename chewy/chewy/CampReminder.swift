@@ -39,13 +39,23 @@ final class ReminderCenter: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
+    // The system waits for both answers on the main thread. The `async` forms of these methods answer from
+    // another one, and a tap on a reminder ended the app.
+
     /// Someone who is already in the camp needs no call.
     nonisolated func userNotificationCenter(
-        _ center: UNUserNotificationCenter, willPresent notification: UNNotification
-    ) async -> UNNotificationPresentationOptions { [] }
+        _ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+        withCompletionHandler answer: @escaping (UNNotificationPresentationOptions) -> Void
+    ) { DispatchQueue.main.async { answer([]) } }
     nonisolated func userNotificationCenter(
-        _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
-    ) async { await MainActor.run { tapped = true } }
+        _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+        withCompletionHandler answer: @escaping () -> Void
+    ) {
+        DispatchQueue.main.async {
+            self.tapped = true
+            answer()
+        }
+    }
 }
 
 /// The reminder on the page of today: a question after the first result, then a line with its time.

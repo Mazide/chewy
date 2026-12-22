@@ -764,6 +764,39 @@ final class FinishedStoryTests: XCTestCase {
         XCTAssertFalse(meal(say("Waiting for a connection")).exists)
     }
 
+    /// A correction sends the photos too, so it asks the same question, and the result it corrects stays.
+    @MainActor func testCorrectionAsksForConsentToo() {
+        continueAfterFailure = false
+        let app = XCUIApplication.speaking()
+        func tap(_ label: String) {
+            let button = app.buttons[label].firstMatch
+            XCTAssertTrue(button.waitForExistence(timeout: 6), label)
+            button.tap()
+        }
+        // The first result comes from the demo, which sends nothing and asks nothing.
+        app.launchEnvironment = ["CHEWY_TEST_SESSION": UUID().uuidString]
+        app.launch()
+        tap(say("Add a meal"))
+        tap(say("Take a photo"))
+        tap(say("Save and analyze"))
+        let ready = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", say("Result is ready"))).firstMatch
+        XCTAssertTrue(ready.waitForExistence(timeout: 12))
+        app.terminate()
+        app.launchEnvironment["CHEWY_ANALYSIS_SERVER"] = "http://127.0.0.1:9"
+        app.launchEnvironment["CHEWY_ANALYSIS_PARTNER"] = "gemini"
+        app.launch()
+        XCTAssertTrue(ready.waitForExistence(timeout: 8))
+        ready.tap()
+        tap(say("Edit"))
+        tap(say("Send the update"))
+        let question = app.staticTexts[say("May Chewy send your meals for analysis?")]
+        XCTAssertTrue(question.waitForExistence(timeout: 6))
+        tap(say("Not now"))
+        XCTAssertTrue(app.staticTexts[say("Chewy needs your OK")].waitForExistence(timeout: 6))
+        tap(say("Open the previous result"))
+        XCTAssertTrue(app.buttons[word("Tent")].waitForExistence(timeout: 6))
+    }
+
     /// A build with the key of the counts says so before anything is counted, and the person can turn them off.
     @MainActor func testCountsAreAnnouncedAndCanBeTurnedOff() {
         continueAfterFailure = false

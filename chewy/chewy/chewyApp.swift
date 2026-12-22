@@ -29,6 +29,13 @@ struct CampMoment {
         path.append(page)
     }
     func back() { if !path.isEmpty { path.removeLast() } }
+    /// Opens a page in the place of the one on top, in one step: a page that comes while another is still
+    /// leaving gets lost.
+    func replace(with page: CampPage) {
+        located = nil
+        moment = nil
+        path = path.dropLast() + [page]
+    }
     func camp() {
         path = []
         located = nil
@@ -123,7 +130,7 @@ struct chewyApp: App {
                 guard phase == .active, session.trouble == nil else { return }
                 await ReminderCenter.shared.follow(session.reminderPlan)
             }
-            // The person has asked for an analysis nobody may send yet. The page lies over whatever they return to.
+            // The person has asked for an analysis nobody may send yet. The page lies over the one they are on.
             .onChange(of: session.asksConsent) {
                 guard session.asksConsent else { return }
                 session.asksConsent = false
@@ -140,6 +147,13 @@ struct chewyApp: App {
         }
     }
 
+    /// Back from the camera, or on to the question about the photos that have just been taken.
+    private func leaveCamera() {
+        guard session.asksConsent else { return navigation.back() }
+        session.asksConsent = false
+        navigation.replace(with: .consent)
+    }
+
     private var camp: some View {
         NavigationStack(path: $navigation.path) {
             StoryCampView(mirrorTransition: mirrorTransition)
@@ -147,7 +161,7 @@ struct chewyApp: App {
                     Group {
                         switch page {
                         case .journal(let day): CampJournal(archivedDay: day)
-                        case .capture: MealCapture(leftover: session.leftover, onExit: navigation.back)
+                        case .capture: MealCapture(leftover: session.leftover, onExit: leaveCamera)
                         case .record(let id): MealRecordView(id: id)
                         case .backpack: StoryBackpack()
                         case .mirror:
