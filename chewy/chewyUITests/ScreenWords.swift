@@ -64,15 +64,18 @@ extension XCUIApplication {
     @MainActor func assertOneLanguage(_ screen: String, file: StaticString = #filePath, line: UInt = #line) {
         var texts = Set<String>()
         func collect(_ element: any XCUIElementSnapshot) {
-            // The keyboard belongs to the system.
-            guard element.elementType != .keyboard else { return }
             texts.formUnion([element.label, element.value as? String ?? "", element.placeholderValue ?? ""])
             for child in element.children { collect(child) }
+        }
+        // The keyboard belongs to the system. Its window also names the next keyboard, in the language of that one.
+        func holdsKeyboard(_ element: any XCUIElementSnapshot) -> Bool {
+            element.elementType == .keyboard || element.children.contains(where: holdsKeyboard)
         }
         guard let screenshot = try? snapshot() else {
             return XCTFail("\(screen) has no snapshot", file: file, line: line)
         }
-        collect(screenshot)
+        for window in screenshot.children where !holdsKeyboard(window) { collect(window) }
+        XCTAssertFalse(texts.isEmpty, "\(screen) shows nothing", file: file, line: line)
         let other = Words.language == "ru" ? "[A-Za-z]{3,}" : "[А-Яа-яЁё]"
         let foreign = texts.filter {
             $0.replacingOccurrences(of: "chewy", with: "").range(of: other, options: .regularExpression) != nil
