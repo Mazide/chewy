@@ -1,9 +1,13 @@
-"""Local development API: python3 -m server.app. No third-party dependencies."""
+"""Local development API: python3.11 -m server.app. No third-party dependencies.
+
+It listens on this computer only. `python3.11 -m server.phone` opens it to the owner's phone.
+"""
 
 import argparse
 import base64
 import binascii
 import fcntl
+import hmac
 import json
 import os
 import re
@@ -15,6 +19,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from . import local_model
 from .analyzer import AnalysisError, analyze
 from .store import Store, StoreError
 
@@ -23,6 +28,12 @@ MAX_BODY = 18 * 1024 * 1024
 MAX_PHOTO = 3 * 1024 * 1024
 MAX_ATTEMPTS = 3
 IDENTIFIER = re.compile(r"[A-Za-z0-9_-]{1,80}\Z")
+LOOPBACK = frozenset({"localhost", "127.0.0.1"})
+# The app takes the same alphabet: chewy/chewy/Logic/ServerLink.swift.
+TOKEN = re.compile(r"[A-Za-z0-9._~-]{16,256}\Z")
+HOST_NAME = re.compile(r"(?=.{1,253}\Z)[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*\Z")
+# A model on this computer answers in its own time; a paid service is not waited for.
+TIMEOUT = {"mock": 30, "gemini": 30, "ollama": 240}
 
 
 def validate_request(data):
@@ -117,9 +128,13 @@ class Worker(threading.Thread):
         self.wake.set()
 
 
-def make_server(store, *, port=8787, provider="mock", model="gemini-3.8-flash", worker=None):
+def make_server(store, *, port=8787, provider="mock", model="gemini-3.8-flash", worker=None,
+                hosts=(), token=None):
+    """`hosts` are the names a private proxy on this computer may forward, besides loopback.
+    With a `token` every call has to bring it."""
     if provider == "mock":
         model = "mock-no-recognition-v1"
+    known_hosts = LOOPBACK | set(hosts)
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "ChewyLocal/1"
@@ -144,7 +159,7 @@ def make_server(store, *, port=8787, provider="mock", model="gemini-3.8-flash", 
                 self.send_header("Access-Control-Allow-Origin", origin)
                 self.send_header("Vary", "Origin")
                 self.send_header("Access-Control-Allow-Methods", "GET,POST,DELETE,OPTIONS")
-                self.send_header("Access-Control-Allow-Headers", "Content-Type,Idempotency-Key")
+                self.send_header("Access-Control-Allow-Headers", "Authorization,Content-Type,Idempotency-Key")
             self.end_headers()
             self.close_connection = True
             self.wfile.write(raw)
@@ -153,9 +168,24 @@ def make_server(store, *, port=8787, provider="mock", model="gemini-3.8-flash", 
         def allowed_origin(origin):
             try:
                 parsed = urlsplit(origin)
-                return parsed.scheme == "http" and parsed.hostname in {"localhost", "127.0.0.1"}
+                return parsed.scheme == "http" and parsed.hostname in LOOPBACK
             except ValueError:
                 return False
+
+        def authorized(self):
+            scheme, _, word = self.headers.get("Authorization", "").partition(" ")
+            return scheme.lower() == "bearer" and hmac.compare_digest(
+                word.strip().encode("utf-8", "replace"), token.encode())
+
+        def drain(self):
+            """Reads what a refused caller is still sending: closed earlier, the connection
+            breaks and the caller never sees the refusal."""
+            try:
+                left = min(int(self.headers.get("Content-Length", "0")), MAX_BODY)
+            except ValueError:
+                return
+            while left > 0 and (part := self.rfile.read(min(left, 65536))):
+                left -= len(part)
 
         def dispatch(self):
             try:
@@ -163,12 +193,15 @@ def make_server(store, *, port=8787, provider="mock", model="gemini-3.8-flash", 
                     host = urlsplit("http://" + self.headers.get("Host", "")).hostname
                 except ValueError:
                     host = None
-                if host not in {"localhost", "127.0.0.1"}:
+                if host not in known_hosts:
                     raise StoreError("invalid_host", 403)
                 if self.headers.get("Origin") and not self.allowed_origin(self.headers["Origin"]):
                     raise StoreError("origin_not_allowed", 403)
                 if self.command == "OPTIONS":
                     return self.reply(200, {})
+                if token and not self.authorized():
+                    self.drain()
+                    raise StoreError("unauthorized", 401)
                 path = urlsplit(self.path).path
                 if self.command == "GET" and path in {"/", "/health"}:
                     return self.reply(200, {"status": "ok", "service": "chewy-local", "provider": provider})
@@ -235,16 +268,71 @@ def make_server(store, *, port=8787, provider="mock", model="gemini-3.8-flash", 
     return ThreadingHTTPServer(("127.0.0.1", port), Handler)
 
 
-def main():
+def default_model(provider):
+    if provider == "ollama":
+        return os.environ.get("OLLAMA_MODEL", local_model.DEFAULT_MODEL)
+    return os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
+
+
+def host_name(text):
+    if not HOST_NAME.fullmatch(text.lower()):
+        raise argparse.ArgumentTypeError("must be a host name without a scheme or a port")
+    return text.lower()
+
+
+def positive_seconds(text):
+    try:
+        seconds = float(text)
+    except ValueError:
+        seconds = 0
+    if not 0 < seconds <= 3600:
+        raise argparse.ArgumentTypeError("must be a number of seconds up to 3600")
+    return seconds
+
+
+def model_problem(model):
+    """Why the local model cannot answer, in words for the terminal; None when it can."""
+    try:
+        local_model.check(model)
+    except AnalysisError as error:
+        return {
+            "provider_model_not_found": f"Ollama has no model {model}. Get it: ollama pull {model}",
+            "provider_model_without_vision": f"{model} cannot look at photos. Choose a vision model with --model.",
+            "invalid_provider_config": "OLLAMA_HOST or --model is not valid.",
+        }.get(error.code, "Ollama does not answer. Start it: open -a Ollama")
+    return None
+
+
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8787)
     parser.add_argument("--data-dir", type=Path, default=Path(__file__).resolve().parent / ".data")
-    parser.add_argument("--provider", choices=["mock", "gemini"], default="mock")
-    parser.add_argument("--model", default=os.environ.get("GEMINI_MODEL", "gemini-3.8-flash"))
-    args = parser.parse_args()
+    parser.add_argument("--provider", choices=list(TIMEOUT), default="mock")
+    parser.add_argument("--model", help="model of the provider (default: GEMINI_MODEL or OLLAMA_MODEL, "
+                                        "then the one this project was tried with)")
+    parser.add_argument("--timeout", type=positive_seconds, metavar="SECONDS",
+                        help="how long one answer of the model may take")
+    parser.add_argument("--allow-host", type=host_name, action="append", default=[], metavar="NAME",
+                        help="also answer calls a private proxy forwards under this name; needs a token")
+    parser.add_argument("--token-file", type=Path, metavar="PATH",
+                        help="file with the token every call has to bring (or CHEWY_SERVER_TOKEN)")
+    args = parser.parse_args(argv)
+    model = args.model or default_model(args.provider)
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if args.provider == "gemini" and not api_key:
         parser.error("GEMINI_API_KEY is required for --provider gemini")
+    token = os.environ.get("CHEWY_SERVER_TOKEN", "").strip()
+    if args.token_file:
+        try:
+            token = args.token_file.read_text().strip()
+        except (OSError, UnicodeDecodeError):
+            parser.error("Cannot read the token file")
+    if (token or args.token_file) and not TOKEN.fullmatch(token):
+        parser.error("The token must be 16 to 256 characters of A-Z a-z 0-9 . _ ~ -")
+    if args.allow_host and not token:
+        parser.error("--allow-host opens the server to other devices, so it needs a token")
+    if args.provider == "ollama" and (problem := model_problem(model)):
+        parser.error(problem)
     os.umask(0o077)
     args.data_dir.mkdir(parents=True, exist_ok=True)
     lock = (args.data_dir / "server.lock").open("a")
@@ -255,11 +343,13 @@ def main():
     store = Store(args.data_dir / "chewy.sqlite3")
     # Bind before recovering jobs so a port conflict cannot change persisted state.
     try:
-        server = make_server(store, port=args.port, provider=args.provider, model=args.model)
+        server = make_server(store, port=args.port, provider=args.provider, model=model,
+                             hosts=args.allow_host, token=token or None)
     except OSError:
         parser.error("Cannot listen on the requested local port")
     store.recover()
-    worker = Worker(store, provider=args.provider, api_key=api_key)
+    worker = Worker(store, provider=args.provider, api_key=api_key,
+                    timeout=args.timeout or TIMEOUT[args.provider])
     worker.start()
     def stop(_signum, _frame):
         raise KeyboardInterrupt
@@ -272,7 +362,9 @@ def main():
     finally:
         server.server_close()
         worker.stop()
-        worker.join(timeout=35)
+        # A paid answer on its way is worth waiting for. The local model starts again
+        # at the next launch: `recover` puts an unfinished job back into the queue.
+        worker.join(timeout=35 if args.provider == "gemini" else 1)
         lock.close()
 
 

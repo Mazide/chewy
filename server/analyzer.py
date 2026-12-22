@@ -268,9 +268,10 @@ def analyze(request: dict, *, provider: str, api_key: str | None = None,
             model: str = "gemini-3.8-flash", timeout: float = 30) -> dict:
     """Analyze one prevalidated meal. No retries, persistence, or implicit fallback.
 
-    Timestamp/day/timezone metadata is intentionally not sent to Gemini. Provenance
+    Timestamp/day/timezone metadata is intentionally not sent to a model. Provenance
     records the requested model and local prompt/rules versions, never provider text.
     """
+    prompt = PROMPT_VERSION
     if provider == "mock":
         evidence = {
             "outcome": "insufficient_evidence", "dishName": "", "components": [],
@@ -286,9 +287,13 @@ def analyze(request: dict, *, provider: str, api_key: str | None = None,
                 or type(api_key) is not str or any(not 33 <= ord(char) <= 126 for char in api_key)):
             raise AnalysisError("invalid_provider_config")
         evidence = _gemini(request, api_key, model, timeout)
+    elif provider == "ollama":
+        # Imported here because the module is built on the contract above.
+        from . import local_model
+        evidence, prompt = local_model.evidence(request, model, timeout), local_model.PROMPT_VERSION
     else:
         raise AnalysisError("unsupported_provider")
     return {"schemaVersion": 1, **evidence, "provenance": {
         "provider": provider, "model": model,
-        "promptVersion": PROMPT_VERSION, "rulesVersion": RULES_VERSION,
+        "promptVersion": prompt, "rulesVersion": RULES_VERSION,
     }}

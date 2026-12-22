@@ -2,6 +2,7 @@
 
 import base64
 import copy
+import io
 import json
 import os
 from pathlib import Path
@@ -11,11 +12,13 @@ import sys
 import tempfile
 import threading
 import unittest
+from contextlib import redirect_stderr
 from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-from server.analyzer import analyze
+from server import app
+from server.analyzer import AnalysisError, analyze
 from server.app import Worker, make_server
 from server.store import Store
 
@@ -29,7 +32,7 @@ class HTTPTests(unittest.TestCase):
         self.addCleanup(self.directory.cleanup)
         self.store = Store(Path(self.directory.name) / "test.sqlite3")
         self.server = make_server(self.store, port=0)
-        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread = threading.Thread(target=self.server.serve_forever, args=(0.01,), daemon=True)
         self.thread.start()
         self.addCleanup(self.close_server)
         self.base_url = f"http://127.0.0.1:{self.server.server_port}"
@@ -166,6 +169,82 @@ class HTTPTests(unittest.TestCase):
                 status, headers, _ = self.request("/health", headers=request_headers)
                 self.assertEqual(status, 403)
                 self.assertIsNone(headers.get("Access-Control-Allow-Origin"))
+
+    def open_with(self, **options):
+        """Starts the server of the test again, now with a token or a name of a proxy."""
+        self.close_server()
+        self.server = make_server(self.store, port=0, **options)
+        self.thread = threading.Thread(target=self.server.serve_forever, args=(0.01,), daemon=True)
+        self.thread.start()
+        self.base_url = f"http://127.0.0.1:{self.server.server_port}"
+
+    def test_with_a_token_every_route_needs_it(self):
+        token = "phone-token-0123456789"
+        self.open_with(token=token)
+        opened = {"Authorization": "Bearer " + token}
+        body = json.dumps({**self.body, "userInput": {"notes": "x" * 200_000}})
+        routes = [("GET", "/"), ("GET", "/health"), ("GET", "/v1/meals/meal-1"), ("DELETE", "/v1/meals/meal-1"),
+                  ("GET", "/v1/jobs/job-1"), ("POST", "/v1/jobs/job-1/cancel"), ("GET", "/v1/jobs/job-1/photos/photo-1"),
+                  ("POST", "/v1/meals/meal-1/analyses"), ("GET", "/nothing-here")]
+        wrong = [{}, {"Authorization": ""}, {"Authorization": "Bearer"}, {"Authorization": "Bearer wrong"},
+                 {"Authorization": "Basic " + token}, {"Authorization": token}, {"Authorization": f"Bearer {token}x"}]
+        for method, path in routes:
+            for headers in wrong if path == "/health" else wrong[:1]:
+                with self.subTest(method=method, path=path, headers=headers):
+                    sent = json.loads(body) if method == "POST" else None
+                    status, _, error = self.request(path, method=method, headers=headers, body=sent)
+                    self.assertEqual((status, error["error"]["code"]), (401, "unauthorized"))
+        self.assertEqual(self.request("/v1/meals/meal-1", headers=opened)[0], 404)
+        status, _, health = self.request("/health", headers=opened)
+        self.assertEqual((status, health["service"], health["provider"]), (200, "chewy-local", "mock"))
+        status, _, job = self.request("/v1/meals/meal-1/analyses", method="POST", body=self.body,
+                                      headers={**opened, "Idempotency-Key": "request-1"})
+        self.assertEqual((status, job["status"]), (202, "queued"))
+        # A browser asks before it may send the header, so the question itself carries none.
+        status, headers, _ = self.request("/health", method="OPTIONS", headers={"Origin": "http://localhost:6006"})
+        self.assertEqual(status, 200)
+        self.assertIn("Authorization", headers["Access-Control-Allow-Headers"])
+
+    def test_only_a_named_host_is_let_in_besides_loopback(self):
+        self.open_with(hosts=["mac.tail.ts.net"], token="phone-token-0123456789")
+        opened = {"Authorization": "Bearer phone-token-0123456789"}
+        for host, expected in (("mac.tail.ts.net", 200), ("MAC.tail.ts.net:8444", 200), ("127.0.0.1", 200),
+                               ("other.tail.ts.net", 403), ("mac.tail.ts.net.example.com", 403), ("", 403)):
+            with self.subTest(host=host):
+                self.assertEqual(self.request("/health", headers={**opened, "Host": host})[0], expected)
+
+    def test_the_command_line_refuses_an_open_door_and_a_bad_token(self):
+        folder = Path(self.directory.name)
+        (folder / "short").write_text("short")
+        (folder / "good").write_text("phone-token-0123456789\n")
+        cases = [
+            (["--allow-host", "mac.tail.ts.net"], {}, "needs a token"),
+            (["--allow-host", "https://mac.tail.ts.net"], {}, "must be a host name"),
+            (["--token-file", str(folder / "short")], {}, "16 to 256 characters"),
+            (["--token-file", str(folder / "missing")], {}, "Cannot read the token file"),
+            ([], {"CHEWY_SERVER_TOKEN": "has a space in the middle"}, "16 to 256 characters"),
+            (["--timeout", "0"], {}, "number of seconds"),
+            (["--provider", "gemini"], {}, "GEMINI_API_KEY is required"),
+        ]
+        for arguments, extra, message in cases:
+            with self.subTest(arguments=arguments):
+                error = io.StringIO()
+                with patch.dict(os.environ, {"CHEWY_SERVER_TOKEN": "", "GEMINI_API_KEY": "", **extra}), \
+                        redirect_stderr(error), self.assertRaises(SystemExit) as stopped:
+                    app.main(["--data-dir", str(folder / "data"), *arguments])
+                self.assertEqual(stopped.exception.code, 2)
+                self.assertIn(message, error.getvalue())
+        self.assertFalse((folder / "data").exists())
+
+    def test_the_command_line_says_what_the_local_model_lacks(self):
+        for code, message in (("provider_network_error", "open -a Ollama"), ("provider_model_not_found", "ollama pull qwen:4b"),
+                              ("provider_model_without_vision", "cannot look at photos")):
+            error = io.StringIO()
+            with self.subTest(code=code), patch.object(app.local_model, "check", side_effect=AnalysisError(code)), \
+                    redirect_stderr(error), self.assertRaises(SystemExit):
+                app.main(["--data-dir", self.directory.name, "--provider", "ollama", "--model", "qwen:4b"])
+            self.assertIn(message, error.getvalue())
+            self.assertNotIn("Traceback", error.getvalue())
 
     def test_invalid_requests_never_create_a_meal(self):
         status, _, error = self.request("/v1/meals/meal-1/analyses", method="POST", body=self.body)
