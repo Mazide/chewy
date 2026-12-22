@@ -535,7 +535,7 @@
 | More green in a familiar corner. | Больше зелени в знакомом уголке. |
 | Boots | Ботинки |
 | Bronze | Бронзовый |
-| Pants | Брюки |
+| Long pants | Брюки |
 | Paper lantern | Бумажный фонарик |
 | Buds | Бутоны |
 | Heather | Вереск |

@@ -83,6 +83,14 @@ struct LanguageTests {
             }
         }
     }
+    /// Two things of one name could be told apart neither on a page nor by VoiceOver.
+    @Test func everySharedWordHasEnglishOfItsOwn() throws {
+        let names = try Self.catalogue("Story").strings.keys.map { word in
+            Language.$locale.withValue(Locale(identifier: "en_US")) { String.story(word) }
+        }
+        let shared = Dictionary(grouping: names) { $0 }.filter { $0.value.count > 1 }.keys.sorted()
+        #expect(shared.isEmpty, "\(shared)")
+    }
     /// A Russian phrase in the code would reach the English screens past the catalogues.
     @Test func codeSpeaksThroughTheCatalogues() throws {
         // The names older saves are read by, and the portion older requests are repeated with.
