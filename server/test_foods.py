@@ -55,13 +55,16 @@ class FoodTests(unittest.TestCase):
             "Cherry Tomatoes": "помидоры черри", "roasted red peppers": "сладкий перец", "lettuce leaves": "листья салата",
             "slice of lemon": "лимон", "sesame-seed bun": "булочка", "crème brûlée": "крем-брюле", "jalapeños": "острый перец",
             "broccoli florets": "брокколи", "chickpeas (canned)": "нут", "toasted bread": "хлеб", "strawberries": "клубника",
-            "peanut butter": "арахисовая паста", "sweet potato fries": "картофель фри", "radishes": "редис",
+            "peanut butter": "арахисовая паста", "sweet potato fries": "батат", "radishes": "редис",
             "homemade potato soup": "суп", "jelly beans": "мармелад", "green beans": "стручковая фасоль",
         }
         for text, name in cases.items():
             with self.subTest(text=text):
                 self.assertEqual(foods.find(text).name, name)
-        for text in ("plate", "a glass", "sea salt", "", " , "):
+        # What a food is served in is no food, and does not hide the one it holds.
+        for text, name in {"chicken bowl": "курица", "bowl of rice": "рис", "salad plate": "салат", "rice bowl": "боул"}.items():
+            self.assertEqual(foods.find(text).name, name, text)
+        for text in ("plate", "a glass", "sea salt", "", " , ", "small bowl"):
             self.assertIs(foods.find(text), foods.NOTHING, text)
         for text in ("quail", "борщ", "zzz"):
             self.assertIsNone(foods.find(text), text)
@@ -94,6 +97,42 @@ class FoodTests(unittest.TestCase):
         # A dish that is known by the whole of its name stays whole.
         for name in ("fish and chips", "macaroni and cheese", "corn on the cob"):
             self.assertEqual(foods.split(name), [name])
+
+    def test_a_dish_named_after_a_food_holds_it(self):
+        cases = {
+            "turkey sandwich": [("индейка", (P,)), ("сэндвич", ())],
+            "black bean soup": [("фасоль", (P, C)), ("суп", ())],
+            "chicken fried rice": [("курица", (P,)), ("рис", ())],
+            "mushroom pizza": [("грибы", (V,)), ("пицца", (P,))],
+            "strawberry banana smoothie": [("клубника", (V,)), ("банан", (V,)), ("смузи", ())],
+            "ham and cheese sandwich": [("ветчина", (P,)), ("сыр", (P,)), ("сэндвич", ())],
+            # The word in front is a flavour, a kind or gives nothing.
+            "carrot cake": [("торт", ())], "banana bread": [("банановый хлеб", ())], "green curry": [("карри", ())],
+            "strawberry ice cream": [("мороженое", ())], "orange juice": [("сок", ())], "potato soup": [("суп", ())],
+            "egg noodles": [("лапша", ())], "hot dog bun": [("булочка", ())], "pumpkin pie": [("сладкий пирог", ())],
+        }
+        for text, names in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual([(food.name, food.directions) for food in map(foods.find, foods.split(text))], names)
+        # The name answers the question about the dish only when it says something.
+        for text, question in {"turkey sandwich": "", "sandwich": "начинка", "potato soup": "состав супа",
+                               "berry smoothie": "", "green smoothie": "состав смузи", "egg toast": "вид хлеба"}.items():
+            with self.subTest(text=text):
+                self.assertEqual(foods.find(text).question, question)
+        self.assertEqual(foods.dish("turkey sandwich", []), "Сэндвич")
+
+    def test_american_dishes_are_what_they_are_in_america(self):
+        cases = {
+            "biscuit": ("бискит", ()), "jelly": ("варенье", ()), "chili": ("чили кон карне", (P, C)), "root beer": ("газировка", ()),
+            "candy corn": ("конфеты", ()), "egg salad": ("яичный салат", (P,)), "macaroni salad": ("салат с макаронами", ()),
+            "collard greens": ("листовая капуста", (V,)), "sunflower butter": ("ореховая паста", (P, F)),
+            "chicken parmesan": ("курица пармиджана", (P,)), "frozen yogurt": ("мороженое", ()), "fruit cup": ("фрукты", (V,)),
+            "black-eyed peas": ("фасоль", (P, C)), "English muffin": ("английский маффин", ()), "apple crisp": ("коблер", ()),
+            "energy drink": ("энергетик", ()), "grits": ("полента", ()), "Cheerios": ("овсяные колечки", (C,)),
+        }
+        for text, (name, directions) in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual([(food.name, food.directions) for food in map(foods.find, foods.split(text))], [(name, directions)])
 
     def test_a_dish_gets_a_name_only_from_known_words(self):
         cases = {
