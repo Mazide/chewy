@@ -101,17 +101,16 @@ try {
 
   // Purchase, cancel preview, then apply: three distinct effects in the same session.
   await button('Рюкзак').click(); await button('Магазин').click();
-  assert.equal(await button('Примерить').count(), 0);
   await button(`Купить · ${DEMO_GARDEN_COSTS.flowers} монет`).click();
   await button(`Купить за ${DEMO_GARDEN_COSTS.flowers} монет`).click();
   const bought = await read();
   assert.equal(bought.inventory.coins, secondPhoto.inventory.coins - DEMO_GARDEN_COSTS.flowers);
   assert.deepEqual(bought.inventory.owned, ['flowers']); assert.deepEqual(bought.inventory.applied, {});
-  await button('Примерить').click(); await button('Отменить примерку').last().click();
+  await button('Посмотреть в лагере').click(); await button('Отменить примерку').click();
   assert.deepEqual(progress(await read()), progress(bought));
   await button('В лагерь').click(); await appearance('garden-base');
   await button('Рюкзак').click(); await button('Выбрать: Цветы').click();
-  await button('Примерить').click(); await button('Применить').click();
+  await button('Посмотреть в лагере').click(); await button('Применить').click();
   await button('В лагерь').click(); await appearance('flowers');
   const applied = await read();
   assert.equal(applied.inventory.coins, bought.inventory.coins);

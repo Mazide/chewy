@@ -246,7 +246,7 @@ try {
     inspector, remember, deliver, dialogFits }) => {
     const first = await add('Завтрак'); await complete(); const second = await add('Ужин'); await complete();
     await button('Рюкзак').click(); await button('Магазин').click(); await button('Купить · 5 монет').click();
-    await button('Купить за 5 монет').click(); await button('Примерить').click(); await button('Применить').click();
+    await button('Купить за 5 монет').click(); await button('Посмотреть в лагере').click(); await button('Применить').click();
     await button('В лагерь').click(); await components({ ...breakfast, protein: true }); const earned = await read();
     await button('Путь').click(); await button('Открыть день').click();
     await page.getByRole('list', { name: 'Еда за выбранный день' }).getByRole('button', { name: /Курица с картофелем/ }).click();

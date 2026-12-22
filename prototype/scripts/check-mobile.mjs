@@ -58,9 +58,7 @@ try {
     for (const screen of ['Рюкзак', 'Путь', 'Зеркало']) { await button(screen).click(); await button('В лагерь').click(); }
     await button('Добавить еду').click();
     await button('Сфотографировать еду').click();
-    await button('Детали').click();
     await iframe.getByLabel('Что осталось за кадром?').fill('С оливковым маслом');
-    await button('Закрыть детали').click();
     await button('Сохранить и разобрать').click();
     await button('Добавить еду').waitFor();
     await page.clock.fastForward(21000);

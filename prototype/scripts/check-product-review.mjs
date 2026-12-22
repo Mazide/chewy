@@ -61,7 +61,7 @@ try {
   assert.equal(await page.locator('.review-app [data-rive-asset="plants"]').getAttribute('data-rive-stage'), '2');
   await button('Рюкзак').click(); await button('Магазин').click(); await beat();
   await button(`Купить · ${DEMO_GARDEN_COSTS.flowers} монет`).click(); await button(`Купить за ${DEMO_GARDEN_COSTS.flowers} монет`).click();
-  await button('Примерить').click(); await button('Применить').click(); await button('В лагерь').click(); await beat();
+  await button('Посмотреть в лагере').click(); await button('Применить').click(); await button('В лагерь').click(); await beat();
   const beforeDay = await read(); assert.equal(beforeDay.inventory.applied.garden, 'flowers');
   await button('Следующий день').click(); await contributions(empty); await beat();
   assert.equal(await page.locator('.product-review').getAttribute('data-review-stage'), 'morning');

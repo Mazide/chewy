@@ -34,7 +34,7 @@ const ownFlowers = async page => {
   await button(page, 'Рюкзак').click(); await button(page, 'Магазин').click();
   await button(page, `Купить · ${DEMO_GARDEN_COSTS.flowers} монет`).click();
   await button(page, `Купить за ${DEMO_GARDEN_COSTS.flowers} монет`).click();
-  await button(page, 'Примерить').click(); await button(page, 'Применить').click();
+  await button(page, 'Посмотреть в лагере').click(); await button(page, 'Применить').click();
   await button(page, 'В лагерь').click();
 };
 

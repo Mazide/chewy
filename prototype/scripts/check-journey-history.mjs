@@ -40,7 +40,7 @@ try {
   const first = await read(); const firstDay = first.creditedDays[0];
   assert.equal(first.creditedDays.length, 1); assert.equal(first.jobs.length, 2);
   await button('Рюкзак').click(); await button('Магазин').click(); await button('Купить · 5 монет').click(); await button('Купить за 5 монет').click();
-  await button('Примерить').click(); await button('Применить').click(); await button('В лагерь').click();
+  await button('Посмотреть в лагере').click(); await button('Применить').click(); await button('В лагерь').click();
   const bought = economy(await read());
   await advance('Следующий день');
   await button('Открыть дневник еды за сегодня').click();

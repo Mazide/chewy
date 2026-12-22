@@ -33,8 +33,14 @@ try {
   assert.deepEqual(await inventory(), { coins: 0, owned: [], applied: {} });
   await button('Рюкзак').click(); await button('Магазин').click();
   assert.equal(await page.locator('.backpack-camp-preview').count(), 0);
-  assert.equal(await button('Примерить').count(), 0);
   assert.ok(await button(`Купить · ${DEMO_GARDEN_COSTS.flowers} монет`).isDisabled());
+  // Anyone may look at a thing in the camp; only its owner can keep it there.
+  await button('Посмотреть в лагере').click();
+  assert.equal(await page.locator('.backpack-camp-preview [data-garden-appearance]').getAttribute('data-garden-appearance'), 'flowers');
+  assert.equal(await button('Применить').count(), 0);
+  assert.ok(await button(`Купить · ${DEMO_GARDEN_COSTS.flowers} монет`).isDisabled());
+  await button('К рюкзаку').click();
+  assert.deepEqual(await inventory(), { coins: 0, owned: [], applied: {} });
   await choose('Цветник');
   assert.ok(await button(`Купить · ${DEMO_GARDEN_COSTS['garden-bloom']} монет`).isDisabled());
   await button('В лагерь').click(); await earn();
@@ -60,15 +66,15 @@ try {
   assert.deepEqual(bought.owned, ['flowers']); assert.deepEqual(bought.applied, {});
   assert.equal(await button('Моё').getAttribute('aria-pressed'), 'true');
   assert.equal(await page.locator('.backpack-camp-preview').count(), 0);
-  await button('Примерить').click();
+  await button('Посмотреть в лагере').click();
   assert.equal(await page.locator('.backpack-camp-preview [data-garden-appearance]').getAttribute('data-garden-appearance'), 'flowers');
   assert.deepEqual(await inventory(), bought);
   await page.keyboard.press('Escape');
-  assert.ok(await button('Примерить').evaluate(el => el === document.activeElement));
+  assert.ok(await button('Посмотреть в лагере').evaluate(el => el === document.activeElement));
   assert.deepEqual(await inventory(), bought);
   await button('В лагерь').click(); await campAppearance('garden-base');
   await reload(); assert.deepEqual(await inventory(), bought); await campAppearance('garden-base');
-  await button('Рюкзак').click(); await choose('Цветы'); await button('Примерить').click();
+  await button('Рюкзак').click(); await choose('Цветы'); await button('Посмотреть в лагере').click();
   await button('Применить').click();
   assert.ok(await button('Выбрать: Цветы').evaluate(el => el === document.activeElement));
   const applied = await inventory(); assert.equal(applied.applied.garden, 'flowers');
@@ -84,17 +90,17 @@ try {
   await earn(); await button('Рюкзак').click(); await button('Магазин').click(); await choose('Пышный сад');
   await purchase('garden-lush');
   assert.equal((await inventory()).applied.garden, 'flowers');
-  await button('Примерить').click(); await button('Отменить примерку').last().click();
+  await button('Посмотреть в лагере').click(); await button('Отменить примерку').click();
   assert.equal((await inventory()).applied.garden, 'flowers');
-  await button('Примерить').click();
+  await button('Посмотреть в лагере').click();
   for (const size of ['compact', 'standard', 'large']) {
     await inspector(); await page.getByLabel('Размер телефона').selectOption(size);
     const phone = await page.locator('.study-screen-backpack').boundingBox();
-    const wallet = await page.locator('.backpack-heading .reward-wallet').boundingBox();
-    const title = await page.locator('.backpack-heading h1').boundingBox();
+    const wallet = await page.locator('.record-tools .reward-wallet').boundingBox();
+    const title = await page.locator('.record-tools h1').boundingBox();
     assert.ok(wallet.x + wallet.width <= phone.x + phone.width);
     assert.ok(title.x + title.width <= wallet.x);
-    for (const action of [button('Применить'), button('Отменить примерку').last()]) {
+    for (const action of [button('Применить'), button('К рюкзаку')]) {
       const rect = await action.boundingBox();
       assert.ok(rect.y >= phone.y && rect.y + rect.height <= phone.y + phone.height);
     }
@@ -105,10 +111,10 @@ try {
   assert.deepEqual(switched.owned, ['flowers', 'garden-lush']);
   await button('Магазин').click(); await choose('Цветы');
   assert.equal(await page.getByRole('button', { name: /^Купить/ }).count(), 0);
-  await button('Моё').click(); await choose('Базовый сад'); await button('Примерить').click(); await button('Применить').click();
+  await button('Моё').click(); await choose('Базовый сад'); await button('Посмотреть в лагере').click(); await button('Применить').click();
   assert.equal((await inventory()).applied.garden, null);
   assert.equal((await inventory()).coins, switched.coins);
-  await choose('Пышный сад'); await button('Примерить').click(); await button('Применить').click();
+  await choose('Пышный сад'); await button('Посмотреть в лагере').click(); await button('Применить').click();
   await page.getByLabel('Размер телефона').selectOption('compact');
   await page.locator('.study-screen-backpack').screenshot({ path: '/tmp/chewy-backpack-owned-compact.png' });
   await button('Магазин').click(); await choose('Цветник');
@@ -117,7 +123,7 @@ try {
   assert.deepEqual(await inventory(), switched);
   const savedBeforeStory = await inventory();
   await page.goto(`${origin}/iframe.html?id=core-sandbox--backpack&viewMode=story`);
-  await button('Моё').waitFor(); await choose('Базовый сад'); await button('Примерить').click(); await button('Применить').click();
+  await button('Моё').waitFor(); await choose('Базовый сад'); await button('Посмотреть в лагере').click(); await button('Применить').click();
   assert.deepEqual(await inventory(), savedBeforeStory);
   await button('Магазин').click(); await choose('Пышный сад'); await purchase('garden-lush');
   assert.deepEqual(await inventory(), savedBeforeStory);
