@@ -81,7 +81,7 @@ struct ConsentPage: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Help make Chewy better").font(.subheadline.bold())
                 Text(
-                    "Chewy counts visits, meals sent (how many photos and what portion) and purchases, along with the app version, language and region. The photos themselves, foods and names are never part of it."
+                    "Chewy counts visits, meals sent (how many photos and what portion) and purchases under a random ID, along with the app version, language and region. The photos themselves, foods and names are never part of it."
                 )
                 .font(.subheadline).fixedSize(horizontal: false, vertical: true)
             }

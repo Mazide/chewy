@@ -871,12 +871,12 @@
         }
       }
     },
-    "Chewy counts visits, meals sent (how many photos and what portion) and purchases, along with the app version, language and region. The photos themselves, foods and names are never part of it." : {
+    "Chewy counts visits, meals sent (how many photos and what portion) and purchases under a random ID, along with the app version, language and region. The photos themselves, foods and names are never part of it." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Чуви считает посещения, отправленные записи (сколько снимков и какая порция) и покупки, а ещё версию приложения, язык и регион. Самих снимков, продуктов и имён там нет."
+            "value" : "Чуви считает посещения, отправленные записи (сколько снимков и какая порция) и покупки под случайным номером, а ещё версию приложения, язык и регион. Самих снимков, продуктов и имён там нет."
           }
         }
       }
