@@ -259,6 +259,8 @@ struct StoryCamera: View {
                         prompt: Text(knownName.isEmpty ? .localized("Name of the dish") : knownName)
                             .foregroundStyle(Color.campInk.opacity(0.6))
                     ).campHeading(20).multilineTextAlignment(.center).submitLabel(.done).ruled()
+                        // With a hint of its own the field would not say what it is for.
+                        .accessibilityLabel("Name of the dish")
                 }
                 PortionBowls(value: $draft.portion)
                 HStack(alignment: .top, spacing: 8) {

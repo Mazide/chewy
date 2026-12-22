@@ -474,18 +474,20 @@ private final class FakeAnalyzer: MealAnalyzer {
         #expect(session.save.meals.allSatisfy { $0.pending?.state == .needsConsent })
     }
     /// The person takes the word back and gives it again before the photos have arrived.
-    @Test func whatIsAllowedAgainLeavesAgain() async throws {
+    @Test(arguments: [true, false]) func whatIsAllowedAgainLeavesAgain(arrivesAnyway: Bool) async throws {
         let session = away()
         #expect(session.giveConsent())
         let id = try send(in: session)
-        server.arrivesAnyway = true
+        server.arrivesAnyway = arrivesAnyway
         server.meanwhile = { [server] in
             server.meanwhile = {}
             #expect(session.withdrawConsent() && session.giveConsent())
         }
         await session.sync()
         #expect(server.emptied == [1])
-        #expect(session.save.meal(id)?.pending?.state == .waitingToSend(offline: false), "that job is deleted there")
+        #expect(
+            session.save.meal(id)?.pending?.state == .waitingToSend(offline: false),
+            "a job that got there is deleted, and the network is fine")
         await session.sync()
         #expect(server.sent.count == 2)
         #expect(session.save.meal(id)?.pending?.state == .analyzing(job: "job-2"))

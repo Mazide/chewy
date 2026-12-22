@@ -363,9 +363,10 @@ import Observation
                     // The other entries wait with this one instead of asking too.
                     opensAt = refusal.until
                     change { $0.markPostponed(request.id, until: refusal.until) }
-                } catch {
-                    // Leaving the app stops a request too, but says nothing about the network.
+                } catch is CancellationError {
+                    // The app was left, or nobody waits for this request any more: the network may be fine.
                     guard !Task.isCancelled else { return }
+                } catch {
                     change { $0.markUndelivered(request.id) }
                 }
             case .analyzing(let job):
@@ -389,7 +390,7 @@ import Observation
         leaving = (request.id, upload)
         defer { leaving = nil }
         return try await withTaskCancellationHandler {
-            try await upload.value
+            do { return try await upload.value } catch  where upload.isCancelled { throw CancellationError() }
         } onCancel: {
             upload.cancel()
         }
