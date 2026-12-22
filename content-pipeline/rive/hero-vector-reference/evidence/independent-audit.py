@@ -177,7 +177,7 @@ def run():
     for j, frame in enumerate(selected):
         x, y = j % 4 * 420, j // 4 * 465 + 55
         draw.text((x + 8, y), f'F{frame:03d} / {frame / 24:.3f}s', font=font, fill='#222')
-        source = REPO / f'chewy/chewy/Assets.xcassets/hero.spriteatlas/idle_{frame:03d}.imageset/idle_{frame:03d}@2x.png'
+        source = REPO / f'content-pipeline/hero-idle.spriteatlas/idle_{frame:03d}.imageset/idle_{frame:03d}@2x.png'
         for i, path in enumerate([source, HERE / f'independent-final-{frame:03d}.png']):
             im = Image.open(path).convert('RGBA').resize((202, 424), Image.Resampling.LANCZOS)
             sheet.paste(im, (x + 4 + i * 210, y + 30), im)

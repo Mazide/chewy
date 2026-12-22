@@ -6,7 +6,7 @@
       "id": "hero-original",
       "title": "Исходный Чуви",
       "role": "Личность героя: лицо, волосы, пропорции и одежда. Существующий кадр, а не новый утверждённый мастер.",
-      "path": "chewy/chewy/Assets.xcassets/hero.spriteatlas/idle_000.imageset/idle_000@2x.png"
+      "path": "content-pipeline/hero-idle.spriteatlas/idle_000.imageset/idle_000@2x.png"
     },
     {
       "id": "camp-flat",

@@ -128,7 +128,7 @@ def main():
     sources = {
         "background": "prototype/public/assets/sandbox/camp-v3-flat/background.png",
         "tent": "prototype/public/assets/sandbox/camp-v3-flat/tent.png",
-        "hero": "chewy/chewy/Assets.xcassets/hero.spriteatlas/idle_000.imageset/idle_000@2x.png",
+        "hero": "content-pipeline/hero-idle.spriteatlas/idle_000.imageset/idle_000@2x.png",
         "dog": "prototype/public/assets/sandbox/camp-v3-flat/dog.png",
         "fire": "prototype/public/assets/sandbox/camp-v3-flat/fire.png",
         "kettle": "prototype/public/assets/sandbox/camp-v3-flat/kettle.png",

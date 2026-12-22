@@ -11,7 +11,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[2]
-SOURCE = REPO / 'chewy/chewy/Assets.xcassets/hero.spriteatlas'
+SOURCE = REPO / 'content-pipeline/hero-idle.spriteatlas'
 TARGET = ROOT / 'chewy/assets'
 SIZE = (253, 530)
 

@@ -10,7 +10,7 @@
 Сохранились все исходники:
 
 - [Видео `idle.mov`](../../../assets/idle.mov) и [MP4-копия](../../../assets/idle_from_mov.mp4).
-- 121 прозрачный PNG в `chewy/chewy/Assets.xcassets/hero.spriteatlas/`,
+- 121 прозрачный PNG в `content-pipeline/hero-idle.spriteatlas/`,
   от `idle_000.imageset/idle_000@2x.png` до `idle_120.imageset/idle_120@2x.png`.
 - Уменьшенный web-атлас `prototype/public/assets/sandbox/archive-reference/hero_idle_sheet.png`
   с метаданными; для этой пробы взяты более крупные нативные PNG.

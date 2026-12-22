@@ -126,7 +126,7 @@
       "sha256": "c9080a196124457525f0dc508bcc0f23a1c5c93ec935e1b9d9035bc4f131f352"
     },
     "hero": {
-      "path": "chewy/chewy/Assets.xcassets/hero.spriteatlas/idle_000.imageset/idle_000@2x.png",
+      "path": "content-pipeline/hero-idle.spriteatlas/idle_000.imageset/idle_000@2x.png",
       "sha256": "def0f19b913bf8992c1727e956f07650244e03f574f33f296d171bedbd206354"
     },
     "dog": {

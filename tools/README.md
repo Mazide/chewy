@@ -1,7 +1,7 @@
 # Обработка видео в спрайты
 
 `video_to_spritesheet.py` извлекает кадры, убирает белый фон и сохраняет PNG-кадры
-для SpriteKit либо PNG-спрайтшит с JSON. Это инструмент для существующего видео;
+либо PNG-спрайтшит с JSON. Это инструмент для существующего видео;
 текущий план создания медиа — [ASSETS.md](../docs/ASSETS.md).
 
 ## Установка и запуск из корня проекта
@@ -10,9 +10,9 @@
 python3 -m venv tools/.venv
 tools/.venv/bin/pip install -r tools/requirements.txt
 
-# Отдельные кадры для SpriteKit
+# Отдельные кадры
 tools/.venv/bin/python3 tools/video_to_spritesheet.py assets/idle_from_mov.mp4 \
-  --frames --out chewy/chewy/Assets.xcassets/hero.spriteatlas
+  --frames --out assets/output/idle
 
 # Спрайтшит и метаданные
 tools/.venv/bin/python3 tools/video_to_spritesheet.py assets/idle_from_mov.mp4 --out assets/output
@@ -33,5 +33,5 @@ tools/.venv/bin/python3 tools/video_to_spritesheet.py assets/idle_from_mov.mp4 -
 | `--stabilize` | Выключен | Стабилизировать положение по центру альфа-маски |
 | `--name`, `-n` | Имя видео | Префикс кадров, например `idle` |
 
-При подключении нового атласа сверить `framePrefix` и `frameCount` в
-`chewy/chewy/SpriteKitHeroView.swift`, затем проверить сборку и анимацию.
+Приложение этими кадрами не пользуется: героя и лагерь оно рисует из векторов
+(`chewy/chewy/VectorArt.swift`, `StoryHero.swift`). Кадры героя нужны пробам в `content-pipeline/rive/`.

@@ -26,7 +26,7 @@
 
 - Видео: [idle.mov](../../../assets/idle.mov),
   [MP4-копия](../../../assets/idle_from_mov.mp4).
-- Полноразмерные прозрачные кадры: `chewy/chewy/Assets.xcassets/hero.spriteatlas/`,
+- Полноразмерные прозрачные кадры: `content-pipeline/hero-idle.spriteatlas/`,
   121 кадр при 24 FPS, 506 × 1060.
 - Для браузерного сравнения используются уже подготовленные половинные копии
   из [предыдущей пробы](../hero-video-pilot/README.md), без дополнительного ресайза.
