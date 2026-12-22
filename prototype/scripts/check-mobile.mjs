@@ -55,6 +55,15 @@ try {
     await frame.waitForFunction(key => localStorage.getItem(key) && !document.querySelector('[role="alert"]'), key);
     assert.deepEqual(await frame.evaluate(() => [isSecureContext, !!navigator.locks, typeof crypto.randomUUID]), [true, true, 'function']);
     assert.equal(await iframe.getByRole('button', { name: 'Инструменты пробы', exact: true }).isVisible(), false);
+    // The camp menu is one panel at the bottom: five items to tap, none over another.
+    const menu = await iframe.locator('nav[aria-label="Экраны лагеря"] button, .food-journal-summary, .sandbox-add-food').evaluateAll(items => items
+      .map(item => { const { left, right, top, bottom } = item.getBoundingClientRect(); return { left, right, top, bottom }; }).sort((a, b) => a.left - b.left));
+    assert.equal(menu.length, 5);
+    for (const [index, item] of menu.entries()) {
+      assert.ok(item.top > viewport.height * .75 && item.bottom <= viewport.height && item.left >= 0 && item.right <= viewport.width, 'the menu stays at the bottom of the screen');
+      assert.ok(item.right - item.left >= 44 && item.bottom - item.top >= 44, 'every item of the menu is easy to tap');
+      assert.ok(!index || item.left >= menu[index - 1].right - 1, 'the items of the menu do not cover each other');
+    }
     for (const screen of ['Рюкзак', 'Путь', 'Зеркало']) { await button(screen).click(); await button('В лагерь').click(); }
     await button('Добавить еду').click();
     await button('Сфотографировать еду').click();

@@ -45,6 +45,9 @@
 .draft-page .draft-note textarea::placeholder, .draft-page .draft-name::placeholder { color: #847762; font-weight: 400; }
 .draft-note .record-mark { width: 22px; height: 22px; }
 .draft-page .draft-name { font-weight: 800; font-size: 20px; text-align: center; }
+/* A field being written in shows by a heavier line: a frame around it would cut across the sheet. */
+.draft-page :is(.draft-name, .draft-note textarea):focus-visible { outline: none; }
+.draft-page .draft-name:focus-visible, .draft-note:focus-within { border-bottom-color: var(--rim); box-shadow: 0 1.5px var(--rim); }
 .draft-page .draft-name[aria-invalid=true] { border-color: #994736; }
 .draft-page .draft-error { color: #923f2a; }
 .meal-record button.record-button:disabled { background: var(--paper); color: #777b62; cursor: default; }

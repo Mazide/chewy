@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { useContext, useEffect, useRef } from 'react';
 import { ArtPreview } from './ArtPreview';
 import { artUrl } from './chewy-style';
 import { campAt, CampLight, CampPiece, CampView } from './CampLook.jsx';
@@ -45,9 +45,30 @@ function Clearing({ inventory, heroState }) {
   </div>;
 }
 
+// The sheet scrolls behind its lower edge. Two things may not stay there unseen: the field
+// being typed in, once the keyboard takes its part of the screen, and a failure that was just told.
+function useInSight() {
+  const page = useRef(null), told = useRef(null);
+  useEffect(() => {
+    const showField = () => {
+      const field = document.activeElement;
+      if (field?.matches('input, textarea') && page.current?.contains(field)) field.scrollIntoView({ block: 'nearest' });
+    };
+    window.addEventListener('resize', showField);
+    return () => window.removeEventListener('resize', showField);
+  }, []);
+  useEffect(() => {
+    const alert = page.current.querySelector('.record-page [role="alert"]');
+    if (alert && alert !== told.current) alert.scrollIntoView({ block: 'nearest' });
+    told.current = alert;
+  });
+  return page;
+}
+
 export function RecordPage({ inventory, landscape = {}, tools, actions, className = '', children, cast = false, clearing = true, looks }) {
   const objects = useRecordObjects(inventory, looks);
-  return <div className={`meal-record ${className}`}>
+  const page = useInSight();
+  return <div ref={page} className={`meal-record ${className}`}>
     <Landscape {...landscape} inventory={inventory} cast={cast} objects={objects} />
     {tools && <header className="record-tools">{tools}</header>}
     {children}
