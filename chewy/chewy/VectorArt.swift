@@ -207,6 +207,7 @@ nonisolated enum StyleV1 {
         look.hasPrefix("variant-") ? "v1-pet-" + look.dropFirst("variant-".count) : "v1-pet-pet"
     }
     static func icon(_ id: String) -> String { "v1-icon-\(id)" }
+    static func map(_ id: String) -> String { "v1-map-\(id)" }
 }
 
 /// A drawing in its own proportion, or over all it is given when it stretches, moving from `since`

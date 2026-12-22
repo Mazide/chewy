@@ -113,7 +113,10 @@ struct CampShopItem: Identifiable {
     }
 
     @ViewBuilder func artwork(in save: CampSave) -> some View {
-        if zone == "outfit" || zone == "prop" || id == "hat-none" {
+        if id == "light-none", let image {
+            // Nothing in its place: the lantern is only a trace under a cross.
+            Art(image).saturation(0).opacity(0.3).overlay { CampIcon("close").frame(width: 24, height: 24) }
+        } else if zone == "outfit" || zone == "prop" || id == "hat-none" {
             StoryHero(previewAppearance(in: save)).accessibilityHidden(true)
         } else if zone == "background", let stop = StoryDesign.current.journeyStop(for: id, current: 0) {
             // The route and a trail show their first stop as the camp draws it, from the skyline down.
@@ -274,7 +277,7 @@ struct StoryBackpack: View {
                         tile(item)
                     }
                 }
-                .padding(.horizontal, 2).padding(.top, 6).padding(.bottom, 2)
+                .padding(1)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { shelfHeight = $0 }
             }
             .scrollBounceBehavior(.basedOnSize).frame(maxHeight: shelfHeight)
@@ -361,8 +364,8 @@ struct StoryBackpack: View {
         }
     }
 
-    /// A thing of the backpack: its drawing and its name. A check marks what is in the camp, a coin what
-    /// is still for sale.
+    /// A thing of the backpack: its drawing and its name. The corner says how it stands with the person:
+    /// a check for what is in the camp, the price for what is still for sale.
     private func tile(_ item: CampShopItem) -> some View {
         let on = selected.id == item.id
         let active = item.active(session.save)
@@ -370,19 +373,26 @@ struct StoryBackpack: View {
         return Button {
             selectedID = item.id
         } label: {
-            VStack(spacing: 3) {
-                item.artwork(in: session.save).frame(height: 56)
-                Text(item.name).campHeading(13).lineLimit(2).multilineTextAlignment(.center)
-                    .frame(maxHeight: .infinity)
-                if !owned { price(item.cost) }
+            VStack(spacing: 4) {
+                item.artwork(in: session.save).frame(height: 58)
+                Text(item.name).campHeading(13).lineLimit(2).minimumScaleFactor(0.8)
+                    .multilineTextAlignment(.center).frame(maxHeight: .infinity)
             }
-            .padding(7).frame(maxWidth: .infinity).frame(height: 122)
+            .padding(.horizontal, 5).padding(.top, 11).padding(.bottom, 6)
+            .frame(maxWidth: .infinity).frame(height: 122)
             .background(on ? Color.campSage : Color.campCard, in: RoundedRectangle(cornerRadius: 14))
             .overlay {
                 RoundedRectangle(cornerRadius: 14).strokeBorder(Color.campRim.opacity(on ? 0.7 : 0.25), lineWidth: on ? 1.5 : 1)
             }
             .overlay(alignment: .topTrailing) {
-                if active { CheckBadge().offset(x: 4, y: -4) }
+                if active {
+                    CheckBadge().padding(4)
+                } else if !owned {
+                    price(item.cost).padding(.leading, 4).padding(.trailing, 7).frame(height: 23)
+                        .background(Color.campDock, in: Capsule())
+                        .overlay { Capsule().strokeBorder(Color.campRim, lineWidth: 1.2) }
+                        .padding(4)
+                }
             }
         }
         .accessibilityLabel(item.name)

@@ -241,14 +241,15 @@ struct MealRecordView: View {
             opened = isOpen ? nil : c.direction
         } label: {
             VStack(spacing: 9) {
+                // Two pieces share a row on every screen: the drawings give way, never the page.
                 HStack(alignment: .bottom, spacing: 3) {
                     if item.before != item.after {
-                        Art(c.drawing(item.before)).frame(width: 50, height: 50, alignment: .bottom)
+                        Art(c.drawing(item.before)).frame(maxWidth: 46).frame(height: 50, alignment: .bottom)
                             .saturation(0.7).opacity(0.7)
                         CampIcon("arrow").frame(width: 16, height: 16).padding(.bottom, 11).opacity(0.8)
                     }
                     StylePiece(asset: c.asset, stage: stage, moving: !reduced)
-                        .frame(width: 96, height: 76, alignment: .bottom)
+                        .frame(maxWidth: 96).frame(height: 76, alignment: .bottom)
                 }
                 .frame(height: 78, alignment: .bottom)
                 if !sources.isEmpty {

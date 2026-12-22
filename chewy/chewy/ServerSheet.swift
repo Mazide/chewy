@@ -74,7 +74,7 @@
             case .refused, .unreadable, .unsaved: "question"
             case .silent: "offline"
             case .answers: "check"
-            case .idle: session.link == nil ? "notes" : "check"
+            case .idle: "antenna"
             }
         }
         private var title: String {

@@ -78,6 +78,25 @@ private struct DecorLight: ViewModifier {
     }
 }
 
+/// A ring of light on the ground around a piece of the camp, wider than the earth it stands on.
+private struct FoundRing: View {
+    /// The width of the piece.
+    let width: CGFloat
+    /// Only the part nearest to the person, which lies over the foot of the piece.
+    var front = false
+    var body: some View {
+        let height = max(28, width * 0.36)
+        Ellipse().stroke(Color.campAmber, lineWidth: 4)
+            .overlay { Ellipse().inset(by: -2.5).stroke(Color.campDock, lineWidth: 1.5) }
+            .background { if !front { Ellipse().fill(Color.campAmber.opacity(0.35)) } }
+            .frame(width: width * 1.3, height: height)
+            .mask(alignment: .bottom) {
+                Rectangle().frame(width: width * 1.3 + 12, height: front ? height * 0.3 + 6 : height + 12).offset(y: 6)
+            }
+            .offset(y: height * 0.16)
+    }
+}
+
 struct CampLandscape: View {
     @Environment(CampSession.self) private var session
     @Environment(\.accessibilityReduceMotion) private var reduced
@@ -295,13 +314,12 @@ struct CampLandscape: View {
                             \.campTint,
                             night && fire
                                 ? nil : lit.flatMap { CampTint($0.filter) } ?? design.backdrop.tint("pieces", at: phase))
-                        .overlay {
-                            if let piece, piece.direction == located {
-                                Ellipse().stroke(Color.campGold, lineWidth: 2)
-                                    .frame(width: min(75, room.width * 0.78), height: 10)
-                                    .frame(maxHeight: .infinity, alignment: .bottom)
-                                    .padding(.bottom, room.height * 0.045)
-                            }
+                        // The piece a result pointed at stands in a ring of light: behind it, and in front of its foot.
+                        .background(alignment: .bottom) {
+                            if let piece, piece.direction == located { FoundRing(width: room.width) }
+                        }
+                        .overlay(alignment: .bottom) {
+                            if let piece, piece.direction == located { FoundRing(width: room.width, front: true) }
                         }.position(x: room.midX, y: room.midY)
                         // The pet comes to him in `actions.pet` seconds.
                         .animation(

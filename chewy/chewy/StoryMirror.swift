@@ -4,9 +4,8 @@ extension Color {
     fileprivate init(mirror rgb: Int) {
         self.init(red: Double(rgb >> 16) / 255, green: Double(rgb >> 8 & 255) / 255, blue: Double(rgb & 255) / 255)
     }
-    fileprivate static let linen = Color(mirror: 0xfbf6e7)
-    fileprivate static let mirrorEdge = Color(mirror: 0xc9bca0)
-    fileprivate static let mirrorPine = Color(mirror: 0x325644)
+    /// The outline of the drawings of the style.
+    fileprivate static let mirrorInk = Color(mirror: 0x24241b)
 }
 
 private struct MirrorFrame: Shape {
@@ -70,71 +69,76 @@ struct StoryMirror: View {
     var body: some View {
         GeometryReader { geo in
             let compact = geo.size.width < 360 || geo.size.height < 650
-            let gutter: CGFloat = compact ? 16 : 20
-            let available = geo.size.height - (compact ? 200 : 169)
-            VStack(spacing: 0) {
-                HStack(spacing: 12) {
-                    BackChip(label: "В лагерь", action: nav.back)
-                    Text("Зеркало").campHeading(22)
-                    Spacer()
-                }.padding(.horizontal, gutter).frame(height: 55)
-                reflection.frame(height: max(94, available * (compact ? 0.495 : 0.55)))
-                tabs(compact: compact)
-                ScrollView {
-                    VStack(alignment: .leading, spacing: compact ? 8 : 12) {
-                        switch tab {
-                        case "body":
-                            choices("base", "Туловище", compact)
-                            palette("skin", "Оттенок кожи")
-                            VStack(alignment: .leading, spacing: 6) {
-                                Text("Имя друга").font(.footnote.bold())
-                                TextField("Чуви", text: $name).focused($editingName)
-                                    .accessibilityLabel("Имя друга").textInputAutocapitalization(.words)
-                                    .onChange(of: name) { if name.count > 24 { name = String(name.prefix(24)) } }
-                                    .submitLabel(.done).onSubmit { editingName = false }
-                                    .padding(.horizontal, 12).frame(height: 44).campPanel(
-                                        Color(mirror: 0xfffaf0))
-                            }
-                        case "face": choices("face", "Детали лица", compact)
-                        case "hair": choices("hair", "Причёска", compact)
-                        case "eyewear": choices("eyewear", "Очки и монокли", compact)
-                        case "hats": choices("headwear", "Головной убор", compact)
-                        case "top":
-                            choices("topStyle", "Верхняя одежда", compact)
-                            palette("shirt", "Цвет верха")
-                            if session.save.owned.contains("prop-stick") {
-                                Toggle("Палочка с зефиром", isOn: $stick).font(.subheadline)
-                            }
-                        case "bottom":
-                            choices("bottomStyle", "Фасон", compact)
-                            palette("trousers", "Цвет низа")
-                        default: choices("shoes", "Пара обуви", compact)
-                        }
-                    }.padding(.horizontal, gutter).padding(.vertical, compact ? 8 : 14)
-                }.id(tab).background(Color.linen)
-                VStack(spacing: 0) {
-                    Divider()
+            // What the chips, the actions and the gaps leave to the mirror and the sheet.
+            let room = max(0, geo.size.height - 150)
+            ZStack {
+                // The mirror hangs over the camp as it stands: nothing moves behind the reflection.
+                CampLandscape(cast: false).environment(\.scenePhase, .inactive).ignoresSafeArea()
+                Color.black.opacity(0.34).ignoresSafeArea()
+                VStack(spacing: 10) {
+                    HStack(spacing: 8) {
+                        BackChip(label: "В лагерь", action: nav.back)
+                        Text("Зеркало").campHeading(18).padding(.horizontal, 12).frame(minHeight: 44)
+                            .foregroundStyle(Color.campDockInk).campSticker(.campDock, radius: 14, edge: 2)
+                        Spacer(minLength: 0)
+                    }
+                    reflection.frame(height: max(94, room * (compact ? 0.44 : 0.5)))
+                    sheet(compact: compact)
                     HStack(spacing: 10) {
-                        Button(action: nav.back) {
-                            Text("Отмена").frame(width: (geo.size.width - gutter * 2 - 10) / 2.55, height: 46)
-                                .contentShape(Rectangle())
+                        CampButton(title: "Отмена", action: nav.back)
+                        CampButton(title: "Готово", primary: true, action: apply)
+                    }
+                }.padding(.horizontal, 12).padding(.top, 6).padding(.bottom, 8)
+            }
+        }
+        .foregroundStyle(Color.campInk).buttonStyle(.plain)
+    }
+
+    private func sheet(compact: Bool) -> some View {
+        VStack(spacing: 0) {
+            tabs(compact: compact)
+            ScrollView {
+                VStack(alignment: .leading, spacing: compact ? 9 : 12) {
+                    switch tab {
+                    case "body":
+                        choices("base", "Туловище", compact)
+                        palette("skin", "Оттенок кожи")
+                        HStack(spacing: 10) {
+                            Text("Имя друга").font(.footnote.bold())
+                            TextField("Чуви", text: $name).focused($editingName)
+                                .accessibilityLabel("Имя друга").textInputAutocapitalization(.words)
+                                .onChange(of: name) { if name.count > 24 { name = String(name.prefix(24)) } }
+                                .submitLabel(.done).onSubmit { editingName = false }
+                                .padding(.horizontal, 12).frame(minHeight: 44)
+                                .background(Color.campCard, in: RoundedRectangle(cornerRadius: 12))
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .strokeBorder(Color.campRim.opacity(0.4), lineWidth: 1.2)
+                                }
                         }
-                        CampButton(title: "Готово", primary: true, height: 46, action: apply)
-                    }.font(.subheadline).padding(.horizontal, gutter).padding(.top, compact ? 6 : 9).padding(.bottom, 2)
-                }.background(Color.linen)
-            }.foregroundStyle(Color(mirror: 0x354736))
-                .background(alignment: .top) {
-                    ZStack(alignment: .top) {
-                        LinearGradient(
-                            colors: [Color(mirror: 0xe7e8d4), Color(mirror: 0xf3ead2), .linen],
-                            startPoint: .top, endPoint: .bottom)
-                        Image(decorative: "world-forest").resizable().scaledToFill()
-                            .frame(width: geo.size.width, height: geo.size.height * 0.40, alignment: .top)
-                            .clipped().opacity(0.15).mask(
-                                LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom))
-                    }.ignoresSafeArea()
-                }
-        }.background(Color.linen.ignoresSafeArea()).buttonStyle(.plain)
+                    case "face": choices("face", "Детали лица", compact)
+                    case "hair":
+                        if hat != "none" { Toggle("Показать шляпу", isOn: $showHat).font(.subheadline.bold()) }
+                        choices("hair", "Причёска", compact)
+                    case "eyewear": choices("eyewear", "Очки и монокли", compact)
+                    case "hats": choices("headwear", "Головной убор", compact)
+                    case "top":
+                        choices("topStyle", "Верхняя одежда", compact)
+                        palette("shirt", "Цвет верха")
+                        if session.save.owned.contains("prop-stick") {
+                            Toggle("Палочка с зефиром", isOn: $stick).font(.subheadline.bold())
+                        }
+                    case "bottom":
+                        choices("bottomStyle", "Фасон", compact)
+                        palette("trousers", "Цвет низа")
+                    default: choices("shoes", "Пара обуви", compact)
+                    }
+                }.padding(.horizontal, 12).padding(.top, 4).padding(.bottom, 12)
+            }
+            .id(tab).scrollBounceBehavior(.basedOnSize).scrollDismissesKeyboard(.interactively)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 24))
+        .campSticker(.campPaper, radius: 24, edge: 4)
     }
 
     private var reflection: some View {
@@ -142,7 +146,7 @@ struct StoryMirror: View {
             let w = min(
                 g.size.width * (portrait ? 0.87 : 0.76), g.size.height * (portrait ? 1.32 : 0.80), portrait ? 294 : 244)
             let h = min(g.size.height - 17, portrait ? min(258, g.size.width * 0.76) : 362)
-            VStack(spacing: 2) {
+            VStack(spacing: 0) {
                 ZStack(alignment: .bottom) {
                     LinearGradient(
                         stops: [
@@ -160,39 +164,48 @@ struct StoryMirror: View {
                     )
                     .accessibilityIdentifier("mirror-reflection")
                     .padding(.horizontal, portrait ? 12 : 15).padding(.top, portrait ? 7 : 15).padding(.bottom, 7)
-                }.clipShape(MirrorFrame()).overlay(MirrorFrame().stroke(Color(mirror: 0xac815a), lineWidth: 7))
-                    .overlay(MirrorFrame().stroke(Color(mirror: 0x70563e), lineWidth: 1).padding(-3.5))
-                    .frame(width: w - 7, height: h - 15)
-                RoundedRectangle(cornerRadius: 3).fill(Color(mirror: 0xb9956b)).overlay(
-                    RoundedRectangle(cornerRadius: 3).strokeBorder(Color(mirror: 0x765c42))
-                )
-                .frame(width: w * 1.10, height: 7)
+                }
+                .clipShape(MirrorFrame())
+                // A wooden frame between two lines of ink, as the style draws its things.
+                .overlay { MirrorFrame().stroke(Color.mirrorInk, lineWidth: 13) }
+                .overlay { MirrorFrame().stroke(Color(mirror: 0xb9793f), lineWidth: 10) }
+                .overlay { MirrorFrame().stroke(Color(mirror: 0xd59a5b), lineWidth: 2).padding(-2) }
+                .frame(width: w - 10, height: h - 15)
+                RoundedRectangle(cornerRadius: 4).fill(Color(mirror: 0xb9793f))
+                    .overlay { RoundedRectangle(cornerRadius: 4).strokeBorder(Color.mirrorInk, lineWidth: 1.5) }
+                    .frame(width: w * 1.12, height: 11)
             }.frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 
     private func tabs(compact: Bool) -> some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 1), count: compact ? 4 : 8), spacing: 0) {
+        LazyVGrid(
+            columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: compact ? 4 : 8), spacing: 2
+        ) {
             ForEach(catalog.categories, id: \.first) { row in
+                let on = tab == row[0]
                 Button {
                     tab = row[0]
                     showHat = true
                     editingName = false
                 } label: {
-                    let layout = compact ? AnyLayout(HStackLayout(spacing: 4)) : AnyLayout(VStackLayout(spacing: 3))
+                    let layout = compact ? AnyLayout(HStackLayout(spacing: 4)) : AnyLayout(VStackLayout(spacing: 2))
                     layout {
-                        MirrorVector(keys: ["tab/" + row[0]]).frame(width: compact ? 16 : 20, height: compact ? 16 : 20)
-                        Text(row[1]).font(.system(size: 11, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
-                    }.frame(maxWidth: .infinity, minHeight: compact ? 44 : 48)
-                        .background(
-                            tab == row[0] ? Color(mirror: 0xdbe6d4) : .clear, in: RoundedRectangle(cornerRadius: CampRadius.small)
-                        )
-                        .contentShape(Rectangle())
-                }.accessibilityLabel(row[1]).accessibilityAddTraits(tab == row[0] ? .isSelected : [])
+                        CampIcon("look-" + row[0]).frame(width: compact ? 22 : 28, height: compact ? 22 : 28)
+                        Text(row[1]).font(.system(size: 10.5, weight: .bold)).lineLimit(1).minimumScaleFactor(0.75)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: compact ? 44 : 52)
+                    .background(on ? Color.campSage : .clear, in: RoundedRectangle(cornerRadius: 11))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 11).strokeBorder(Color.campRim.opacity(on ? 0.55 : 0), lineWidth: 1.2)
+                    }
+                    .contentShape(Rectangle())
+                }.accessibilityLabel(row[1]).accessibilityAddTraits(on ? .isSelected : [])
             }
-        }.padding(.horizontal, compact ? 5 : 8).padding(.vertical, compact ? 2 : 5)
-            .background(Color.linen).clipShape(UnevenRoundedRectangle(topLeadingRadius: 19, topTrailingRadius: 19))
-            .overlay(UnevenRoundedRectangle(topLeadingRadius: 19, topTrailingRadius: 19).strokeBorder(Color.mirrorEdge))
+        }
+        .padding(3).background(Color.campCard, in: RoundedRectangle(cornerRadius: 14))
+        .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(Color.campRim.opacity(0.35), lineWidth: 1) }
+        .padding(8)
     }
 
     private func items(_ field: String) -> [[String]] {
@@ -224,74 +237,56 @@ struct StoryMirror: View {
         return parts.joined(separator: "/")
     }
 
+    /// The things of a shelf. Its tab has named it already: the title is for VoiceOver.
     private func choices(_ field: String, _ title: String, _ compact: Bool) -> some View {
-        VStack(alignment: .leading, spacing: compact ? 5 : 9) {
-            HStack {
-                Text(title).campHeading(compact ? 17 : 20)
-                Spacer()
-                if field == "hair" && hat != "none" {
-                    Toggle("Показать шляпу", isOn: $showHat).font(.caption.bold()).fixedSize()
-                }
-            }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
-                ForEach(items(field), id: \.first) { row in
-                    let key = row[0]
-                    let selected =
-                        field == "face" ? look[key] == "true" : (field == "headwear" ? hat : look[field]) == key
-                    Button {
-                        if field == "headwear" {
-                            hat = key
-                        } else if field == "face" {
-                            look[key] = String(!selected)
-                        } else {
-                            look[field] = key
-                        }
-                    } label: {
-                        VStack(spacing: 4) {
-                            MirrorVector(keys: [tile(field, key)]).frame(maxWidth: 84).frame(height: compact ? 41 : 62)
-                            Text(row[1]).font(.system(size: 12, weight: .semibold)).multilineTextAlignment(.center)
-                        }.padding(.horizontal, 4).padding(.vertical, 7).frame(maxWidth: .infinity)
-                            .frame(minHeight: compact ? 76 : 96)
-                            .background(
-                                selected ? Color(mirror: 0xe6eedb) : Color(mirror: 0xf5eedb),
-                                in: RoundedRectangle(cornerRadius: CampRadius.medium)
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: CampRadius.medium).strokeBorder(
-                                    selected ? .mirrorPine : Color(mirror: 0xd4c7a9), lineWidth: selected ? 2 : 1)
-                            )
-                            .overlay(alignment: .topTrailing) { if selected { mark.padding(4) } }
-                    }.accessibilityLabel(row[1]).accessibilityAddTraits(selected ? .isSelected : [])
-                }
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
+            ForEach(items(field), id: \.first) { row in
+                let key = row[0]
+                let selected =
+                    field == "face" ? look[key] == "true" : (field == "headwear" ? hat : look[field]) == key
+                Button {
+                    if field == "headwear" {
+                        hat = key
+                    } else if field == "face" {
+                        look[key] = String(!selected)
+                    } else {
+                        look[field] = key
+                    }
+                } label: {
+                    VStack(spacing: 4) {
+                        MirrorVector(keys: [tile(field, key)]).frame(maxWidth: 84).frame(height: compact ? 41 : 60)
+                        Text(row[1]).font(.footnote.bold()).multilineTextAlignment(.center)
+                            .lineLimit(2).minimumScaleFactor(0.8)
+                    }
+                    .padding(.horizontal, 4).padding(.vertical, 7).frame(maxWidth: .infinity)
+                    .frame(minHeight: compact ? 76 : 96)
+                    .background(selected ? Color.campSage : Color.campCard, in: RoundedRectangle(cornerRadius: 14))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 14).strokeBorder(
+                            Color.campRim.opacity(selected ? 0.7 : 0.25), lineWidth: selected ? 1.5 : 1)
+                    }
+                    .overlay(alignment: .topTrailing) { if selected { CheckBadge().padding(3) } }
+                }.accessibilityLabel(row[1]).accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
+        .accessibilityElement(children: .contain).accessibilityLabel(title)
     }
 
-    private var mark: some View {
-        Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).foregroundStyle(.white)
-            .frame(width: 17, height: 17).background(Color.mirrorPine, in: Circle())
-    }
+    /// Paints by their colour alone; their names are for VoiceOver.
     private func palette(_ field: String, _ title: String) -> some View {
-        let items = catalog.options[field]!
-        return VStack(alignment: .leading, spacing: 5) {
-            HStack {
-                Text(title).font(.footnote.bold())
-                Spacer()
-                Text(items.first { $0[0] == look[field] }?[1] ?? "").font(.caption)
-            }
-            HStack(spacing: 4) {
-                ForEach(items, id: \.first) { row in
-                    let active = row[0] == look[field]
-                    Button {
-                        look[field] = row[0]
-                    } label: {
-                        Circle().fill(Color(mirror: Int(row[2].dropFirst(), radix: 16)!))
-                            .overlay(Circle().strokeBorder(Color.mirrorEdge)).frame(width: 32, height: 32)
-                            .frame(width: 44, height: 44).contentShape(Circle())
-                            .overlay { if active { Circle().strokeBorder(Color.mirrorPine, lineWidth: 2) } }
-                            .overlay(alignment: .bottomTrailing) { if active { mark } }
-                    }.accessibilityLabel("\(title): \(row[1])").accessibilityAddTraits(active ? .isSelected : [])
-                }
+        HStack(spacing: 4) {
+            ForEach(catalog.options[field]!, id: \.first) { row in
+                let active = row[0] == look[field]
+                Button {
+                    look[field] = row[0]
+                } label: {
+                    Circle().fill(Color(mirror: Int(row[2].dropFirst(), radix: 16)!))
+                        .overlay { Circle().strokeBorder(Color.mirrorInk.opacity(0.75), lineWidth: 1.5) }
+                        .frame(width: 33, height: 33)
+                        .frame(maxWidth: 50, minHeight: 46).contentShape(Rectangle())
+                        .overlay { if active { Circle().strokeBorder(Color.campRim, lineWidth: 2).frame(width: 43, height: 43) } }
+                        .overlay(alignment: .bottomTrailing) { if active { CheckBadge().scaleEffect(0.85) } }
+                }.accessibilityLabel("\(title): \(row[1])").accessibilityAddTraits(active ? .isSelected : [])
             }
         }
     }

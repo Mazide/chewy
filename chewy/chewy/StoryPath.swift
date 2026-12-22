@@ -7,6 +7,8 @@ struct StoryPath: View {
     @State private var selectedDay: String?
     @State private var scroll = ScrollPosition()
     private let stops = StoryDesign.current.stops
+    /// The green of the map, for what fades into it.
+    private static let meadow = Color(red: 0.59, green: 0.69, blue: 0.32)
     var body: some View {
         GeometryReader { g in
             let w = g.size.width * 1.6
@@ -60,8 +62,9 @@ struct StoryPath: View {
                                             StoryHero(session.save).frame(height: 72)
                                         }
                                     } else {
-                                        Image(systemName: i < session.progress ? "flame.fill" : "mountain.2.fill")
-                                            .foregroundStyle(.brown.opacity(0.63)).font(.title2)
+                                        // A camp they left behind, or a place nobody has been to.
+                                        CampIcon(i < session.progress ? "campfire-out" : "signpost")
+                                            .frame(width: 38, height: 38)
                                     }
                                     VStack(spacing: 0) {
                                         Text(current ? "Твой лагерь" : stop.name).font(.caption.bold())
@@ -74,13 +77,22 @@ struct StoryPath: View {
                         }
                     }.frame(width: w, height: h).frame(width: g.size.width).clipped()
                 }.scrollPosition($scroll).scrollIndicators(.hidden)
+                // The names of the stops pass under the clock: the map fades there.
+                LinearGradient(
+                    stops: [
+                        .init(color: Self.meadow, location: 0), .init(color: Self.meadow.opacity(0.9), location: 0.55),
+                        .init(color: Self.meadow.opacity(0), location: 1),
+                    ], startPoint: .top, endPoint: .bottom
+                )
+                .frame(height: g.safeAreaInsets.top + 14).frame(maxHeight: .infinity, alignment: .top)
+                .ignoresSafeArea().allowsHitTesting(false)
                 VStack {
                     HStack(alignment: .top) {
                         BackChip(label: "В лагерь", action: nav.back)
                         Text("Твой путь").campHeading(18).padding(.horizontal, 12).frame(minHeight: 44)
                             .foregroundStyle(Color.campDockInk).campSticker(.campDock, radius: 14, edge: 2)
                         Spacer()
-                        CampChip(icon: "scope", label: "Показать мою стоянку") {
+                        CampChip(icon: "compass", label: "Показать мою стоянку") {
                             selection = session.progress
                             selectedDay = nil
                             center(session.progress, w, g.size.height)
@@ -98,9 +110,7 @@ struct StoryPath: View {
                                         ? "Первый снимок начнёт вашу историю." : session.stop.place + " · Твой лагерь"
                         ).font(.footnote)
                         if let day = selectedDay ?? days.first {
-                            Picker("День на стоянке", selection: Binding(get: { day }, set: { selectedDay = $0 })) {
-                                ForEach(days, id: \.self) { Text(CampCalendar.label($0)).tag($0) }
-                            }
+                            dayTag(day, of: days)
                             CampButton(title: "Открыть день", primary: true) { nav.open(.journal(day)) }
                         } else {
                             let first = chosen == session.progress && session.save.days.isEmpty
@@ -116,6 +126,32 @@ struct StoryPath: View {
             }.onAppear { center(chosen, w, g.size.height) }
         }.buttonStyle(.plain).background(Color.campPaper.ignoresSafeArea())
     }
+    /// The day whose page opens, as a leaf of the journal; a stop with several days lets one choose.
+    @ViewBuilder private func dayTag(_ day: String, of days: [String]) -> some View {
+        let leaf = HStack(spacing: 8) {
+            CampIcon("notes").frame(width: 24, height: 24)
+            Text(CampCalendar.label(day)).font(.subheadline.bold())
+            if days.count > 1 {
+                Image(systemName: "chevron.up.chevron.down").font(.caption.bold()).accessibilityHidden(true)
+            }
+        }
+        .padding(.horizontal, 12).frame(minHeight: 44).foregroundStyle(Color.campDockInk)
+        .background(Color.campCard, in: RoundedRectangle(cornerRadius: 12))
+        .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(Color.campRim.opacity(0.35), lineWidth: 1.2) }
+        if days.count > 1 {
+            Menu {
+                Picker("День на стоянке", selection: Binding(get: { day }, set: { selectedDay = $0 })) {
+                    ForEach(days, id: \.self) { Text(CampCalendar.label($0)).tag($0) }
+                }
+            } label: {
+                leaf
+            }
+            .accessibilityLabel("День на стоянке").accessibilityValue(CampCalendar.label(day))
+        } else {
+            leaf.accessibilityElement(children: .combine)
+        }
+    }
+
     private func center(_ i: Int, _ width: CGFloat, _ height: CGFloat) {
         scroll.scrollTo(y: max(0, width * 9 * stops[i].y / 100 - height * 0.46))
     }
@@ -191,20 +227,21 @@ struct StoryVicinity: View {
         let part = min(1, Double(progress) / Double(GameConfig.discoveryProgress))
         let at = index.map { i -> UnitPoint in
             let end = Self.ends[i]
-            let way = found.contains(route) ? 0.86 : part * 0.8
+            // Where something was found, he stands a few steps before it: the star is not on his face.
+            let way = found.contains(route) ? 0.58 : part * 0.8
             return UnitPoint(
                 x: Self.fork.x + (end.x - Self.fork.x) * way, y: Self.fork.y + (end.y - Self.fork.y) * way)
         } ?? Self.fork
         // Further along the path is further away.
         let size = 62 * (1 - 0.3 * (Self.fork.y - at.y) / (Self.fork.y - Self.ends[0].y))
-        return Art("vicinity").background(Color(red: 0.84, green: 0.88, blue: 0.72))
+        return Art(StyleV1.map("vicinity")).aspectRatio(340 / 240, contentMode: .fit)
             .overlay {
                 GeometryReader { g in
                     ForEach(CampExploration.routes.indices, id: \.self) { i in
                         // What a walk brought waits at the end of its path.
                         if found.contains(CampExploration.routes[i]) {
-                            CampIcon("star").frame(width: 26, height: 26)
-                                .position(x: g.size.width * Self.ends[i].x, y: g.size.height * Self.ends[i].y - 22)
+                            CampIcon("star").frame(width: 30, height: 30)
+                                .position(x: g.size.width * Self.ends[i].x, y: g.size.height * Self.ends[i].y - 4)
                         }
                     }
                     StoryHero(session.save).frame(height: size)
@@ -216,7 +253,8 @@ struct StoryVicinity: View {
             .accessibilityHidden(true)
     }
 
-    /// A walk by its name. A question marks a place nobody has seen, a star what was found there.
+    /// A walk by its name. A signpost stands where nobody has been, footprints where they are going,
+    /// and what was found takes their place.
     private func signpost(_ name: String, chosen: Bool, found: Bool) -> some View {
         Button {
             session.chooseRoute(name)
@@ -226,7 +264,7 @@ struct StoryVicinity: View {
                     if found {
                         Art("hat-" + CampExploration.item(name).asset)
                     } else {
-                        CampIcon(chosen ? "map" : "question")
+                        CampIcon(chosen ? "footprints" : "signpost")
                     }
                 }.frame(width: 26, height: 26)
                 Text(name).campHeading(15).lineLimit(2).minimumScaleFactor(0.8)

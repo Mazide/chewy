@@ -134,7 +134,7 @@ struct CampIcon: View {
         "offline": "wifi.slash", "retry": "arrow.clockwise", "question": "questionmark", "star": "star.fill",
         "check": "checkmark", "arrow": "arrow.right", "trash": "trash", "info": "info", "coin": "circle.fill",
         "plus": "plus", "back": "arrow.left", "close": "xmark", "bowl-small": "circle.bottomhalf.filled",
-        "bowl-regular": "circle.bottomhalf.filled", "bowl-large": "circle.fill", "scope": "scope",
+        "bowl-regular": "circle.bottomhalf.filled", "bowl-large": "circle.fill",
     ]
     var body: some View {
         if VectorArt.named(StyleV1.icon(id)) != nil {

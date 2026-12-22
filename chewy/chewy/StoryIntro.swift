@@ -46,98 +46,81 @@ nonisolated enum IntroText {
 
 struct StoryIntro: View {
     @Environment(CampSession.self) private var session
+    @Environment(\.accessibilityReduceMotion) private var reduced
     @AccessibilityFocusState private var heading: Bool
-    private let edge: CGFloat = 23
+    /// The piece has taken the step the chosen product gives it.
+    @State private var landed = true
 
     var body: some View {
         let intro = session.save.introduction ?? Introduction()
-        let chosen = IntroText.products.first { $0.metric.direction == intro.product }
-        VStack(spacing: 0) {
-            ScrollView {
-                if intro.step == .example { example(chosen) } else { welcome }
+        Group {
+            if intro.step == .example {
+                example(IntroText.products.first { $0.metric.direction == intro.product })
+            } else {
+                welcome
             }
-            .scrollBounceBehavior(.basedOnSize)
-            // The meadow of the first screen reaches the top of the phone.
-            .ignoresSafeArea(edges: intro.step == .example ? [] : .top)
-            VStack(spacing: 5) {
-                if intro.step == .example {
-                    IntroAction(title: IntroText.finish) { session.finishIntroduction() }
-                } else {
-                    IntroAction(title: IntroText.tryExample) { session.showExample() }
-                    Button {
-                        session.finishIntroduction()
-                    } label: {
-                        Text(IntroText.skip).font(.subheadline).foregroundStyle(Color.campPine)
-                            .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .padding(.horizontal, edge).padding(.top, 9).padding(.bottom, 12)
         }
-        .background(Color.campPaper.ignoresSafeArea())
-        // The clock would lie on the dark trees of the meadow.
-        .statusBarHidden(intro.step != .example)
+        .foregroundStyle(Color.campInk).buttonStyle(.plain)
         // A new screen starts with its heading for a screen reader too.
         .onChange(of: intro.step, initial: true) { heading = true }
     }
 
+    /// Chewy greets the person in the camp that is about to be theirs. The words are his, so they hang
+    /// over his head, and the actions stand where the camp keeps its menu.
     private var welcome: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            GeometryReader { box in
-                let w = box.size.width
-                let h = box.size.height
-                // The whole meadow is taller than the scene. The part with the edge of the forest is shown.
-                let meadow = w * 1700 / 786
-                Color.clear
-                    .overlay(alignment: .top) {
-                        // Clipping hides the rest of the meadow but does not stop it from taking touches.
-                        Image(decorative: "world-forest").resizable().frame(width: w, height: meadow)
-                            .offset(y: (h - meadow) * 0.47).allowsHitTesting(false)
-                    }
-                    .clipped()
-                    .overlay(alignment: .bottomLeading) {
-                        Art(StyleV1.piece("tent", 1)).frame(width: w * 0.48, height: h * 0.37, alignment: .bottom)
-                            .offset(x: w * 0.03, y: -h * 0.19)
-                    }
-                    .overlay(alignment: .bottomLeading) {
-                        StoryHero(session.save).frame(width: w * 0.37, height: h * 0.61, alignment: .bottom)
-                            .offset(x: w * 0.47, y: -h * 0.09)
-                    }
-            }
-            .aspectRatio(1 / 1.01, contentMode: .fit)
-            .clipShape(MeadowEdge())
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(IntroText.scene)
-            .accessibilityAddTraits(.isImage)
-            VStack(alignment: .leading, spacing: 13) {
-                Text(IntroText.welcomeTitle).campHeading(32).foregroundStyle(Color.campPine)
-                    .accessibilityAddTraits(.isHeader).accessibilityFocused($heading)
-                Text(IntroText.welcomeText).font(.callout).lineSpacing(5)
-            }
-            .padding(.horizontal, edge).padding(.top, 27).padding(.bottom, 15)
-        }
-    }
-
-    private func example(_ chosen: IntroText.Product?) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            BackChip(action: session.showWelcome).padding(.top, 12)
-            Text(chosen?.title ?? IntroText.exampleTitle).campHeading(32).foregroundStyle(Color.campPine)
-                .accessibilityAddTraits(.isHeader).accessibilityFocused($heading)
-                .padding(.top, 12).padding(.bottom, 16)
-            photo(chosen)
-            Group {
-                if let chosen {
-                    comparison(chosen)
-                } else {
-                    Text(IntroText.exampleText).font(.callout).lineSpacing(5)
+        ZStack {
+            CampLandscape().ignoresSafeArea()
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(IntroText.scene).accessibilityAddTraits(.isImage)
+            VStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(IntroText.welcomeTitle).campHeading(27)
+                        .accessibilityAddTraits(.isHeader).accessibilityFocused($heading)
+                    Text(IntroText.welcomeText).font(.callout).lineSpacing(3)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 16 + SpeechBubble.tail)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background {
+                    SpeechBubble().fill(Color.campRim).offset(y: 3)
+                    SpeechBubble().fill(Color.campPaper)
+                    SpeechBubble().stroke(Color.campRim, lineWidth: 1.5)
+                }
+                Spacer(minLength: 0)
+                CampButton(title: IntroText.tryExample, primary: true, action: session.showExample)
+                CampButton(title: IntroText.skip, action: session.finishIntroduction)
             }
-            .padding(.top, 17)
+            .padding(.horizontal, 14).padding(.top, 8).padding(.bottom, 8)
         }
-        .padding(.horizontal, edge).padding(.bottom, 9)
     }
 
+    /// The example is a page of the journal, as the pages of the person's own meals will be.
+    private func example(_ chosen: IntroText.Product?) -> some View {
+        JournalPage {
+            BackChip(action: session.showWelcome)
+            Spacer()
+        } sheet: {
+            VStack(alignment: .leading, spacing: 14) {
+                photo(chosen)
+                Text(chosen?.title ?? IntroText.exampleTitle).campHeading(24)
+                    .accessibilityAddTraits(.isHeader).accessibilityFocused($heading)
+                if let chosen { comparison(chosen) }
+                Text(chosen?.words ?? IntroText.exampleText).font(.subheadline).lineSpacing(3)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } actions: {
+            // Until a product is chosen, the photo is what to touch.
+            CampButton(title: IntroText.finish, primary: chosen != nil, action: session.finishIntroduction)
+        }
+        .task(id: chosen?.id) {
+            guard chosen != nil, !reduced else { return landed = true }
+            landed = false
+            try? await Task.sleep(for: .milliseconds(500))
+            landed = true
+        }
+    }
+
+    /// The plate as a print held by a strip of tape, its products named on paper tags.
     private func photo(_ chosen: IntroText.Product?) -> some View {
         Color.clear.aspectRatio(1.62, contentMode: .fit)
             .overlay {
@@ -152,109 +135,85 @@ struct StoryIntro: View {
             .accessibilityElement()
             .accessibilityLabel(IntroText.photo)
             .accessibilityAddTraits(.isImage)
-            .overlay(alignment: .topLeading) {
-                Text(IntroText.mark).font(.caption.weight(.semibold)).padding(.horizontal, 7).padding(.vertical, 3)
-                    .background(Color.campCard, in: RoundedRectangle(cornerRadius: 3)).padding(.top, 5)
-                    .padding(.leading, 6)
-            }
             .overlay {
                 GeometryReader { box in
                     ForEach(IntroText.products) { product in
-                        let on = product.metric == chosen?.metric
-                        Button {
-                            session.chooseExample(product.metric.direction)
-                        } label: {
-                            Text(product.food).font(.footnote).padding(.horizontal, 9).frame(minHeight: 30)
-                                .foregroundStyle(on ? Color.campInk : Color.campCard)
-                                .background(on ? Color.campGold : Color.campDark.opacity(0.95), in: Capsule())
-                                .overlay { Capsule().strokeBorder(on ? Color.campInk : Color.campCard) }
-                                .shadow(color: .black.opacity(0.3), radius: 2, y: 1)
-                                .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
-                        .position(x: box.size.width * product.place.x, y: box.size.height * product.place.y)
+                        tag(product, on: product.metric == chosen?.metric)
+                            .position(x: box.size.width * product.place.x, y: box.size.height * product.place.y)
                     }
                 }
             }
-            .padding(4).background(Color.campCard)
-            .clipShape(RoundedRectangle(cornerRadius: 6))
-            .overlay { RoundedRectangle(cornerRadius: 6).strokeBorder(Color.campLine) }
+            .padding(6).background(Color.campCard)
+            .overlay { Rectangle().strokeBorder(Color.campRim.opacity(0.4)) }
+            .overlay(alignment: .topLeading) {
+                Text(IntroText.mark).font(.caption.bold()).padding(.horizontal, 14).padding(.vertical, 4)
+                    .foregroundStyle(Color.campDockInk).background(Color.campAmber.opacity(0.92))
+                    .rotationEffect(.degrees(-5)).offset(x: -5, y: -4)
+            }
             .accessibilityElement(children: .contain)
             .accessibilityLabel(IntroText.choice)
     }
 
-    private func comparison(_ chosen: IntroText.Product) -> some View {
-        let object = StoryDesign.current.components.first { $0.metric == chosen.metric }
-        return VStack(alignment: .leading, spacing: 10) {
-            if let object {
-                HStack(spacing: 0) {
-                    stage(object, 0, IntroText.before)
-                    Image(systemName: "arrow.right").font(.footnote.weight(.semibold))
-                        .foregroundStyle(Color.campPine.opacity(0.7)).accessibilityHidden(true)
-                    stage(object, 1, IntroText.after)
+    private func tag(_ product: IntroText.Product, on: Bool) -> some View {
+        Button {
+            session.chooseExample(product.metric.direction)
+        } label: {
+            Text(product.food).font(.subheadline.bold()).padding(.horizontal, 12).frame(minHeight: 32)
+                .foregroundStyle(Color.campDockInk)
+                .background {
+                    Capsule().fill(Color.campRim).offset(y: 2)
+                    Capsule().fill(on ? Color.campAmber : Color.campDock)
                 }
-                .padding(10)
-                .background(Color(red: 0.898, green: 0.922, blue: 0.843), in: RoundedRectangle(cornerRadius: 12))
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel(
-                    "\(object.name). \(IntroText.before): \(object.states[0]). "
-                        + "\(IntroText.after): \(object.states[1]).")
+                .overlay { Capsule().strokeBorder(Color.campRim, lineWidth: 1.5) }
+                .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(CampPress()).accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    /// The piece the product helps, as it was and as it became: the same row as on the page of a meal.
+    @ViewBuilder private func comparison(_ chosen: IntroText.Product) -> some View {
+        if let object = StoryDesign.current.components.first(where: { $0.metric == chosen.metric }) {
+            HStack(alignment: .center, spacing: 6) {
+                stage(object, 0, IntroText.before) {
+                    Art(object.drawing(0)).saturation(0.7).opacity(0.75)
+                }
+                CampIcon("arrow").frame(width: 24, height: 24)
+                stage(object, 1, IntroText.after) {
+                    StylePiece(asset: object.asset, stage: landed ? 1 : 0, moving: !reduced).id(object.id)
+                }
             }
-            Text(chosen.words).font(.callout).lineSpacing(5)
+            .accessibilityElement(children: .ignore).accessibilityAddTraits(.isStaticText)
+            .accessibilityLabel(
+                "\(object.name). \(IntroText.before): \(object.states[0]). "
+                    + "\(IntroText.after): \(object.states[1]).")
         }
     }
 
-    private func stage(_ object: StoryDesign.Component, _ index: Int, _ caption: String) -> some View {
-        VStack(spacing: 5) {
-            Art(object.drawing(index)).frame(height: 66)
+    private func stage(
+        _ object: StoryDesign.Component, _ index: Int, _ caption: String, @ViewBuilder drawing: () -> some View
+    ) -> some View {
+        VStack(spacing: 6) {
+            drawing().frame(height: index == 0 ? 62 : 82, alignment: .bottom).frame(height: 82, alignment: .bottom)
             VStack(spacing: 1) {
-                Text(caption).font(.caption2).foregroundStyle(Color.campPine.opacity(0.85))
-                Text(object.states[index]).font(.caption)
+                Text(caption).font(.caption2.weight(.semibold)).opacity(0.7)
+                Text(object.states[index]).font(.caption.bold())
             }
         }
         .frame(maxWidth: .infinity)
     }
 }
 
-/// The lower edge of the meadow rises to the right, like a line drawn by hand.
-private struct MeadowEdge: Shape {
+/// What Chewy says: a paper cloud whose tail points down at him, where the camp stands him.
+private struct SpeechBubble: Shape {
+    static let tail: CGFloat = 20
     func path(in rect: CGRect) -> Path {
-        // Quarter ellipses, as the corners of the Storybook scene.
-        let k: CGFloat = 0.5523
-        let left = CGSize(width: rect.width * 0.1, height: rect.height * 0.02)
-        let right = CGSize(width: rect.width * 0.5, height: rect.height * 0.07)
-        var path = Path()
-        path.move(to: rect.origin)
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - right.height))
-        path.addCurve(
-            to: CGPoint(x: rect.maxX - right.width, y: rect.maxY),
-            control1: CGPoint(x: rect.maxX, y: rect.maxY - right.height * (1 - k)),
-            control2: CGPoint(x: rect.maxX - right.width * (1 - k), y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.minX + left.width, y: rect.maxY))
-        path.addCurve(
-            to: CGPoint(x: rect.minX, y: rect.maxY - left.height),
-            control1: CGPoint(x: rect.minX + left.width * (1 - k), y: rect.maxY),
-            control2: CGPoint(x: rect.minX, y: rect.maxY - left.height * (1 - k)))
-        path.closeSubpath()
-        return path
-    }
-}
-
-/// The one way forward of a screen: the title on the left, the arrow on the right.
-private struct IntroAction: View {
-    let title: String
-    let action: () -> Void
-    var body: some View {
-        Button(action: action) {
-            HStack {
-                Text(title).font(.subheadline.bold())
-                Spacer()
-                Image(systemName: "arrow.right").font(.body.weight(.semibold))
-            }
-            .padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: 49)
-            .foregroundStyle(Color.campCard).campPanel(Color.campPine, radius: 13)
-        }
-        .buttonStyle(.plain)
+        let cloud = CGRect(x: rect.minX, y: rect.minY, width: rect.width, height: rect.height - Self.tail)
+        let x = rect.minX + rect.width * 0.3
+        var tail = Path()
+        tail.move(to: CGPoint(x: x - 15, y: cloud.maxY - 3))
+        tail.addQuadCurve(to: CGPoint(x: x - 3, y: rect.maxY), control: CGPoint(x: x - 3, y: cloud.maxY + 6))
+        tail.addQuadCurve(to: CGPoint(x: x + 17, y: cloud.maxY - 3), control: CGPoint(x: x + 13, y: cloud.maxY + 8))
+        tail.closeSubpath()
+        return Path(roundedRect: cloud, cornerRadius: 24).union(tail)
     }
 }
