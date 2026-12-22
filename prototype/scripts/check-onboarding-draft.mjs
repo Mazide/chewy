@@ -22,6 +22,8 @@ const reminderTap = name => reminders.getByRole('button', { name, exact: true })
 const reminderTime = reminders.getByLabel('Когда напомнить о фото?');
 const today = () => tap('Открыть дневник еды за сегодня');
 const closeToday = () => tap('Свернуть дневник');
+// The products are tags under the piece; where each was learned from is written for a screen reader.
+const products = metric => page.locator(`[data-meal-contribution="${metric}"] .record-tag`).allTextContents();
 
 async function inspector() {
   if (await button('Инструменты пробы').isVisible()) await tap('Инструменты пробы');
@@ -128,15 +130,15 @@ try {
   await today();
   const guide = page.locator('.journal-first-day-guide');
   await guide.locator('summary').click();
-  for (const object of ['Палатка', 'Костёр', 'Растения', 'Масляная лампа']) {
+  for (const object of ['Палатка', 'Костёр', 'Корзинка', 'Ромашки']) {
     assert.ok(await guide.getByText(object, { exact: true }).isVisible(), object);
   }
   assert.equal(await reminders.count(), 0, 'sample never unlocks reminders');
   await closeToday();
 
   await galleryMeal('Завтрак', 'Овсянка с ягодами');
-  assert.match(await page.locator('[data-meal-contribution="carbs"]').innerText(), /овсян|злак/i);
-  assert.match(await page.locator('[data-meal-contribution="plants"]').innerText(), /клубника, голубика/i);
+  assert.deepEqual(await products('carbs'), ['На фото: овсянка']);
+  assert.deepEqual(await products('plants'), ['На фото: клубника', 'На фото: голубика']);
   assert.equal(await page.locator('[data-meal-contribution="fats"]').count(), 0);
   await tap('В лагерь');
   await today();
@@ -172,9 +174,8 @@ try {
   await tap('С оливковым маслом');
   await tap('Отправить уточнение');
   await complete();
-  const lamp = page.locator('[data-meal-contribution="fats"]');
-  await lamp.waitFor();
-  assert.match(await lamp.innerText(), /оливковое масло/i);
+  await page.locator('[data-meal-contribution="fats"]').waitFor();
+  assert.deepEqual(await products('fats'), ['С твоих слов: оливковое масло']);
   const afterEdit = await read();
   assert.deepEqual(afterEdit.rewardEvents, beforeEdit.rewardEvents);
   assert.deepEqual(afterEdit.jobs.map(job => job.id), beforeEdit.jobs.map(job => job.id));
@@ -189,7 +190,7 @@ try {
   assert.deepEqual((await read()).inventory, afterEdit.inventory);
   assert.deepEqual((await read()).creditedDays, afterEdit.creditedDays);
   await today();
-  await page.locator('.journal-history-link').click();
+  await tap('История еды · 30 ноября 2026 г.');
   await page.getByRole('button', { name: /Овсянка с ягодами/ }).click();
   await heading('Овсянка с ягодами').waitFor();
   assert.equal(await readMain(), baseline);

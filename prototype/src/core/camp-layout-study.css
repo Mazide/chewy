@@ -62,6 +62,7 @@
 .dock .food-journal-summary[data-has-activity]::after {
   content: ''; position: absolute; right: 14%; top: 6px; width: 9px; height: 9px;
   background: #c75726; border: 2px solid var(--paper); border-radius: 50%;
+  z-index: 2; /* over the photos of a meal that is being analysed */
 }
 .dock .sandbox-phone .sandbox-add-food {
   width: min(20%, 74px) !important; height: auto !important; aspect-ratio: 1;

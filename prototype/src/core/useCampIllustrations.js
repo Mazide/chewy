@@ -13,7 +13,6 @@ export function useCampIllustrations(){
     states:supplies.stages.map(([,label])=>label),
   }:item);
   const fats={zone:'provisions',label:supplies.name,
-    guide:'Орехи и оливковое масло помогают Чуви пополнить походные припасы.',
     detail:'Ненасыщенные жиры из орехов, семечек и растительного масла пополняют припасы Чуви.'};
   return {objects,metaphors:{...CAMP_SUPPLY_METAPHORS,fats}};
 }

@@ -154,7 +154,7 @@ export function DayRecord({ day, inventory, landscape, onBack, backLabel, onAddF
           {!history && <p>{past.length || earlier.length ? 'Добавь фото блюда, и здесь появится его разбор.' : 'Здесь появятся фото и разбор твоего первого блюда.'}</p>}
         </div>}
       {!!earlier.length && <><h3>За прошлые дни</h3><DayEntries {...{day, dayKey, open, objects}} jobs={earlier} label="Разборы за другие дни" /></>}
-      {day.firstDayGuide && <FirstDayCampGuide />}
+      {day.firstDayGuide && <FirstDayCampGuide pieces={objects} />}
       {day.firstDayGuide && day.canOfferReminders && <FirstDayReminders value={day.reminders} onChange={day.onRemindersChange} />}
       {!!past.length && <><h3>История еды</h3><div className="day-history">
         {past.map(({dayKey:key}) => <button key={key} type="button" className="record-button" data-date={key}

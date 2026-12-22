@@ -179,7 +179,8 @@
   .intro-example-content { padding-top: 5px; }
 }
 
-.onboarding-camp-invite { position:absolute; z-index:12; bottom:19%; left:5%; right:5%; padding:14px 16px; border:1px solid #b2a078; border-radius:4px 14px 6px 12px; background:#fbf2d8f5; color:#354b3b; font-size:14px; box-shadow:2px 4px 0 #9a885e35; }
-.onboarding-camp-invite p { margin:6px 0 12px; line-height:1.4; }
-.onboarding-camp-invite button { min-height:44px; border:1px solid #38594b; border-radius:9px; padding:8px 12px; background:#38594b; color:#fff5d8; font:inherit; cursor:pointer; }
-.onboarding-camp-invite button + button { margin-left:8px; background:transparent; color:#38594b; border-color:transparent; }
+.onboarding-camp-invite { position:absolute; z-index:12; bottom:19%; left:4%; right:4%; padding:14px 16px 16px; border:1.5px solid #68482d; border-radius:24px; background:#f7eed8; color:#3b2e20; font-size:14px; box-shadow:0 3px #68482d; }
+.onboarding-camp-invite strong { font:800 18px/1.2 ui-rounded,'Avenir Next',system-ui,sans-serif; letter-spacing:-.02em; }
+.onboarding-camp-invite p { margin:6px 0 13px; line-height:1.4; }
+.onboarding-camp-invite button { min-height:44px; padding:8px 16px; border:1.5px solid #68482d; border-radius:16px; background:#ffbb58; box-shadow:0 3px #68482d; color:#23392f; font:inherit; font-weight:600; cursor:pointer; }
+.onboarding-camp-invite button + button { margin-left:8px; background:#fff2cf; }

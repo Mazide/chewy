@@ -1,22 +1,20 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { CampStageDrawing } from './CampStageDrawing.jsx';
-import {useCampIllustrations} from './useCampIllustrations';
+import { stageUrl } from './chewy-style.js';
 
 const EXPLANATIONS = {
-  fats: 'Ненасыщенные жиры, например из оливкового масла, дают масло для лампы.',
+  fats: 'Орехи и оливковое масло помогают Чуви пополнить походные припасы.',
   protein: 'Белок из нута помогает Чуви ставить палатку.',
   carbs: 'Углеводы с клетчаткой, например из овсянки, поддерживают огонь.',
   plants: 'Овощи, фрукты и ягоды помогают ромашкам расти.',
 };
 
-export function FirstDayCampGuide() {
-  const {objects,metaphors}=useCampIllustrations();
+export function FirstDayCampGuide({ pieces }) {
   return <details className="journal-first-day-guide">
     <summary>Как еда меняет лагерь</summary>
     <p>Лагерь меняется от блюд в сегодняшнем дневнике. Одно блюдо может поддержать сразу несколько предметов.</p>
-    <ul>{objects.map(({ metric, board, poses }) => <li key={metric}>
-      <CampStageDrawing board={board} pose={poses[1]} />
-      <div><strong>{metaphors[metric].label}</strong><p>{metaphors[metric].guide ?? EXPLANATIONS[metric]}</p></div>
+    <ul>{pieces.map(item => <li key={item.metric}>
+      <img src={stageUrl(item, 2)} alt="" />
+      <div><strong>{item.name}</strong><p>{EXPLANATIONS[item.metric]}</p></div>
     </li>)}</ul>
   </details>;
 }
