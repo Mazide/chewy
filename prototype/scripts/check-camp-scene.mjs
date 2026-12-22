@@ -58,12 +58,21 @@ try {
       await page.locator('[data-scene-object="fuel"]').waitFor();
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       const at = await measure(page);
-      // Inside the shelter he shows in its window: the box round the turned window.
-      if (expected.inside) at.inside = await page.evaluate(() => {
-        const box = document.querySelector('.journey-inside').getBoundingClientRect();
-        return [box.left, box.top, box.width, box.height].map(value => +value.toFixed(2));
-      });
-      for (const [zone, room] of Object.entries(expected)) {
+      const { inside, ...outside } = expected;
+      if (action === 'rest') {
+        // A hammock shows him in a window of its own: the box round the turned window.
+        outside.inside = inside;
+        at.inside = await page.evaluate(() => {
+          const box = document.querySelector('.journey-inside').getBoundingClientRect();
+          return [box.left, box.top, box.width, box.height].map(value => +value.toFixed(2));
+        });
+      } else if (inside) {
+        // A shelter with a door draws him in its own picture: he looks out of it, or sleeps out of
+        // sight. The app still shows both in the window, so the cases keep its box.
+        const drawn = zone => page.locator(`[data-scene-object="${zone}"] .custom-chewy`).count();
+        assert.deepEqual([await drawn('workshop'), await drawn('hero')], [action === 'sleep' ? 0 : 1, 0], key);
+      }
+      for (const [zone, room] of Object.entries(outside)) {
         room.forEach((value, i) => assert.ok(Math.abs(value - at[zone][i]) < .6, `${zone} moved in ${key} on ${width} × ${height}: ${at[zone]}`));
       }
     }

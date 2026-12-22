@@ -24,7 +24,11 @@ try{
     await page.goto(base+'/iframe.html?id=chewy--journey-camp&viewMode=story&args='+args);
     await page.waitForSelector(`[data-action="${action}"][data-stop="${scene}"] .journey-view`);
     await page.locator('.sandbox-world-object img').evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode())));
-    assert.equal(await page.locator('.sandbox-phone .custom-chewy:visible').count(),1,action);
+    // He sleeps out of sight behind the door of the shelter, and takes a while to look out of it.
+    const chewy=page.locator('.sandbox-phone .custom-chewy:visible');
+    if(action==='sleep')assert.equal(await page.locator('[data-scene-object=workshop] [role=img]').count(),1,action);
+    else await chewy.first().waitFor({timeout:5000});
+    assert.equal(await chewy.count(),action==='sleep'?0:1,action);
     await page.emulateMedia({reducedMotion:'reduce'});
     assert.equal(await page.locator('.journey-view').evaluate(el=>el.getAnimations({subtree:true}).length),0);
     await page.emulateMedia({reducedMotion:'no-preference'});
@@ -66,7 +70,8 @@ try{
   await open('scene:stop-25;phase:night;motion:false');
   await tap('workshop');
   await arrived('sleep');
-  assert.equal(await page.locator('.journey-inside .journey-asleep').count(),1);
+  assert.equal(await page.locator('.custom-chewy:visible').count(),0);
+  assert.equal(await page.locator('[data-scene-object=workshop] [role=img]').count(),1);
   assert.deepEqual(errors,[]);
   console.log('Journey atlas, eight camp examples, tap transitions, interruption and reduced motion passed');
 }finally{await browser.close()}

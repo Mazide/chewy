@@ -33,7 +33,8 @@ try{
   assert.deepEqual(await stages(),previous,'pending analysis leaves the prior camp intact');
   await button('Завершить анализ').click();await page.waitForFunction(count=>JSON.parse(localStorage.getItem('chewy.demo-session.v1')).jobs.filter(j=>j.status==='ready').length===count,i);await page.waitForTimeout(400);
   const saved=await read(),current=await stages(),nextPixels=await allPixels();assert.equal(saved.jobs.length,i);assert.equal(saved.jobs.at(-1).mockOutcome,'random');
-  assert.deepEqual(current,dailyCampStages(captureDay(saved.jobs).meals));
+  // The page keeps London time, so its day is taken from the entry and not from the clock of this computer.
+  assert.deepEqual(current,dailyCampStages(captureDay(saved.jobs,saved.jobs.at(-1).dayKey).meals));
   for(const[metric,id]of Object.entries({protein:'tent',carbs:'campfire',fats:'lamp',plants:'plants'}))if(current[metric]!==previous[metric])assert.notEqual(nextPixels[id],pixels[id],`${id} pixels update`);
   previous=current;pixels=nextPixels;report.meals.push(current);
   await page.locator('.sandbox-phone').screenshot({path:`${output}/meal-${i}.png`});

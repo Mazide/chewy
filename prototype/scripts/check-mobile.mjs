@@ -66,7 +66,7 @@ try {
     const saved = await frame.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
     assert.equal(saved.rewardEvents.length, 1);
     await button('Открыть дневник еды за сегодня').click();
-    await iframe.locator('.capture-notice').click();
+    await iframe.getByRole('list', { name: 'Еда сегодня' }).getByRole('button').click();
     await button('Уточнить результат').waitFor();
     await button('В лагерь').click();
     await page.reload();

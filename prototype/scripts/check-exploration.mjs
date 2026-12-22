@@ -51,7 +51,9 @@ try {
   await button('Добавить еду').click(); await button('Сфотографировать еду').click();
   await button('Сохранить и разобрать').click(); await button('Рюкзак').waitFor();
   const withFood = await read(); assert.equal(withFood.creditedDays.length,1);
-  await openRoute(); assert.equal(await page.locator('.exploration-origin').count(),1);
+  // Where the trail began is told on the page about the vicinity, not on the map.
+  await openRoute(); assert.equal(await page.locator('.exploration-origin').count(),0);
+  await button('Подробнее').click(); await page.locator('dialog .exploration-origin').waitFor(); await button('Закрыть').click();
   assert.equal((await read()).exploration.originStops.brook,0);
   await inspect(); await button('Следующий день').click();
   await page.getByLabel('Состояние источника').selectOption('no-data');
@@ -108,7 +110,7 @@ try {
   },key);
   await button('Примерить').click(); await button('Надеть').click();
   assert.equal((await read()).inventory.applied.headwear,null);
-  assert.equal(await page.locator('.found-wardrobe-actions [role="alert"]').count(),1);
+  assert.equal(await page.locator('.found-page [role="alert"]').count(),1);
   await page.evaluate(()=>window.restoreExplorationStorage()); await button('Надеть').click();
   assert.equal((await read()).inventory.applied.headwear,'hat-trail');
   await button('В рюкзак').click(); await button('В лагерь').click();

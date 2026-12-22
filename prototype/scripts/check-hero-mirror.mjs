@@ -11,10 +11,13 @@ try {
   });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  // By night Chewy may be asleep in his shelter: look at him by day.
+  await page.clock.install({ time: new Date(2026, 10, 2, 12) });
   const button = name => page.getByRole('button', { name, exact: true });
   const tap = name => button(name).click();
   const read = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)), DEMO_STORAGE_KEY);
   // Compare the drawing itself so a working picker with a stale preview fails.
+  // The mood is left out: in the camp the eyes, the mouth and the tilt of the head belong to what Chewy is doing.
   const drawing = async () => {
     const shapes = await page.locator('.hero-appearance > svg').evaluate(el => {
       // React generates fresh SVG clip IDs whenever a preview mounts.
@@ -24,8 +27,10 @@ try {
         if (key === 'id') return ids.indexOf(value);
         return value.replace(/url\(#([^)]*)\)/g, (_, id) => `url(#${ids.indexOf(id)})`);
       };
-      const describe = node => [node.tagName, node.getAttributeNames().sort().map(key => [key, stableValue(node, key)]),
-        Array.from(node.children, describe)];
+      const mood = '[data-expression], .custom-chewy-eyes, .custom-chewy-eyes + path';
+      const describe = node => node.getAttribute('transform')?.endsWith(' 256 355)') ? describe(node.firstElementChild)
+        : [node.tagName, node.getAttributeNames().sort().map(key => [key, stableValue(node, key)]),
+          Array.from(node.children).filter(child => !child.matches(mood)).map(describe)];
       return Array.from(el.children, describe);
     });
     return createHash('sha256').update(JSON.stringify(shapes)).digest('hex');

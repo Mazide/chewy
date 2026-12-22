@@ -1,3 +1,4 @@
+// The bag of provisions lives in the layer editor; the camp itself shows the day by its four pieces.
 // Fresh context: visual previews must never change the owner's stored session.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
@@ -10,9 +11,15 @@ const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 const origin = process.argv[2] ?? 'http://localhost:6006';
 const url = `${origin}/iframe.html?id=core-sandbox--all-screens&viewMode=story`;
+const editor = `${origin}/iframe.html?id=core-sandbox--camp-collage&viewMode=story`;
 const key = 'chewy.demo-session.v1';
 const button = name => page.getByRole('button', { name, exact: true });
-const read = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
+// Every opened page marks the time it was last seen; the rest of the session is what must stay.
+const read = async () => {
+  const { lastSeenAt, ...session } = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
+  assert.ok(lastSeenAt > 0);
+  return session;
+};
 const bag = () => page.locator('.sandbox-phone [data-scene-object="provisions"]');
 const stage = async expected => assert.equal(await bag().locator('[data-provisions-stage]').getAttribute('data-provisions-stage'), expected);
 const inspector = async () => { if (await button('Инструменты пробы').isVisible()) await button('Инструменты пробы').click(); };
@@ -20,6 +27,8 @@ const contributions = async expected => {
   const actual = await page.locator('.sandbox-phone [data-camp-component]').evaluateAll(els => Object.fromEntries(els.map(el => [el.dataset.campComponent, el.dataset.dailyContribution === 'present'])));
   assert.deepEqual(actual, expected);
 };
+// A piece without food today stays at its first pose; a piece with food never falls below it.
+const pose = metric => page.locator(`.sandbox-phone [data-camp-component="${metric}"]`).getAttribute('data-daily-stage').then(Number);
 const empty = { protein: false, carbs: false, fats: false, plants: false };
 const chooseFood = async name => {
   await button('Добавить еду').click();
@@ -28,31 +37,34 @@ const chooseFood = async name => {
   await button('Добавить фото · 1').click();
 };
 const submit = async () => {
+  // The sandbox answers with a random plate unless it is told to read this one.
+  await inspector();
+  await page.getByLabel('Ответ анализа', { exact: true }).selectOption({ label: 'Готовый результат' });
   await button('Сохранить и разобрать').click();
   await button('Добавить еду').waitFor();
-  await inspector();
   await button('Завершить анализ').click();
 };
 try {
   await page.clock.install({ time: new Date('2026-11-02T12:00:00Z') });
   await page.goto(url); await waitForSession(page);
-  await stage('resting'); await contributions(empty);
+  await contributions(empty);
   assert.equal(await page.locator('.sandbox-phone [data-scene-object="log"]').count(), 0);
-  assert.equal(await bag().getAttribute('data-camp-component'), 'carbs');
-  assert.equal(await page.locator('[data-scene-object="fuel"]').getAttribute('data-camp-component'), 'fats');
   assert.equal(await page.locator('.sandbox-phone [data-scene-object="light"]').count(), 0);
+  for (const [zone, metric] of Object.entries({ workshop: 'protein', fuel: 'carbs', provisions: 'fats', garden: 'plants' }))
+    assert.equal(await page.locator(`.sandbox-phone [data-scene-object="${zone}"]`).getAttribute('data-camp-component'), metric);
+  for (const metric of Object.keys(empty)) assert.equal(await pose(metric), 0, `${metric} rests before the first meal`);
   const noFood = await read();
-  await inspector();
-  const preview = page.getByLabel('Припасы · визуальная проба');
+
+  await page.goto(editor); await bag().waitFor(); await stage('resting');
+  const preview = page.getByLabel('Наполнение припасов', { exact: false });
   for (const value of ['resting', 'first', 'stocked', 'full', 'extra']) {
     await preview.selectOption(value); await stage(value);
-    await contributions(empty);
     assert.deepEqual(await read(), noFood, 'preview never changes the session');
     assert.equal(await bag().locator('.camp-provisions').evaluate(el => getComputedStyle(el).filter), 'none');
   }
   await preview.selectOption('auto'); await stage('resting');
   for (const device of ['compact', 'standard', 'large']) {
-    await page.getByLabel('Размер телефона').selectOption(device);
+    await page.getByLabel('Размер экрана').selectOption(device);
     for (const campStage of ['initial', 'developed']) {
       await page.getByLabel('Стадия лагеря').selectOption(campStage);
       const phone = await page.locator('.sandbox-phone').boundingBox();
@@ -65,37 +77,39 @@ try {
       await page.locator('.sandbox-phone').screenshot({ path: `/tmp/chewy-provisions-${device}-${campStage}.png` });
     }
   }
-  await page.getByLabel('Размер телефона').selectOption('standard');
-  await page.getByLabel('Стадия лагеря').selectOption('initial');
+
+  await page.goto(url); await waitForSession(page);
+  assert.deepEqual(await read(), noFood, 'the editor leaves the session as it was');
   await chooseFood('Завтрак'); await submit();
-  await stage('first'); await contributions({ ...empty, carbs: true, plants: true });
-  assert.equal(await page.locator('[data-scene-object="fuel"] > .variant-motion').evaluate(el => getComputedStyle(el).filter), 'grayscale(1)');
+  await contributions({ ...empty, carbs: true, plants: true });
+  assert.equal(await pose('fats'), 0, 'breakfast without fats leaves the lamp unlit');
   const breakfast = await read();
   await chooseFood('Обед');
   await button('Детали').click();
   await page.getByLabel('Что осталось за кадром?').fill('С оливковым маслом');
   await button('Закрыть детали').click();
   await submit();
-  await stage('first'); await contributions({ protein: true, carbs: true, fats: true, plants: true });
-  assert.equal(await page.locator('[data-scene-object="fuel"] > .variant-motion').evaluate(el => getComputedStyle(el).filter), 'none');
+  await contributions({ protein: true, carbs: true, fats: true, plants: true });
   const completed = await read();
   assert.equal(completed.jobs.length, breakfast.jobs.length + 1);
+  const fed = {}; for (const metric of Object.keys(empty)) fed[metric] = await pose(metric);
+  assert.ok(Object.values(fed).some(value => value > 0), 'two meals move the camp');
+  const poses = async expected => { for (const metric of Object.keys(empty)) assert.equal(await pose(metric), expected[metric], metric); };
   await page.locator('.sandbox-phone').screenshot({ path: '/tmp/chewy-provisions-fed.png' });
   await button('Рюкзак').click(); await button('Моё').waitFor();
-  await button('В лагерь').click(); await stage('first');
+  await button('В лагерь').click(); await poses(fed);
   assert.deepEqual((await read()).inventory, completed.inventory);
-  await page.reload(); await waitForSession(page); await stage('first');
+  await page.reload(); await waitForSession(page); await poses(fed);
   assert.deepEqual((await read()).jobs, completed.jobs);
   await inspector(); await button('Следующий день').click();
-  await stage('resting'); await contributions(empty);
+  await contributions(empty);
+  for (const metric of Object.keys(empty)) assert.equal(await pose(metric), 0, `${metric} starts the new day anew`);
   const nextDay = await read();
   assert.deepEqual(nextDay.inventory, completed.inventory);
   assert.deepEqual(nextDay.jobs, completed.jobs);
   assert.deepEqual(nextDay.rewardEvents, completed.rewardEvents);
-  await preview.selectOption('extra'); await stage('extra');
-  await page.reload(); await waitForSession(page); await stage('resting');
-  assert.deepEqual((await read()).inventory, completed.inventory);
-  await page.goto(`${origin}/iframe.html?id=core-sandbox--camp-collage&viewMode=story`);
+
+  await page.goto(editor);
   const movableBag = page.getByRole('button', { name: 'Переместить: Припасы. Можно двигать стрелками.', exact: true });
   await movableBag.waitFor();
   const placementKey = 'chewy.sandbox.placement.v1.growth.v1.separate';
@@ -117,5 +131,5 @@ try {
   assert.deepEqual(await placements(), beforeMove, 'reset restores the current camp composition');
   assert.deepEqual((await read()).inventory, completed.inventory);
   assert.deepEqual(errors, []);
-  console.log('PASS: separate carb/fat zones, five manual previews without session writes, three phones/two camp stages, food/reload/day reset, inventory and rewards preserved, editable placement persists separately from navigation.');
+  console.log('PASS: four daily zones, five manual previews without session writes, three phones/two camp stages, food/reload/day reset, inventory and rewards preserved, editable placement persists separately from navigation.');
 } finally { await browser.close(); }
