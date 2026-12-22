@@ -662,11 +662,12 @@ final class FinishedStoryTests: XCTestCase {
         XCTAssertTrue(app.staticTexts[say("When would you like a reminder?")].waitForExistence(timeout: 8))
         let clock = Calendar.current.dateComponents([.hour, .minute], from: .now.addingTimeInterval(180))
         let hour = clock.hour!, minute = String(format: "%02d", clock.minute!)
-        let wheels = app.pickerWheels
-        if wheels.count == 3 {
-            // The last wheel first: half a day turns the hours too.
-            wheels.element(boundBy: 2).adjust(toPickerWheelValue: hour < 12 ? "AM" : "PM")
+        let wheels = app.pickerWheels, half = hour < 12 ? "AM" : "PM", halves = wheels.count == 3
+        if halves {
+            // The last wheel first: half a day turns the hours too. And once more: the hours turn it on their way past twelve.
+            wheels.element(boundBy: 2).adjust(toPickerWheelValue: half)
             wheels.element(boundBy: 0).adjust(toPickerWheelValue: String((hour + 11) % 12 + 1))
+            wheels.element(boundBy: 2).adjust(toPickerWheelValue: half)
         } else {
             wheels.element(boundBy: 0).adjust(toPickerWheelValue: String(format: "%02d", hour))
         }
@@ -678,7 +679,8 @@ final class FinishedStoryTests: XCTestCase {
         let allow = springboard.alerts.buttons["Allow"]
         if allow.waitForExistence(timeout: 6) { allow.tap() }
         XCTAssertTrue(line.waitForExistence(timeout: 8))
-        XCTAssertTrue((line.value as? String ?? "").contains(minute), line.value as? String ?? "")
+        let chosen = line.value as? String ?? ""
+        XCTAssertTrue(chosen.contains(":" + minute) && (!halves || chosen.contains(half)), chosen)
         capture("The reminder is on")
 
         XCUIDevice.shared.press(.home)
