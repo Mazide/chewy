@@ -223,16 +223,16 @@ struct ServerAnalyzerTests {
             .success((202, job("queued"))), .success((200, job("running"))), .success((200, job("cancelled"))),
             .success((200, #"{"deleted":true,"mealId":"m"}"#)), .success((200, #"{"deleted":true}"#)))
         var analyzer = analyzer(wire)
-        analyzer.installation = "3F2504E0-4F89-41D3-9A0C-0305E82C3301"
+        analyzer.installation = { "3F2504E0-4F89-41D3-9A0C-0305E82C3301" }
         analyzer.partner = .gemini
         _ = try await analyzer.send(request, for: meal)
         _ = try await analyzer.reply(to: request, job: "job-1")
         try await analyzer.cancel(job: "job-1")
         try await analyzer.forget(meal: meal.id)
-        try await analyzer.forgetEverything()
+        try await analyzer.forgetEverything(from: [])
         #expect(wire.calls.map { $0.value(forHTTPHeaderField: "X-Chewy-Consent") } == ["gemini", nil, nil, nil, nil])
         for call in wire.calls {
-            #expect(call.value(forHTTPHeaderField: "X-Chewy-Installation") == analyzer.installation)
+            #expect(call.value(forHTTPHeaderField: "X-Chewy-Installation") == (try analyzer.sender()))
         }
         #expect(wire.calls.last?.httpMethod == "DELETE")
         #expect(wire.calls.last?.url?.path == "/v1/installation")
@@ -249,15 +249,64 @@ struct ServerAnalyzerTests {
             _ = try await analyzer(Wire(.success((403, refusal("consent_required"))))).send(request, for: meal)
         }
         await #expect(throws: AnalysisRejected(code: "invalid_installation")) {
-            try await analyzer(Wire(.success((400, refusal("invalid_installation"))))).forgetEverything()
+            try await analyzer(Wire(.success((400, refusal("invalid_installation"))))).forgetEverything(from: ["one"])
         }
         await #expect(throws: URLError.self) {
-            try await analyzer(Wire(.failure(URLError(.timedOut)))).forgetEverything()
+            try await analyzer(Wire(.failure(URLError(.timedOut)))).forgetEverything(from: ["one"])
         }
     }
+    @Test func everyPhoneIsForgottenUnderItsOwnName() async throws {
+        let done = Wire.Answer.success((200, #"{"deleted":true}"#))
+        let wire = Wire(done, done)
+        var analyzer = analyzer(wire)
+        analyzer.installation = { "this" }
+        try await analyzer.forgetEverything(from: ["old", "this"])
+        #expect(wire.calls.map { $0.value(forHTTPHeaderField: "X-Chewy-Installation") } == ["old", "this"])
+
+        // One that was not reached leaves the whole note for the next time.
+        var half = self.analyzer(Wire(done, .failure(URLError(.timedOut))))
+        half.installation = { "this" }
+        await #expect(throws: URLError.self) { try await half.forgetEverything(from: ["old"]) }
+    }
+    @Test func aPhoneThatHidesItsNameSendsNothing() async {
+        let (meal, request) = meal(stored(1))
+        let wire = Wire(.success((202, job("queued"))))
+        var analyzer = analyzer(wire)
+        analyzer.installation = { throw KeychainWord.Closed() }
+        await #expect(throws: KeychainWord.Closed.self) { try await analyzer.send(request, for: meal) }
+        await #expect(throws: KeychainWord.Closed.self) { try await analyzer.forgetEverything(from: ["old"]) }
+        #expect(wire.calls.isEmpty)
+    }
+    /// The person takes the word back while the photos are still being packed.
+    @Test func whatIsTakenBackWhilePackingDoesNotLeave() async {
+        let (meal, request) = meal(stored(1))
+        let wire = Wire(.success((202, job("queued"))))
+        let packing = DispatchSemaphore(value: 0), goOn = DispatchSemaphore(value: 0)
+        let photos = photos
+        let analyzer = ServerAnalyzer(
+            base: URL(string: "http://127.0.0.1:8787")!,
+            file: { photo in
+                packing.signal()
+                goOn.wait()
+                return try? Data(contentsOf: photos.url(of: photo.id))
+            }, transport: wire.transport)
+        let upload = Task { try await analyzer.send(request, for: meal) }
+        await withCheckedContinuation { done in
+            DispatchQueue.global().async {
+                packing.wait()
+                done.resume()
+            }
+        }
+        upload.cancel()
+        goOn.signal()
+        await #expect(throws: CancellationError.self) { try await upload.value }
+        #expect(wire.calls.isEmpty)
+    }
     @Test func thePhoneKeepsOneName() throws {
-        #expect(UUID(uuidString: Installation.id) != nil)
-        #expect(KeychainWord(service: "chewy.installation", account: "id").kept == Installation.id)
+        let name = try #require(try Installation.name())
+        #expect(UUID(uuidString: name) != nil)
+        #expect(try Installation.name() == name)
+        #expect(Installation.word.kept == name)
         let word = KeychainWord(service: "chewy.test", account: UUID().uuidString)
         #expect(word.kept == nil)
         #expect(word.keep("one") && word.keep("two"))

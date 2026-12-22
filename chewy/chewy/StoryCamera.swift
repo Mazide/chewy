@@ -13,6 +13,7 @@ private enum PhotoProblem {
 struct StoryCamera: View {
     @Environment(CampSession.self) private var session
     @Environment(CampNavigation.self) private var nav
+    @Environment(\.scenePhase) private var phase
     /// The meal being corrected. Without it the camera writes a new entry.
     var original: Meal?
     let onExit: () -> Void
@@ -146,6 +147,7 @@ struct StoryCamera: View {
         .onChange(of: draft) { if original == nil { session.updateDraft(draft) } }
         // The note joins the entry when the writing ends. Return ends it: a note is a line or two.
         .onChange(of: writing) { if !writing { keepNotes() } }
+        .onChange(of: phase) { if phase != .active { keepNotes() } }
         .onChange(of: notes) {
             guard notes.contains(where: \.isNewline) else { return }
             notes.removeAll(where: \.isNewline)
@@ -250,8 +252,13 @@ struct StoryCamera: View {
                     Text("Up to \(GameConfig.mealPhotos) photos per meal.").font(.caption)
                 }
                 if original != nil {
-                    TextField("Name of the dish", text: $draft.name).campHeading(20)
-                        .multilineTextAlignment(.center).submitLabel(.done).ruled()
+                    // The name the analysis gave is only a hint. Sent back, it would count as the person's word
+                    // about what is in the dish.
+                    TextField(
+                        "Name of the dish", text: $draft.name,
+                        prompt: Text(knownName.isEmpty ? .localized("Name of the dish") : knownName)
+                            .foregroundStyle(Color.campInk.opacity(0.6))
+                    ).campHeading(20).multilineTextAlignment(.center).submitLabel(.done).ruled()
                 }
                 PortionBowls(value: $draft.portion)
                 HStack(alignment: .top, spacing: 8) {
@@ -267,17 +274,12 @@ struct StoryCamera: View {
                 title: original == nil ? "Save and analyze" : "Send the update", primary: true,
                 icon: StyleV1.icon("lens"), action: submit
             )
-            .disabled(
-                draft.photos.isEmpty || busy
-                    || (original != nil && !knownName.isEmpty
-                        && draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            )
+            .disabled(draft.photos.isEmpty || busy)
             // While a correction is analysed, the journal keeps the previous result.
             .accessibilityHint(
                 original == nil
                     ? Text(verbatim: "") : Text("The journal shows the previous result until the update is ready."))
         }
-        .onAppear { if original != nil, draft.name.isEmpty { draft.name = knownName } }
     }
 
     /// The chosen photo as a print taped to the page, whole. Its corner holds what can be done with it.
@@ -446,7 +448,6 @@ struct StoryCamera: View {
         }
     }
     /// The name the dish already has: from its example or from the analysis.
-    /// A dish nobody has named yet is sent without a name, and the analysis suggests one.
     private var knownName: String { draft.exampleName ?? original?.accepted?.evidence.dishName ?? "" }
 
     private func openGallery(replace: Bool = false) {
@@ -501,6 +502,11 @@ struct StoryCamera: View {
     }
     private func attach(_ added: [MealPhoto], over place: Int?) {
         guard !added.isEmpty, !closed else { return }
+        if original == nil, session.dropEmptyLeftover() {
+            // The words were about the dish of that day.
+            draft = MealInput()
+            notes = ""
+        }
         var next = draft
         var position = next.photos.count
         if let place, next.photos.indices.contains(place) {

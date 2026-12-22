@@ -791,26 +791,6 @@
         }
       }
     },
-    "Cancel the analysis" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Отменить разбор"
-          }
-        }
-      }
-    },
-    "Cancel the analysis?" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Отменить разбор?"
-          }
-        }
-      }
-    },
     "Cancel the update" : {
       "localizations" : {
         "ru" : {
@@ -3367,6 +3347,16 @@
         }
       }
     },
+    "The meal and its photos will leave the journal. You keep the coins." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Еда и её снимки будут убраны из дневника. Монеты останутся."
+          }
+        }
+      }
+    },
     "The meal and what it added to the camp will leave the journal. You keep the coins." : {
       "localizations" : {
         "ru" : {
@@ -4119,12 +4109,12 @@
         }
       }
     },
-    "Your meal photos, the name, notes and portion you add, and the time and time zone. Location data is removed from the photos first." : {
+    "Your meal photos, the name, notes and portion you add, the time and time zone, the app’s language, and a random ID for this iPhone. Location data is removed from the photos first." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Снимки еды, название, заметки и порция, которые ты укажешь, а ещё время и часовой пояс. Данные о месте съёмки удаляются заранее."
+            "value" : "Снимки еды, название, заметки и порция, которые ты укажешь, время и часовой пояс, язык приложения и случайный номер этого iPhone. Данные о месте съёмки удаляются заранее."
           }
         }
       }

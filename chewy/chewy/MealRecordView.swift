@@ -365,7 +365,12 @@ struct MealRecordView: View {
             if !meal.notes.isEmpty { Text("Your notes: \(meal.notes)") }
             if waiting {
                 if r.issue == nil { Text("When it’s ready, the result will show up at camp and in Today.") }
-                CampButton(title: r.accepted == nil ? "Cancel the analysis" : "Cancel the update") { cancelling = true }
+                // Without a result the meal is nothing but this request, and goes with it.
+                if r.accepted == nil {
+                    CampButton(title: "Delete the meal", icon: StyleV1.icon("trash")) { cancelling = true }
+                } else {
+                    CampButton(title: "Cancel the update") { cancelling = true }
+                }
             } else {
                 if let result = r.accepted {
                     ForEach(released(by: result)) { Text("\($0.name) · no longer fed by this meal") }
@@ -376,13 +381,18 @@ struct MealRecordView: View {
         }
         .font(.subheadline).foregroundStyle(Color.campInk).fixedSize(horizontal: false, vertical: true)
         .padding(20).padding(.top, 8).frame(maxWidth: .infinity, alignment: .leading)
-        .alert(r.accepted == nil ? "Cancel the analysis?" : "Cancel the update?", isPresented: $cancelling) {
-            Button("Keep going", role: .cancel) {}
-            Button("Yes, cancel", role: .destructive) {
+        .alert(r.accepted == nil ? "Delete this meal?" : "Cancel the update?", isPresented: $cancelling) {
+            Button(r.accepted == nil ? "Keep it" : "Keep going", role: .cancel) {}
+            Button(r.accepted == nil ? "Delete" : "Yes, cancel", role: .destructive) {
                 about = false
                 session.cancelPending(id)
                 if record == nil { nav.back() }
             }
+        } message: {
+            Text(
+                r.accepted == nil
+                    ? "The meal and its photos will leave the journal. You keep the coins."
+                    : "The previous result stays in the journal.")
         }
     }
 }

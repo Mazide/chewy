@@ -13,7 +13,7 @@ nonisolated struct ServerAnalyzer: MealAnalyzer {
     /// The server's shared secret. A server on this computer asks for none.
     var token: String? = nil
     /// The name of this phone: the server counts the analyses of its day and finds what to delete by it.
-    var installation: String? = nil
+    var installation: @Sendable () throws -> String? = { nil }
     /// Who the person has allowed to see the photos besides the server.
     var partner: Consent.Partner? = nil
     var transport: Transport = ServerAnalyzer.network
@@ -48,6 +48,8 @@ nonisolated struct ServerAnalyzer: MealAnalyzer {
     }
 
     // MARK: Analyzer
+
+    func sender() throws -> String? { try installation() }
 
     func send(_ request: Submission, for meal: Meal) async throws -> String {
         // Reading and packing photos is the expensive part: not while the server is out of reach,
@@ -124,7 +126,10 @@ nonisolated struct ServerAnalyzer: MealAnalyzer {
         }
     }
 
-    func forgetEverything() async throws { _ = try await call("DELETE", "v1/installation") }
+    func forgetEverything(from senders: [String]) async throws {
+        let own = try installation().map { [$0] } ?? []
+        for name in Set(senders + own).sorted() { _ = try await call("DELETE", "v1/installation", from: name) }
+    }
 
     // MARK: Greeting
 
@@ -190,7 +195,10 @@ nonisolated struct ServerAnalyzer: MealAnalyzer {
 
     /// One call. `AnalysisRejected` and `AnalysisPostponed` are the server's own words; any other error means
     /// it was not reached.
-    private func call(_ method: String, _ path: String, body: Data? = nil, key: String? = nil) async throws -> Data {
+    /// `sender`: another name than the one of this phone.
+    private func call(
+        _ method: String, _ path: String, body: Data? = nil, key: String? = nil, from sender: String? = nil
+    ) async throws -> Data {
         try pause.check()
         var request = URLRequest(url: base.appending(path: path))
         request.httpMethod = method
@@ -200,9 +208,13 @@ nonisolated struct ServerAnalyzer: MealAnalyzer {
             // Photos are in here. The server hands them on only to the partner the person agreed to.
             if let partner { request.setValue(partner.rawValue, forHTTPHeaderField: "X-Chewy-Consent") }
         }
-        if let installation { request.setValue(installation, forHTTPHeaderField: "X-Chewy-Installation") }
+        if let name = try sender ?? installation() {
+            request.setValue(name, forHTTPHeaderField: "X-Chewy-Installation")
+        }
         if let key { request.setValue(key, forHTTPHeaderField: "Idempotency-Key") }
         if let token { request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization") }
+        // The person can take a meal back while its photos are being packed.
+        try Task.checkCancellation()
         let data: Data, response: HTTPURLResponse
         do { (data, response) = try await transport(request) } catch {
             // Leaving the app stops a call too, but says nothing about the network.

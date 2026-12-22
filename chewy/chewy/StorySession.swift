@@ -24,7 +24,7 @@ import Observation
     /// Counts what the beta wants to know. `nil`: this build has no key for it.
     private let usage: (any UsageLog)?
     /// This visit is counted already.
-    private var counted = false
+    private(set) var counted = false
     /// Who sees the photos besides the analysis server.
     let partner: Consent.Partner?
     /// The person has asked for an analysis that needs their word first. The app opens the page about it.
@@ -42,6 +42,8 @@ import Observation
     private var lastPhotoAt: Date?
     /// The second for the hero. Screens follow the minute, the joy about a photo is shorter.
     @ObservationIgnored private var second = Date()
+    /// The request whose photos are on their way right now.
+    @ObservationIgnored private var leaving: (request: UUID, upload: Task<String, any Error>)?
     /// What the analysis refused to take back since this launch.
     private var refused: Set<Withdrawal> = []
     /// Photos the camera has stored but the camp does not name yet.
@@ -116,6 +118,8 @@ import Observation
         do {
             try store.write(next)
             save = next
+            // Corrected, cancelled, deleted or not allowed any more: the photos stop half way.
+            if let leaving, !next.awaits(leaving.request) { leaving.upload.cancel() }
             return true
         } catch {
             self.error = .localized("Couldn’t save the changes. Please try again.")
@@ -204,6 +208,8 @@ import Observation
     /// The app is in front of the person.
     func enter(at date: Date = .now) {
         guard !visiting else { return }
+        // The system can start the app before the phone is unlocked for the first time, when no file opens.
+        if trouble != nil { open() }
         visiting = true
         counted = false
         returning = HeroRules.isReturning(lastSeenAt: save.lastSeenAt, now: date)
@@ -239,8 +245,19 @@ import Observation
         return change { reward = $0.startDraft(input, at: .now) } ? reward?.coins : nil
     }
     /// An entry of an earlier day that was never sent. What is photographed today belongs to today,
-    /// so this one is settled first.
-    var leftover: MealDraft? { save.draft.flatMap { $0.day < CampCalendar.key(.now) ? $0 : nil } }
+    /// so this one is settled first. Without photos there is nothing to settle.
+    var leftover: MealDraft? {
+        save.draft.flatMap { $0.day < CampCalendar.key(.now) && !$0.input.photos.isEmpty ? $0 : nil }
+    }
+    /// Forgets an entry of an earlier day whose photos were all removed: the next photo begins one of today.
+    /// `false`: there is no such entry.
+    func dropEmptyLeftover() -> Bool {
+        guard let draft = save.draft, draft.input.photos.isEmpty, draft.day < CampCalendar.key(.now) else {
+            return false
+        }
+        discardDraft()
+        return save.draft == nil
+    }
     func updateDraft(_ input: MealInput) { change { $0.draft?.input = input } }
     func discardDraft() { change { $0.draft = nil } }
     func submitDraft(_ input: MealInput) -> Bool {
@@ -281,7 +298,7 @@ import Observation
     func giveConsent(at date: Date = .now) -> Bool {
         change { $0.allow(Consent(partner: partner, date: date)) }
     }
-    /// Nothing is sent any more, and the server deletes what it has.
+    /// Nothing is sent any more, not even the rest of a meal on its way, and the server deletes what it has.
     func withdrawConsent() -> Bool { change { $0.disallow() } }
 
     // MARK: Photos
@@ -318,6 +335,8 @@ import Observation
             guard await tellWithdrawals() else { return }
         }
         for id in save.meals.filter({ $0.pending != nil }).map(\.id) {
+            // Taken back since this round began, and maybe allowed again.
+            guard save.withdrawals?.contains(.everything) != true else { break }
             // The person could change this meal while the previous one was on its way.
             guard let meal = save.meals.first(where: { $0.id == id }), let request = meal.pending else { continue }
             guard !needsConsent else {
@@ -332,7 +351,10 @@ import Observation
                     continue
                 }
                 do {
-                    let job = try await analyzer.send(request, for: meal)
+                    if let name = try analyzer.sender() {
+                        guard change({ $0.addSender(name) }) else { return }
+                    }
+                    let job = try await deliver(request, of: meal)
                     change { $0.markDelivered(request.id, of: id, job: job) }
                 } catch is AnalysisRejected {
                     // The analysis has the request and will not take it. Only the person can change it.
@@ -360,14 +382,29 @@ import Observation
         // What the person took back is told last: a request that has just left may be among it.
         _ = await tellWithdrawals()
     }
+    /// Leaving the app stops an upload; it begins again later. So does a change after which nobody waits for it.
+    private func deliver(_ request: Submission, of meal: Meal) async throws -> String {
+        let analyzer = analyzer
+        let upload = Task { try await analyzer.send(request, for: meal) }
+        leaving = (request.id, upload)
+        defer { leaving = nil }
+        return try await withTaskCancellationHandler {
+            try await upload.value
+        } onCancel: {
+            upload.cancel()
+        }
+    }
+    /// Goes on for the few seconds the system gives an app that was left: whoever has taken everything back
+    /// may not open it again.
+    private func tellWithdrawals() async -> Bool { await Task { await tellEach() }.value }
     /// `false`: the analysis was not reached. Everything left stays in the camp until the next time.
-    private func tellWithdrawals() async -> Bool {
+    private func tellEach() async -> Bool {
         for note in save.withdrawals ?? [] where !refused.contains(note) {
             do {
                 switch note {
                 case .cancel(let job): try await analyzer.cancel(job: job)
                 case .forget(let meal): try await analyzer.forget(meal: meal)
-                case .everything: try await analyzer.forgetEverything()
+                case .everything: try await analyzer.forgetEverything(from: save.senders ?? [])
                 }
             } catch is AnalysisRejected {
                 // The analysis answered and did not do it. Asking every second changes nothing:
@@ -388,7 +425,7 @@ import Observation
         _ link: ServerLink, photos: PhotoStore, partner: Consent.Partner?
     ) -> ServerAnalyzer {
         ServerAnalyzer(
-            base: link.base, file: { photos.file(of: $0) }, token: link.token, installation: Installation.id,
+            base: link.base, file: { photos.file(of: $0) }, token: link.token, installation: Installation.name,
             partner: partner)
     }
 
@@ -436,11 +473,12 @@ import Observation
     func shareUsage(_ shares: Bool) { if change({ $0.sharesUsage = shares }) { usage?.allow(shares) } }
     private func count(_ event: UsageEvent) { if sharesUsage { usage?.record(event) } }
     /// Once for a visit. The app asks a moment after it began, when it knows what opened it.
-    func countVisit(from source: UsageEvent.Source) {
+    /// `notified`: the phone lets reminders through.
+    func countVisit(from source: UsageEvent.Source, notified: Bool = true) {
         guard visiting, !counted else { return }
         counted = true
         let name = save.mirror["name"]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        count(.appOpen(source, named: !name.isEmpty, reminded: save.reminder?.choice == .on))
+        count(.appOpen(source, named: !name.isEmpty, reminded: notified && save.reminder?.choice == .on))
     }
 
     // MARK: Findings

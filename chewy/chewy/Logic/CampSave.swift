@@ -76,6 +76,9 @@ nonisolated struct CampSave: Codable, Equatable, Sendable {
     /// Cancelled requests and deleted meals the analysis has not been told about yet.
     /// They wait here through closing the app and a lost connection.
     private(set) var withdrawals: [Withdrawal]?
+    /// The names of the phones this camp has sent meals from. A camp moves to a new phone and the name stays behind,
+    /// so without them what the old phone has sent could not be taken back.
+    private(set) var senders: [String]?
 
     /// A camp read from an older file is written in the current format from now on.
     var inCurrentFormat: CampSave {
@@ -186,6 +189,10 @@ nonisolated extension CampSave {
     mutating func markTold(_ note: Withdrawal) {
         withdrawals?.removeAll { $0 == note }
         if withdrawals?.isEmpty == true { withdrawals = nil }
+        if note == .everything { senders = nil }
+    }
+    mutating func addSender(_ name: String) {
+        if senders?.contains(name) != true { senders = (senders ?? []) + [name] }
     }
 
     mutating func markSeen(_ id: UUID) {
@@ -211,6 +218,10 @@ nonisolated extension CampSave {
             meals[i].pending?.state = .waitingToSend(offline: false)
         }
     }
+    /// Whether a meal waits for this request and the person allows sending it.
+    func awaits(_ request: UUID) -> Bool {
+        meals.contains { $0.pending?.id == request && $0.pending?.state != .needsConsent }
+    }
     /// The person takes the word back, and with it everything the analysis holds.
     mutating func disallow() {
         consent = nil
@@ -230,8 +241,10 @@ nonisolated extension CampSave {
     /// nobody waits for this job, so the analysis is asked to stop it.
     /// A deleted meal is forgotten as a whole, with this job.
     mutating func markDelivered(_ request: UUID, of meal: UUID, job: String) {
+        // Taken back while it was on its way: it goes from the analysis with everything else. If the person allows
+        // sending again meanwhile, it leaves once more after that.
+        guard withdrawals?.contains(.everything) != true else { return }
         if let waiting = meals.first(where: { $0.pending?.id == request }) {
-            // Taken back while it was on its way: it goes from the analysis with everything else.
             if waiting.pending?.state != .needsConsent { markSent(request, job: job) }
         } else if meals.contains(where: { $0.id == meal }) {
             withdraw(.cancel(job: job))

@@ -5,7 +5,8 @@ import Foundation
 nonisolated enum UsageEvent: Equatable, Sendable {
     nonisolated enum Source: String, Sendable { case direct, push }
 
-    /// A visit began. `named`: the friend has a name of the person's own; `reminded`: the reminder is on.
+    /// A visit began. `named`: the friend has a name of the person's own; `reminded`: the reminder is on
+    /// and the phone lets it through.
     case appOpen(Source, named: Bool, reminded: Bool)
     /// The introduction is over. `example`: the person tried the example instead of going straight to the camp.
     case onboardingDone(example: Bool)

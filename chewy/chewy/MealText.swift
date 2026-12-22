@@ -137,7 +137,11 @@ extension Submission {
 }
 
 extension Meal {
-    var title: String { pending?.input.title ?? accepted?.title ?? input.title }
+    var title: String {
+        // A correction that names nothing leaves the meal its name until the answer.
+        if let name = pending?.input.name, !name.isEmpty { return name }
+        return accepted?.title ?? input.title
+    }
     var issue: (title: String, message: String)? { pending?.issue }
     /// What moves an entry that has stopped. `nil`: nothing has to be done about it.
     enum Remedy { case allow, retry, correct }

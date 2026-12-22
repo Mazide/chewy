@@ -44,7 +44,7 @@ private final class Notebook: UsageLog {
         session.countVisit(from: .direct)
         #expect(notebook.events.isEmpty, "nobody is here yet")
         session.enter()
-        session.countVisit(from: .push)
+        session.countVisit(from: .push, notified: false)
         session.countVisit(from: .direct)
         #expect(notebook.events == [.appOpen(.push, named: false, reminded: false)])
         session.leave()

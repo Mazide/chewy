@@ -20,9 +20,12 @@ nonisolated struct AnalysisPostponed: Error, Equatable, Sendable {
 nonisolated protocol MealAnalyzer: Sendable {
     /// Meals leave the phone for this analysis, so the person is asked first.
     var isAway: Bool { get }
+    /// The name this phone sends under, for an analysis that asks for one. Throws while the phone does not show it.
+    func sender() throws -> String?
     /// Starts an analysis and returns its job. The same request always gets the same job.
     /// `AnalysisRejected` means that the request is refused for good, `AnalysisPostponed` that it is refused
     /// for today. Any other error means that it was not delivered; the session sends it again later.
+    /// When its task is cancelled, nothing more of the meal may leave.
     func send(_ request: Submission, for meal: Meal) async throws -> String
     /// Throwing means that the job could not be reached now; it keeps its state.
     func reply(to request: Submission, job: String) async throws -> AnalysisReply
@@ -31,8 +34,11 @@ nonisolated protocol MealAnalyzer: Sendable {
     func cancel(job: String) async throws
     /// Removes a meal with its photos and answers from the analysis. Throwing as for `cancel`.
     func forget(meal: UUID) async throws
-    /// Removes everything this phone has ever sent. Throwing as for `cancel`.
-    func forgetEverything() async throws
+    /// Removes everything that was ever sent under these names and from this phone. Throwing as for `cancel`.
+    func forgetEverything(from senders: [String]) async throws
+}
+nonisolated extension MealAnalyzer {
+    func sender() throws -> String? { nil }
 }
 
 /// For a Release build that was given no server. Meals wait as they do without a network:
@@ -43,7 +49,7 @@ nonisolated struct NoAnalyzer: MealAnalyzer {
     func reply(to request: Submission, job: String) async throws -> AnalysisReply { throw URLError(.cannotFindHost) }
     func cancel(job: String) async throws {}
     func forget(meal: UUID) async throws {}
-    func forgetEverything() async throws {}
+    func forgetEverything(from senders: [String]) async throws {}
 }
 
 nonisolated enum DemoReply: String, Codable, Sendable { case success, uncertain, offline, error, timeout, notFood }
@@ -79,7 +85,7 @@ nonisolated struct DemoAnalyzer: MealAnalyzer {
     // The demo keeps nothing, so there is nothing to stop or to remove.
     func cancel(job: String) async throws {}
     func forget(meal: UUID) async throws {}
-    func forgetEverything() async throws {}
+    func forgetEverything(from senders: [String]) async throws {}
 
     /// Only an unchanged dish keeps the products of its example photo.
     /// The demo sees nothing on the person's own photos.

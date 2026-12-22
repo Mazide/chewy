@@ -6,7 +6,20 @@ import Testing
 private final class FakeAnalyzer: MealAnalyzer {
     /// Stands for a server: meals leave the phone, so the person is asked first.
     let isAway: Bool
-    init(isAway: Bool = false) { self.isAway = isAway }
+    /// The name of the phone, if the analysis asks for one.
+    let phone: String?
+    init(isAway: Bool = false, phone: String? = nil) {
+        self.isAway = isAway
+        self.phone = phone
+    }
+    /// The phone does not show its name now.
+    @MainActor var hidesName = false
+    func sender() throws -> String? {
+        try MainActor.assumeIsolated {
+            if hidesName { throw KeychainWord.Closed() }
+            return phone
+        }
+    }
     @MainActor var online = true
     @MainActor var reply = AnalysisReply.working
     @MainActor private(set) var sent: [UUID] = []
@@ -18,11 +31,18 @@ private final class FakeAnalyzer: MealAnalyzer {
     @MainActor private(set) var forgotten: [UUID] = []
     /// What the person does while the request is on its way.
     @MainActor var meanwhile: () -> Void = {}
+    /// The whole request is there before anything can stop it.
+    @MainActor var arrivesAnyway = false
+    @MainActor private(set) var stopped: [UUID] = []
 
     @MainActor func send(_ request: Submission, for meal: Meal) async throws -> String {
         sent.append(request.id)
         await Task.yield()
         meanwhile()
+        if Task.isCancelled, !arrivesAnyway {
+            stopped.append(request.id)
+            throw CancellationError()
+        }
         guard online else { throw URLError(.notConnectedToInternet) }
         if let refusal { throw AnalysisRejected(code: refusal) }
         if let opensAt { throw AnalysisPostponed(until: opensAt) }
@@ -40,9 +60,11 @@ private final class FakeAnalyzer: MealAnalyzer {
     }
     /// How many times everything was taken back, and how many requests had come before each time.
     @MainActor private(set) var emptied: [Int] = []
-    @MainActor func forgetEverything() async throws {
+    @MainActor private(set) var emptiedPhones: [String] = []
+    @MainActor func forgetEverything(from senders: [String]) async throws {
         try await takeBack()
         emptied.append(sent.count)
+        emptiedPhones += senders
     }
     @MainActor private func takeBack() async throws {
         await Task.yield()
@@ -224,6 +246,7 @@ private final class FakeAnalyzer: MealAnalyzer {
     }
     @Test func correctionTakenBackOnItsWayIsStoppedWhenItArrives() async {
         let id = await correctedMeal()
+        analyzer.arrivesAnyway = true
         analyzer.meanwhile = { [session, analyzer] in
             analyzer.meanwhile = {}
             session.cancelPending(id)
@@ -279,6 +302,32 @@ private final class FakeAnalyzer: MealAnalyzer {
         analyzer.meanwhile = { [session] in _ = session.delete(second) }
         await session.sync()
         #expect(analyzer.sent.count == 1)
+    }
+    /// Nobody waits for that answer any more, so the rest of the photos stays on the phone.
+    @Test func photosOfAChangedMealStopHalfWay() async {
+        let changes: [(CampSession, UUID) -> Void] = [
+            { _ = $0.delete($1) }, { $0.cancelPending($1) }, { _ = $0.revise($1, with: photos("chicken")) },
+        ]
+        for change in changes {
+            let analyzer = FakeAnalyzer()
+            let store = CampStore(url: URL.temporaryDirectory.appending(path: "camp-\(UUID().uuidString).json"))
+            let session = CampSession(store: store, analyzer: analyzer)
+            #expect(session.startDraft(photos("meal")) != nil && session.submitDraft(photos("meal")))
+            let id = session.save.meals[0].id
+            analyzer.meanwhile = { [analyzer] in
+                analyzer.meanwhile = {}
+                change(session, id)
+            }
+            await session.sync()
+            #expect(analyzer.stopped.count == 1)
+            #expect(session.save.meal(id)?.pending?.state != .waitingToSend(offline: true), "the network is fine")
+        }
+        // Anything else in the camp lets them go on.
+        let id = addMeal()
+        analyzer.meanwhile = { [session] in _ = session.setReminder(.later) }
+        await session.sync()
+        #expect(analyzer.stopped.isEmpty)
+        #expect(session.save.meal(id)?.pending?.state == .analyzing(job: "job-1"))
     }
     @Test func leavingTheAppIsNotALostConnection() async {
         let id = addMeal()
@@ -397,6 +446,7 @@ private final class FakeAnalyzer: MealAnalyzer {
         let session = away()
         #expect(session.giveConsent())
         let id = try send(in: session)
+        server.arrivesAnyway = true
         server.meanwhile = { [server] in
             server.meanwhile = {}
             #expect(session.withdrawConsent())
@@ -406,6 +456,73 @@ private final class FakeAnalyzer: MealAnalyzer {
         #expect(server.emptied == [1], "the server deletes after it has got the last request")
         #expect(session.save.meal(id)?.pending?.state == .needsConsent)
         #expect(session.save.withdrawals == nil)
+    }
+    /// Photos take their time on a slow connection. After the word is taken back none of them goes on.
+    @Test func takingTheWordBackStopsPhotosOnTheirWay() async throws {
+        let session = away()
+        #expect(session.giveConsent())
+        _ = try send(in: session)
+        _ = try send("breakfast", in: session)
+        server.meanwhile = { [server] in
+            server.meanwhile = {}
+            #expect(session.withdrawConsent())
+        }
+        await session.sync()
+        #expect(server.sent.count == 1, "the second meal does not leave at all")
+        #expect(server.stopped == server.sent)
+        #expect(server.emptied == [1], "the server is told at once")
+        #expect(session.save.meals.allSatisfy { $0.pending?.state == .needsConsent })
+    }
+    /// The person takes the word back and gives it again before the photos have arrived.
+    @Test func whatIsAllowedAgainLeavesAgain() async throws {
+        let session = away()
+        #expect(session.giveConsent())
+        let id = try send(in: session)
+        server.arrivesAnyway = true
+        server.meanwhile = { [server] in
+            server.meanwhile = {}
+            #expect(session.withdrawConsent() && session.giveConsent())
+        }
+        await session.sync()
+        #expect(server.emptied == [1])
+        #expect(session.save.meal(id)?.pending?.state == .waitingToSend(offline: false), "that job is deleted there")
+        await session.sync()
+        #expect(server.sent.count == 2)
+        #expect(session.save.meal(id)?.pending?.state == .analyzing(job: "job-2"))
+    }
+    /// The camp moved to a new phone with the journal and the person's word. The name of the old one did not.
+    @Test func everyPhoneOfTheCampIsForgotten() async throws {
+        let old = FakeAnalyzer(isAway: true, phone: "old"), new = FakeAnalyzer(isAway: true, phone: "new")
+        let first = CampSession(store: store, analyzer: old)
+        #expect(first.giveConsent())
+        _ = try send(in: first)
+        _ = try send("breakfast", in: first)
+        await first.sync()
+        #expect(first.save.senders == ["old"])
+
+        let second = CampSession(store: store, analyzer: new)
+        _ = try send("chicken", in: second)
+        await second.sync()
+        #expect(second.withdrawConsent())
+        #expect(second.save.senders == ["old", "new"], "until the server has been told")
+        await second.sync()
+        #expect(new.emptiedPhones == ["old", "new"])
+        #expect(second.save.senders == nil)
+    }
+    /// What leaves under no name or a wrong one could not be found again.
+    @Test func nothingLeavesWhileThePhoneHidesItsName() async throws {
+        let server = FakeAnalyzer(isAway: true, phone: "phone")
+        let session = CampSession(store: store, analyzer: server)
+        #expect(session.giveConsent())
+        let id = try send(in: session)
+        server.hidesName = true
+        await session.sync()
+        #expect(server.sent.isEmpty)
+        #expect(session.save.meal(id)?.pending?.state == .waitingToSend(offline: true))
+        server.hidesName = false
+        await session.sync()
+        #expect(server.sent.count == 1)
+        #expect(session.save.senders == ["phone"])
     }
     /// The person changed their mind twice while the server was out of reach.
     @Test func theServerForgetsBeforeItGetsAnythingNew() async throws {
@@ -490,6 +607,21 @@ private final class FakeAnalyzer: MealAnalyzer {
         #expect(removed.startDraft(photos("breakfast")) != nil)
         #expect(removed.save.draft?.day == removed.today)
     }
+    /// The last photo was removed, and the app was left with the camera open until the next day.
+    @Test func aPhotoOfTodayDoesNotJoinAnEmptyEntryOfYesterday() throws {
+        var camp = CampSave()
+        #expect(camp.startDraft(photos("meal"), at: .now.addingTimeInterval(-36 * 3600)) != nil)
+        try store.write(camp)
+        let session = CampSession(store: store, analyzer: analyzer)
+        #expect(session.leftover != nil && !session.dropEmptyLeftover(), "its photos are settled first")
+        session.updateDraft(MealInput(notes: "Соус отдельно"))
+        #expect(session.leftover == nil, "there is nothing to send")
+        #expect(session.dropEmptyLeftover())
+        #expect(session.startDraft(photos("breakfast")) != nil, "today has coins of its own")
+        #expect(session.save.draft?.day == session.today)
+        session.updateDraft(MealInput())
+        #expect(!session.dropEmptyLeftover(), "an entry of today goes on")
+    }
     @Test func draftWithoutPhotosIsForgotten() {
         #expect(session.startDraft(photos("meal")) == 11)
         session.updateDraft(MealInput(notes: "без фото"))
@@ -501,6 +633,27 @@ private final class FakeAnalyzer: MealAnalyzer {
         #expect(session.save.draft == nil)
         #expect(session.save.coins == 11)
         #expect(session.save.meals.isEmpty)
+    }
+
+    // MARK: A camp that does not open yet
+
+    /// The system may start the app before the phone is unlocked for the first time after a restart.
+    @Test func aCampThatOpensLaterIsTheSameCamp() throws {
+        _ = addMeal()
+        func lock(_ locked: Bool) throws {
+            try FileManager.default.setAttributes(
+                [.posixPermissions: locked ? 0 : 0o600], ofItemAtPath: store.url.path)
+        }
+        try lock(true)
+        let early = CampSession(store: store, analyzer: analyzer)
+        #expect(early.trouble == .unreadable)
+        early.enter()
+        #expect(early.trouble == .unreadable, "it is still locked")
+        early.leave()
+        try lock(false)
+        early.enter()
+        #expect(early.trouble == nil && early.error == nil)
+        #expect(early.save.meals == session.save.meals)
     }
 
     // MARK: Introduction

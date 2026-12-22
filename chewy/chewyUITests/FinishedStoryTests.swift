@@ -420,6 +420,8 @@ final class FinishedStoryTests: XCTestCase {
         tap(say("Add ingredients"))
         let notes = app.textFields[say("For example, yogurt sauce")]
         XCTAssertTrue(notes.waitForExistence(timeout: 6))
+        // The name from the analysis is a hint: only a name the person types is theirs.
+        XCTAssertEqual(app.textFields[say("Name of the dish")].placeholderValue, word("Veggies with grains"))
         notes.tap()
         notes.typeText(say("With olive oil"))
         tap(say("Send the update"))
@@ -762,6 +764,17 @@ final class FinishedStoryTests: XCTestCase {
         app.alerts.buttons[say("Stop and delete")].tap()
         XCTAssertTrue(meal(say("Waiting for your OK")).waitForExistence(timeout: 6))
         XCTAssertFalse(meal(say("Waiting for a connection")).exists)
+
+        // Someone who does not want an analysis can take the meal away, and hears that the photos go with it.
+        meal(say("Waiting for your OK")).tap()
+        tap(say("Meal details"))
+        tap(say("Delete the meal"))
+        XCTAssertTrue(
+            app.alerts.staticTexts[say("The meal and its photos will leave the journal. You keep the coins.")]
+                .waitForExistence(timeout: 6))
+        capture("Deleting a meal that waits")
+        app.alerts.buttons[say("Delete")].tap()
+        XCTAssertTrue(app.buttons[say("Add a meal")].waitForExistence(timeout: 6))
     }
 
     /// A correction sends the photos too, so it asks the same question, and the result it corrects stays.

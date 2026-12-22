@@ -122,7 +122,9 @@ struct chewyApp: App {
                     session.refresh()
                     try? await Task.sleep(for: .seconds(1))
                     // By now a tap on the reminder has arrived too, if that was what opened the app.
-                    session.countVisit(from: ReminderCenter.shared.takeTap() ? .push : .direct)
+                    let source: UsageEvent.Source = ReminderCenter.shared.takeTap() ? .push : .direct
+                    guard !session.counted else { continue }
+                    session.countVisit(from: source, notified: await ReminderCenter.shared.isAllowed() == true)
                 }
             }
             .task(id: ReminderUpdate(plan: session.reminderPlan, visiting: phase == .active)) {

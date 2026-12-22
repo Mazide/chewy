@@ -171,8 +171,8 @@ private struct ReminderSheet: View {
             if allowed == nil { allowed = await ReminderCenter.shared.ask() }
             asking = false
             blocked = allowed == false
-            // The time is kept either way, so the person does not pick it twice.
-            if session.setReminder(blocked ? .off : .on, at: minute), !blocked { dismiss() }
+            // Kept either way: once Settings let it through, the reminder comes without another word.
+            if session.setReminder(.on, at: minute), !blocked { dismiss() }
         }
     }
 }

@@ -174,6 +174,19 @@ struct MealFlowTests {
         #expect(camp.meal(id)?.pending?.attempt == 2)
         #expect(camp.meal(id)?.pending?.state == .waitingToSend(offline: false))
     }
+    /// The name from the analysis is not sent back as the person's own, so a correction may name nothing.
+    @Test func aCorrectionWithoutANameKeepsTheTitle() {
+        var camp = CampSave()
+        let id = camp.add(ownPhotos(), at: moment(5))
+        camp.accept(fruit, for: camp.request(of: id))
+        #expect(camp.meal(id)?.title == fruit.dishName)
+        camp.revise(id, with: ownPhotos(), at: moment(5))
+        #expect(camp.meal(id)?.title == fruit.dishName, "until the new answer")
+        var named = ownPhotos()
+        named.name = "Суп"
+        camp.revise(id, with: named, at: moment(5))
+        #expect(camp.meal(id)?.title == "Суп")
+    }
     @Test func cancellingACorrectionReturnsThePreviousAnswer() {
         var camp = CampSave()
         let id = camp.add(at: moment(5))

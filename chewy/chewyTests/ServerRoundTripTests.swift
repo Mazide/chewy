@@ -16,8 +16,9 @@ private let address = ProcessInfo.processInfo.environment["CHEWY_ANALYSIS_SERVER
     init() {
         let photos = store.photos
         // A phone of its own for every test.
+        let phone = UUID().uuidString
         let analyzer = ServerAnalyzer(
-            base: base, file: { try? Data(contentsOf: photos.url(of: $0.id)) }, installation: UUID().uuidString)
+            base: base, file: { try? Data(contentsOf: photos.url(of: $0.id)) }, installation: { phone })
         session = CampSession(store: store, analyzer: analyzer, examples: false)
         #expect(session.giveConsent())
     }

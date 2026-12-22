@@ -48,7 +48,12 @@ struct ConsentPage: View {
         .foregroundStyle(Color.campInk).buttonStyle(.plain)
         .alert("Stop sending photos?", isPresented: $stopping) {
             Button("Cancel", role: .cancel) {}
-            Button("Stop and delete", role: .destructive) { if session.withdrawConsent() { nav.back() } }
+            Button("Stop and delete", role: .destructive) {
+                guard session.withdrawConsent() else { return }
+                // At once: the person may be about to leave.
+                Task { await session.sync() }
+                nav.back()
+            }
         } message: {
             Text(
                 "Everything you’ve sent will be deleted from the server, and new meals won’t be analyzed until you allow it again. Your journal and your camp stay as they are."
@@ -59,7 +64,7 @@ struct ConsentPage: View {
     @ViewBuilder private var facts: some View {
         fact(
             "photos", "What’s sent",
-            "Your meal photos, the name, notes and portion you add, and the time and time zone. Location data is removed from the photos first."
+            "Your meal photos, the name, notes and portion you add, the time and time zone, the app’s language, and a random ID for this iPhone. Location data is removed from the photos first."
         )
         fact("lens", "Who sees them", audience)
         fact(
