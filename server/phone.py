@@ -6,11 +6,14 @@ The printed line is what the app asks for in «Сервер разбора».
 """
 
 import argparse
+import http.client
 import json
 import os
 import secrets
 import shutil
 import signal
+import socket
+import ssl
 import subprocess
 import sys
 import time
@@ -78,6 +81,31 @@ def answers(address, token, seconds, alive=lambda: True):
     return False
 
 
+def arrives(name, port, address, seconds, alive=lambda: True):
+    """Waits until a call to the name of this computer comes through Tailscale to the server.
+
+    The name is called at the tailnet address of this computer: the DNS of the computer itself may
+    not know it, while the phone asks Tailscale. A server that asks for the token is ours, so the
+    token itself is not sent, and nothing depends on the certificates this Python knows."""
+    context = ssl.create_default_context()
+    context.check_hostname, context.verify_mode = False, ssl.CERT_NONE
+    deadline = time.monotonic() + seconds
+    while alive() and time.monotonic() < deadline:
+        connection = http.client.HTTPSConnection(name, port)
+        try:
+            plain = socket.create_connection((address, port), timeout=min(15, seconds))
+            connection.sock = plain
+            connection.sock = context.wrap_socket(plain, server_hostname=name)
+            connection.request("GET", "/health")
+            answer = connection.getresponse()
+            return answer.status == 401 and json.load(answer)["error"]["code"] == "unauthorized"
+        except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError):
+            time.sleep(0.3)
+        finally:
+            connection.close()
+    return False
+
+
 def start(command, **options):
     """Starts a child in a group of its own: Ctrl+C reaches this program alone, and a signal to the
     group reaches what the child runs, such as the program behind the `tailscale` shell script."""
@@ -125,7 +153,8 @@ def main(argv=None):
         # A closed terminal must not leave the way in open.
         for number in (signal.SIGTERM, signal.SIGHUP):
             signal.signal(number, stop)
-        name = own_name(tailscale("status", "--json"))
+        status = tailscale("status", "--json")
+        name = own_name(status)
         if serves(tailscale("serve", "status", "--json"), args.https_port):
             raise Problem(f"Tailscale Serve already uses port {args.https_port}. Choose another --https-port; "
                           "the existing route was not changed.")
@@ -147,8 +176,9 @@ def main(argv=None):
             # On power, the computer stays awake while the phone may call. Ends with this program.
             subprocess.Popen(["caffeinate", "-s", "-w", str(os.getpid())])
         address = f"https://{name}:{args.https_port}"
+        here = (status["Self"].get("TailscaleIPs") or [name])[0]
         # The first certificate takes a while.
-        if not answers(address, token, 60, lambda: serve.poll() is None):
+        if not arrives(name, args.https_port, here, 60, lambda: serve.poll() is None):
             if serve.poll() is not None:
                 raise Problem("`tailscale serve` stopped. If it asked for root, sign in to sudo first (sudo -v) "
                               "and add --sudo.")

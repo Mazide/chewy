@@ -3,14 +3,18 @@
 import io
 import json
 import os
+import shutil
 import signal
 import socket
+import ssl
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from unittest.mock import patch
 
@@ -19,7 +23,8 @@ from server.app import TOKEN
 
 
 NAME = "mac.tail1234.ts.net"
-CONNECTED = {"BackendState": "Running", "Self": {"DNSName": NAME + "."}, "CertDomains": [NAME]}
+CONNECTED = {"BackendState": "Running", "Self": {"DNSName": NAME + ".", "TailscaleIPs": ["127.0.0.1"]},
+             "CertDomains": [NAME]}
 
 
 class PhoneTests(unittest.TestCase):
@@ -85,7 +90,8 @@ class PhoneTests(unittest.TestCase):
                 return 0 if self.looks > 2 else None
 
         started = []
-        with patch.object(phone, "answers", return_value=True), patch.object(phone.time, "sleep"):
+        with patch.object(phone, "answers", return_value=True), patch.object(phone.time, "sleep"), \
+                patch.object(phone, "arrives", return_value=True) as arrives:
             code, out, err, _ = self.run_main("--provider", "mock", "--https-port", "8555", side_effect=Child)
         server, serve = started[0].command, started[1].command
         token = (self.data / "phone-token").read_text().strip()
@@ -95,8 +101,50 @@ class PhoneTests(unittest.TestCase):
         self.assertNotIn(token, " ".join(server + serve))
         self.assertEqual(serve, ["tailscale", "serve", "--https=8555", "http://127.0.0.1:8787"])
         self.assertIn(f"https://{NAME}:8555/#token={token}\n", out)
+        # The own DNS of the computer is not asked: the name is called at its tailnet address.
+        self.assertEqual(arrives.call_args.args[:3], (NAME, 8555, "127.0.0.1"))
         self.assertEqual(code, 1)
         self.assertIn("The server stopped.", err)
+
+    @unittest.skipUnless(shutil.which("openssl"), "makes a certificate with openssl")
+    def test_the_way_in_is_tried_by_the_name_and_without_the_token(self):
+        folder = self.data.parent
+        subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-subj", f"/CN={NAME}",
+                        "-keyout", folder / "key", "-out", folder / "certificate"], check=True, capture_output=True)
+        calls, reply = [], {}
+
+        class Route(BaseHTTPRequestHandler):
+            def do_GET(self):
+                calls.append((self.headers["Host"], self.headers["Authorization"]))
+                body = json.dumps(reply["body"]).encode()
+                self.send_response(reply["status"])
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *_):
+                pass
+
+        server = HTTPServer(("127.0.0.1", 0), Route)
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.load_cert_chain(folder / "certificate", folder / "key")
+        asked = []
+        context.sni_callback = lambda _socket, name, _context: asked.append(name)
+        server.socket = context.wrap_socket(server.socket, server_side=True)
+        threading.Thread(target=server.serve_forever, args=(0.01,), daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        port = server.server_address[1]
+        for status, body, opened in ((401, {"error": {"code": "unauthorized"}}, True),
+                                     (403, {"error": {"code": "invalid_host"}}, False),
+                                     (200, {"service": "another"}, False)):
+            reply.update(status=status, body=body)
+            with self.subTest(status=status):
+                self.assertEqual(phone.arrives(NAME, port, "127.0.0.1", 5), opened)
+        self.assertEqual((set(calls), set(asked)), ({(f"{NAME}:{port}", None)}, {NAME}))
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0))
+            self.assertFalse(phone.arrives(NAME, probe.getsockname()[1], "127.0.0.1", 0.4))
 
     def test_closing_reaches_the_program_behind_a_script(self):
         # `tailscale` on a Mac is a shell script around the program that keeps the route.
