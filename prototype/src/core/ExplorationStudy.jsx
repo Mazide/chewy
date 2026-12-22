@@ -83,7 +83,7 @@ export function ExplorationView({ state, headwearId, inventory = { applied:{head
     <button type="button" className="record-button record-chip" aria-label="Мои находки" onClick={() => onFindings()}><Mark name="star" /></button>
   </>;
   const actions = found && <button type="button" className="record-button" data-primary onClick={() => onFindings(route.findingId)}><Mark name="star" />Рассмотреть находку</button>;
-  return <RecordPage {...{inventory, landscape, tools, actions}} className="vicinity-page">
+  return <RecordPage {...{inventory, landscape, tools, actions}} clearing={false} className="vicinity-page">
     <section className="record-paper record-page exploration-scroll">
       <VicinityMap {...{route, progress, found, headwearId}} />
       <div className="exploration-routes" aria-label="Места рядом с лагерем">

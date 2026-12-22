@@ -142,7 +142,7 @@ div.meal-record {
 .record-details::backdrop { background: transparent; }
 .record-details[open] { display: flex; align-items: flex-end; }
 .record-details .record-paper {
-  display: grid; gap: 15px; align-content: start; width: 100%; padding: 18px; min-height: 39%;
+  display: grid; gap: 15px; align-content: start; width: 100%; padding: 18px;
   max-height: 92%; overflow: auto; overscroll-behavior: contain;
 }
 .record-details header, .record-portion { display: flex; align-items: center; gap: 9px; }

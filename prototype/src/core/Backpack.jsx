@@ -148,7 +148,7 @@ export function Backpack({ inventory, landscape, store, onCamp, multiplier, init
               choose((items.find(item => shelf === 'shop' ? !ownsItem(inventory, item) : inCamp(inventory, item)) ?? items[0]).id);
               event.currentTarget.scrollIntoView({ block:'nearest', inline:'nearest' });
             }}>
-              <span className="gear-art" aria-hidden="true">{id === 'all' ? <Mark name="backpack" /> : <Artwork item={items[0]} inventory={inventory} />}</span>{label}
+              <span className="gear-art" aria-hidden="true">{id === 'all' ? <Mark name="backpack" /> : <Artwork item={backpackItems.find(item => item.slot === id && item.id !== 'light-none')} inventory={inventory} />}</span>{label}
             </button>;
           })}
         </div>
