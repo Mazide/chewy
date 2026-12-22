@@ -108,14 +108,20 @@ final class ReleaseWalkTests: XCTestCase {
         // The journal keeps what it had.
         tap(say("Open today’s food journal"))
         capture("today-after-stop")
-        XCTAssertEqual(app.buttons.containing(meal("Result is ready")).count, 0, "both results have been seen")
+        XCTAssertEqual(app.buttons.containing(newResult).count, 0, "both results have been seen")
     }
 
-    private func meal(_ status: String) -> NSPredicate { NSPredicate(format: "label CONTAINS %@", say(status)) }
+    /// A meal with an answer nobody has looked at. A model may leave some of the food open.
+    private var newResult: NSPredicate {
+        NSCompoundPredicate(
+            orPredicateWithSubpredicates: ["Result is ready", "Partial result is ready", "Ready · needs details"].map {
+                NSPredicate(format: "label CONTAINS %@", say($0))
+            })
+    }
 
     /// Waits for the answer of the server, looks at it and returns to the camp to see what has changed.
     @MainActor private func openResult(_ count: Int) {
-        let ready = app.buttons.containing(meal("Result is ready")).firstMatch
+        let ready = app.buttons.containing(newResult).firstMatch
         // A model on this computer answers in seconds, but its first answer waits until it is loaded.
         XCTAssertTrue(ready.waitForExistence(timeout: 240))
         capture("camp-ready-\(count)")

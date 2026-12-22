@@ -18,7 +18,8 @@ const pixelHash = async id => {
   const box=await page.locator(`[data-rive-asset=${id}] canvas`).boundingBox(), scene=await page.locator('.sandbox-phone').boundingBox();
   const x=Math.max(box.x,scene.x,0),y=Math.max(box.y,scene.y,0);
   const clip={x,y,width:Math.min(box.x+box.width,scene.x+scene.width)-x,height:Math.min(box.y+box.height,scene.y+scene.height)-y};
-  return createHash('sha256').update(await page.screenshot({clip,path:`${output}/pixels-${id}.png`})).digest('hex');
+  // Chewy stands in front of the tent, and the face depends on the hour: these pictures are of the pieces alone.
+  return createHash('sha256').update(await page.screenshot({clip,path:`${output}/pixels-${id}.png`,style:'[data-scene-object=hero]{visibility:hidden}'})).digest('hex');
 };
 const allPixels=async()=>{const result={};for(const id of ['tent','campfire','plants','lamp'])result[id]=await pixelHash(id);return result;};
 const url=`${origin}/iframe.html?id=core-sandbox--all-screens&viewMode=story`;
