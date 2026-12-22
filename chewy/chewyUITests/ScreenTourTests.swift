@@ -106,21 +106,29 @@ final class ScreenTourTests: XCTestCase {
         tap(say("See it at camp"))
         capture("shop-look")
         tap(say("Back to the backpack"))
+        tap(say("Back to camp"))
+        tap(say("Journey"))
+        capture("path")
+        tap(say("Back to camp"))
+        tap(say("Mirror"))
+        capture("mirror")
+        tap(say("Cancel"))
+
+        // The walks nearby open when something tells how much the person moves.
+        app.terminate()
+        app.launchEnvironment["CHEWY_STORY_ACTIVITY_TOTAL"] = "0"
+        app.launch()
+        tap(say("Backpack"))
         tap(say("Finds"))
         capture("findings")
         tap(say("Back"))
         tap(say("Back to camp"))
         tap(say("Journey"))
-        capture("path")
+        capture("path-nearby")
         tap(say("Explore nearby"))
         capture("vicinity")
         app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", say("Quiet Shore"))).firstMatch.tap()
         capture("vicinity-chosen")
-        tap(say("Back to the map"))
-        tap(say("Back to camp"))
-        tap(say("Mirror"))
-        capture("mirror")
-        tap(say("Cancel"))
 
         // A walk that reached its end needs a launch with the activity of the day.
         app.terminate()
@@ -151,6 +159,37 @@ final class ScreenTourTests: XCTestCase {
         capture("intro-example")
         tap(say("Chickpeas"))
         capture("intro-chickpeas")
+        tap(say("Go to my camp"))
+
+        // A meal nobody sent waits on the next day: the same wall-clock time on adjacent dates.
+        let hourUTC = Calendar(identifier: .gregorian).dateComponents(in: .gmt, from: .now).hour!
+        let zones =
+            (9...10).contains(hourUTC)
+            ? ("Etc/GMT+12", "Etc/GMT-12") : ("Pacific/Honolulu", "Pacific/Kiritimati")
+        app.terminate()
+        app.launchEnvironment = ["CHEWY_TEST_SESSION": UUID().uuidString, "TZ": zones.0]
+        app.launch()
+        tap(say("Add a meal"))
+        tap(say("Take a photo"))
+        XCTAssertTrue(app.buttons[say("Save and analyze")].waitForExistence(timeout: 8))
+        app.terminate()
+        app.launchEnvironment["TZ"] = zones.1
+        app.launch()
+        tap(say("Add a meal"))
+        capture("leftover")
+        tap(say("Remove the photos"))
+        capture("leftover-remove")
+        app.alerts.buttons[say("Remove")].tap()
+        XCTAssertTrue(app.buttons[say("Take a photo")].waitForExistence(timeout: 8))
+
+        // A saved camp nobody can read.
+        app.terminate()
+        app.launchEnvironment = ["CHEWY_TEST_SESSION": UUID().uuidString, "CHEWY_TEST_BROKEN_SAVE": "1"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts[say("The camp won’t open")].waitForExistence(timeout: 8))
+        capture("trouble")
+        tap(say("Start a new camp"))
+        capture("trouble-new-camp")
     }
 
     /// The pages of a meal with what a real analysis may say: a long name, many products, long questions.

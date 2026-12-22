@@ -119,7 +119,7 @@ struct StoryPath: View {
                                 if first { nav.open(.capture) } else { nav.camp() }
                             }
                         }
-                        if chosen == session.progress {
+                        if chosen == session.progress, session.followsActivity {
                             CampButton(title: "Explore nearby", icon: StyleV1.icon("map")) { nav.open(.vicinity) }
                         }
                     }.padding(14).campSticker(.campPaper, radius: 22, edge: 4)

@@ -86,6 +86,8 @@ struct CampShopItem: Identifiable {
         if let equipped = save.equipment?[zone] { return equipped == id }
         return zone == "garden" ? save.garden == id : cost == 0
     }
+    /// The hats of the walks nearby are found, never bought: a bought one could not be worn.
+    var isForSale: Bool { cost > 0 && finding == nil }
     func owned(_ save: CampSave) -> Bool {
         cost == 0 || save.owned.contains(id) || finding.map { save.exploration?.found.contains($0) == true } == true
     }
@@ -171,7 +173,7 @@ struct StoryBackpack: View {
     /// The mirror is where the default look of the hero is restored, so the
     /// three "nothing worn" entries are not listed here.
     private var listed: [CampShopItem] {
-        items.filter { (shop || $0.owned(session.save)) && $0.image != "camp-hero" }
+        items.filter { ($0.owned(session.save) || shop && $0.isForSale) && $0.image != "camp-hero" }
     }
     private var visibleItems: [CampShopItem] {
         listed.filter { zone == nil || $0.zone == zone }
@@ -261,7 +263,10 @@ struct StoryBackpack: View {
             HStack(spacing: 4) {
                 tab("Mine", StyleV1.icon("backpack"), on: !shop) { open(shop: false) }
                 tab("Shop", StyleV1.icon("coin"), on: shop) { open(shop: true) }
-                tab("Finds", StyleV1.icon("star"), on: false) { nav.open(.findings) }
+                // Nothing can be found while the walks nearby are closed, but what was found stays.
+                if session.followsActivity || !session.exploration.found.isEmpty {
+                    tab("Finds", StyleV1.icon("star"), on: false) { nav.open(.findings) }
+                }
             }
             .padding(3).background(Color.campCard, in: RoundedRectangle(cornerRadius: 15))
             .overlay { RoundedRectangle(cornerRadius: 15).strokeBorder(Color.campRim.opacity(0.35), lineWidth: 1) }
@@ -274,7 +279,9 @@ struct StoryBackpack: View {
                 }.padding(1)
             }.scrollIndicators(.hidden)
                 .onChange(of: zone) {
-                    if let item = (shop ? nil : visibleItems.first(where: { $0.active(session.save) })) ?? visibleItems.first {
+                    if let item = (shop ? nil : visibleItems.first(where: { $0.active(session.save) }))
+                        ?? visibleItems.first
+                    {
                         selectedID = item.id
                     }
                 }
@@ -324,7 +331,8 @@ struct StoryBackpack: View {
     private func open(shop next: Bool) {
         zone = nil
         shop = next
-        selectedID = next ? (items.first { !$0.owned(session.save) }?.id ?? "flowers") : session.save.garden
+        selectedID =
+            next ? (items.first { !$0.owned(session.save) && $0.isForSale }?.id ?? "flowers") : session.save.garden
     }
 
     private func tab(_ label: LocalizedStringResource, _ icon: String, on: Bool, action: @escaping () -> Void)

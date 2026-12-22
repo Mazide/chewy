@@ -1,8 +1,22 @@
 import Foundation
 
-/// Until version 5 the save named some choices by the Russian words the app showed.
+/// What changed in version 5 of the save.
 nonisolated extension CampSave {
-    /// Gives those choices the IDs they have now. Anything else in their place stays as it is.
+    /// The shop used to sell the hats of the walks nearby, and a bought one could not be worn.
+    /// What was paid for is a find now.
+    mutating func keepBoughtHats() {
+        for route in CampExploration.routes where owned.contains("hat-" + CampExploration.item(route).asset) {
+            var walks = exploration ?? CampExploration()
+            guard !walks.found.contains(route) else { continue }
+            walks.progress[route] = GameConfig.discoveryProgress
+            walks.found.append(route)
+            walks.seen.append(route)
+            exploration = walks
+        }
+    }
+
+    /// Some choices were named by the Russian words the app showed.
+    /// They get the IDs they have now. Anything else in their place stays as it is.
     mutating func nameByID() {
         lighting = lighting.map { ["Утро": "morning", "День": "day", "Вечер": "evening", "Ночь": "night"][$0] ?? $0 }
         route = route.map(Self.walk)

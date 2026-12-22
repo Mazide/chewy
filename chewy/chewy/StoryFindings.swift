@@ -61,7 +61,7 @@ struct StoryFindings: View {
                         CampButton(title: "Try it on", primary: true) { preview = true }
                     }
                 }
-                if !preview {
+                if !preview, session.followsActivity {
                     CampButton(
                         title: route == nil ? "Explore the area" : "Back to the area", primary: route == nil,
                         icon: StyleV1.icon("map")

@@ -33,6 +33,25 @@ nonisolated struct CampStore: Sendable {
         return save
     }
 
+    /// Puts a camp that cannot be read aside under another name, together with its photos, and returns where it is
+    /// now. Nothing is deleted. After this nobody has had a camp here yet.
+    @discardableResult func setAside(at date: Date) throws -> CampStore {
+        let mark = date.formatted(Date.ISO8601FormatStyle(dateSeparator: .omitted, timeSeparator: .omitted))
+        func renamed(_ file: URL) -> URL {
+            file.deletingLastPathComponent().appending(
+                path: file.deletingPathExtension().lastPathComponent + "-aside-\(mark).json")
+        }
+        let aside = CampStore(url: renamed(url), legacyURL: legacyURL.map(renamed))
+        // The camp itself goes last: if something stops halfway, the person can start over once more.
+        let moves: [(URL?, URL?)] = [
+            (photos.folder, aside.photos.folder), (legacyURL, aside.legacyURL), (url, aside.url),
+        ]
+        for case let (from?, to?) in moves where FileManager.default.fileExists(atPath: from.path) {
+            try FileManager.default.moveItem(at: from, to: to)
+        }
+        return aside
+    }
+
     func write(_ save: CampSave) throws {
         try FileManager.default.createDirectory(
             at: url.deletingLastPathComponent(), withIntermediateDirectories: true)

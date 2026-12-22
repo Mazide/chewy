@@ -236,12 +236,16 @@ final class FinishedStoryTests: XCTestCase {
         XCTAssertTrue(
             app.buttons[word("Curls")].isSelected)
         tap(say("Cancel"))
+        // Nothing tells how much the person moves, so the walks nearby are not offered, and neither are their finds.
         tap(say("Journey"))
-        tap(say("Explore nearby"))
-        let route = app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", say("Quiet Shore"))).firstMatch
-        route.tap()
-        XCTAssertTrue(app.staticTexts[say("The start of a little adventure")].exists)
-        tap(say("Back to the map"))
+        XCTAssertTrue(app.staticTexts[say("You are here")].waitForExistence(timeout: 6))
+        XCTAssertFalse(app.buttons[say("Explore nearby")].exists)
+        tap(say("Back to camp"))
+        tap(say("Backpack"))
+        XCTAssertTrue(app.buttons[say("Shop")].waitForExistence(timeout: 6))
+        XCTAssertFalse(app.buttons[say("Finds")].exists)
+        tap(say("Shop"))
+        XCTAssertFalse(app.buttons[say("Hats")].exists, "a hat that is found is not for sale")
         tap(say("Back to camp"))
     }
 
@@ -740,14 +744,92 @@ final class FinishedStoryTests: XCTestCase {
         XCTAssertTrue(app.buttons[say("Take a photo")].waitForExistence(timeout: 6))
     }
 
+    /// A photo taken yesterday and never sent does not swallow the meals of today.
+    @MainActor func testEntryOfYesterdayIsSettledFirst() {
+        continueAfterFailure = false
+        let app = XCUIApplication.speaking()
+        app.launchEnvironment["CHEWY_TEST_SESSION"] = UUID().uuidString
+        // The same wall-clock time on adjacent dates, away from midnight.
+        let hourUTC = Calendar(identifier: .gregorian).dateComponents(in: .gmt, from: .now).hour!
+        let zones =
+            (9...10).contains(hourUTC)
+            ? ("Etc/GMT+12", "Etc/GMT-12") : ("Pacific/Honolulu", "Pacific/Kiritimati")
+        app.launchEnvironment["TZ"] = zones.0
+        app.launch()
+        func tap(_ label: String) {
+            let button = app.buttons[label].firstMatch
+            XCTAssertTrue(button.waitForExistence(timeout: 6), label)
+            button.tap()
+        }
+        func meal(_ title: String) -> XCUIElement {
+            app.buttons.containing(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
+        }
+        tap(say("Add a meal"))
+        tap(say("Take a photo"))
+        XCTAssertTrue(app.buttons[say("Save and analyze")].waitForExistence(timeout: 6))
+        app.terminate()
+
+        app.launchEnvironment["TZ"] = zones.1
+        app.launch()
+        tap(say("Add a meal"))
+        let waiting = app.staticTexts[say("This meal hasn’t been sent yet")]
+        XCTAssertTrue(waiting.waitForExistence(timeout: 6))
+        // Nothing is decided by leaving the page.
+        tap(say("Back"))
+        tap(say("Add a meal"))
+        XCTAssertTrue(waiting.waitForExistence(timeout: 6))
+        tap(say("Save and analyze"))
+        // The camera is ready for the meal of today, which brings its own coins and its own day.
+        tap(say("Photo library"))
+        tap(say("Choose a photo: %@", word("Breakfast")))
+        tap(say("Add photos · %lld", 1))
+        XCTAssertTrue(app.staticTexts[say("+%@ for this meal", say("%lld coins", 12))].waitForExistence(timeout: 5))
+        tap(say("Save and analyze"))
+        tap(say("Open today’s food journal"))
+        XCTAssertTrue(meal(word("Oatmeal with berries")).waitForExistence(timeout: 6))
+        XCTAssertFalse(meal(word("Veggies with grains")).exists)
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", say("Day · %@", ""))).firstMatch.tap()
+        XCTAssertTrue(meal(word("Veggies with grains")).waitForExistence(timeout: 6))
+    }
+
+    /// A camp that does not open says so and has a way out, instead of an empty camp where nothing works.
+    @MainActor func testUnreadableCampHasAWayOut() {
+        continueAfterFailure = false
+        let app = XCUIApplication.speaking()
+        app.launchEnvironment = ["CHEWY_TEST_SESSION": UUID().uuidString, "CHEWY_TEST_BROKEN_SAVE": "1"]
+        app.launch()
+        let page = app.staticTexts[say("The camp won’t open")]
+        XCTAssertTrue(page.waitForExistence(timeout: 6))
+        XCTAssertFalse(app.buttons[say("Add a meal")].exists)
+        app.buttons[say("Try opening it again")].tap()
+        XCTAssertTrue(app.alerts.staticTexts[say("Couldn’t open your saved camp.")].waitForExistence(timeout: 6))
+        app.alerts.buttons[say("Close")].tap()
+        app.buttons[say("Start a new camp")].tap()
+        XCTAssertTrue(app.alerts.buttons[say("Cancel")].waitForExistence(timeout: 6))
+        app.alerts.buttons[say("Cancel")].tap()
+        XCTAssertTrue(page.exists)
+        app.buttons[say("Start a new camp")].tap()
+        XCTAssertTrue(app.alerts.buttons[say("Start a new camp")].waitForExistence(timeout: 6))
+        app.alerts.buttons[say("Start a new camp")].tap()
+        XCTAssertTrue(app.buttons[say("Add a meal")].waitForExistence(timeout: 8))
+        app.terminate()
+        app.launchEnvironment["CHEWY_TEST_BROKEN_SAVE"] = nil
+        app.launch()
+        XCTAssertTrue(app.buttons[say("Add a meal")].waitForExistence(timeout: 8))
+        XCTAssertFalse(page.exists)
+    }
+
     @MainActor func testFindingIsSavedAndCanBeWorn() throws {
         continueAfterFailure = false
         let app = XCUIApplication.speaking()
         app.launchEnvironment["CHEWY_TEST_SESSION"] = UUID().uuidString
+        // The walks nearby open only when something tells how much the person moves.
+        app.launchEnvironment["CHEWY_STORY_ACTIVITY_TOTAL"] = "0"
         app.launch()
         app.buttons[say("Journey")].tap()
         app.buttons[say("Explore nearby")].tap()
         app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", say("Quiet Shore"))).firstMatch.tap()
+        XCTAssertTrue(app.staticTexts[say("The start of a little adventure")].exists)
         app.terminate()
         app.launchEnvironment["CHEWY_STORY_ACTIVITY_TOTAL"] = "2000"
         app.launch()
@@ -759,10 +841,14 @@ final class FinishedStoryTests: XCTestCase {
         app.buttons[say("Try it on")].tap()
         app.buttons[say("Wear it")].tap()
         XCTAssertTrue(app.buttons[say("Take the hat off")].exists)
+        XCTAssertTrue(app.buttons[say("Back to the area")].exists)
         app.terminate()
+        // What was found stays, even when the walks are closed.
+        app.launchEnvironment["CHEWY_STORY_ACTIVITY_TOTAL"] = nil
         app.launch()
         app.buttons[say("Backpack")].tap()
         app.buttons[say("Finds")].tap()
         XCTAssertTrue(app.buttons[say("Take the hat off")].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons[say("Back to the area")].exists)
     }
 }

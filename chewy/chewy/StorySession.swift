@@ -15,7 +15,15 @@ import Observation
     private let demo: any MealAnalyzer
     /// The analysis server this session asks. `nil`: the demo answers.
     private(set) var link: ServerLink?
-    private var canWrite = true
+    /// Why the saved camp does not open. The app shows a page about it instead of the camp, and until the person
+    /// decides nothing is written over the file.
+    nonisolated enum Trouble { case unreadable, newer }
+    private(set) var trouble: Trouble?
+    private var canWrite: Bool { trouble == nil }
+    private let introduces: Bool
+    /// The phone tells how much the person moves. Without that nobody gets anywhere on the walks nearby,
+    /// so they are not offered.
+    let followsActivity: Bool
     private var syncing = false
     private var visiting = false
     /// The person came back after a long break. It lasts until a photo or the end of the visit.
@@ -36,24 +44,49 @@ import Observation
     /// - Parameter introduces: a camp nobody has had yet starts with the introduction.
     init(
         store: CampStore, analyzer: any MealAnalyzer, link: ServerLink? = nil, examples: Bool = true,
-        introduces: Bool = false
+        introduces: Bool = false, followsActivity: Bool = false
     ) {
         self.store = store
         demo = analyzer
         self.link = link
         self.examples = examples
+        self.introduces = introduces
+        self.followsActivity = followsActivity
         let photos = store.photos
         self.photos = photos
         self.analyzer = link.map { Self.server($0, photos: photos) } ?? analyzer
+        open()
+    }
+
+    /// Reads the camp from the disk.
+    private func open() {
         let new = store.isNew
-        do { save = try store.load() } catch {
-            canWrite = false
-            self.error = .localized("Couldn’t open your saved camp.")
+        do {
+            save = try store.load()
+            trouble = nil
+        } catch {
+            trouble = error is CampStore.NewerVersion ? .newer : .unreadable
+            return
         }
         if introduces && new { save.introduction = Introduction() }
         // The app was closed after the last photo had been removed, so there is nothing to continue.
         if save.draft?.input.photos.isEmpty == true { save.draft = nil }
         tidyPhotos()
+    }
+    /// The camp did not open. Maybe it does now.
+    func reopen() {
+        guard trouble != nil else { return }
+        open()
+        if trouble != nil { error = .localized("Couldn’t open your saved camp.") }
+    }
+    /// Puts a camp that cannot be read aside, whole, and starts from the beginning.
+    func startOver(at date: Date = .now) {
+        guard trouble == .unreadable else { return }
+        do { try store.setAside(at: date) } catch {
+            self.error = .localized("Couldn’t save the changes. Please try again.")
+            return
+        }
+        open()
     }
 
     @discardableResult func change(_ update: (inout CampSave) -> Void) -> Bool {
@@ -152,6 +185,9 @@ import Observation
         var reward: Reward?
         return change { reward = $0.startDraft(input, at: .now) } ? reward?.coins : nil
     }
+    /// An entry of an earlier day that was never sent. What is photographed today belongs to today,
+    /// so this one is settled first.
+    var leftover: MealDraft? { save.draft.flatMap { $0.day < CampCalendar.key(.now) ? $0 : nil } }
     func updateDraft(_ input: MealInput) { change { $0.draft?.input = input } }
     func discardDraft() { change { $0.draft = nil } }
     func submitDraft(_ input: MealInput) -> Bool { change { $0.submitDraft(input, at: .now) } }
@@ -357,14 +393,24 @@ import Observation
         #else
             let introduces = true
         #endif
+        #if DEBUG
+            // Storybook supplies sample activity from its inspector; the native review
+            // accepts the same cumulative daily sample from the Xcode scheme.
+            let activity = env["CHEWY_STORY_ACTIVITY_TOTAL"].flatMap(Int.init)
+            // A UI test starts with a file nobody can read.
+            if env["CHEWY_TEST_SESSION"] != nil, env["CHEWY_TEST_BROKEN_SAVE"] == "1" {
+                try? Data("{".utf8).write(to: store.url)
+            }
+        #else
+            let activity: Int? = nil
+        #endif
         let session = CampSession(
-            store: store, analyzer: analyzer, link: serverLink, examples: usesExamples, introduces: introduces)
+            store: store, analyzer: analyzer, link: serverLink, examples: usesExamples, introduces: introduces,
+            followsActivity: activity != nil)
         #if DEBUG
             // To look at the introduction again: it starts over at this launch, whatever the camp.
             if env["CHEWY_STORY_INTRO"] == "1" { session.restartIntroduction() }
-            // Storybook supplies sample activity from its inspector; the native review
-            // accepts the same cumulative daily sample from the Xcode scheme.
-            if let raw = env["CHEWY_STORY_ACTIVITY_TOTAL"], let amount = Int(raw) {
+            if let amount = activity {
                 let kind = env["CHEWY_STORY_ACTIVITY_KIND"] ?? "steps"
                 if ["steps", "cycling", "swimming", "other"].contains(kind), amount >= 0, amount <= Int.max / 100 {
                     session.observeActivity(kind == "steps" ? amount : amount * 100)

@@ -78,8 +78,14 @@ struct chewyApp: App {
     var body: some Scene {
         WindowGroup {
             Group {
-                // Before the person's own camp: the first meeting with the hero.
-                if session.save.introduction != nil { StoryIntro() } else { camp }
+                if let trouble = session.trouble {
+                    StoryTrouble(trouble: trouble)
+                } else if session.save.introduction != nil {
+                    // Before the person's own camp: the first meeting with the hero.
+                    StoryIntro()
+                } else {
+                    camp
+                }
             }
             .environment(session).environment(navigation)
             // The letters of the camp: rounded everywhere.
@@ -120,8 +126,7 @@ struct chewyApp: App {
                     Group {
                         switch page {
                         case .journal(let day): CampJournal(archivedDay: day)
-                        case .capture:
-                            StoryCamera(continuing: session.save.draft, onExit: navigation.back)
+                        case .capture: MealCapture(leftover: session.leftover, onExit: navigation.back)
                         case .record(let id): MealRecordView(id: id)
                         case .backpack: StoryBackpack()
                         case .mirror:

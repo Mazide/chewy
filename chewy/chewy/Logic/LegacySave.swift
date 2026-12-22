@@ -100,6 +100,7 @@ nonisolated struct LegacySave: Decodable {
         save.route = route
         save.exploration = exploration
         save.nameByID()
+        save.keepBoughtHats()
         return save
     }
 }

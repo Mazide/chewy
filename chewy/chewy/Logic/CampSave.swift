@@ -63,7 +63,10 @@ nonisolated struct CampSave: Codable, Equatable, Sendable {
     /// A camp read from an older file is written in the current format from now on.
     var inCurrentFormat: CampSave {
         var save = self
-        if save.version < 5 { save.nameByID() }
+        if save.version < 5 {
+            save.nameByID()
+            save.keepBoughtHats()
+        }
         save.version = Self.currentVersion
         // Until 20 December 2026 a light stood in the place of the supplies. It is decor of its own now.
         if let look = save.equipment?["provisions"], Self.lights.contains(look) {

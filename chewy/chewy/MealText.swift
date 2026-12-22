@@ -134,8 +134,10 @@ extension Meal {
     var status: String {
         switch pending?.state {
         case .waitingToSend(offline: true): .localized("Waiting for a connection")
-        case .waitingToSend(offline: false), .analyzing:
-            accepted == nil ? .localized("Looking at your meal") : .localized("Updating the meal")
+        // Nobody looks at the photos until they have arrived.
+        case .waitingToSend(offline: false):
+            accepted == nil ? .localized("Sending your photos") : .localized("Sending the update")
+        case .analyzing: accepted == nil ? .localized("Looking at your meal") : .localized("Updating the meal")
         case .failed: accepted == nil ? .localized("Needs another try") : .localized("The update needs another try")
         case .notFood: .localized("Needs a few details")
         case nil:

@@ -108,6 +108,23 @@ struct MealFlowTests {
 
     // MARK: Repeating and cancelling
 
+    /// Nobody looks at the photos while they are on their way, and the entry says so.
+    @Test(.english) func photosAreSentBeforeTheyAreLookedAt() {
+        var camp = CampSave()
+        let id = camp.add(at: moment(5))
+        #expect(camp.meal(id)?.status == "Sending your photos")
+        #expect(camp.meal(id)?.mark == "antenna")
+        camp.markUndelivered(camp.request(of: id))
+        #expect(camp.meal(id)?.status == "Waiting for a connection")
+        camp.markSent(camp.request(of: id), job: "job")
+        #expect(camp.meal(id)?.status == "Looking at your meal")
+        #expect(camp.meal(id)?.mark == "lens")
+        camp.accept(evidence(["нут"], .protein), for: camp.request(of: id))
+        camp.revise(id, with: photos("chicken"), at: moment(5, 13))
+        #expect(camp.meal(id)?.status == "Sending the update")
+        camp.markSent(camp.request(of: id), job: "job")
+        #expect(camp.meal(id)?.status == "Updating the meal")
+    }
     @Test func undeliveredRequestKeepsItsKey() {
         var camp = CampSave()
         let id = camp.add(at: moment(5)), key = camp.request(of: id)

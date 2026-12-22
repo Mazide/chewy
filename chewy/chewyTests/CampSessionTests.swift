@@ -295,6 +295,31 @@ private final class FakeAnalyzer: MealAnalyzer {
         #expect(reopened.submitDraft(input))
         #expect(reopened.save.coins == 11)
     }
+    /// The photo of today must not stay on the day of an entry nobody sent.
+    @Test func entryOfAnEarlierDayIsSettledBeforeANewOne() throws {
+        #expect(session.startDraft(photos("meal")) != nil)
+        #expect(session.leftover == nil, "an entry of today goes on")
+
+        var camp = CampSave()
+        let yesterday = Date.now.addingTimeInterval(-36 * 3600)
+        #expect(camp.startDraft(photos("meal"), at: yesterday) != nil)
+        try store.write(camp)
+        let sent = CampSession(store: store, analyzer: analyzer)
+        let leftover = try #require(sent.leftover)
+        #expect(sent.submitDraft(leftover.input))
+        #expect(sent.leftover == nil)
+        #expect(sent.startDraft(photos("breakfast")) != nil, "the day of today counts")
+        #expect(sent.save.days == [leftover.day, sent.today])
+        #expect(sent.save.meals.map(\.day) == [leftover.day])
+
+        try store.write(camp)
+        let removed = CampSession(store: store, analyzer: analyzer)
+        removed.discardDraft()
+        #expect(removed.leftover == nil && removed.save.meals.isEmpty)
+        #expect(removed.save.coins == camp.coins, "the coins stay")
+        #expect(removed.startDraft(photos("breakfast")) != nil)
+        #expect(removed.save.draft?.day == removed.today)
+    }
     @Test func draftWithoutPhotosIsForgotten() {
         #expect(session.startDraft(photos("meal")) == 11)
         session.updateDraft(MealInput(notes: "без фото"))
@@ -434,10 +459,53 @@ private final class FakeAnalyzer: MealAnalyzer {
         let broken = Data("{broken".utf8)
         try broken.write(to: store.url)
         let session = CampSession(store: store, analyzer: analyzer)
-        #expect(session.error != nil)
+        #expect(session.trouble == .unreadable)
         #expect(session.startDraft(photos("meal")) == nil)
         #expect(session.save == CampSave())
         #expect(try Data(contentsOf: store.url) == broken)
+    }
+    @Test func campThatCouldNotBeReadOpensWhenItCan() throws {
+        let id = addMeal()
+        let good = try Data(contentsOf: store.url)
+        try Data("{".utf8).write(to: store.url)
+        let session = CampSession(store: store, analyzer: analyzer, introduces: true)
+        #expect(session.error == nil, "the page tells everything")
+        session.reopen()
+        #expect(session.trouble == .unreadable)
+        #expect(session.error != nil, "the person asked, so there is an answer")
+
+        try good.write(to: store.url)
+        session.reopen()
+        #expect(session.trouble == nil)
+        #expect(session.save.meal(id) != nil)
+        #expect(session.save.introduction == nil)
+        session.change { $0.coins += 1 }
+        #expect(try store.load().coins == session.save.coins, "it is written again")
+    }
+    @Test func startingOverSetsTheOldCampAside() async throws {
+        let photo = try await shoot()
+        #expect(session.startDraft(MealInput(photos: [photo])) != nil)
+        try Data("{".utf8).write(to: store.url)
+        let session = CampSession(store: store, analyzer: analyzer, introduces: true)
+        session.startOver(at: moment(5))
+        #expect(session.trouble == nil)
+        #expect(session.save.introduction == Introduction(), "a new camp from the first screen")
+        #expect(session.save.draft == nil && session.save.coins == 0)
+        session.finishIntroduction()
+        #expect(CampSession(store: store, analyzer: analyzer, introduces: true).save == CampSave())
+        let folder = store.url.deletingLastPathComponent()
+        let name = store.url.deletingPathExtension().lastPathComponent + "-aside-"
+        let kept = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasPrefix(name) }
+        #expect(kept.count == 2, "the file and its photos: \(kept)")
+    }
+    @Test func campOfANewerVersionWaitsForTheUpdate() throws {
+        let newer = Data("{\"version\": \(CampSave.currentVersion + 1)}".utf8)
+        try newer.write(to: store.url)
+        let session = CampSession(store: store, analyzer: analyzer)
+        #expect(session.trouble == .newer)
+        session.startOver()
+        #expect(session.trouble == .newer, "it is not broken, so it is not set aside")
+        #expect(try Data(contentsOf: store.url) == newer)
     }
 
     // MARK: Own photos
@@ -506,7 +574,7 @@ private final class FakeAnalyzer: MealAnalyzer {
         #expect(session.startDraft(MealInput(photos: [photo])) != nil)
         try Data("{".utf8).write(to: store.url)
         let broken = CampSession(store: store, analyzer: analyzer)
-        #expect(broken.error != nil)
+        #expect(broken.trouble == .unreadable)
         broken.closeCamera()
         #expect(!broken.delete(UUID()))
         #expect(stored(photo))

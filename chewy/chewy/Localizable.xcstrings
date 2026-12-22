@@ -223,6 +223,16 @@
         }
       }
     },
+    "A newer version of the app saved this camp. Update Chewy, and it will open just as you left it." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот лагерь сохранила более новая версия приложения. Обнови Чуви — и он откроется таким, каким был."
+          }
+        }
+      }
+    },
     "A photo can’t tell how much salt or added sugar is in a meal." : {
       "localizations" : {
         "ru" : {
@@ -837,6 +847,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Чуви"
+          }
+        }
+      }
+    },
+    "Chewy can’t read the saved file. Nothing has been deleted: the file and your photos are still on this iPhone." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чуви не может прочитать файл сохранения. Ничего не удалено: файл и твои снимки остались на этом iPhone."
           }
         }
       }
@@ -1631,6 +1651,16 @@
         }
       }
     },
+    "Keep them" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оставить"
+          }
+        }
+      }
+    },
     "Large" : {
       "localizations" : {
         "ru" : {
@@ -2357,12 +2387,42 @@
         }
       }
     },
+    "Remove" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убрать"
+          }
+        }
+      }
+    },
     "Remove the photo" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Убрать фото"
+          }
+        }
+      }
+    },
+    "Remove the photos" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убрать снимки"
+          }
+        }
+      }
+    },
+    "Remove these photos?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убрать эти снимки?"
           }
         }
       }
@@ -2537,12 +2597,42 @@
         }
       }
     },
+    "Send it, and it will go to the page of that day. New photos will be a meal of today." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправь его — оно попадёт на страницу того дня. Новые снимки станут сегодняшним блюдом."
+          }
+        }
+      }
+    },
     "Send the update" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отправить уточнение"
+          }
+        }
+      }
+    },
+    "Sending the update" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправляем правки"
+          }
+        }
+      }
+    },
+    "Sending your photos" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправляем снимки"
           }
         }
       }
@@ -2677,6 +2767,26 @@
         }
       }
     },
+    "Start a new camp" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начать новый лагерь"
+          }
+        }
+      }
+    },
+    "Start a new camp?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начать новый лагерь?"
+          }
+        }
+      }
+    },
     "Supplies" : {
       "localizations" : {
         "ru" : {
@@ -2763,6 +2873,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Камера недоступна"
+          }
+        }
+      }
+    },
+    "The camp won’t open" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лагерь не открывается"
           }
         }
       }
@@ -2857,6 +2977,16 @@
         }
       }
     },
+    "The old file and its photos will be set aside on this iPhone. Chewy will start from the beginning." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Старый файл и снимки к нему останутся на этом iPhone в стороне. Чуви начнёт сначала."
+          }
+        }
+      }
+    },
     "The photos of this meal haven’t been sent yet." : {
       "localizations" : {
         "ru" : {
@@ -2947,6 +3077,16 @@
         }
       }
     },
+    "They haven’t been sent anywhere, so the meal won’t be in the journal. You keep the coins." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Они никуда не отправлены, поэтому блюда не будет в дневнике. Монеты останутся."
+          }
+        }
+      }
+    },
     "This helps the camp" : {
       "localizations" : {
         "ru" : {
@@ -2967,6 +3107,16 @@
         }
       }
     },
+    "This meal hasn’t been sent yet" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это блюдо ещё не отправлено"
+          }
+        }
+      }
+    },
     "Till morning…" : {
       "localizations" : {
         "ru" : {
@@ -2983,6 +3133,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Время суток"
+          }
+        }
+      }
+    },
+    "Time to update Chewy" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пора обновить Чуви"
           }
         }
       }
@@ -3103,6 +3263,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Примерить"
+          }
+        }
+      }
+    },
+    "Try opening it again" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть ещё раз"
           }
         }
       }

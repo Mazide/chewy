@@ -114,6 +114,48 @@ struct CampStoreTests {
         try store.write(loaded)
         #expect(try store.load() == loaded)
     }
+    /// The shop sold the hats of the walks, and a bought one could not be worn.
+    @Test @MainActor func boughtHatsOfOlderCampsAreFinds() throws {
+        var camp = CampSave()
+        camp.owned = ["garden-base", "hat-pines"]
+        camp.exploration = CampExploration(progress: ["Тихий берег": 2000], found: ["Тихий берег"], seen: [])
+        try store.write(camp)
+        let current = try String(decoding: Data(contentsOf: store.url), as: UTF8.self)
+        try Data(current.replacingOccurrences(of: "\"version\":\(CampSave.currentVersion)", with: "\"version\":4").utf8)
+            .write(to: store.url)
+        var loaded = try store.load()
+        #expect(loaded.exploration?.found == ["quiet-shore", "pine-trail"])
+        #expect(loaded.exploration?.seen == ["pine-trail"], "nothing new to tell about a hat that was bought")
+        loaded.wearHat("hat-trail")
+        #expect(loaded.wornHat == "hat-trail")
+        // A hat found later in this version is worn as before, and nobody can buy one any more.
+        #expect(CampShopItem.items.filter { $0.finding != nil }.allSatisfy { !$0.isForSale && !$0.owned(CampSave()) })
+    }
+
+    // MARK: A camp that does not open
+
+    @Test func campSetAsideKeepsItsFileAndItsPhotos() throws {
+        let broken = Data("{broken".utf8), photo = UUID()
+        try store.write(CampSave())
+        try broken.write(to: store.url)
+        try fixture("LegacyCamp").write(to: legacy)
+        #expect(store.photos.add(try cameraFile(width: 60, height: 40), as: photo))
+
+        let aside = try store.setAside(at: moment(5))
+        #expect(store.isNew)
+        #expect(try store.load() == CampSave())
+        #expect(try Data(contentsOf: aside.url) == broken)
+        #expect(try Data(contentsOf: #require(aside.legacyURL)) == fixture("LegacyCamp"))
+        #expect(aside.photos.image(of: photo, side: 60) != nil)
+        #expect(aside.url != store.url && aside.photos.folder != store.photos.folder)
+
+        // Another camp that breaks later does not touch the first one.
+        try Data("{".utf8).write(to: store.url)
+        let later = try store.setAside(at: moment(6))
+        #expect(later.url != aside.url)
+        #expect(try Data(contentsOf: aside.url) == broken)
+    }
+
     /// Every name the older files could hold leads to something the app still has.
     @Test func everyOlderNameHasAnOption() {
         let catalog = MirrorCatalog.shared
