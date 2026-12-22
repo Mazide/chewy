@@ -75,6 +75,8 @@ class FoodTests(unittest.TestCase):
         # A dish that is known by the whole of its name stays whole.
         for name in ("fish and chips", "macaroni and cheese", "corn on the cob"):
             self.assertEqual(foods.split(name), [name])
+        self.assertEqual(foods.split("Mac & cheese with broccoli and ham"), ["mac & cheese", "broccoli", "ham"])
+        self.assertEqual(foods.split("eggs w/ toast"), ["eggs", "toast"])
 
     def test_a_dish_named_after_a_food_holds_it(self):
         cases = {
@@ -85,7 +87,7 @@ class FoodTests(unittest.TestCase):
             "strawberry banana smoothie": [("клубника", (V,)), ("банан", (V,)), ("смузи", ())],
             "ham and cheese sandwich": [("ветчина", (P,)), ("сыр", (P,)), ("сэндвич", ())],
             # The word in front is a flavour, a kind or gives nothing.
-            "carrot cake": [("торт", ())], "banana bread": [("банановый хлеб", ())], "green curry": [("карри", ())],
+            "carrot cake": [("торт", ())], "banana bread": [("банановый хлеб", ())], "green curry": [("карри", (V,))],
             "strawberry ice cream": [("мороженое", ())], "orange juice": [("сок", ())], "potato soup": [("суп", ())],
             "egg noodles": [("лапша", ())], "hot dog bun": [("булочка", ())], "pumpkin pie": [("сладкий пирог", ())],
         }
@@ -102,7 +104,8 @@ class FoodTests(unittest.TestCase):
     def test_american_dishes_are_what_they_are_in_america(self):
         cases = {
             "biscuit": ("бискит", ()), "jelly": ("варенье", ()), "chili": ("чили кон карне", (P, C)), "root beer": ("газировка", ()),
-            "candy corn": ("конфеты", ()), "egg salad": ("яичный салат", (P,)), "macaroni salad": ("салат с макаронами", ()),
+            "candy corn": ("конфеты", ()), "egg salad": ("яичный салат", (P,)), "macaroni salad": ("салат с макаронами", (V,)),
+            "lasagna": ("лазанья", (P, V)), "spaghetti and meatballs": ("спагетти с фрикадельками", (P, V)), "popcorn": ("попкорн", (C,)),
             "collard greens": ("листовая капуста", (V,)), "sunflower butter": ("ореховая паста", (P, F)),
             "chicken parmesan": ("курица пармиджана", (P,)), "frozen yogurt": ("мороженое", ()), "fruit cup": ("фрукты", (V,)),
             "black-eyed peas": ("фасоль", (P, C)), "English muffin": ("английский маффин", ()), "apple crisp": ("коблер", ()),
