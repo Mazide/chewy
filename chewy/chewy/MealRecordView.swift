@@ -215,16 +215,7 @@ struct MealRecordView: View {
             .accessibilityElement(children: .ignore).accessibilityAddTraits(.isStaticText)
             .accessibilityLabel("Also in this meal: \(loose.joined(separator: ", "))")
         }
-        if !summary.unclear.isEmpty {
-            HStack(alignment: .top, spacing: 8) {
-                CampIcon("question").frame(width: 30, height: 30)
-                FlowLayout(centred: false) {
-                    ForEach(summary.unclear, id: \.self) { ProductTag(text: $0, kind: .unclear) }
-                }.padding(.top, 2)
-            }
-            .accessibilityElement(children: .ignore).accessibilityAddTraits(.isStaticText)
-            .accessibilityLabel("Not clear yet: \(summary.unclear.joined(separator: ", "))")
-        }
+        if !summary.unclear.isEmpty { OpenQuestions(texts: summary.unclear) }
         if let hint = summary.headline.hint {
             Text(hint).font(.subheadline).fixedSize(horizontal: false, vertical: true)
                 .accessibilityLabel(summary.headline.title + ". " + hint)

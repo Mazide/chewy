@@ -248,6 +248,21 @@ struct ProductTag: View {
     }
 }
 
+/// What the analysis could not tell, beside the tag with a question mark.
+struct OpenQuestions: View {
+    let texts: [String]
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            CampIcon("question").frame(width: 30, height: 30)
+            FlowLayout(centred: false) {
+                ForEach(texts, id: \.self) { ProductTag(text: $0, kind: .unclear) }
+            }.padding(.top, 2)
+        }
+        .accessibilityElement(children: .ignore).accessibilityAddTraits(.isStaticText)
+        .accessibilityLabel("Not clear yet: \(texts.joined(separator: ", "))")
+    }
+}
+
 extension Meal {
     /// The drawn mark of the state of the entry: the same one in the camp, the journal and the result.
     var mark: String {

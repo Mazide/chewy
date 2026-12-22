@@ -422,6 +422,11 @@ final class FinishedStoryTests: XCTestCase {
         XCTAssertTrue(notes.waitForExistence(timeout: 6))
         // The name from the analysis is a hint: only a name the person types is theirs.
         XCTAssertEqual(app.textFields[say("Name of the dish")].placeholderValue, word("Veggies with grains"))
+        // What to answer is in sight where the answer is written, and not only on the result under this page.
+        let asked = app.staticTexts.matching(
+            NSPredicate(format: "label == %@", say("Not clear yet: %@", word("grains") + ", " + say("dressing"))))
+        XCTAssertTrue(asked.allElementsBoundByIndex.contains(where: \.isHittable))
+        capture("Answer to the questions")
         notes.tap()
         notes.typeText(say("With olive oil"))
         tap(say("Send the update"))

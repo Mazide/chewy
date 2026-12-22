@@ -263,6 +263,10 @@ struct StoryCamera: View {
                         .accessibilityLabel("Name of the dish")
                 }
                 PortionBowls(value: $draft.portion)
+                // The result asked about these, and it is out of sight here.
+                if let open = original?.accepted?.summary.unclear, !open.isEmpty {
+                    OpenQuestions(texts: open).frame(maxWidth: .infinity, alignment: .leading)
+                }
                 HStack(alignment: .top, spacing: 8) {
                     CampIcon("pencil").frame(width: 24, height: 24)
                     TextField(
