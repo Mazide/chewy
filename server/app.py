@@ -152,6 +152,17 @@ def make_server(store, *, port=8787, provider="mock", model="gemini-3.8-flash", 
     if provider == "mock":
         model = "mock-no-recognition-v1"
     known_hosts = LOOPBACK | set(hosts)
+    # Photos take their time to arrive, and a person may take them back meanwhile. A call that began
+    # before a deletion does not put anything back after it.
+    gate, deleted = threading.Lock(), {}
+
+    def delete(name, remove):
+        with gate:
+            now = time.monotonic()
+            for old in [old for old, moment in deleted.items() if moment < now - 3600]:
+                del deleted[old]
+            deleted[name] = now
+            remove()
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "ChewyLocal/1"
@@ -215,6 +226,7 @@ def make_server(store, *, port=8787, provider="mock", model="gemini-3.8-flash", 
                 left -= len(part)
 
         def dispatch(self):
+            began = time.monotonic()
             try:
                 try:
                     host = urlsplit("http://" + self.headers.get("Host", "")).hostname
@@ -238,7 +250,7 @@ def make_server(store, *, port=8787, provider="mock", model="gemini-3.8-flash", 
                 if self.command == "DELETE" and path == "/v1/installation":
                     if not (name := self.installation()):
                         raise StoreError("invalid_installation", 400)
-                    store.forget(name)
+                    delete(("installation", name), lambda: store.forget(name))
                     return self.reply(200, {"deleted": True})
                 if self.command == "GET" and photo_match:
                     photo = store.photo(*photo_match.groups())
@@ -248,7 +260,7 @@ def make_server(store, *, port=8787, provider="mock", model="gemini-3.8-flash", 
                     if self.command == "GET" and not suffix:
                         return self.reply(200, store.meal(meal_id))
                     if self.command == "DELETE" and not suffix:
-                        store.delete(meal_id)
+                        delete(("meal", meal_id), lambda: store.delete(meal_id))
                         return self.reply(200, {"deleted": True, "mealId": meal_id})
                     if self.command == "POST" and suffix:
                         if provider in OUTSIDERS and self.headers.get("X-Chewy-Consent") != provider:
@@ -259,7 +271,11 @@ def make_server(store, *, port=8787, provider="mock", model="gemini-3.8-flash", 
                             raise StoreError("invalid_idempotency_key", 400)
                         name = self.installation()
                         data = validate_request(self.read_json())
-                        job = store.submit(meal_id, key, data, provider, model, name, limits)
+                        with gate:
+                            if any(deleted.get(gone, 0) >= began
+                                   for gone in (("meal", meal_id), ("installation", name))):
+                                raise StoreError("meal_deleted", 410)
+                            job = store.submit(meal_id, key, data, provider, model, name, limits)
                         if worker:
                             worker.wake.set()
                         return self.reply(202, job)

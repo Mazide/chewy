@@ -246,6 +246,31 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(self.request(job["photos"][0]["url"])[0], 404)
         self.assertEqual(self.request("/v1/meals/meal-1")[0], 404)
 
+    def test_photos_on_their_way_do_not_come_back_after_a_deletion(self):
+        """The person takes everything back while the server is still reading their photos."""
+        phone = {"X-Chewy-Installation": "phone-1"}
+        send = lambda key: self.request("/v1/meals/meal-1/analyses", method="POST", body=self.body,
+                                        headers={"Idempotency-Key": key, **phone})
+        original = app.validate_request
+        for number, (path, status) in enumerate((("/v1/installation", 200), ("/v1/meals/meal-1", 404))):
+            reading, go_on, answers = threading.Event(), threading.Event(), []
+
+            def slow(data):
+                reading.set()
+                go_on.wait(5)
+                return original(data)
+            with self.subTest(deleted=path), patch.object(app, "validate_request", side_effect=slow):
+                upload = threading.Thread(target=lambda: answers.append(send(f"request-{number}")))
+                upload.start()
+                self.assertTrue(reading.wait(3))
+                self.assertEqual(self.request(path, method="DELETE", headers=phone)[0], status)
+                go_on.set()
+                upload.join(timeout=3)
+                self.assertEqual((answers[0][0], answers[0][2]["error"]["code"]), (410, "meal_deleted"))
+                self.assertEqual(self.request("/v1/meals/meal-1")[0], 404)
+        # Whoever changes their mind once more may send the same meal again.
+        self.assertEqual(send("request-0")[0], 202)
+
     def test_photos_go_to_an_outside_provider_only_with_consent_to_it(self):
         self.open_with(provider="gemini")
         send = lambda **headers: self.request("/v1/meals/meal-1/analyses", method="POST", body=self.body,

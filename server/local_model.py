@@ -29,7 +29,7 @@ import urllib.request
 from pathlib import Path
 
 from . import foods
-from .analyzer import DIRECTIONS, MAX_RESPONSE_BYTES, AnalysisError, _load_json, _validate_evidence
+from .analyzer import DIRECTIONS, MAX_COMPONENTS, MAX_RESPONSE_BYTES, AnalysisError, _load_json, _validate_evidence
 
 
 DEFAULT_HOST = "http://127.0.0.1:11434"
@@ -65,6 +65,7 @@ _BEHIND = {"без", "нет", "ни", "кроме", "вместо", "не", "у
            "without", "no", "not", "except", "skipped", "minus", "hold"}
 _JOINED = {"и", "или", "and", "or"}
 _ARTICLES = {"a", "an", "the", "any", "my"}
+_CYRILLIC = re.compile("[а-я]")
 _ADJECTIVE = re.compile(r"\w+(?:ого|его|ой|ей|ых|их)")
 # Everyday words that share no beginning with the name in the table.
 _EVERYDAY = {"яиц": "яйца", "картошка": "картофель", "картошки": "картофеля", "картошку": "картофель"}
@@ -247,7 +248,10 @@ def _listen(claim: dict, model: str, timeout: float, language: str = "ru") -> di
 
 
 def _akin(word: str, other: str) -> bool:
-    """Whether two words are forms of one: "сыра" and "сыр", "огурцов" and "огурец"."""
+    """Whether two words are forms of one: "сыра" and "сыр", "огурцов" and "огурец", "beets" and "beet"."""
+    if not _CYRILLIC.search(word + other):
+        # An English word changes only for its plural. By its beginning "salt" would be "salad".
+        return foods.same(word, other)
     stem = len(os.path.commonprefix((word, other)))
     return stem > 2 and stem >= max(len(word), len(other)) - (2 if stem == 3 else 3)
 
@@ -284,6 +288,19 @@ def _refused(claim: dict, foods_named: list[tuple[str, str]]) -> set[str]:
         if places and places <= denied:
             gone.add(russian)
     return gone
+
+
+def _fitting(components: list[dict]) -> list[dict]:
+    """As many foods as the contract takes, in their order. The one that shows a direction best is among them:
+    walnuts at the end of a long table still feed the camp."""
+    if len(components) <= MAX_COMPONENTS:
+        return components
+    needed = set()
+    for direction in DIRECTIONS:
+        places = [place for place, item in enumerate(components) if direction in item["directions"]]
+        needed.update(sorted(places, key=lambda place: components[place]["certainty"] != "clear")[:1])
+    others = [place for place in range(len(components)) if place not in needed]
+    return [components[place] for place in sorted([*needed, *others[:MAX_COMPONENTS - len(needed)]])]
 
 
 def _photo_fields(request: dict) -> dict[str, str]:
@@ -402,6 +419,7 @@ def _evidence(form: dict, words: dict, request: dict, learned: dict[str, foods.F
             add(food, "user", True)
     for _, food in maybe:
         add(food, "image", False)
+    components = _fitting(components)
     if outcome == "insufficient_evidence":
         unknowns = [_NO_DETAILS[language]]
 
@@ -413,7 +431,7 @@ def _evidence(form: dict, words: dict, request: dict, learned: dict[str, foods.F
 
     return _validate_evidence({
         "outcome": outcome, "dishName": _title(form, seen, told, wrong, language) if outcome == "food" else "",
-        "components": components[:16], "unknowns": unknowns[:MAX_QUESTIONS],
+        "components": components, "unknowns": unknowns[:MAX_QUESTIONS],
         "assessment": {"directions": {direction: status(direction) for direction in DIRECTIONS}},
     }, request)
 

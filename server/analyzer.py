@@ -19,6 +19,8 @@ PROMPT_VERSION = "food-evidence-v1"
 RULES_VERSION = "evidence-presence-v1"
 MAX_RESPONSE_BYTES = 128 * 1024
 MAX_OUTPUT_TOKENS = 4096
+# The foods of one answer.
+MAX_COMPONENTS = 16
 _REFUSALS = {
     "SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII",
     "IMAGE_SAFETY", "IMAGE_PROHIBITED_CONTENT", "ESCALATION",
@@ -79,7 +81,7 @@ def _object(properties: dict) -> dict:
 _EVIDENCE_SCHEMA = _object({
     "outcome": {"type": "string", "enum": ["food", "non_food", "insufficient_evidence"]},
     "dishName": {"type": "string"},
-    "components": {"type": "array", "maxItems": 16, "items": _object({
+    "components": {"type": "array", "maxItems": MAX_COMPONENTS, "items": _object({
         "label": {"type": "string"},
         "directions": {"type": "array", "maxItems": 4,
                        "items": {"type": "string", "enum": list(DIRECTIONS)}},
@@ -125,7 +127,7 @@ def _validate_evidence(value: object, request: dict) -> dict:
         _invalid()
     _text(value["dishName"], 120, empty=outcome != "food")
     components, unknowns = value["components"], value["unknowns"]
-    if type(components) is not list or len(components) > 16:
+    if type(components) is not list or len(components) > MAX_COMPONENTS:
         _invalid()
     if type(unknowns) is not list or len(unknowns) > 12:
         _invalid()

@@ -779,6 +779,11 @@ def _key(text: str) -> str:
     return " ".join(_words(text))
 
 
+def same(word: str, other: str) -> bool:
+    """Whether two English words are one word: "beets" and "beet", and never "beets" and "beef"."""
+    return _key(word) == _key(other) != ""
+
+
 def closer(name: str, other: str) -> bool:
     """Whether the first name says more of the same food: "sweet potatoes" and "potato"."""
     return _key(name).endswith(" " + _key(other))

@@ -207,6 +207,37 @@ class LocalModelTests(unittest.TestCase):
         breaded = self.ask(form("fried chicken"), words(), request=meal(notes="без панировки"))
         self.assertEqual(self.labels(breaded), [("курица в панировке", "image", "clear")])
 
+    def test_an_english_denial_takes_the_food_it_names_and_no_other(self):
+        """English words often begin alike: "no salt" once took the salad off the table."""
+        def left(note, *seen):
+            result = self.ask(form(*seen), words(), request={**meal(notes=note), "language": "en"})
+            return {item["label"] for item in result["components"]}
+        for note, *seen in (("no salt", "green salad", "rice"), ("without bread", "chicken breast", "rice"),
+                            ("no beets", "beef", "potato"), ("no chicken", "chickpea", "rice"),
+                            ("no peas", "pear", "cheese"), ("no cream", "ice cream sandwich", "berry"),
+                            ("no oil", "olive", "rice"), ("no pepper", "pepperoni", "cheese")):
+            with self.subTest(note=note):
+                self.assertEqual(left(note, *seen), left("tasty", *seen))
+        for note, seen in (("no tomatoes", "cherry tomato"), ("hold the mushrooms", "mushroom"),
+                           ("without any olives", "olive"), ("skipped the fries", "french fries"), ("no berries", "berry")):
+            with self.subTest(note=note):
+                self.assertEqual(left(note, seen, "rice"), left("tasty", "rice"))
+
+    def test_a_long_table_keeps_what_feeds_the_camp(self):
+        """Nineteen foods on three photos, and only the last of them gives fats: the answer broke the contract."""
+        request = {**meal(3), "language": "en"}
+        result = self.ask(form("turkey", "stuffing", "mashed potato", "gravy", "green bean", "cranberry sauce", "dinner roll",
+                               photo2=["ham", "macaroni and cheese", "brussels sprout", "sweet potato", "corn", "green salad"],
+                               photo3=["pumpkin pie", "cheese", "cracker", "grape", "red wine", "walnut"],
+                               dish="Holiday dinner"), request=request)
+        labels = [item["label"] for item in result["components"]]
+        self.assertEqual(len(labels), analyzer.MAX_COMPONENTS)
+        self.assertEqual((labels[0], labels[-1]), ("turkey", "walnuts"), "in the order of the photos")
+        self.assertEqual(result["assessment"]["directions"]["unsaturatedFats"], "present")
+        shown = {direction for item in result["components"] for direction in item["directions"]}
+        present = {direction for direction, status in result["assessment"]["directions"].items() if status == "present"}
+        self.assertLessEqual(present, shown)
+
     def test_a_food_the_table_does_not_know_is_asked_about_without_the_photo(self):
         result = self.ask(form("tomato", "quail", "zorbfruit", dish="quail"), {
             "quail": {"ru": "Перепел", "groups": ["protein", "sugar"]}, "zorbfruit": {"ru": "zorb", "groups": "protein"}})
