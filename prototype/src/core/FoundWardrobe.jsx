@@ -67,7 +67,7 @@ export function FoundWardrobe({ inventory, landscape, store, onCamp, onExplore, 
       {!selected ? <>
         <span className="record-print"><Mark name="backpack" /></span>
         <h2>Здесь будут находки</h2>
-        <p>В окрестностях встречаются вещи, которые можно взять с собой. Посмотрим, что найдётся?</p>
+        <p>В окрестностях встречаются вещи, которые можно взять с собой.</p>
       </> : <>
         {previewId ? <div className="found-wardrobe-portrait"><HeroAppearance headwearId={previewId} stick={!!inventory.applied.prop} /></div>
           : <Headwear id={selected.findingId} />}

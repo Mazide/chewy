@@ -73,7 +73,8 @@ export function CaptureNotice({ job, onOpen, now = Date.now(), contextDay, campL
       ? recordOutcome({ ...job.result, imageKey:photos[0].imageKey }, job.campEffect, objects).pieces : [];
     const mark = notFood || reading?.headline === 'needsDetails' ? 'question' : failed ? job.failure === 'offline' ? 'offline' : 'retry'
       : ready ? viewed ? 'check' : 'star' : 'lens';
-    const changes = pieces.map(item => item.name + ' → ' + item.stages[item.to][1].toLocaleLowerCase('ru'));
+    // The words the drawings stand for. The arrow is only for an object this meal moved on.
+    const changes = pieces.map(({ name, stages, from, to }) => from === to ? name : name + ' → ' + stages[to][1].toLocaleLowerCase('ru'));
     const label = campLink ? [ready ? 'Открыть разбор' : title, dish, stamp, photos.length + ' фото', ready && campTitle]
       : [stamp + ' · ' + photos.length + ' фото', dish, ready && !partial && !viewed ? campTitle : title, ...changes];
     return <button type="button" className="entry-note" data-status={mark} onClick={open}

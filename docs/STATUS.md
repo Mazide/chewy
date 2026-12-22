@@ -167,6 +167,9 @@
 - `chewyUITests/CampDayCycleTests.swift` проверяет изменения лагеря после двух записей еды,
   пустой дневник нового дня и сохранение обеих записей в истории. [Кадры проверки](exports/native-camp-day-cycle.jpg).
 
+Экраны вне лагеря до и после «походного дневника»: [запись, разбор, альбом, «Сегодня»](exports/native-journal-before-after-1.jpg),
+[рюкзак, путь, окрестности, зеркало, находки](exports/native-journal-before-after-2.jpg).
+
 Сравнения с Storybook: [лагерь в стиле v1 по времени суток](exports/native-camp-b-style.jpg),
 [фоны стиля v1](exports/native-camp-b-backdrops.jpg), [корзинка с припасами](exports/native-camp-b-supplies.jpg),
 [облики и свет](exports/native-camp-b-looks.jpg),
