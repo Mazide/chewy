@@ -35,7 +35,11 @@ struct StoryTrouble: View {
         .foregroundStyle(Color.campInk).buttonStyle(.plain)
         .alert("Start a new camp?", isPresented: $startingOver) {
             Button("Cancel", role: .cancel) {}
-            Button("Start a new camp") { session.startOver() }
+            Button("Start a new camp") {
+                session.startOver()
+                // In a new camp Chewy is as he comes.
+                if session.trouble == nil { HomeIcon.show(session.save.homeIcon) }
+            }
         } message: {
             Text("The old file and its photos will be set aside on this iPhone. Chewy will start from the beginning.")
         }

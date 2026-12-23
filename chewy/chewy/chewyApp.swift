@@ -132,17 +132,16 @@ struct chewyApp: App {
                 guard phase == .active, session.trouble == nil else { return }
                 await ReminderCenter.shared.follow(session.reminderPlan)
             }
-            // The icon on the Home Screen follows every hat and look the person puts on, wherever it happens.
-            .onChange(of: session.save.homeIcon) { _, icon in HomeIcon.show(icon) }
             // The person has asked for an analysis nobody may send yet. The page lies over the one they are on.
             .onChange(of: session.asksConsent) {
                 guard session.asksConsent else { return }
                 session.asksConsent = false
                 if navigation.path.last != .consent { navigation.open(.consent) }
             }
-            // Apart from the clock: a slow upload must not stop it.
-            .task(id: phase) {
-                guard phase == .active else { return }
+            // Apart from the clock: a slow upload must not stop it. What only covers the app, like the window
+            // about a new icon, must not stop the upload either: it would begin again.
+            .task(id: phase == .background) {
+                guard phase != .background else { return }
                 while !Task.isCancelled {
                     await session.sync()
                     try? await Task.sleep(for: .seconds(1))

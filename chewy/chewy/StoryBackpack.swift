@@ -224,7 +224,10 @@ struct StoryBackpack: View {
                         }
                         if owned {
                             CampButton(title: "Use it", primary: true) {
-                                if session.use(selected) { preview = false }
+                                if session.use(selected) {
+                                    preview = false
+                                    HomeIcon.show(session.save.homeIcon)
+                                }
                             }
                         } else {
                             CampButton(

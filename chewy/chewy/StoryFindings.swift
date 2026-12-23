@@ -53,10 +53,10 @@ struct StoryFindings: View {
                     if preview {
                         HStack(spacing: 10) {
                             CampButton(title: "Not this time") { preview = false }
-                            CampButton(title: "Wear it", primary: true) { if session.equip(route) { preview = false } }
+                            CampButton(title: "Wear it", primary: true) { if wear(route) { preview = false } }
                         }
                     } else if e.equipped == route {
-                        CampButton(title: "Take the hat off") { _ = session.equip(nil) }
+                        CampButton(title: "Take the hat off") { _ = wear(nil) }
                     } else {
                         CampButton(title: "Try it on", primary: true) { preview = true }
                     }
@@ -74,6 +74,13 @@ struct StoryFindings: View {
         .clearing(!preview)
         .foregroundStyle(Color.campInk).buttonStyle(.plain)
         .onAppear { session.markFindingsSeen() }
+    }
+
+    /// Puts the hat on, or takes it off with `nil`. The icon on the Home Screen follows.
+    private func wear(_ route: String?) -> Bool {
+        guard session.equip(route) else { return false }
+        HomeIcon.show(session.save.homeIcon)
+        return true
     }
 
     /// A found thing among the others. The check marks the one Chewy wears; under the name, where it was found.

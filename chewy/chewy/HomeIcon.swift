@@ -3,16 +3,19 @@ import UIKit
 /// The icon on the Home Screen wears what Chewy wears. iOS only switches between icons that came with the app,
 /// so every look is drawn beforehand, by `tools/export_home_icons.mjs`. The main icon is Chewy as he comes.
 @MainActor enum HomeIcon {
-    private static var last: Task<Void, Never>?
+    private static var wanted: String?
+    private static var changing: Task<Void, Never>?
 
     /// iOS tells about a new icon in a window of its own, and App Review wants the person to be behind every
-    /// change: this follows a look the person has just put on and never runs by itself.
+    /// change: a button that dresses Chewy calls this, and nothing else does.
     static func show(_ name: String?) {
-        let before = last
-        // iOS refuses an icon while it is still busy with the one before.
-        last = Task {
+        wanted = name
+        let before = changing
+        changing = Task {
             await before?.value
-            await change(to: name)
+            // iOS refuses an icon while its window about the one before still lies over the app.
+            while UIApplication.shared.applicationState != .active { try? await Task.sleep(for: .seconds(0.1)) }
+            await change(to: wanted)
         }
     }
     private static func change(to name: String?) async {

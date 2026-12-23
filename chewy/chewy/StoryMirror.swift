@@ -72,25 +72,37 @@ struct StoryMirror: View {
         HomeIcon.show(session.save.homeIcon)
     }
 
+    /// What the page is and, where the system can change it, the icon. Beside large letters only its picture fits.
+    private func title(namingIcon: Bool) -> some View {
+        HStack(spacing: 8) {
+            Text("Mirror").campHeading(18).lineLimit(1).minimumScaleFactor(0.5)
+                .padding(.horizontal, 12).frame(minHeight: 44)
+                .foregroundStyle(Color.campDockInk).campSticker(.campDock, radius: 14, edge: 2)
+            Spacer(minLength: 0)
+            if UIApplication.shared.supportsAlternateIcons { iconChip(named: namingIcon) }
+        }
+    }
     /// The icon of the app as “Done” will leave it on the Home Screen. A tap keeps the main one, whatever Chewy wears.
-    private var iconChip: some View {
+    private func iconChip(named: Bool) -> some View {
         var save = session.save
         dress(&save)
         return Button {
             onIcon.toggle()
         } label: {
             HStack(spacing: 8) {
-                Text("App icon").font(.subheadline.bold()).lineLimit(1)
+                if named { Text("App icon").font(.subheadline.bold()).lineLimit(1) }
                 Image(uiImage: UIImage(named: save.portrait) ?? UIImage()).resizable().frame(width: 36, height: 36)
                     .clipShape(RoundedRectangle(cornerRadius: 8.5, style: .continuous))
                     .overlay(alignment: .topTrailing) {
                         if onIcon { CheckBadge().scaleEffect(0.7).offset(x: 9, y: -9) }
                     }
             }
-            .padding(.leading, 12).padding(.trailing, 6).frame(minHeight: 44)
+            .padding(.leading, named ? 12 : 6).padding(.trailing, 6).frame(minHeight: 44)
             .foregroundStyle(Color.campDockInk).campSticker(.campDock, radius: 14, edge: 2)
         }
         .accessibilityLabel("Same look on the app icon").accessibilityAddTraits(onIcon ? .isSelected : [])
+        // Voice Control listens for the words on the button.
+        .accessibilityInputLabels(["App icon"])
     }
 
     var body: some View {
@@ -105,10 +117,10 @@ struct StoryMirror: View {
                 VStack(spacing: 10) {
                     HStack(spacing: 8) {
                         BackChip(label: "Back to camp", action: nav.back)
-                        Text("Mirror").campHeading(18).padding(.horizontal, 12).frame(minHeight: 44)
-                            .foregroundStyle(Color.campDockInk).campSticker(.campDock, radius: 14, edge: 2)
-                        Spacer(minLength: 0)
-                        iconChip
+                        ViewThatFits(in: .horizontal) {
+                            title(namingIcon: true)
+                            title(namingIcon: false)
+                        }
                     }
                     reflection.frame(height: max(94, room * (compact ? 0.44 : 0.5)))
                     sheet(compact: compact)
