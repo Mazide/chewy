@@ -28,6 +28,7 @@ struct CampStoreTests {
         camp.markPostponed(camp.request(of: ids[5]), until: moment(6, 0))
         camp.allow(Consent(partner: .gemini, date: moment(5)))
         camp.sharesUsage = false
+        camp.dressesIcon = false
         _ = camp.startDraft(photos("breakfast"), at: moment(6))
         camp.firstDays = FirstDays(invited: true)
         camp.reminder = Reminder(choice: .on, minute: 1170)

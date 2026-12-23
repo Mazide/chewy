@@ -38,6 +38,7 @@ struct StoryMirror: View {
     @State private var hat: String
     @State private var name: String
     @State private var stick: Bool
+    @State private var onIcon: Bool
     @State private var showHat = true
     @FocusState private var editingName: Bool
     private let catalog = MirrorCatalog.shared
@@ -47,23 +48,49 @@ struct StoryMirror: View {
         _hat = State(initialValue: save.wornHat)
         _name = State(initialValue: save.mirror["name"] ?? "")
         _stick = State(initialValue: save.equipment?["prop"] == "prop-stick")
+        _onIcon = State(initialValue: save.dressesIcon != false)
     }
     private var portrait: Bool { ["face", "hair", "eyewear", "hats"].contains(tab) }
     private var ownedHats: [String] { (session.save.exploration?.found ?? []).map(CampSave.findingHat) }
 
+    /// What is chosen here, put on.
+    private func dress(_ save: inout CampSave) {
+        save.mirror = look
+        save.mirror["name"] = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        var gear = save.equipment ?? [:]
+        gear["prop"] = stick && save.owned.contains("prop-stick") ? "prop-stick" : nil
+        gear["outfit"] =
+            ["topStyle", "bottomStyle", "shoes"].allSatisfy { look[$0] == "trail" } ? "outfit-trail" : nil
+        save.equipment = gear
+        save.wearHat(hat)
+        save.dressesIcon = onIcon ? nil : false
+    }
     private func apply() {
-        if session.change({ save in
-            save.mirror = look
-            save.mirror["name"] = name.trimmingCharacters(in: .whitespacesAndNewlines)
-            var gear = save.equipment ?? [:]
-            gear["prop"] = stick && save.owned.contains("prop-stick") ? "prop-stick" : nil
-            gear["outfit"] =
-                ["topStyle", "bottomStyle", "shoes"].allSatisfy { look[$0] == "trail" } ? "outfit-trail" : nil
-            save.equipment = gear
-            save.wearHat(hat)
-        }) {
-            nav.back()
+        guard session.change(dress) else { return }
+        nav.back()
+        // Even when nothing is new here: on another phone, or after an update, the icon may still be the main one.
+        HomeIcon.show(session.save.homeIcon)
+    }
+
+    /// The icon of the app as “Done” will leave it on the Home Screen. A tap keeps the main one, whatever Chewy wears.
+    private var iconChip: some View {
+        var save = session.save
+        dress(&save)
+        return Button {
+            onIcon.toggle()
+        } label: {
+            HStack(spacing: 8) {
+                Text("App icon").font(.subheadline.bold()).lineLimit(1)
+                Image(uiImage: UIImage(named: save.portrait) ?? UIImage()).resizable().frame(width: 36, height: 36)
+                    .clipShape(RoundedRectangle(cornerRadius: 8.5, style: .continuous))
+                    .overlay(alignment: .topTrailing) {
+                        if onIcon { CheckBadge().scaleEffect(0.7).offset(x: 9, y: -9) }
+                    }
+            }
+            .padding(.leading, 12).padding(.trailing, 6).frame(minHeight: 44)
+            .foregroundStyle(Color.campDockInk).campSticker(.campDock, radius: 14, edge: 2)
         }
+        .accessibilityLabel("Same look on the app icon").accessibilityAddTraits(onIcon ? .isSelected : [])
     }
 
     var body: some View {
@@ -81,6 +108,7 @@ struct StoryMirror: View {
                         Text("Mirror").campHeading(18).padding(.horizontal, 12).frame(minHeight: 44)
                             .foregroundStyle(Color.campDockInk).campSticker(.campDock, radius: 14, edge: 2)
                         Spacer(minLength: 0)
+                        iconChip
                     }
                     reflection.frame(height: max(94, room * (compact ? 0.44 : 0.5)))
                     sheet(compact: compact)

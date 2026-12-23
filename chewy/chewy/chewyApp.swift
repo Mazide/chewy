@@ -132,6 +132,8 @@ struct chewyApp: App {
                 guard phase == .active, session.trouble == nil else { return }
                 await ReminderCenter.shared.follow(session.reminderPlan)
             }
+            // The icon on the Home Screen follows every hat and look the person puts on, wherever it happens.
+            .onChange(of: session.save.homeIcon) { _, icon in HomeIcon.show(icon) }
             // The person has asked for an analysis nobody may send yet. The page lies over the one they are on.
             .onChange(of: session.asksConsent) {
                 guard session.asksConsent else { return }

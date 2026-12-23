@@ -58,6 +58,8 @@ nonisolated struct CampSave: Codable, Equatable, Sendable {
     var lighting: String?
     /// The look of the hero: options of `MirrorCatalog` by their fields, and `name`. What is absent is the default.
     var mirror: [String: String] = [:]
+    /// The person's choice about the icon on the Home Screen. `nil`: nobody changed it, and it wears the look of the hero.
+    var dressesIcon: Bool?
     /// One of `CampExploration.routes`.
     var route: String?
     var exploration: CampExploration?

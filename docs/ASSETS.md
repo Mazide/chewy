@@ -11,7 +11,8 @@
 
 | Файл | Назначение |
 |---|---|
-| `AppIcon.icon` | Иконка приложения слоями для Icon Composer из Xcode: `Assets/*.svg` — питомец, лицо, желток. Светлый и тёмный фон заданы, прозрачный и одноцветный вид система делает сама. Логотип без фона, цветной и одноцветный, — `content-pipeline/art-review/app-icon/egg-logo*.svg`, рядом два других рисунка (`hug.icon`, `cub.icon`); все виды без сборки рисует `ictool` из Icon Composer |
+| `AppIcon.icon` | Главная иконка приложения для Icon Composer из Xcode: Чуви с обычной внешностью ест тост с дольками авокадо и яичницей. Светлый и тёмный фон заданы, прозрачный и одноцветный вид система делает сама; все виды без сборки рисует `ictool` из Icon Composer. Прежние рисунки (`egg.icon`, `hug.icon`, `cub.icon`) и логотип-яйцо без фона (`egg-logo*.svg`) — в `content-pipeline/art-review/app-icon/` |
+| `HomeIcons/chewy-*.png` | Та же иконка для каждого вида Чуви: кожа, причёска, шляпа, очки, усы — 1200 видов по 120 и 180 точек, 128 цветов. Рубашка всегда молочная, веснушек нет. Список для iOS — `CFBundleAlternateIcons` в `Config/Info.plist`, нужную выбирает `HomeIcon.swift`. Экспорт вместе с `AppIcon.icon` — `tools/export_home_icons.mjs`, герой берётся из компонентов Storybook, тост и довольное лицо нарисованы в самом скрипте |
 | `StoryArt/StoryDesign.json` | Данные истории: места сцены лагеря, блюда-примеры с продуктами, компоненты и альтернативы, стоянки, сады |
 | `StoryArt/MirrorCatalog.json`, `StoryArt/MirrorLayers.pdf` | Каталог зеркала и векторные слои героя (506 × 1060, одна страница — один слой); `torso/*` — торс без рукавов и кистей для рук занятий из `JourneyLife.jsx`. Экспорт — `tools/export_mirror_art.mjs` (по умолчанию текущий коммит), `tools/export_mirror_hero.py` |
 | `StoryArt/StyleV1/*.svg` | Рисунки стиля v1: стадии предметов лагеря во всех обликах и фонарей (`v1-<предмет>-<стадия>`, с движением — `-motion`, переход в стадию — `-arrive`), шесть питомцев (`v1-pet-*`), значки меню (`v1-icon-*`). Выгрузка из Storybook — `prototype/scripts/export-style-art.mjs`, рисует `VectorArt.swift` |
@@ -95,6 +96,7 @@ Rive CLI 1.8.0. Команды сборки и проверки — `content-pip
 ## Инструменты
 
 - `tools/export_mirror_art.mjs`, `tools/export_mirror_hero.py` — слои зеркала в PDF и каталог.
+- `tools/export_home_icons.mjs`, `tools/export_home_icons.py` — иконки приложения для всех видов Чуви и их список.
 - `tools/export_camp_life_assets.py`, `tools/export_campfire_sprites.py`, `tools/export_variant_animations.py` — атласы из видео.
 - `tools/video_to_spritesheet.py` — видео → кадры/спрайтшит.
 - `prototype/scripts/export-provision-vectors.mjs`, `record-camp-life.mjs`.

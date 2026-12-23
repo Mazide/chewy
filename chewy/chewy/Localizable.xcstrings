@@ -511,6 +511,16 @@
         }
       }
     },
+    "App icon" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Иконка"
+          }
+        }
+      }
+    },
     "Asking the server who answers." : {
       "localizations" : {
         "ru" : {
@@ -2773,6 +2783,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Можно добавить овощи"
+          }
+        }
+      }
+    },
+    "Same look on the app icon" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Такой же вид на иконке приложения"
           }
         }
       }
