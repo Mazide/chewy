@@ -11,6 +11,7 @@
 
 | Файл | Назначение |
 |---|---|
+| `AppIcon.icon` | Иконка приложения слоями для Icon Composer из Xcode: `Assets/*.svg` — питомец, лицо, желток. Светлый и тёмный фон заданы, прозрачный и одноцветный вид система делает сама. Варианты на выбор — `content-pipeline/art-review/app-icon/*.icon`; все виды без сборки рисует `ictool` из Icon Composer |
 | `StoryArt/StoryDesign.json` | Данные истории: места сцены лагеря, блюда-примеры с продуктами, компоненты и альтернативы, стоянки, сады |
 | `StoryArt/MirrorCatalog.json`, `StoryArt/MirrorLayers.pdf` | Каталог зеркала и векторные слои героя (506 × 1060, одна страница — один слой); `torso/*` — торс без рукавов и кистей для рук занятий из `JourneyLife.jsx`. Экспорт — `tools/export_mirror_art.mjs` (по умолчанию текущий коммит), `tools/export_mirror_hero.py` |
 | `StoryArt/StyleV1/*.svg` | Рисунки стиля v1: стадии предметов лагеря во всех обликах и фонарей (`v1-<предмет>-<стадия>`, с движением — `-motion`, переход в стадию — `-arrive`), шесть питомцев (`v1-pet-*`), значки меню (`v1-icon-*`). Выгрузка из Storybook — `prototype/scripts/export-style-art.mjs`, рисует `VectorArt.swift` |
