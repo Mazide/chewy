@@ -80,9 +80,14 @@ struct ConsentPage: View {
         Toggle(isOn: Binding(get: { session.sharesUsage }, set: { session.shareUsage($0) })) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Help make Nom Diaries better").font(.subheadline.bold())
+                // SwiftUI measures Russian with hyphens, then draws it in a column too narrow for them, and the last
+                // words are cut off. English typesetting has no hyphens; a localized key ignores it, a string does not.
                 Text(
-                    "Nom Diaries counts visits, meals sent (how many photos and what portion) and purchases under a random ID, along with the app version, language and region. The photos themselves, foods and names are never part of it."
+                    String.localized(
+                        "Nom Diaries counts visits, meals sent (how many photos and what portion) and purchases under a random ID, along with the app version, language and region. The photos themselves, foods and names are never part of it."
+                    )
                 )
+                .typesettingLanguage(.init(languageCode: .english))
                 .font(.subheadline).fixedSize(horizontal: false, vertical: true)
             }
         }.tint(.campPine)
