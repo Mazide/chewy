@@ -83,9 +83,9 @@ function ReminderStudy({ onNavigate, name, onFinish }) {
   const [permission, setPermission] = useState(false);
   const [reminderTime, setReminderTime] = useState('18:00');
   return <>
-    <header className="study-top study-intro-top"><button aria-label="Назад" onClick={() => onNavigate('name')}>←</button><span>chewy</span><button className="study-text-button" onClick={onFinish}>Позже</button></header>
+    <header className="study-top study-intro-top"><button aria-label="Назад" onClick={() => onNavigate('name')}>←</button><span>nom diaries</span><button className="study-text-button" onClick={onFinish}>Позже</button></header>
     <div className="study-intro-scene"><MiniCamp applied={{}} /></div>
-    <div className="study-intro-copy"><h1>Иногда заглядывай</h1><p>Хочешь, напомним о лагере? Время можно выбрать, а напоминания — отключить.</p><div className="study-notification"><strong>chewy</strong><span>{name.trim() || 'Твой друг'} ждёт у костра. Заглянешь?</span></div></div>
+    <div className="study-intro-copy"><h1>Иногда заглядывай</h1><p>Хочешь, напомним о лагере? Время можно выбрать, а напоминания — отключить.</p><div className="study-notification"><strong>Nom Diaries</strong><span>{name.trim() || 'Твой друг'} ждёт у костра. Заглянешь?</span></div></div>
     <footer className="study-intro-actions"><label className="study-reminder-time">Напоминать в<input type="time" value={reminderTime} onChange={event => setReminderTime(event.target.value)} /></label><button className="study-primary" onClick={() => setPermission(true)}>Настроить напоминания</button><button onClick={onFinish}>Пока без напоминаний</button></footer>
     {permission && <StudyDialog title="Напоминать о лагере?" onClose={() => setPermission(false)}><p>Пример системного разрешения. В прототипе уведомления не включаются.</p><button className="study-primary" onClick={onFinish}>Разрешить в примере</button><button onClick={onFinish}>Не сейчас</button></StudyDialog>}
   </>;

@@ -573,7 +573,7 @@ struct StoryCampView: View {
                                 } label: {
                                     // Written on the sky itself, so the shade keeps it readable over any backdrop.
                                     VStack(alignment: .leading, spacing: 0) {
-                                        Text(verbatim: "chewy").font(.system(size: 29, weight: .heavy))
+                                        Text(verbatim: "nom diaries").font(.system(size: 29, weight: .heavy))
                                         HStack(spacing: 4) {
                                             Text(verbatim: "\(backgroundName) · \(phaseName)").lineLimit(1)
                                                 .minimumScaleFactor(0.7)

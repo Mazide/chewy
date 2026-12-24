@@ -34,7 +34,7 @@ export function CoreCanvasView({ screen, title, state, photo, portion, onReset, 
     <div className={`canvas-phone canvas-screen-${screen}`}>
       {(screen === 'camp' || screen === 'result') && <CampImages assets={assets} equipped={state.equipped} camp={screen === 'camp'} />}
       <div className="canvas-safe-top" aria-hidden="true" />
-      <header className="canvas-top">{screen === 'camp' ? <span>chewy</span> : <button onClick={onCamp}>← Лагерь</button>}<span>Монеты: {state.coins}</span></header>
+      <header className="canvas-top">{screen === 'camp' ? <span>nom diaries</span> : <button onClick={onCamp}>← Лагерь</button>}<span>Монеты: {state.coins}</span></header>
 
       {screen === 'camp' && <>
         <nav aria-label="Экраны лагеря">{[['pathLink', 'path', 'Путь'], ['backpackLink', 'backpack', 'Рюкзак']].map(([key, target, label]) => <button key={key} className="canvas-side-link" style={frameStyle(assets[key].frame)} onClick={() => onScreen(target)} aria-label={label}><span>{label}</span></button>)}</nav>

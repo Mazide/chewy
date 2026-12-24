@@ -79,7 +79,7 @@ export function CampMealDemo() {
       <section className="meal-camp-scene" data-meal-count={count} aria-label="Лагерь Чуви" style={{ '--scene-width': `${device.width}px`, '--scene-safe-bottom': `${device.safeBottom / device.height * 100}%`, aspectRatio: `${device.width} / ${device.height}` }}>
         <img className="meal-camp-background" src={SANDBOX_LAYERS.find(item => item.id === 'background').src} alt="" />
         <WorldLighting phase="day" />
-        <header className="meal-camp-header"><strong>chewy</strong><span>Лесная стоянка</span></header>
+        <header className="meal-camp-header"><strong>nom diaries</strong><span>Лесная стоянка</span></header>
         {layout.map(object => <div key={object.id} className={`meal-camp-object${object.component ? ' meal-camp-component' : ''}`} data-scene-object={object.id} style={viewportFrame(object.frame, device)}>
           {object.component ? <>
             <RiveCampObject component={object.component} label={`${object.component.name}: ${object.component.states[stages[object.component.metric]]}`} stage={stages[object.component.metric]} paused={paused || reduced} retry={retry} onStatus={onStatus} />

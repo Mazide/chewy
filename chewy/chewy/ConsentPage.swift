@@ -19,7 +19,7 @@ struct ConsentPage: View {
                 Text(
                     !session.sendsMeals
                         ? "Privacy"
-                        : given == nil ? "May Chewy send your meal photos for analysis?" : "Your photos and privacy"
+                        : given == nil ? "May Nom Diaries send your meal photos for analysis?" : "Your photos and privacy"
                 )
                 .campHeading(22).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
                 if session.sendsMeals { facts }
@@ -79,9 +79,9 @@ struct ConsentPage: View {
     private var counts: some View {
         Toggle(isOn: Binding(get: { session.sharesUsage }, set: { session.shareUsage($0) })) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Help make Chewy better").font(.subheadline.bold())
+                Text("Help make Nom Diaries better").font(.subheadline.bold())
                 Text(
-                    "Chewy counts visits, meals sent (how many photos and what portion) and purchases under a random ID, along with the app version, language and region. The photos themselves, foods and names are never part of it."
+                    "Nom Diaries counts visits, meals sent (how many photos and what portion) and purchases under a random ID, along with the app version, language and region. The photos themselves, foods and names are never part of it."
                 )
                 .font(.subheadline).fixedSize(horizontal: false, vertical: true)
             }
@@ -89,10 +89,10 @@ struct ConsentPage: View {
     }
     private var audience: LocalizedStringResource {
         guard let partner = session.partner else {
-            return "An AI on Chewy’s own server. Nobody else gets them."
+            return "An AI on the Nom Diaries server. Nobody else gets them."
         }
         return
-            "Chewy’s server and \(partner.name), an AI that recognizes the food. It may keep a copy for a limited time to check for misuse."
+            "The Nom Diaries server and \(partner.name), an AI that recognizes the food. It may keep a copy for a limited time to check for misuse."
     }
     private static let day = Date.FormatStyle(date: .long, time: .omitted, locale: Language.locale)
 

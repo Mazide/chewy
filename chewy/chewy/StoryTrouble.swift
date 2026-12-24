@@ -12,12 +12,12 @@ struct StoryTrouble: View {
             VStack(spacing: 12) {
                 CampIcon(trouble == .newer ? "star" : "campfire-out").frame(width: 64, height: 64)
                     .accessibilityHidden(true)
-                Text(trouble == .newer ? "Time to update Chewy" : "The camp won’t open").campHeading(23)
+                Text(trouble == .newer ? "Time to update Nom Diaries" : "The camp won’t open").campHeading(23)
                     .accessibilityAddTraits(.isHeader)
                 Text(
                     trouble == .newer
-                        ? "A newer version of the app saved this camp. Update Chewy, and it will open just as you left it."
-                        : "Chewy can’t read the saved file. Nothing has been deleted: the file and your photos are still on this iPhone."
+                        ? "A newer version of the app saved this camp. Update Nom Diaries, and it will open just as you left it."
+                        : "Nom Diaries can’t read the saved file. Nothing has been deleted: the file and your photos are still on this iPhone."
                 )
                 .font(.subheadline).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
             }

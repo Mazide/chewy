@@ -11,7 +11,7 @@ export function OnboardingIntro({ step, name, setName, onNavigate, onFinish }) {
   return <div className="onboarding-intro">
     <header className="study-top onboarding-nav">
       {!welcome && <button type="button" aria-label="Назад" onClick={() => onNavigate('welcome')}>←</button>}
-      <span>chewy</span>
+      <span>nom diaries</span>
       {welcome && <button type="button" className="study-text-button" onClick={onFinish}>Сразу в лагерь</button>}
     </header>
     <div className="onboarding-scroll">

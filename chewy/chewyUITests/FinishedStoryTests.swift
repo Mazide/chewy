@@ -370,7 +370,7 @@ final class FinishedStoryTests: XCTestCase {
         XCTAssertTrue(waiting.waitForExistence(timeout: 6))
         waiting.tap()
         XCTAssertTrue(
-            app.staticTexts[say("Your photos are saved. Chewy will send them once you’re back online.")].exists)
+            app.staticTexts[say("Your photos are saved. Nom Diaries will send them once you’re back online.")].exists)
         let screen = XCTAttachment(screenshot: app.screenshot())
         screen.name = "Waiting for the network"
         screen.lifetime = .keepAlways
@@ -723,7 +723,7 @@ final class FinishedStoryTests: XCTestCase {
         func meal(_ status: String) -> XCUIElement {
             app.buttons.containing(NSPredicate(format: "label CONTAINS %@", status)).firstMatch
         }
-        let question = app.staticTexts[say("May Chewy send your meal photos for analysis?")]
+        let question = app.staticTexts[say("May Nom Diaries send your meal photos for analysis?")]
         tap(say("Add a meal"))
         XCTAssertFalse(question.exists)
         tap(say("Take a photo"))
@@ -743,7 +743,7 @@ final class FinishedStoryTests: XCTestCase {
         XCTAssertTrue(meal(say("Waiting for your OK")).waitForExistence(timeout: 8))
         XCTAssertFalse(question.exists, "the question is not repeated by itself")
         meal(say("Waiting for your OK")).tap()
-        XCTAssertTrue(app.staticTexts[say("Chewy needs your OK")].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.staticTexts[say("Nom Diaries needs your OK")].waitForExistence(timeout: 6))
         capture("An entry that waits for consent")
         tap(say("See what’s sent"))
         XCTAssertTrue(question.waitForExistence(timeout: 6))
@@ -809,10 +809,10 @@ final class FinishedStoryTests: XCTestCase {
         ready.tap()
         tap(say("Edit"))
         tap(say("Send the update"))
-        let question = app.staticTexts[say("May Chewy send your meal photos for analysis?")]
+        let question = app.staticTexts[say("May Nom Diaries send your meal photos for analysis?")]
         XCTAssertTrue(question.waitForExistence(timeout: 6))
         tap(say("Not now"))
-        XCTAssertTrue(app.staticTexts[say("Chewy needs your OK")].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.staticTexts[say("Nom Diaries needs your OK")].waitForExistence(timeout: 6))
         tap(say("Open the previous result"))
         XCTAssertTrue(app.buttons[word("Tent")].waitForExistence(timeout: 6))
     }
@@ -837,7 +837,7 @@ final class FinishedStoryTests: XCTestCase {
             add(attachment)
         }
         let words = say(
-            "To get better, Chewy counts visits, meals sent and purchases. Photos, foods and names aren’t part of it. To turn it off, tap the name of the place at camp, then Privacy."
+            "To get better, Nom Diaries counts visits, meals sent and purchases. Photos, foods and names aren’t part of it. To turn it off, tap the name of the place at camp, then Privacy."
         )
         let notice = app.staticTexts.matching(NSPredicate(format: "label == %@", words)).firstMatch
         XCTAssertTrue(notice.waitForExistence(timeout: 8))

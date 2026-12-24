@@ -25,7 +25,7 @@ export function OnboardingExample({ onContinue, onSkip }) {
   return <div className={`onboarding-intro onboarding-example onboarding-example-step-${step}`}>
     <header className="study-top onboarding-nav">
       {step !== 'hello' && <button type="button" aria-label="Назад" onClick={() => setStep(steps[steps.indexOf(step) - 1])}>←</button>}
-      <span>{step === 'hello' ? 'chewy' : 'Пробный пример'}</span>
+      <span>{step === 'hello' ? 'nom diaries' : 'Пробный пример'}</span>
       <button type="button" className="study-text-button" onClick={onSkip}>Сразу в лагерь</button>
     </header>
     <div className="onboarding-scroll" ref={scroll}>

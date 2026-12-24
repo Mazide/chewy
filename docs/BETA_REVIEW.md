@@ -1,6 +1,6 @@
 # Бета: решения и тексты для владельца
 
-> 22 декабря 2026. Во втором разделе всё уже работает так, как написано
+> 23 декабря 2026. Во втором разделе всё уже работает так, как написано
 > в столбце «Сейчас»: ответ нужен, только если хочется иначе. Без первого раздела бету не раздать.
 > Можно отвечать номерами: «1.2 — свой Mac, 2.9 — спрашивать заранее».
 > Числа — на 22 декабря, живут они в коде: `server/app.py`, `GameConfig.swift`, `Consent.swift`.
@@ -15,14 +15,14 @@
 | 1.2 | Сервер разбора с адресом в интернете | Чужой телефон не достанет до сервера на твоём компьютере. **Свой Mac с туннелем**: бесплатно, снимки никому не передаются, но Mac должен быть включён, а записи разбираются по одной. **Хостинг и платный ключ Gemini**: работает без твоего компьютера, снимки видит Google; вызов Gemini ещё ни разу не проверен, ключа не было. Адрес, токен и имя партнёра пишутся в `chewy/Config/Chewy.local.xcconfig`, порядок — [server/README](../server/README.md), «Для беты» |
 | 1.3 | Страница политики приватности | App Store [требует ссылку](https://developer.apple.com/app-store/review/guidelines/#5.1.1) на неё и в App Store Connect, и внутри приложения. Адрес — туда же, `CHEWY_PRIVACY_POLICY`; без него приложение ссылку не показывает |
 | 1.4 | Ключ TelemetryDeck: ID приложения и namespace | Без него пороги из [VALIDATION](VALIDATION.md) не посчитать. Туда же: `CHEWY_TELEMETRY_APP` и `CHEWY_TELEMETRY_NAMESPACE` |
-| 1.5 | Запись в App Store Connect, имя приложения, подпись | Рабочее имя — `chewy`, но [Chewy](https://apps.apple.com/us/app/-/id1149449468) в App Store — американский зоомагазин, а занятое имя App Store Connect не примет. Нужно другое; Чуви остаётся именем героя. На вопрос о шифровании: приложение пользуется только стандартным HTTPS и Keychain |
+| 1.5 | Запись в App Store Connect, имя приложения, подпись | Имя выбрано: **Nom Diaries**, под иконкой и на экранах уже оно. Завести приложение в [App Store Connect](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app) под этим именем. ID приложения остаётся `looseconfetti.chewy`: людям он не виден, а после первой загруженной сборки его [не сменить](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information). На вопрос о шифровании: приложение пользуется только стандартным HTTPS и Keychain |
 | 1.6 | Снять еду на своём iPhone | Камера и съёмка настоящей еды на телефоне не проверены: в симуляторе камеры нет, проход шёл через системную галерею |
 
 ## 2. Решения
 
 | № | Вопрос | Сейчас | Можно иначе |
 |---|---|---|---|
-| 2.1 | Кого назвать в согласии | Google Gemini. Если строка партнёра пустая, страница говорит «An AI on Chewy’s own server» | Зависит от 1.2 |
+| 2.1 | Кого назвать в согласии | Google Gemini. Если строка партнёра пустая, страница говорит «An AI on the Nom Diaries server» | Зависит от 1.2 |
 | 2.2 | Когда спрашивать согласие | После «Save and analyze»: запись и монеты уже сохранены, отказ ничего не отнимает, запись ждёт | На первом экране |
 | 2.3 | Отзыв согласия | «Privacy» в меню под названием места. Отправка обрывается сразу, сервер стирает всё присланное, со старого телефона тоже; дневник и лагерь остаются | — |
 | 2.4 | Срок хранения на сервере | 30 дней | Короче: меняются `--keep-days` и `Consent.swift` вместе, их сверяет тест |
@@ -43,6 +43,7 @@
 | 2.19 | RiveRuntime | Подключён, но код его больше не вызывает: 12 МБ в сборке для симулятора, около 5 МБ на телефоне | Убрать пакет |
 | 2.20 | Запись без разбора | Вместо «Cancel the analysis» — «Delete the meal» с предупреждением о снимках: раньше отмена молча удаляла запись вместе с единственной копией фото. В Storybook осталось «Отменить разбор» | Оставлять запись со снимком, но без разбора: нужен новый вид записи |
 | 2.21 | Иконка | Сам Чуви ест тост с дольками авокадо и яичницей и доволен. Иконка меняется вместе с его видом: после «Готово» в Зеркале и когда он надевает или снимает шляпу. О каждой смене телефон сообщает своим окном; кнопка «Иконка» в Зеркале оставляет обычную | Менять только по отдельной кнопке; одна иконка для всех, тогда приложение легче |
+| 2.22 | Английское имя героя | Прежнее, Chewy: «Hi, I’m Chewy!». Приложение о себе так больше не говорит | До App Store спросить юриста или дать другое имя: Chewy — знак американского зоомагазина, а герой попадёт на снимки экрана. По-русски остаётся Чуви |
 
 Осталось от редизайна: кнопка в рюкзаке надевает вещь сразу («Применить») или сначала
 показывает («Примерить»); согласен ли ты с текстами, убранными с экранов в «походном дневнике»;
@@ -64,7 +65,7 @@
 | Come on in! I’m just putting up my tent. Even chickpeas come in handy here. | Заходи! Я как раз ставлю палатку. Тут даже нут пригодится. |
 | Try an example | Попробовать на примере |
 | Go straight to camp | Сразу в лагерь |
-| To get better, Chewy counts visits, meals sent and purchases. Photos, foods and names aren’t part of it. To turn it off, tap the name of the place at camp, then Privacy. | • Чтобы становиться лучше, Чуви считает посещения, отправленные записи и покупки. Снимков, продуктов и имён там нет. Отключить можно в лагере: нажми на название места, затем «Приватность». |
+| To get better, Nom Diaries counts visits, meals sent and purchases. Photos, foods and names aren’t part of it. To turn it off, tap the name of the place at camp, then Privacy. | • Чтобы становиться лучше, Nom Diaries считает посещения, отправленные записи и покупки. Снимков, продуктов и имён там нет. Отключить можно в лагере: нажми на название места, затем «Приватность». |
 | Tap the chickpeas | Коснись нута |
 | Pick a food and see what changes at camp. | Выбери продукт и посмотри, что изменится в лагере. |
 | A plate of chickpeas, grains and roasted vegetables | Тарелка с нутом, зерновым гарниром и запечёнными овощами |
@@ -101,7 +102,7 @@
 | English | Русский |
 |---|---|
 | Privacy | • Приватность |
-| May Chewy send your meal photos for analysis? | • Можно отправлять снимки еды на разбор? |
+| May Nom Diaries send your meal photos for analysis? | • Можно отправлять снимки еды на разбор? |
 | Your photos and privacy | • Твои снимки и приватность |
 | Privacy policy | • Политика приватности |
 | You said yes on …. | • Согласие дано … |
@@ -120,10 +121,10 @@
 | If you change your mind | • Если передумаешь |
 | Tap the name of the place at camp, then Privacy. Everything you’ve sent will be deleted from the server. | • Нажми на название места в лагере, затем «Приватность». Всё отправленное удалится с сервера. |
 | Please keep people and documents out of the picture. | • Пусть в кадре не будет людей и документов. |
-| Help make Chewy better | • Помочь Чуви стать лучше |
-| Chewy counts visits, meals sent (how many photos and what portion) and purchases under a random ID, along with the app version, language and region. The photos themselves, foods and names are never part of it. | • Чуви считает посещения, отправленные записи (сколько снимков и какая порция) и покупки под случайным номером, а ещё версию приложения, язык и регион. Самих снимков, продуктов и имён там нет. |
-| An AI on Chewy’s own server. Nobody else gets them. | • ИИ на собственном сервере Чуви. Больше никто. |
-| Chewy’s server and …, an AI that recognizes the food. It may keep a copy for a limited time to check for misuse. | • Сервер Чуви и … — ИИ, который узнаёт продукты. Он может хранить копию ограниченное время, чтобы выявлять нарушения. |
+| Help make Nom Diaries better | • Помочь Nom Diaries стать лучше |
+| Nom Diaries counts visits, meals sent (how many photos and what portion) and purchases under a random ID, along with the app version, language and region. The photos themselves, foods and names are never part of it. | • Nom Diaries считает посещения, отправленные записи (сколько снимков и какая порция) и покупки под случайным номером, а ещё версию приложения, язык и регион. Самих снимков, продуктов и имён там нет. |
+| An AI on the Nom Diaries server. Nobody else gets them. | • ИИ на собственном сервере Nom Diaries. Больше никто. |
+| The Nom Diaries server and …, an AI that recognizes the food. It may keep a copy for a limited time to check for misuse. | • Сервер Nom Diaries и … — ИИ, который узнаёт продукты. Он может хранить копию ограниченное время, чтобы выявлять нарушения. |
 
 ### Напоминание
 
@@ -137,7 +138,7 @@
 | Set it up | Настроить |
 | When would you like a reminder? | Когда напомнить о фото? |
 | Close | Закрыть |
-| Notifications from Chewy are off in Settings. Turn them on there, and the reminder will work. | • Уведомления от Чуви выключены в Настройках. Включи их там — и напоминание заработает. |
+| Notifications from Nom Diaries are off in Settings. Turn them on there, and the reminder will work. | • Уведомления от Nom Diaries выключены в Настройках. Включи их там — и напоминание заработает. |
 | Open Settings | • Открыть Настройки |
 | Reminder time | • Время напоминания |
 | It comes once a day and skips the days that already have a photo. | • Приходит раз в день и пропускает дни, где уже есть фото. |
@@ -253,12 +254,12 @@
 | A salad or a veggie side would go well with your next meal. | К следующему обеду можно добавить салат или овощной гарнир. |
 | Your meals have …. | В записях есть …. |
 | The first foods are in the journal. More meals will show how the groups come together. | Первые продукты уже в дневнике. Остальные записи помогут увидеть сочетание групп. |
-| Chewy needs your OK | • Нужно твоё разрешение |
+| Nom Diaries needs your OK | • Нужно твоё разрешение |
 | The photos are still on this iPhone. Once you allow it, they’ll be sent for analysis. | • Снимки пока на этом iPhone. Когда разрешишь, они отправятся на разбор. |
 | That’s it for today | • На сегодня разборы закончились |
-| Your photos are saved. Chewy will send this meal tomorrow. | • Снимки сохранены. Завтра запись отправится сама. |
+| Your photos are saved. Nom Diaries will send this meal tomorrow. | • Снимки сохранены. Завтра запись отправится сама. |
 | No connection | Нет связи |
-| Your photos are saved. Chewy will send them once you’re back online. | Снимки сохранены. Отправим их сами, когда появится связь. |
+| Your photos are saved. Nom Diaries will send them once you’re back online. | Снимки сохранены. Отправим их сами, когда появится связь. |
 | That didn’t work | Не получилось разобрать |
 | Something went wrong along the way. You can try again with the same photos. | Во время разбора произошёл сбой. Можно повторить с теми же снимками. |
 | No answer yet | Ответ пока не пришёл |
@@ -474,10 +475,10 @@
 
 | English | Русский |
 |---|---|
-| Time to update Chewy | • Пора обновить Чуви |
+| Time to update Nom Diaries | • Пора обновить Nom Diaries |
 | The camp won’t open | • Лагерь не открывается |
-| A newer version of the app saved this camp. Update Chewy, and it will open just as you left it. | • Этот лагерь сохранила более новая версия приложения. Обнови Чуви — и он откроется таким, каким был. |
-| Chewy can’t read the saved file. Nothing has been deleted: the file and your photos are still on this iPhone. | • Чуви не может прочитать файл сохранения. Ничего не удалено: файл и твои снимки остались на этом iPhone. |
+| A newer version of the app saved this camp. Update Nom Diaries, and it will open just as you left it. | • Этот лагерь сохранила более новая версия приложения. Обнови Nom Diaries — и он откроется таким, каким был. |
+| Nom Diaries can’t read the saved file. Nothing has been deleted: the file and your photos are still on this iPhone. | • Nom Diaries не может прочитать файл сохранения. Ничего не удалено: файл и твои снимки остались на этом iPhone. |
 | Try opening it again | • Открыть ещё раз |
 | Start a new camp | • Начать новый лагерь |
 | Start a new camp? | • Начать новый лагерь? |

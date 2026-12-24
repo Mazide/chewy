@@ -131,7 +131,7 @@ struct MealFlowTests {
         let id = camp.add(at: moment(5)), key = camp.request(of: id)
         camp.hold()
         #expect(camp.meal(id)?.status == "Waiting for your OK")
-        #expect(camp.meal(id)?.issue?.title == "Chewy needs your OK")
+        #expect(camp.meal(id)?.issue?.title == "Nom Diaries needs your OK")
         #expect(camp.meal(id)?.remedy == .allow)
         #expect(camp.meal(id)?.mark == "question")
         camp.markUndelivered(key)

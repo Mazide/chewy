@@ -79,7 +79,7 @@ extension XCUIApplication {
         let other = Words.language == "ru" ? "[A-Za-z]{3,}" : "[А-Яа-яЁё]"
         // Names are spelled the same in both.
         let foreign = texts.filter {
-            $0.replacing(#/chewy|iPhone|Google Gemini/#, with: "").range(of: other, options: .regularExpression) != nil
+            $0.replacing(#/(?i:nom diaries)|iPhone|Google Gemini/#, with: "").range(of: other, options: .regularExpression) != nil
         }
         XCTAssertTrue(foreign.isEmpty, "\(screen): \(foreign.sorted())", file: file, line: line)
     }

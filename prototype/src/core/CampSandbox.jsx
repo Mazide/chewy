@@ -248,7 +248,7 @@ export function CampSandbox({ journalCamp, previewArt, appLayout = false, initia
         <div className="sandbox-status" style={{ top: `${Math.max(6, device.safeTop / 2 - 8) / device.height * 100}%` }} aria-hidden="true" />
         <header className="sandbox-camp-header" style={viewportFrame(layout.header, device)}>{located ? <div className="camp-location-tools"><button type="button" className="camp-location-label" aria-label={`Скрыть подсветку · ${located.name}${locationStage ? ', ' + locationStage : ''}`} onClick={dismissLocation}>
           <img src={stageUrl(located, dailyStages[located.metric])} alt="" /><span><strong>{located.name}</strong>{locationStage && <small>{locationStage}</small>}</span><Mark name="close" />
-        </button>{locationReturn}</div> : <span className={worldLabel ? 'sandbox-camp-place' : undefined}>{worldLabel ? <><strong>chewy</strong><small>{worldLabel}</small></> : 'chewy'}</span>}{walletControl ?? <span>{wallet == null ? 'Монеты' : `${wallet} монет`}</span>}</header>
+        </button>{locationReturn}</div> : <span className={worldLabel ? 'sandbox-camp-place' : undefined}>{worldLabel ? <><strong>nom diaries</strong><small>{worldLabel}</small></> : 'nom diaries'}</span>}{walletControl ?? <span>{wallet == null ? 'Монеты' : `${wallet} монет`}</span>}</header>
         {activity && !journal && <div className="sandbox-capture-activity" style={viewportFrame([layout.header[0], Math.min(layout.food[1], layout.action[1]) - 80, device.width - layout.header[0] - 96, 68], device)}>{activity}</div>}
         <nav aria-label="Экраны лагеря">{layout.controls.filter((control) => !hidden.includes(control.id)).map((control) => {
           const layer = layers.find((entry) => entry.id === control.id);

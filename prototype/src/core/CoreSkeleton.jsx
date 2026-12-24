@@ -105,7 +105,7 @@ export function CoreSkeleton({ initialScreen = 'camp', seeded = false, initialMe
       <div className="core-review-bar"><span>Скелет кора · без медиа</span><button onClick={reset}>Сбросить</button></div>
       <div className="core-phone">
         <header className="core-header">
-          {screen !== 'camp' ? <button className="core-back" onClick={camp}>← В лагерь</button> : <span className="core-brand">chewy</span>}
+          {screen !== 'camp' ? <button className="core-back" onClick={camp}>← В лагерь</button> : <span className="core-brand">nom diaries</span>}
           <span className="core-wallet">{state.coins} монет</span>
         </header>
         <main className={`core-content core-screen-${screen}`}>

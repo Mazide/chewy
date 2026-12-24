@@ -243,12 +243,12 @@
         }
       }
     },
-    "A newer version of the app saved this camp. Update Chewy, and it will open just as you left it." : {
+    "A newer version of the app saved this camp. Update Nom Diaries, and it will open just as you left it." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Этот лагерь сохранила более новая версия приложения. Обнови Чуви — и он откроется таким, каким был."
+            "value" : "Этот лагерь сохранила более новая версия приложения. Обнови Nom Diaries — и он откроется таким, каким был."
           }
         }
       }
@@ -441,12 +441,12 @@
         }
       }
     },
-    "An AI on Chewy’s own server. Nobody else gets them." : {
+    "An AI on the Nom Diaries server. Nobody else gets them." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ИИ на собственном сервере Чуви. Больше никто."
+            "value" : "ИИ на собственном сервере Nom Diaries. Больше никто."
           }
         }
       }
@@ -871,26 +871,6 @@
         }
       }
     },
-    "Chewy can’t read the saved file. Nothing has been deleted: the file and your photos are still on this iPhone." : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Чуви не может прочитать файл сохранения. Ничего не удалено: файл и твои снимки остались на этом iPhone."
-          }
-        }
-      }
-    },
-    "Chewy counts visits, meals sent (how many photos and what portion) and purchases under a random ID, along with the app version, language and region. The photos themselves, foods and names are never part of it." : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Чуви считает посещения, отправленные записи (сколько снимков и какая порция) и покупки под случайным номером, а ещё версию приложения, язык и регион. Самих снимков, продуктов и имён там нет."
-          }
-        }
-      }
-    },
     "Chewy found a new hat" : {
       "localizations" : {
         "ru" : {
@@ -941,32 +921,12 @@
         }
       }
     },
-    "Chewy needs your OK" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Нужно твоё разрешение"
-          }
-        }
-      }
-    },
     "Chewy says hi" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Чуви приветствует тебя"
-          }
-        }
-      }
-    },
-    "Chewy’s server and %@, an AI that recognizes the food. It may keep a copy for a limited time to check for misuse." : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сервер Чуви и %@ — ИИ, который узнаёт продукты. Он может хранить копию ограниченное время, чтобы выявлять нарушения."
           }
         }
       }
@@ -1601,12 +1561,12 @@
         }
       }
     },
-    "Help make Chewy better" : {
+    "Help make Nom Diaries better" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Помочь Чуви стать лучше"
+            "value" : "Помочь Nom Diaries стать лучше"
           }
         }
       }
@@ -1901,7 +1861,7 @@
         }
       }
     },
-    "May Chewy send your meal photos for analysis?" : {
+    "May Nom Diaries send your meal photos for analysis?" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -2111,6 +2071,36 @@
         }
       }
     },
+    "Nom Diaries can’t read the saved file. Nothing has been deleted: the file and your photos are still on this iPhone." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom Diaries не может прочитать файл сохранения. Ничего не удалено: файл и твои снимки остались на этом iPhone."
+          }
+        }
+      }
+    },
+    "Nom Diaries counts visits, meals sent (how many photos and what portion) and purchases under a random ID, along with the app version, language and region. The photos themselves, foods and names are never part of it." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom Diaries считает посещения, отправленные записи (сколько снимков и какая порция) и покупки под случайным номером, а ещё версию приложения, язык и регион. Самих снимков, продуктов и имён там нет."
+          }
+        }
+      }
+    },
+    "Nom Diaries needs your OK" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужно твоё разрешение"
+          }
+        }
+      }
+    },
     "Not clear yet" : {
       "localizations" : {
         "ru" : {
@@ -2191,12 +2181,12 @@
         }
       }
     },
-    "Notifications from Chewy are off in Settings. Turn them on there, and the reminder will work." : {
+    "Notifications from Nom Diaries are off in Settings. Turn them on there, and the reminder will work." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Уведомления от Чуви выключены в Настройках. Включи их там — и напоминание заработает."
+            "value" : "Уведомления от Nom Diaries выключены в Настройках. Включи их там — и напоминание заработает."
           }
         }
       }
@@ -3247,6 +3237,16 @@
         }
       }
     },
+    "The Nom Diaries server and %@, an AI that recognizes the food. It may keep a copy for a limited time to check for misuse." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер Nom Diaries и %@ — ИИ, который узнаёт продукты. Он может хранить копию ограниченное время, чтобы выявлять нарушения."
+          }
+        }
+      }
+    },
     "The answer took too long. You can try again." : {
       "localizations" : {
         "ru" : {
@@ -3649,22 +3649,22 @@
         }
       }
     },
-    "Time to update Chewy" : {
+    "Time to update Nom Diaries" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пора обновить Чуви"
+            "value" : "Пора обновить Nom Diaries"
           }
         }
       }
     },
-    "To get better, Chewy counts visits, meals sent and purchases. Photos, foods and names aren’t part of it. To turn it off, tap the name of the place at camp, then Privacy." : {
+    "To get better, Nom Diaries counts visits, meals sent and purchases. Photos, foods and names aren’t part of it. To turn it off, tap the name of the place at camp, then Privacy." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Чтобы становиться лучше, Чуви считает посещения, отправленные записи и покупки. Снимков, продуктов и имён там нет. Отключить можно в лагере: нажми на название места, затем «Приватность»."
+            "value" : "Чтобы становиться лучше, Nom Diaries считает посещения, отправленные записи и покупки. Снимков, продуктов и имён там нет. Отключить можно в лагере: нажми на название места, затем «Приватность»."
           }
         }
       }
@@ -4169,7 +4169,7 @@
         }
       }
     },
-    "Your photos are saved. Chewy will send them once you’re back online." : {
+    "Your photos are saved. Nom Diaries will send them once you’re back online." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -4179,7 +4179,7 @@
         }
       }
     },
-    "Your photos are saved. Chewy will send this meal tomorrow." : {
+    "Your photos are saved. Nom Diaries will send this meal tomorrow." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {

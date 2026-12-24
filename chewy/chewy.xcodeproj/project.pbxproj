@@ -335,6 +335,7 @@
 				EXCLUDED_SOURCE_FILE_NAMES = Secrets.plist;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Config/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Nom Diaries";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Take photos of your meals for the journal.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
@@ -378,6 +379,7 @@
 				EXCLUDED_SOURCE_FILE_NAMES = Secrets.plist;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Config/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Nom Diaries";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Take photos of your meals for the journal.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;

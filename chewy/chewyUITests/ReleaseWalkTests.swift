@@ -39,7 +39,7 @@ final class ReleaseWalkTests: XCTestCase {
         capture("entry")
         tap(say("Save and analyze"))
         XCTAssertTrue(
-            app.staticTexts[say("May Chewy send your meal photos for analysis?")].waitForExistence(timeout: 10))
+            app.staticTexts[say("May Nom Diaries send your meal photos for analysis?")].waitForExistence(timeout: 10))
         capture("consent")
         app.swipeUp()
         capture("consent-lower")
@@ -54,7 +54,7 @@ final class ReleaseWalkTests: XCTestCase {
         choosePhoto(1, picture: nil)
         tap(say("Save and analyze"))
         XCTAssertTrue(app.buttons[say("Open today’s food journal")].waitForExistence(timeout: 10))
-        XCTAssertFalse(app.staticTexts[say("May Chewy send your meal photos for analysis?")].exists)
+        XCTAssertFalse(app.staticTexts[say("May Nom Diaries send your meal photos for analysis?")].exists)
         openResult(2)
 
         // The reminder, with the question of the system.

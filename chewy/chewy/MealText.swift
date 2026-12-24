@@ -106,18 +106,18 @@ extension Submission {
         switch state {
         case .needsConsent:
             (
-                .localized("Chewy needs your OK"),
+                .localized("Nom Diaries needs your OK"),
                 .localized("The photos are still on this iPhone. Once you allow it, they’ll be sent for analysis.")
             )
         case .postponed:
             (
                 .localized("That’s it for today"),
-                .localized("Your photos are saved. Chewy will send this meal tomorrow.")
+                .localized("Your photos are saved. Nom Diaries will send this meal tomorrow.")
             )
         case .waitingToSend(offline: true):
             (
                 .localized("No connection"),
-                .localized("Your photos are saved. Chewy will send them once you’re back online.")
+                .localized("Your photos are saved. Nom Diaries will send them once you’re back online.")
             )
         case .waitingToSend(offline: false), .analyzing: nil
         case .failed(.error):

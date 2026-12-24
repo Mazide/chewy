@@ -139,7 +139,7 @@ private struct ReminderSheet: View {
                 BackChip(label: "Close", close: true) { dismiss() }
             }
             if blocked {
-                Text("Notifications from Chewy are off in Settings. Turn them on there, and the reminder will work.")
+                Text("Notifications from Nom Diaries are off in Settings. Turn them on there, and the reminder will work.")
                     .fixedSize(horizontal: false, vertical: true)
                 CampButton(title: "Open Settings", primary: true) {
                     if let settings = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(settings) }
