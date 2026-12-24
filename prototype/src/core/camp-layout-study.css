@@ -11,9 +11,8 @@
 .camp-study .sandbox-phone .sandbox-camp-header > span.sandbox-camp-place:first-child {
   background: none; box-shadow: none; padding: 0; color: #fff5d7;
   text-shadow: 0 2px 3px #18291c, 0 0 7px #18291c;
-  font-size: 29px;
+  font-size: 22px;
 }
-.camp-study .sandbox-camp-place small { font-size: 12px; }
 .camp-study .sandbox-phone .reward-wallet-button {
   flex-direction: row; gap: 6px; padding: 5px 12px; border-radius: 24px;
   background: #fff2cf; border: 1.5px solid var(--rim); box-shadow: 0 2px var(--rim);
@@ -94,7 +93,6 @@
   .shelf .sandbox-phone .food-journal-summary { padding: 0; gap: 3px; }
   .shelf .food-journal-summary-copy strong { font-size: 12px; }
   .shelf [data-scene-object="hero"] { scale: 1.03; }
-  .shelf .sandbox-phone .sandbox-camp-header > span.sandbox-camp-place:first-child { font-size: 22px; }
 }
 
 /* Ground the sprites by horizontal centre and baseline, measured on 390 × 844. */

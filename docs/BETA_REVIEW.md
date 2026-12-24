@@ -152,9 +152,6 @@
 | English | Русский |
 |---|---|
 | Back to the result | К разбору |
-| Time of day | Время суток |
-| Auto | Авто |
-| Time of day and privacy | • Время суток и приватность |
 | Chewy found a new hat | Чуви нашёл новую шляпу |
 | See the finds | Посмотреть находки |
 | This is your camp | Это твой лагерь |
@@ -495,16 +492,12 @@
 
 | English | Русский |
 |---|---|
-| Day | День |
 | Delete | Удалить |
-| Evening | Вечер |
 | Example | Пример |
 | Journey | Путь |
 | Leave | Выйти |
 | Meal | Блюдо |
 | Mine | Моё |
-| Morning | Утро |
-| Night | Ночь |
 | Off | Выключено |
 | Photo … | Фото … |
 | Pine Trail | Сосновая тропа |

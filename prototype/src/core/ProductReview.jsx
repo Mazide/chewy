@@ -95,7 +95,7 @@ function ReactionDrafts({ device }) {
       <div key={`${event}-${variant}-${take}-${device}`} className="review-draft-scene screen-study-content" role="img" aria-label={content.text}>
         <div inert="" aria-hidden="true"><StudyContentContext.Provider value={true}>
           <CampSandbox persistPlacements={false} initialDevice={device} initialPreset="growth" presentation="art" foodLayout="separate" foodPresentation="journal" initialEditing={false} withMirror
-            campStage="initial" dayPhase={event === 'morning' ? 'morning' : 'day'} worldLabel={event === 'morning' ? 'Хвойный лес · Утро' : 'Хвойный лес · День'}
+            campStage="initial" dayPhase={event === 'morning' ? 'morning' : 'day'} worldLabel="Хвойный лес"
             motionVariants={VARIANT_DEFAULTS} dailyContributions={event === 'morning' ? NONE : BREAKFAST}
             provisionsPreview={event === 'morning' ? 'resting' : 'first'} journalData={{ meals: [] }}
             objectReplacements={{ garden: <GardenAppearance appearance="flowers" /> }} />

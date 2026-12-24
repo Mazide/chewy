@@ -7,23 +7,6 @@ nonisolated enum CampPhase: String, CaseIterable, Sendable {
     init(hour: Int) {
         self = HeroRules.isNight(hour: hour) ? .night : hour < 10 ? .morning : hour < 17 ? .day : .evening
     }
-    /// An hour in the middle of the phase, for a camp whose light the person has chosen.
-    var hour: Int {
-        switch self {
-        case .morning: 8
-        case .day: 12
-        case .evening: 19
-        case .night: 23
-        }
-    }
-    var name: String {
-        switch self {
-        case .morning: .localized("Morning")
-        case .day: .localized("Day")
-        case .evening: .localized("Evening")
-        case .night: .localized("Night")
-        }
-    }
 }
 
 /// A CSS filter of the time of day as a rule writes it, `brightness(.87) sepia(.14)`:

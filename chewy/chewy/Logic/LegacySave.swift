@@ -81,7 +81,6 @@ nonisolated struct LegacySave: Decodable {
     let days, owned: [String]
     let garden: String
     let equipment: [String: String]?
-    let lighting: String?
     let mirror: [String: String]
     let route: String?
     let exploration: CampExploration?
@@ -95,7 +94,6 @@ nonisolated struct LegacySave: Decodable {
         save.owned = owned
         save.garden = garden
         save.equipment = equipment
-        save.lighting = lighting
         save.mirror = mirror
         save.route = route
         save.exploration = exploration

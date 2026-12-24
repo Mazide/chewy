@@ -541,16 +541,6 @@
         }
       }
     },
-    "Auto" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Авто"
-          }
-        }
-      }
-    },
     "Back" : {
       "localizations" : {
         "ru" : {
@@ -1131,16 +1121,6 @@
         }
       }
     },
-    "Day" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "День"
-          }
-        }
-      }
-    },
     "Day · %@" : {
       "localizations" : {
         "ru" : {
@@ -1247,16 +1227,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Свободные руки"
-          }
-        }
-      }
-    },
-    "Evening" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Вечер"
           }
         }
       }
@@ -1921,16 +1891,6 @@
         }
       }
     },
-    "Morning" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Утро"
-          }
-        }
-      }
-    },
     "Mountain Valley" : {
       "localizations" : {
         "ru" : {
@@ -1997,16 +1957,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Новые записи уходят на сервер."
-          }
-        }
-      }
-    },
-    "Night" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ночь"
           }
         }
       }
@@ -3625,26 +3575,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "До утра…"
-          }
-        }
-      }
-    },
-    "Time of day" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Время суток"
-          }
-        }
-      }
-    },
-    "Time of day and privacy" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Время суток и приватность"
           }
         }
       }

@@ -543,24 +543,10 @@ struct StoryCampView: View {
                                 }
                             } else {
                                 Menu {
-                                    Picker(
-                                        "Time of day",
-                                        selection: Binding(
-                                            get: { session.save.lighting },
-                                            set: { value in _ = session.change { $0.lighting = value } }
-                                        )
-                                    ) {
-                                        Text("Auto").tag(String?.none)
-                                        ForEach(CampPhase.allCases, id: \.self) {
-                                            Text($0.name).tag(String?($0.rawValue))
-                                        }
-                                    }
                                     if hasPrivacy {
-                                        Divider()
                                         Button("Privacy", systemImage: "hand.raised") { nav.open(.consent) }
                                     }
                                     #if DEBUG
-                                        Divider()
                                         Button {
                                             serverSheet = true
                                         } label: {
@@ -572,21 +558,19 @@ struct StoryCampView: View {
                                     #endif
                                 } label: {
                                     // Written on the sky itself, so the shade keeps it readable over any backdrop.
-                                    VStack(alignment: .leading, spacing: 0) {
-                                        Text(verbatim: "nom diaries").font(.system(size: 29, weight: .heavy))
-                                        HStack(spacing: 4) {
-                                            Text(verbatim: "\(backgroundName) · \(phaseName)").lineLimit(1)
-                                                .minimumScaleFactor(0.7)
-                                            Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold))
-                                        }.font(.caption.weight(.semibold))
+                                    HStack(spacing: 5) {
+                                        Text(verbatim: backgroundName).campHeading(22).lineLimit(1)
+                                            .minimumScaleFactor(0.6)
+                                        Image(systemName: "chevron.down").font(.caption2.weight(.heavy))
                                     }
                                     .foregroundStyle(Color.campSkyText)
                                     .shadow(color: Color.campSkyShade, radius: 1.5, y: 2)
                                     .shadow(color: Color.campSkyShade, radius: 3.5)
                                     .frame(minHeight: 44)
                                 }
-                                .accessibilityLabel(hasPrivacy ? "Time of day and privacy" : "Time of day")
-                                .accessibilityValue(phaseName)
+                                .accessibilityLabel(backgroundName)
+                                .accessibilityHint(hasPrivacy ? "Privacy" : "")
+                                .accessibilityIdentifier("camp-place")
                                 #if DEBUG
                                     .sheet(isPresented: $serverSheet) { ServerSheet() }
                                 #endif
@@ -594,6 +578,8 @@ struct StoryCampView: View {
                             Spacer()
                             WalletChip(coin: true)
                         }
+                        // One line for both: like the menu below, it cannot take the largest letters.
+                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                         if session.exploration.found != session.exploration.seen {
                             Button {
                                 nav.open(.findings)
@@ -670,7 +656,6 @@ struct StoryCampView: View {
         guard let chosen = session.save.equipment?["background"] else { return session.stop.place }
         return CampShopItem.items.first { $0.id == chosen }?.name ?? session.stop.place
     }
-    private var phaseName: String { CampPhase(hour: session.campHour).name }
     /// Something leaves the phone, so there is something to decide about it.
     private var hasPrivacy: Bool { session.sendsMeals || session.canCount }
 }

@@ -18,7 +18,6 @@ nonisolated extension CampSave {
     /// Some choices were named by the Russian words the app showed.
     /// They get the IDs they have now. Anything else in their place stays as it is.
     mutating func nameByID() {
-        lighting = lighting.map { ["Утро": "morning", "День": "day", "Вечер": "evening", "Ночь": "night"][$0] ?? $0 }
         route = route.map(Self.walk)
         if let old = exploration {
             var walks = old

@@ -40,7 +40,7 @@ nonisolated struct FirstDays: Codable, Equatable, Sendable {
 nonisolated struct CampSave: Codable, Equatable, Sendable {
     /// 3: a meal may have the person's own photos.
     /// 4: what the person took back waits until the analysis has been told.
-    /// 5: the walks, the time of day and the look are named by IDs instead of Russian words.
+    /// 5: the walks and the look are named by IDs instead of Russian words.
     static let currentVersion = 5
 
     private(set) var version = currentVersion
@@ -54,8 +54,6 @@ nonisolated struct CampSave: Codable, Equatable, Sendable {
     var owned = ["garden-base"]
     var garden = "garden-base"
     var equipment: [String: String]?
-    /// The time of day the person has chosen for the camp, a raw value of `CampPhase`. `nil` follows the clock.
-    var lighting: String?
     /// The look of the hero: options of `MirrorCatalog` by their fields, and `name`. What is absent is the default.
     var mirror: [String: String] = [:]
     /// The person's choice about the icon on the Home Screen. `nil`: nobody changed it, and it wears the look of the hero.

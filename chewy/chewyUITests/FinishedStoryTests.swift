@@ -252,7 +252,7 @@ final class FinishedStoryTests: XCTestCase {
     @MainActor func testShopSceneryAndLocalTime() {
         continueAfterFailure = false
         let app = XCUIApplication.speaking()
-        app.launchEnvironment["CHEWY_TEST_SESSION"] = UUID().uuidString
+        app.launchEnvironment = ["CHEWY_TEST_SESSION": UUID().uuidString, "CHEWY_STORY_HOUR": "23"]
         app.launch()
         func tap(_ name: String) {
             let button = app.buttons[name].firstMatch
@@ -265,9 +265,6 @@ final class FinishedStoryTests: XCTestCase {
             attachment.lifetime = .keepAlways
             add(attachment)
         }
-        tap(say("Time of day"))
-        tap(say("Night"))
-        XCTAssertEqual(app.buttons[say("Time of day")].value as? String, say("Night"))
         tap(say("Add a meal"))
         tap(say("Take a photo"))
         tap(say("Save and analyze"))
@@ -300,11 +297,12 @@ final class FinishedStoryTests: XCTestCase {
         XCTAssertTrue(app.staticTexts[say("In your camp now.")].exists)
         tap(say("Back to camp"))
         app.terminate()
+        // From here on by the clock of the phone.
+        app.launchEnvironment["CHEWY_STORY_HOUR"] = nil
         app.launch()
-        XCTAssertEqual(app.buttons[say("Time of day")].value as? String, say("Night"))
+        XCTAssertTrue(app.buttons["camp-place"].waitForExistence(timeout: 6))
+        XCTAssertEqual(app.buttons["camp-place"].label, say("Quiet Lake"))
         saveShot("The bought lake after a relaunch")
-        tap(say("Time of day"))
-        tap(say("Auto"))
         tap(say("Mirror"))
         tap(say("Done"))
         tap(say("Backpack"))
@@ -466,6 +464,8 @@ final class FinishedStoryTests: XCTestCase {
         let app = XCUIApplication.speaking()
         app.launchEnvironment = [
             "CHEWY_TEST_SESSION": UUID().uuidString, "CHEWY_STORY_PHOTOS": "own", "CHEWY_STORY_PICK": "chicken",
+            // By day, whenever the test runs: at night the hero sleeps.
+            "CHEWY_STORY_HOUR": "12",
         ]
         app.launch()
         func tap(_ label: String) {
@@ -479,9 +479,6 @@ final class FinishedStoryTests: XCTestCase {
             attachment.lifetime = .keepAlways
             add(attachment)
         }
-        // By day, whenever the test runs: at night the hero sleeps.
-        tap(say("Time of day"))
-        tap(say("Day"))
         tap(say("Add a meal"))
         XCTAssertTrue(app.staticTexts[say("The camera isn’t available")].waitForExistence(timeout: 6))
         tap(say("Choose from your photos"))
@@ -758,7 +755,7 @@ final class FinishedStoryTests: XCTestCase {
         XCTAssertTrue(meal(say("Waiting for a connection")).waitForExistence(timeout: 12))
         XCTAssertFalse(question.exists)
 
-        tap(say("Time of day and privacy"))
+        tap("camp-place")
         tap(say("Privacy"))
         XCTAssertTrue(app.staticTexts[say("Your photos and privacy")].waitForExistence(timeout: 6))
         XCTAssertFalse(app.buttons[say("I agree")].exists)
@@ -846,7 +843,7 @@ final class FinishedStoryTests: XCTestCase {
         tap(say("Later"))
         let counts = app.switches.firstMatch
         for expected in ["1", "0"] {
-            tap(say("Time of day and privacy"))
+            tap("camp-place")
             tap(say("Privacy"))
             XCTAssertTrue(counts.waitForExistence(timeout: 6))
             XCTAssertEqual(counts.value as? String, expected)
@@ -924,14 +921,9 @@ final class FinishedStoryTests: XCTestCase {
         app.terminate()
 
         app.launchEnvironment["CHEWY_STORY_STAGE"] = "2"
-        app.launch()
         // In the morning the routine never goes to the fire by itself, yet a tap may send him there.
-        let phase = app.buttons[say("Time of day")]
-        XCTAssertTrue(phase.waitForExistence(timeout: 8))
-        phase.tap()
-        let morning = app.buttons[say("Morning")]
-        XCTAssertTrue(morning.waitForExistence(timeout: 4))
-        morning.tap()
+        app.launchEnvironment["CHEWY_STORY_HOUR"] = "8"
+        app.launch()
         let fire = app.buttons[word("Warming up by the fire")]
         XCTAssertTrue(fire.waitForExistence(timeout: 8))
         XCTAssertFalse(fire.isSelected)

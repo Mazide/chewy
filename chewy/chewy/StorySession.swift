@@ -141,9 +141,13 @@ import Observation
         }
     }
     var today: String { CampCalendar.key(now) }
+    /// The light of the camp and the night of the hero go by the clock of the phone.
     var campHour: Int {
-        save.lighting.flatMap(CampPhase.init(rawValue:))?.hour
-            ?? Calendar.autoupdatingCurrent.component(.hour, from: now)
+        #if DEBUG
+            // A review or a test need not wait for the evening.
+            if let hour = ProcessInfo.processInfo.environment["CHEWY_STORY_HOUR"].flatMap({ Int($0) }) { return hour }
+        #endif
+        return Calendar.autoupdatingCurrent.component(.hour, from: now)
     }
     var campComponents: [StoryDesign.Component] { save.campComponents }
     var progress: Int { min(save.days.count, StoryDesign.current.stops.count - 1) }

@@ -95,7 +95,7 @@ final class ReleaseWalkTests: XCTestCase {
         capture("camp-again")
 
         // The consent taken back.
-        tap(say("Time of day and privacy"))
+        tap("camp-place")
         capture("place-menu")
         tap(say("Privacy"))
         XCTAssertTrue(app.staticTexts[say("Your photos and privacy")].waitForExistence(timeout: 10))

@@ -817,12 +817,8 @@ private final class FakeAnalyzer: MealAnalyzer {
         #expect(session.hero == .sleeping)
         session.reactToPhoto(at: moment(5, 23))
         #expect(session.hero == .sleeping, "a night photo does not wake the hero")
-        // The light chosen by hand is the hero's time of day too.
-        session.change { $0.lighting = "day" }
-        #expect(session.hero == .happy)
-        session.change { $0.lighting = "night" }
         session.refresh(at: moment(6, 12))
-        #expect(session.hero == .sleeping)
+        #expect(session.campHour == 12 && session.hero == .idle, "the day does")
     }
     @Test func visitsOfAnUnreadableCampAreNotWritten() throws {
         let broken = Data("{broken".utf8)

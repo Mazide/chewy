@@ -88,11 +88,10 @@ struct CampStoreTests {
             .write(to: store.url)
         #expect(try store.load() == camp)
     }
-    /// Up to version 4 the walks, the time of day and the first looks were named by Russian words.
+    /// Up to version 4 the walks and the first looks were named by Russian words.
     @Test func campOfVersionFourIsNamedByIDs() throws {
         var camp = CampSave()
         _ = camp.add(photos("meal"), at: moment(5))
-        camp.lighting = "Вечер"
         camp.route = "Сосновая тропа"
         camp.mirror = [
             "Пол": "Девочка", "Оттенок кожи": "Тёмный", "Причёска": "Каре", "Рубашка": "Вереск", "Брюки": "Мох",
@@ -112,7 +111,6 @@ struct CampStoreTests {
 
         let loaded = try store.load()
         #expect(loaded.version == CampSave.currentVersion)
-        #expect(loaded.lighting == "evening")
         #expect(loaded.route == "pine-trail")
         #expect(
             loaded.mirror == [
@@ -193,12 +191,17 @@ struct CampStoreTests {
             }
             #expect(seen.count == words.count, "\(field)")
         }
-        for (word, phase) in ["Утро": CampPhase.morning, "День": .day, "Вечер": .evening, "Ночь": .night] {
-            var camp = CampSave()
-            camp.lighting = word
-            camp.nameByID()
-            #expect(camp.lighting.flatMap(CampPhase.init(rawValue:)) == phase)
-        }
+    }
+    /// The light of the camp could be chosen once. A camp saved with a choice opens as any other.
+    @Test func lightChosenEarlierMeansNothing() throws {
+        var camp = CampSave()
+        camp.coins = 22
+        try store.write(camp)
+        let current = try String(decoding: Data(contentsOf: store.url), as: UTF8.self)
+        let chosen = current.replacingOccurrences(of: "\"coins\":22", with: "\"coins\":22,\"lighting\":\"night\"")
+        #expect(chosen != current)
+        try Data(chosen.utf8).write(to: store.url)
+        #expect(try store.load() == camp)
     }
     @Test func whatWasTakenBackSurvivesARelaunch() throws {
         var camp = CampSave()
@@ -264,7 +267,6 @@ struct CampStoreTests {
         #expect(camp.owned == ["garden-base", "flowers", "scenery-01-lake"])
         #expect(camp.garden == "flowers")
         #expect(camp.equipment == ["background": "scenery-01-lake", "starterHat": "hat-beanie"])
-        #expect(camp.lighting == "day")
         #expect(camp.mirror == ["base": "boy", "skin": "peach", "hair": "short", "shirt": "cream", "trousers": "blue"])
         #expect(camp.route == "quiet-shore")
         #expect(camp.exploration?.found == ["quiet-shore"])

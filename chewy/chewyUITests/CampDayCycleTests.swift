@@ -12,6 +12,7 @@ final class CampDayCycleTests: XCTestCase {
             (9...10).contains(hourUTC)
             ? ("Etc/GMT+12", "Etc/GMT-12") : ("Pacific/Honolulu", "Pacific/Kiritimati")
         app.launchEnvironment["TZ"] = zones.0
+        app.launchEnvironment["CHEWY_STORY_HOUR"] = "12"
         app.launch()
 
         func tap(_ name: String) {
@@ -34,8 +35,7 @@ final class CampDayCycleTests: XCTestCase {
         let secondMeal = word("Oatmeal with berries")
         let balance = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", say("%lld coins", 22))).firstMatch
 
-        tap(say("Time of day"))
-        tap(say("Day"))
+        XCTAssertTrue(app.buttons[say("Add a meal")].waitForExistence(timeout: 6))
         capture("01 The camp before the meal")
         tap(say("Add a meal"))
         tap(say("Take a photo"))

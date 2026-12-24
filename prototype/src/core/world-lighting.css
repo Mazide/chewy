@@ -14,6 +14,4 @@
 .sandbox-phone.sandbox-time-night .sandbox-camp-header > span:first-child { color:#f7ebc9; text-shadow:0 1px 2px #142642; }
 .sandbox-camp-place { padding:3px 6px; border-radius:5px 8px 6px 3px; background:#f5e8beec; box-shadow:0 1px 0 #66503944; }
 .sandbox-time-night .sandbox-camp-place { background:#243d4ae8; }
-.sandbox-camp-place strong { display:block; font:inherit; }
-.sandbox-camp-place small { display:block; font-size:10px; line-height:1.25; letter-spacing:0; font-weight:600; margin-top:-1px; }
 .study-inspector .journey-demo-next { width:100%; margin-bottom:16px; font-size:12px; }

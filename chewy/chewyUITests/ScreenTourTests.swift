@@ -232,7 +232,7 @@ final class ScreenTourTests: XCTestCase {
         XCTAssertTrue(app.staticTexts[say("No connection")].waitForExistence(timeout: 12))
         capture("record-offline")
         tap(say("Back to camp"))
-        tap(say("Time of day and privacy"))
+        tap("camp-place")
         capture("camp-menu")
         tap(say("Privacy"))
         XCTAssertTrue(app.staticTexts[say("Your photos and privacy")].waitForExistence(timeout: 8))
@@ -265,7 +265,7 @@ final class ScreenTourTests: XCTestCase {
         XCTAssertTrue(app.staticTexts[say("That’s it for today")].waitForExistence(timeout: 8))
         capture("record-tomorrow")
         tap(say("Back to camp"))
-        tap(say("Time of day and privacy"))
+        tap("camp-place")
         tap(say("Privacy"))
         capture("privacy-own-server")
 
